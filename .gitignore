@@ -1,0 +1,35 @@
+# Unity'nin ürettiği klasörler
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# IDE dosyaları (kökteki csproj/sln Unity tarafından üretilir)
+/*.csproj
+/*.sln
+/*.slnx
+.vs/
+.vscode/
+.idea/
+*.user
+*.pidb
+*.pdb
+*.mdb
+
+# Derleme çıktıları
+*.apk
+*.aab
+*.unitypackage
+Tools/**/bin/
+Tools/**/obj/
+
+.DS_Store
+Thumbs.db
+
+# Ajan köprüsünün komut ve raporları
+/AjanRapor/
