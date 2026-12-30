@@ -50,7 +50,9 @@ namespace RitimOyunu.Game.Sim
 
         private readonly BeatClock _clock;
         private readonly BeatJudge _judge;
-        private readonly GridMap _map;
+        private readonly World _world;
+        private readonly int _unit;
+        private readonly BeatPipeline _pipeline;
         private readonly Queue<InputEvent> _queue = new Queue<InputEvent>();
         private readonly List<PressRecord> _held = new List<PressRecord>(); // Basılış sırasıyla; sonuncu en yeni
         private readonly List<PressRecord> _log = new List<PressRecord>();
@@ -88,17 +90,28 @@ namespace RitimOyunu.Game.Sim
         /// <summary>Bir basışın sınıfı kesinleşti.</summary>
         public event Action<PressRecord> PressResolved;
 
-        public GridMoveSim(BeatClock clock, GridMap map, MoveSettings settings, Cell start, double startTime,
-            Direction facing = Direction.Down)
+        /// <summary>Tek başına hareket: haritadan kendi dünyasını kurar, vuruşta başka sistem çalışmaz.</summary>
+        public GridMoveSim(BeatClock clock, GridMap map, MoveSettings settings, Cell start, double startTime)
+            : this(clock, CreateWorld(map, start, out int unit), unit, settings, startTime)
+        {
+        }
+
+        /// <param name="unit">Dünyaya önceden eklenmiş birim; adımlar onu taşır.</param>
+        /// <param name="pipeline">
+        /// Verilirse karar anı onun vuruşudur ve adımların kesinleşmesi için PlayerMove aşamasından CommitSteps çağrılmalıdır.
+        /// </param>
+        public GridMoveSim(BeatClock clock, World world, int unit, MoveSettings settings, double startTime,
+            Direction facing = Direction.Down, BeatPipeline pipeline = null)
         {
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
-            _map = map ?? throw new ArgumentNullException(nameof(map));
+            _world = world ?? throw new ArgumentNullException(nameof(world));
+            _unit = unit;
+            _pipeline = pipeline;
             Settings = settings ?? throw new ArgumentNullException(nameof(settings));
             settings.Validate(clock);
             CheckTime(startTime);
-            if (map.IsBlocked(start)) throw new ArgumentException("Başlangıç hücresi kapalı.", nameof(start));
             _judge = new BeatJudge(clock, settings.Window);
-            Cell = Destination = start;
+            Cell = Destination = world.CellOf(unit);
             Facing = facing;
             Time = _lastQueued = _heldChangedAt = startTime;
             Cycle = _judge.Judge(startTime).Cycle;
@@ -117,7 +130,7 @@ namespace RitimOyunu.Game.Sim
         public GridMoveSim TryContinueWith(MoveSettings settings)
         {
             if (!IsSettled) return null;
-            var next = new GridMoveSim(_clock, _map, settings, Cell, Time, Facing);
+            var next = new GridMoveSim(_clock, _world, _unit, settings, Time, Facing, _pipeline);
             if (next.Cycle < Cycle) return null;
             next._held.AddRange(_held);
             next._heldChangedAt = _heldChangedAt;
@@ -165,6 +178,13 @@ namespace RitimOyunu.Game.Sim
             }
             RunBefore(time);
             Time = Math.Max(Time, time);
+        }
+
+        private static World CreateWorld(GridMap map, Cell start, out int unit)
+        {
+            var world = new World(map);
+            unit = world.AddUnit(start);
+            return world;
         }
 
         private static void CheckTime(double time)
@@ -224,7 +244,8 @@ namespace RitimOyunu.Game.Sim
         private void StartStep(Direction direction, double time, bool fromHold)
         {
             Cell target = Destination.Neighbour(direction);
-            if (_map.IsBlocked(target)) target = Destination;
+            // Hücre karar anında değil, şimdi ayrılır: görsel yola çıktı, artık başkası giremez (bkz. World).
+            if (!_world.TryReserve(_unit, target)) target = Destination;
             else _credit--;
             var step = new MoveStep(Cycle, direction, Destination, target, time, time + Settings.Travel, fromHold);
             Destination = target;
@@ -234,6 +255,17 @@ namespace RitimOyunu.Game.Sim
 
         private void Decide()
         {
+            // false: zaman ekseni geri alındı, bu vuruş zaten çalıştı. Öteki sistemler tekrarlanmaz, oyuncu yürür.
+            if (_pipeline == null || !_pipeline.RunThrough(Cycle, Settings.Window)) CommitSteps();
+            _credit = Math.Min(1, _credit + 1);
+            _correctInCycle = _holdStepInCycle = _offBeatInCycle = false;
+            Cycle++;
+        }
+
+        /// <summary>Döngünün adımlarını kesinleştirir. PlayerMove aşamasının işidir.</summary>
+        internal void CommitSteps()
+        {
+            _world.CommitMove(_unit);
             foreach (MoveStep step in _steps)
             {
                 Cell = step.To;
@@ -242,9 +274,6 @@ namespace RitimOyunu.Game.Sim
                 StepDecided?.Invoke(step);
             }
             _steps.Clear();
-            _credit = Math.Min(1, _credit + 1);
-            _correctInCycle = _holdStepInCycle = _offBeatInCycle = false;
-            Cycle++;
         }
 
         private void OnPress(Direction direction, double time)
@@ -267,7 +296,7 @@ namespace RitimOyunu.Game.Sim
             }
             if (canStep)
             {
-                press.Blocked = _map.IsBlocked(Destination.Neighbour(direction));
+                press.Blocked = !_world.CanWalk(_unit, Destination.Neighbour(direction));
                 StartStep(direction, time, false);
             }
             if (!onBeat)

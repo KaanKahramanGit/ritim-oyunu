@@ -49,7 +49,7 @@ namespace RitimOyunu.Game.Client
 
         private void Start()
         {
-            GridMap map = driver.Map;
+            World map = driver.World;
             var middle = new Vector3((map.Width - 1) * 0.5f, -0.1f, (map.Height - 1) * 0.5f);
             Box("Zemin", transform, middle, new Vector3(map.Width, 0.2f, map.Height), NewMaterial(GroundColor));
             CreateLines(map);
@@ -57,7 +57,7 @@ namespace RitimOyunu.Game.Client
             Material blockMaterial = NewMaterial(BlockColor);
             for (int x = 0; x < map.Width; x++)
             for (int y = 0; y < map.Height; y++)
-                if (map.IsBlocked(new Cell(x, y)))
+                if (map.IsObstacle(new Cell(x, y)))
                     Box("Engel", transform, new Vector3(x, 0.35f, y), new Vector3(0.94f, 0.7f, 0.94f), blockMaterial);
 
             _character = new GameObject("Karakter").transform;
@@ -119,7 +119,7 @@ namespace RitimOyunu.Game.Client
         private Quaternion FacingRotation() => Quaternion.Euler(0f, 90f * (int)driver.View.Facing, 0f);
 
         /// <summary>Hücre sınırları, tek ağ halinde ince dörtgenler. Dokuya gerek kalmaz.</summary>
-        private void CreateLines(GridMap map)
+        private void CreateLines(World map)
         {
             const float half = 0.02f;
             const float height = 0.005f;

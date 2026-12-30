@@ -5,13 +5,17 @@ namespace RitimOyunu.Game.Sim
     /// <summary>
     /// Simülasyon ile görselini birlikte tutar ve oyun sürerken güvenle yeniden kurar. Yeniden kurma, adımın ve
     /// görselin bittiği ana ertelenir (en çok birkaç vuruş); böylece karakter sıçramaz.
+    ///
+    /// Dünya ve vuruş hattı yeniden kurmadan etkilenmez; öteki sistemler Pipeline.Add ile bir kez eklenir.
     /// </summary>
-    public sealed class MoveSession
+    public sealed class MoveSession : IBeatSystem
     {
         private readonly BeatClock _clock;
-        private readonly GridMap _map;
+        private readonly int _player;
         private MoveSettings _requested;
 
+        public World World { get; }
+        public BeatPipeline Pipeline { get; }
         public GridMoveSim Sim { get; private set; }
         public MoveView View { get; private set; }
         /// <summary>Sim.Stats ile birlikte sıfırlanır.</summary>
@@ -21,9 +25,14 @@ namespace RitimOyunu.Game.Sim
         public MoveSession(BeatClock clock, GridMap map, MoveSettings settings, Cell start, double startTime)
         {
             _clock = clock;
-            _map = map;
-            Use(new GridMoveSim(clock, map, settings, start, startTime));
+            World = new World(map);
+            _player = World.AddUnit(start);
+            Pipeline = new BeatPipeline(clock, World, new BeatJudge(clock, settings.Window).Judge(startTime).Cycle);
+            Pipeline.Add(BeatStage.PlayerMove, this);
+            Use(new GridMoveSim(clock, World, _player, settings, startTime, pipeline: Pipeline));
         }
+
+        void IBeatSystem.OnBeat(BeatContext beat) => Sim.CommitSteps();
 
         /// <summary>Sayıları değiştirmek ister. Birlikte çalışamayan sayılarda hemen hata verir.</summary>
         public void RequestSettings(MoveSettings settings)
@@ -51,7 +60,7 @@ namespace RitimOyunu.Game.Sim
             if (!Sim.IsSettled || !View.IsIdleAt(Sim.Time)) return false;
             MoveSettings settings = _requested ?? Sim.Settings;
             _requested = null;
-            Use(new GridMoveSim(_clock, _map, settings, Sim.Cell, newTime, Sim.Facing));
+            Use(new GridMoveSim(_clock, World, _player, settings, newTime, Sim.Facing, Pipeline));
             return true;
         }
 
@@ -60,6 +69,8 @@ namespace RitimOyunu.Game.Sim
             Sim = sim;
             View = new MoveView(sim);
             TempoStats = new TempoStats(sim, _clock);
+            // Yeni pencere ya da eksen ileri sıçradıysa, kararı geçmiş vuruşlar şimdi işlenir; hiçbiri atlanmaz.
+            Pipeline.RunThrough(sim.Cycle - 1, sim.Settings.Window);
         }
     }
 }

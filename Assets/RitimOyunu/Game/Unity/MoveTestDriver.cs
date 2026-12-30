@@ -18,7 +18,9 @@ namespace RitimOyunu.Game.Client
         private bool _rebasing;
         private bool _wasPaused;
 
-        public GridMap Map { get; private set; }
+        public World World => _session.World;
+        /// <summary>Öteki sistemler buraya eklenir. World gibi, bu bileşenin Start'ından sonra hazırdır.</summary>
+        public BeatPipeline Pipeline => _session.Pipeline;
         public GridMoveSim Sim => _session.Sim;
         public MoveView View => _session.View;
         public TempoStats TempoStats => _session.TempoStats;
@@ -37,8 +39,8 @@ namespace RitimOyunu.Game.Client
         private void Start()
         {
             _latency = conductor.Latency;
-            Map = CreateTestMap();
-            _session = new MoveSession(conductor.Clock, Map, new MoveSettings(), new Cell(Map.Width / 2, Map.Height / 2), Now);
+            GridMap map = CreateTestMap();
+            _session = new MoveSession(conductor.Clock, map, new MoveSettings(), new Cell(map.Width / 2, map.Height / 2), Now);
         }
 
         private void OnEnable() => input.Changed += OnKeyChanged;
