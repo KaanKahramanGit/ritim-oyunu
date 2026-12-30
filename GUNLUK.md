@@ -2,6 +2,17 @@
 
 En yeni kayıt en üsttedir. Bu dosyayı her push'tan sonra GitHub yazar; elle düzenlemeyin.
 
+## 30.12.2026 19:54 · KaanKahramanGit · b1-birlesik
+
+**Değişen yerler:** README (2 dosya değişti); Diğer dosyalar (1 dosya değişti); Harita ve karakterler (4 dosya yeni)
+
+**4 commit** (yeniden eskiye):
+
+- [1d528f6](https://github.com/KaanKahramanGit/ritim-oyunu/commit/1d528f6237c4cde97df6ebc6a2dfd352342d0b81) main'deki README güncellemesi alındı · Proje muduru (Claude)
+- [73f74b5](https://github.com/KaanKahramanGit/ritim-oyunu/commit/73f74b5ffb516329c7e35021143b00c5527a691d) README: ritim kalktı, güncel dal b1-birlesik · Proje muduru (Claude)
+- [a9dbd09](https://github.com/KaanKahramanGit/ritim-oyunu/commit/a9dbd09bfedb970e0364f083d296d06c5e3b43bb) README güncel oyunu anlatıyor: güncel dal, oyundakiler, son değişiklikler, tuşlar · Proje muduru (Claude)
+- [c06e3b8](https://github.com/KaanKahramanGit/ritim-oyunu/commit/c06e3b8113a8aa149870e6486df2a66a1d5f9a76) Ana bina çizimleri: 8 karakterin 4 seviyelik 32 binası ve haritada sergisi · Proje muduru (Claude)
+
 ## 30.12.2026 19:54 · KaanKahramanGit · main
 
 **Değişen yerler:** README (1 dosya değişti)
