@@ -103,6 +103,7 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 - **Haritadaki ölçü:** 4,71 birimlik karakter 1,8 m sayılır; yürüyüş 2,6-3,7, koşu 5,4-6,5 m/sn (Kaan'ın hızları). Yukarıdaki 4 ve 6,5 m/sn eski tahmindir.
 - **Darbe yiyenin sendelemesi:** 0,3 sn. Kırılmış rakibe bitirici vuruş 30 hasar.
 - **Uzak saldırılar (başlangıç sayıları):** ok 10 hasar; büyü topu patladığı yerin 1,2 m çevresine 10; davul dalgası 2,5 m çevreye 8; zehir şişesi yerde 3,2 sn kalır, 1 m içinde durana 0,5 sn'de bir 4. Ok, büyü ve davul 0,15 sn sendeletir ve bloklanabilir (10-15 stamina, son anda basılırsa bedava). Zehri kalkan durdurmaz, içinden çıkmak gerekir. Dodge'un başında hiçbiri değmez.
+- **Ağır saldırı:** sol tık basılı tutulunca. Kuralları ve sayıları [Docs/Dovus.md](Docs/Dovus.md) bölüm 2'de.
 - **Savaşı başlatma:** ok, büyü ve zehir savaşı başlatmaz ve kaçanın koşusunu kesmez. Davul dalgası yakın mesafede olduğu için başlatır.
 - **Savaşta koşu:** saniyede 10 stamina; bitince kırılmaz, yalnız koşu kesilir.
 - **Bakış yönü:** yüzü WASD döndürür, karakter gittiği yöne bakar. Saldırı sırasında yüz kilitlidir. Blok basılıyken savaş duruşu geçerlidir. Dururken son yürüdüğü yöne bakar.

@@ -574,6 +574,102 @@ namespace RitimOyunu.Game.Combat.Tests
         }
 
         [Test]
+        public void HoldingTheButtonMakesTheAttackHeavy()
+        {
+            var rig = new Rig();
+            rig.Do(rig.A, CombatAction.AttackHold);
+            rig.Step(Windup + 1);
+            Assert.IsTrue(rig.A.IsHeavy);
+            Assert.AreEqual(1, rig.Count(CombatEventKind.ChargeStarted));
+            Assert.AreEqual(100, rig.B.Health, 0);
+            rig.Do(rig.A, CombatAction.AttackRelease); // Artık hafife dönmez
+            rig.Step(23);
+            Assert.AreEqual(100, rig.B.Health, 0);
+            rig.Step();
+            Assert.AreEqual(75, rig.B.Health, 0);
+            Assert.AreEqual(65, rig.A.Stamina, 0);
+            rig.Step(120);
+            Assert.IsFalse(rig.A.IsHeavy);
+        }
+
+        [Test]
+        public void HoldingOnDoesNotRepeatTheAttack()
+        {
+            var rig = new Rig();
+            rig.Do(rig.A, CombatAction.AttackHold);
+            rig.Step(300);
+            Assert.AreEqual(1, rig.Count(CombatEventKind.StrikeStarted));
+        }
+
+        [Test]
+        public void ReleasingEarlyKeepsTheAttackLight()
+        {
+            var rig = new Rig();
+            rig.Do(rig.A, CombatAction.AttackHold);
+            rig.Step(Windup - 1);
+            rig.Do(rig.A, CombatAction.AttackRelease);
+            rig.Step(2);
+            Assert.AreEqual(88, rig.B.Health, 0);
+            Assert.AreEqual(80, rig.A.Stamina, 0);
+        }
+
+        [Test]
+        public void ChargeCanBeCancelledAndInterrupted()
+        {
+            var cancelled = new Rig();
+            cancelled.Do(cancelled.A, CombatAction.AttackHold);
+            cancelled.Step(Windup + 10);
+            cancelled.Do(cancelled.A, CombatAction.Cancel);
+            cancelled.Step(60);
+            Assert.AreEqual(100, cancelled.B.Health, 0);
+            Assert.AreEqual(0, cancelled.Count(CombatEventKind.StrikeStarted));
+
+            var hit = new Rig();
+            hit.Do(hit.A, CombatAction.AttackHold);
+            hit.Step(5);
+            hit.Do(hit.B, CombatAction.Attack);
+            hit.Step(Windup + 40);
+            Assert.AreEqual(100, hit.B.Health, 0);
+            Assert.IsFalse(hit.A.IsHeavy);
+        }
+
+        [TestCase(40, 40, CombatEventKind.Blocked)]
+        [TestCase(5, 90, CombatEventKind.Deflected)]
+        public void HeavyTiresTheShieldUnlessDeflected(int ticksBefore, double stamina, CombatEventKind result)
+        {
+            var rig = new Rig();
+            rig.Do(rig.A, CombatAction.AttackHold);
+            rig.Step(Windup + 24 - ticksBefore);
+            rig.Do(rig.B, CombatAction.BlockDown);
+            rig.Step(ticksBefore + 1);
+            Assert.AreEqual(1, rig.Count(result));
+            Assert.AreEqual(100, rig.B.Health, 0);
+            Assert.AreEqual(stamina, rig.B.Stamina, 1);
+        }
+
+        [Test]
+        public void HeavyArrowPushesAndDrainsStamina()
+        {
+            var rig = new Rig();
+            rig.Sim.Report(new RangedHit(RangedKind.HeavyArrow, 0, 1, 0, 0)); // A'dan B'ye, +Z yönünde
+            rig.Step();
+            Assert.AreEqual(86, rig.B.Health, 0);
+            Assert.AreEqual(70, rig.B.Stamina, 0);
+            Assert.AreEqual(0, rig.Sim.ForcedDirection(1), 1e-6);
+            double moved = 0;
+            for (int i = 0; i < 30; i++) { moved += rig.Sim.ForcedSpeed(1) / CombatSim.TicksPerSecond; rig.Step(); }
+            Assert.AreEqual(2.5, moved, 0.2);
+
+            var blocked = new Rig();
+            blocked.Do(blocked.B, CombatAction.BlockDown);
+            blocked.Step(30);
+            blocked.Sim.Report(new RangedHit(RangedKind.HeavyArrow, 0, 1, 0, 0));
+            blocked.Step();
+            Assert.AreEqual(100, blocked.B.Health, 0);
+            Assert.AreEqual(0, blocked.Sim.ForcedSpeed(1), 0);
+        }
+
+        [Test]
         public void DodgeIsSafeOnlyAtItsStart()
         {
             foreach ((int before, bool hit) in new[] { (2, false), (20, true) })
@@ -686,7 +782,7 @@ namespace RitimOyunu.Game.Combat.Tests
         [Test]
         public void DummyMixesRealAttacksAndLateFeints()
         {
-            var rig = new Rig(new CombatSettings { AttackDamage = 0, StaggerTime = 0.02 });
+            var rig = new Rig(new CombatSettings { AttackDamage = 0, HeavyDamage = 0, StaggerTime = 0.02 });
             var brain = new DummyBrain(rig.Sim, 1, 0, new DummySettings(), 7);
             for (int i = 0; i < 60 * 300; i++) { brain.Think(); rig.Step(); }
             int feints = rig.Count(CombatEventKind.Cancelled), real = rig.Count(CombatEventKind.StrikeStarted);
@@ -699,7 +795,7 @@ namespace RitimOyunu.Game.Combat.Tests
         [Test]
         public void DummyDeflectsSometimesAndFallsForFeints()
         {
-            var rig = new Rig(new CombatSettings { AttackDamage = 0 });
+            var rig = new Rig(new CombatSettings { AttackDamage = 0, HeavyDamage = 0 });
             var brain = new DummyBrain(rig.Sim, 1, 0, new DummySettings { MinWait = 1000, MaxWait = 1000, RiposteChance = 0 }, 5);
             for (int i = 0; i < 60 * 300; i++)
             {
@@ -741,7 +837,7 @@ namespace RitimOyunu.Game.Combat.Tests
                 for (int id = 0; id < 4; id++)
                 {
                     if (random.Next(6) == 0)
-                        sim.Submit(new CombatCommand(tick, id, (CombatAction)random.Next(6), random.Next(360)));
+                        sim.Submit(new CombatCommand(tick, id, (CombatAction)random.Next(8), random.Next(360)));
                     if (random.Next(3) == 0) sim.TryRun(id);
                     if (sim.Fighters[id].IsAlive)
                         sim.Place(id, random.NextDouble() * 3, random.NextDouble() * 3, random.Next(360));

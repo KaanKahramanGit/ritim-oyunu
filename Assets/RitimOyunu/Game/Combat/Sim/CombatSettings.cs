@@ -16,6 +16,10 @@ namespace RitimOyunu.Game.Combat.Sim
         public bool StartsFight;
         /// <summary>Etki alanının yarıçapı, metre. Okta gövdeye değme payıdır.</summary>
         public double Radius;
+        /// <summary>İsabet edince götürdüğü stamina.</summary>
+        public double StaminaDamage;
+        /// <summary>İsabet edince ittiği uzaklık, metre. Bloklanınca itmez.</summary>
+        public double Push;
 
         public RangedSettings Clone() => (RangedSettings)MemberwiseClone();
     }
@@ -41,6 +45,15 @@ namespace RitimOyunu.Game.Combat.Sim
         public double LungeDistance = 1.8;
         /// <summary>Darbe yiyenin sendelediği süre. Hazırlığı da kesilir.</summary>
         public double StaggerTime = 0.3;
+
+        // Ağır saldırı: tuş basılı kalırsa hazırlık uzar
+        public double HeavyCharge = 0.4;
+        public double HeavyRecovery = 0.6;
+        public double HeavyDamage = 25;
+        public double HeavyCost = 35;
+        public double HeavyBlockedCost = 50;
+        public double HeavyStagger = 0.5;
+        public double HeavyLunge = 2.2;
 
         // Stamina. Saldırının bedeli darbe çıkınca, iptalinki iptal anında ödenir.
         public double AttackCost = 20;
@@ -89,6 +102,14 @@ namespace RitimOyunu.Game.Combat.Sim
         public RangedSettings Drum = new RangedSettings { Damage = 8, Stagger = 0.15, CanBeBlocked = true, BlockedCost = 15, StartsFight = true, Radius = 2.5 };
         /// <summary>Yerdeki zehrin tek dokunuşu.</summary>
         public RangedSettings Poison = new RangedSettings { Damage = 4, Radius = 1 };
+        public RangedSettings HeavyArrow = new RangedSettings { Damage = 14, Stagger = 0.3, CanBeBlocked = true, BlockedCost = 30, Radius = 0.4, StaminaDamage = 30, Push = 2.5 };
+        public RangedSettings HeavyMagic = new RangedSettings { Damage = 16, Stagger = 0.3, CanBeBlocked = true, BlockedCost = 30, Radius = 2.2 };
+        public RangedSettings HeavyDrum = new RangedSettings { Damage = 10, Stagger = 0.3, CanBeBlocked = true, BlockedCost = 25, StartsFight = true, Radius = 3.5, Push = 1.5 };
+        /// <summary>Öne boşaltılan gazın tek dokunuşu.</summary>
+        public RangedSettings HeavyPoison = new RangedSettings { Damage = 6, Radius = 1.6 };
+        public double HeavyPoisonTime = 2;
+        /// <summary>Gazın merkezinin atana uzaklığı.</summary>
+        public double HeavyPoisonDistance = 1.5;
         public double PoisonInterval = 0.5;
         public double PoisonTime = 3.2;
 
@@ -128,6 +149,10 @@ namespace RitimOyunu.Game.Combat.Sim
             copy.Magic = Magic.Clone();
             copy.Drum = Drum.Clone();
             copy.Poison = Poison.Clone();
+            copy.HeavyArrow = HeavyArrow.Clone();
+            copy.HeavyMagic = HeavyMagic.Clone();
+            copy.HeavyDrum = HeavyDrum.Clone();
+            copy.HeavyPoison = HeavyPoison.Clone();
             return copy;
         }
     }

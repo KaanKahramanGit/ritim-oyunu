@@ -1,6 +1,18 @@
 namespace RitimOyunu.Game.Combat.Sim
 {
-    public enum CombatAction { Attack, Dodge, Cancel, BlockDown, BlockUp, Aim }
+    public enum CombatAction
+    {
+        /// <summary>Kısa basış: hafif saldırı.</summary>
+        Attack,
+        Dodge,
+        Cancel,
+        BlockDown,
+        BlockUp,
+        Aim,
+        /// <summary>Tuş basıldı ve tutuluyor. Hazırlık bitene kadar bırakılmazsa saldırı ağırlaşır.</summary>
+        AttackHold,
+        AttackRelease
+    }
 
     /// <summary>Bir oyuncunun bir adımdaki girdisi. Ağdan da aynı biçimde gelecek.</summary>
     public readonly struct CombatCommand
@@ -20,7 +32,7 @@ namespace RitimOyunu.Game.Combat.Sim
         }
     }
 
-    public enum RangedKind { Arrow, Magic, Drum, Poison }
+    public enum RangedKind { Arrow, Magic, Drum, Poison, HeavyArrow, HeavyMagic, HeavyDrum, HeavyPoison }
 
     /// <summary>Haritadaki bir merminin ya da alanın bir dövüşçüye değdiği. Sonucuna CombatSim karar verir.</summary>
     public readonly struct RangedHit
@@ -45,6 +57,8 @@ namespace RitimOyunu.Game.Combat.Sim
     public enum CombatEventKind
     {
         WindupStarted,
+        /// <summary>Saldırı ağırlaştı; rakip buradan anlar.</summary>
+        ChargeStarted,
         Cancelled,
         StrikeStarted,
         DodgeStarted,

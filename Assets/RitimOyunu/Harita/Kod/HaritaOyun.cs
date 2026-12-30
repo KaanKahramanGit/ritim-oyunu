@@ -135,7 +135,8 @@ namespace RitimOyunu.Harita
                 float w = f.scroll.ReadValue().y;
                 if (w != 0 && Application.isFocused) _hUz = Mathf.Clamp(_hUz * (w > 0 ? .9f : 1.11f), 42, 170);
                 if (f.leftButton.wasPressedThisFrame && !_harita && !ArayuzdeMi(p))
-                    SaldiriBas();
+                { _saldiriTus = true; SaldiriBas(); }
+                if (f.leftButton.wasReleasedThisFrame) SaldiriBirak();
                 if (f.rightButton.wasPressedThisFrame && !_harita && !ArayuzdeMi(p)) BlokBas();
                 if (f.rightButton.wasReleasedThisFrame) BlokBirak();
             }

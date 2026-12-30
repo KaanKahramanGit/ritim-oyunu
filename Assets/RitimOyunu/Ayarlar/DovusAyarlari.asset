@@ -24,6 +24,13 @@ MonoBehaviour:
     AttackArc: 90
     LungeDistance: 1.8
     StaggerTime: 0.3
+    HeavyCharge: 0.4
+    HeavyRecovery: 0.6
+    HeavyDamage: 25
+    HeavyCost: 35
+    HeavyBlockedCost: 50
+    HeavyStagger: 0.5
+    HeavyLunge: 2.2
     AttackCost: 20
     CancelCost: 10
     BlockPressCost: 10
@@ -52,6 +59,8 @@ MonoBehaviour:
       BlockedCost: 10
       StartsFight: 0
       Radius: 0.4
+      StaminaDamage: 0
+      Push: 0
     Magic:
       Damage: 10
       Stagger: 0.15
@@ -59,6 +68,8 @@ MonoBehaviour:
       BlockedCost: 15
       StartsFight: 0
       Radius: 1.2
+      StaminaDamage: 0
+      Push: 0
     Drum:
       Damage: 8
       Stagger: 0.15
@@ -66,6 +77,8 @@ MonoBehaviour:
       BlockedCost: 15
       StartsFight: 1
       Radius: 2.5
+      StaminaDamage: 0
+      Push: 0
     Poison:
       Damage: 4
       Stagger: 0
@@ -73,6 +86,46 @@ MonoBehaviour:
       BlockedCost: 0
       StartsFight: 0
       Radius: 1
+      StaminaDamage: 0
+      Push: 0
+    HeavyArrow:
+      Damage: 14
+      Stagger: 0.3
+      CanBeBlocked: 1
+      BlockedCost: 30
+      StartsFight: 0
+      Radius: 0.4
+      StaminaDamage: 30
+      Push: 2.5
+    HeavyMagic:
+      Damage: 16
+      Stagger: 0.3
+      CanBeBlocked: 1
+      BlockedCost: 30
+      StartsFight: 0
+      Radius: 2.2
+      StaminaDamage: 0
+      Push: 0
+    HeavyDrum:
+      Damage: 10
+      Stagger: 0.3
+      CanBeBlocked: 1
+      BlockedCost: 25
+      StartsFight: 1
+      Radius: 3.5
+      StaminaDamage: 0
+      Push: 1.5
+    HeavyPoison:
+      Damage: 6
+      Stagger: 0
+      CanBeBlocked: 0
+      BlockedCost: 0
+      StartsFight: 0
+      Radius: 1.6
+      StaminaDamage: 0
+      Push: 0
+    HeavyPoisonTime: 2
+    HeavyPoisonDistance: 1.5
     PoisonInterval: 0.5
     PoisonTime: 3.2
     DiagonalAngle: 45
@@ -98,3 +151,4 @@ MonoBehaviour:
     RespawnTime: 3
     DeflectChance: 0.4
     RiposteChance: 0.6
+    HeavyChance: 0.2

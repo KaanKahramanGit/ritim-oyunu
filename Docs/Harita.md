@@ -11,6 +11,7 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 | --- | --- |
 | WASD / oklar, Shift | yürü, koş |
 | Sol tık | karakterin saldırısı: yüzün baktığı yöne ya da iki çaprazına, fareye en yakın olana; fare arkadaysa önce döner, biraz geç vurur |
+| Sol tık basılı | ağır saldırı |
 | Sağ tık | blok (basılı tut); saldırı hazırlığındayken saldırıyı iptal eder |
 | Boşluk, R, X, C, H, K | zıpla, takla, dash, eğil, darbe al, öl / kalk |
 | 1-8 | karakter seç |

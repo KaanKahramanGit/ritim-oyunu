@@ -43,6 +43,8 @@ namespace RitimOyunu.Game.Combat.Sim
         public bool IsBlocking { get; internal set; }
         /// <summary>Blok ya da saldırı gövdeyi arkaya döndürüyor. Dönüş basıldığı adımda başlar.</summary>
         public bool IsTurningBack { get; internal set; }
+        /// <summary>Süren saldırı ağır.</summary>
+        public bool IsHeavy { get; internal set; }
         /// <summary>Son temasın üstünden henüz FightTime geçmedi.</summary>
         public bool InFight { get; internal set; }
         public bool IsAlive => Phase != FighterPhase.Dead;
@@ -54,6 +56,11 @@ namespace RitimOyunu.Game.Combat.Sim
         internal double Aim;
         internal bool FaceHeld;
         internal int FaceHoldEnd = Never;
+
+        internal bool AttackHeld;
+        /// <summary>Darbe yerken itildiği yön ve uzaklık.</summary>
+        internal double PushDirection;
+        internal double PushDistance;
 
         internal bool BlockHeld;
         internal bool BlockPaid;

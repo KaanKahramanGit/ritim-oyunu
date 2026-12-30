@@ -122,7 +122,7 @@ namespace RitimOyunu.Harita
             if (!_harita)
             {
                 // izi çizilen: önce sen, sonra rakip
-                float ox = _x, oy = _y, oh = _h, odx = _dx, ody = _dy, oan = _an / H(_ad).ms;
+                float ox = _x, oy = _y, oh = _h, odx = _dx, ody = _dy, oan = _an / H(_ad).ms, agirlik = Benim.IsHeavy ? 1.6f : 1; // ağır saldırının izi kalındır
                 Vector3 P(float f, float R, float h)
                 {
                     float c = Mathf.Cos(f), s = Mathf.Sin(f), x = ox + (odx * c - ody * s) * R, y = oy + (ody * c + odx * s) * R;
@@ -146,7 +146,7 @@ namespace RitimOyunu.Harita
                     float p = (oan - gec) / 2.6f; if (p <= 0 || p >= 1) return;
                     float E = 1 - Mathf.Pow(1 - Mathf.Min(1, p * 2.2f), 2), bas = yari - 2 * yari * E, son = Mathf.Min(yari, bas + 2 * yari * (1 - Mathf.Max(0, p - .5f) * .9f)), alfa = Mathf.Min(1, (1 - p) * 2) * .8f;
                     float Aci(float k) => y * (son + (bas - son) * k);
-                    float En(float k) => kal * Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI * Mathf.Pow(k, 1.35f))), .8f);
+                    float En(float k) => kal * agirlik * Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI * Mathf.Pow(k, 1.35f))), .8f);
                     Serit(20, k => P(Aci(k), R + .06f, hh), k => P(Aci(k), R - .06f - En(k), hh), new Color(.09f, .07f, .055f, alfa));
                     Serit(20, k => P(Aci(k), R, hh), k => P(Aci(k), R - En(k), hh), new Color(.851f, .627f, .4f, alfa));
                     Serit(20, k => P(Aci(k), R, hh), k => P(Aci(k), R - En(k) * .55f, hh), new Color(1, .945f, .812f, alfa));
@@ -172,7 +172,7 @@ namespace RitimOyunu.Harita
                 if (RakipGorunur)
                 {
                     Fighter f = Rakibim; ox = _rakip.GX; oy = _rakip.GY; oh = _v.Yukseklik(ox, oy); odx = _rakip.Dx; ody = _rakip.Dy;
-                    DovusKare(f, RakipKlas, false, out string ad, out float an); oan = an / _v.Ani[RakipKlas][ad].ms;
+                    DovusKare(f, RakipKlas, false, out string ad, out float an); oan = an / _v.Ani[RakipKlas][ad].ms; agirlik = f.IsHeavy ? 1.6f : 1;
                     if (ad == _v.KlasAni[RakipKlas].saldiri) Vurus(RakipKlas);
                     Kalkan(f);
                 }

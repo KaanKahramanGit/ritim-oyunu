@@ -30,11 +30,21 @@ Bir şey eklenince ya da karar değişince bu dosya da aynı commit'te güncelle
 | Ekran | İki tarafın canı ve yalnız kendi staminan görünür. Rakibin yorgunluğu animasyondan (nefes, diz çökme) anlaşılır. "Feint'e kandın" gibi sonuç yazısı **yazılmaz**. |
 | Deneme rakibi | Base'in güneyinde Koruyucu: yaklaşınca saldırır, feint atar, savuşturur, 12 m uzaklaşınca bırakır. |
 
-## 2. Sırada: ağır saldırı (yapılıyor)
+## 2. Ağır saldırı (VAR)
 
-- Sol tık basılı tutulursa hazırlık uzar ve ağır saldırı çıkar; kısa tıklama hafif saldırıdır.
-- **Okçu:** iter ve rakibin staminasını götürür. **Büyücü:** daha geniş alana vurur. **Simyacı:** şişe atmaz, yakınına gaz boşaltır.
-- Yakın dövüşçüler (çok hasar, bloğu yorar) ve davulcu (daha geniş dalga, iter) için ÖNERİ.
+- Sol tık basılı tutulursa 0,5 sn'lik hazırlık bitince saldırı ağırlaşır ve 0,4 sn sonra vurur. Daha önce bırakmak hafif saldırıdır; ağırlaştıktan sonra bırakmak değiştirmez.
+- 35 stamina, 0,6 sn toparlanma. Son ana kadar iptal edilebilir, savuşturulabilir ve darbeyle kesilir.
+- Ağırlaşınca silah havada bekler, yerde daralan bir halka ve ses çıkar. Halka kapanınca vurur. Hafif saldırıya göre basılan erken blok bu yüzden boşa düşebilir.
+
+| Karakter | Ağır saldırısı | Kimin fikri |
+| --- | --- | --- |
+| Avcı | 14 hasar, 30 stamina götürür, 2,5 m iter | Rol 1 |
+| Büyücü | 2,2 m çevreye 16 hasar (hafifi 1,2 m) | Rol 1 |
+| Simyacı | şişe atmaz; önüne 1,6 m'lik gaz, 2 sn, 0,5 sn'de bir 6 | Rol 1 |
+| Savaşçı, Koruyucu, Suikastçı, Usta | 25 hasar; normal blokta 50 stamina götürür | ÖNERİ |
+| Davulcu | 3,5 m çevreye 10 hasar, 1,5 m iter | ÖNERİ |
+
+Bloklanan ağır ok itmez. Deneme rakibi saldırılarının bir kısmını ağır yapar.
 
 ## 3. KONUŞULDU, kodda yok
 
@@ -86,7 +96,16 @@ Bir şey eklenince ya da karar değişince bu dosya da aynı commit'te güncelle
 - Haritada sol tık saldırı, kasabada bina kurma: geçiş nasıl olacak?
 - İnternet gecikmesinde son an süresi savunanın ekranına göre mi ölçülsün?
 
-## 6. Kod yazmadan önce
+## 6. Konuşma notları
+
+Yeni fikir ve tartışmalar önce buraya tarihle yazılır, netleşince yukarıdaki bölümlere taşınır. En yenisi üstte.
+
+- **30 Aralık 2026** Ağır saldırı istendi: basılı tutarak. Okçuda itme ve stamina hasarı, büyücüde daha geniş alan, simyacıda yakına gaz. Eklendi. Yakın dövüşçüler ve davulcu için ne olacağı söylenmedi; bölüm 2'deki ÖNERİ kondu, onay bekliyor.
+- **30 Aralık 2026** Karakterlerin ok, büyü topu, zehir ve dalga çizimleri vardı ama rakibe işlemiyordu; hasar eklendi.
+- **30 Aralık 2026** Arkaya saldırının da blok gibi "yavaş ama mümkün" olduğu netleşti ve eklendi.
+- **Tartışma sürüyor:** Oku bloklamayı ve dodge ile kaçmayı deneyebilmek için ok atan ikinci bir deneme rakibi önerildi, cevap bekleniyor.
+
+## 7. Kod yazmadan önce
 
 **Neresi ne yapar**
 - `Assets/RitimOyunu/Game/Combat/Sim`: bütün kurallar. Unity'ye bağlı değil. Yeni kural **buraya**, testi `Tests/EditMode` altına.

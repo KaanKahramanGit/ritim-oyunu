@@ -30,7 +30,7 @@ namespace RitimOyunu.Harita
         private Action _tik;
         private float _mx, _my, _oncX, _oncY, _gorX, _gorY; // oyuncunun mantık konumu, önceki tikteki yeri, ekranda gösterilen yeri
         private float _tikSx, _tikSy, _tikL;
-        private bool _dovusAni, _yuzAlindi, _blokTus, _blokGitti;
+        private bool _dovusAni, _yuzAlindi, _saldiriTus, _blokTus, _blokGitti;
 
         private Fighter Benim => _sim.Fighters[Ben];
         private Fighter Rakibim => _sim.Fighters[Oteki];
@@ -56,7 +56,7 @@ namespace RitimOyunu.Harita
 
         private void DovusSil()
         {
-            foreach (AudioClip s in new[] { _sesBlok, _sesSavustur, _sesDarbe, _sesKirik }) if (s) Destroy(s);
+            foreach (AudioClip s in new[] { _sesAgir, _sesBlok, _sesSavustur, _sesDarbe, _sesKirik }) if (s) Destroy(s);
         }
 
         private void DovusKarakterSec() => _sim?.SetRanged(Ben, Uzakci);
@@ -93,7 +93,14 @@ namespace RitimOyunu.Harita
         {
             if (_harita) return;
             if (Havada) { _sira = "saldiri"; _siraSure = 350; return; }
-            Komut(Ben, CombatAction.Attack, Nisan());
+            Komut(Ben, _saldiriTus ? CombatAction.AttackHold : CombatAction.Attack, Nisan());
+        }
+
+        /// <summary>Hazırlık bitmeden bırakılırsa saldırı hafif kalır.</summary>
+        private void SaldiriBirak()
+        {
+            if (_saldiriTus) Komut(Ben, CombatAction.AttackRelease);
+            _saldiriTus = false;
         }
 
         private void DodgeBas(float sx, float sy)
@@ -196,7 +203,7 @@ namespace RitimOyunu.Harita
         {
             if (!DovusMesgul) return false;
             _adim = 0; float atilma = (float)_sim.ForcedSpeed(Ben), olcek = (float)_sim.MoveScale(Ben);
-            if (atilma > 0) YolYon(Yonu(Benim.ActionDirection), atilma * Olcek);
+            if (atilma > 0) YolYon(Yonu(_sim.ForcedDirection(Ben)), atilma * Olcek);
             else if (yur && olcek > 0)
             {
                 if (!YuzKilitli) Bak(sx, sy);
@@ -218,7 +225,7 @@ namespace RitimOyunu.Harita
             r.Pesinde = f.IsAlive && Benim.IsAlive && d < (r.Pesinde ? dovusAyari.Dummy.GiveUpFrom : dovusAyari.Dummy.NoticeFrom) * Olcek;
             if (!f.IsAlive) return;
             float atilma = (float)_sim.ForcedSpeed(Oteki);
-            if (atilma > 0) { RakipIt(Yonu(f.ActionDirection) * (atilma * Olcek * _dt)); return; }
+            if (atilma > 0) { RakipIt(Yonu(_sim.ForcedDirection(Oteki)) * (atilma * Olcek * _dt)); return; }
             float dur = (float)dovusAyari.Dummy.AttackFrom * Olcek * .8f;
             if (!r.Pesinde) { a = r.EvX - r.X; b = r.EvY - r.Y; d = Uz(a, b); dur = 1; }
             if (d < .01f) return;
@@ -247,7 +254,7 @@ namespace RitimOyunu.Harita
             float p = f.PhaseEnd > f.PhaseStart ? Mathf.Clamp01((_sim.Tick - f.PhaseStart) / (float)(f.PhaseEnd - f.PhaseStart)) * .999f : 0, k; // k: kare
             switch (f.Phase)
             {
-                case FighterPhase.Windup: ad = atak; k = p * vur; break;
+                case FighterPhase.Windup: ad = atak; k = f.IsHeavy ? vur - .01f : p * vur; break; // ağırlaşınca silah havada bekler
                 case FighterPhase.Strike: ad = atak; k = vur + p; break;
                 case FighterPhase.Recovery: ad = atak; k = vur + 1 + p * (_v.Ani[klas][ad].n - vur - 1); break;
                 case FighterPhase.Dodge: ad = "takla"; k = p * _v.Ani[klas][ad].n; break;
@@ -318,6 +325,8 @@ namespace RitimOyunu.Harita
             switch (o.Kind)
             {
                 case CombatEventKind.StrikeStarted: if (o.Actor == Ben) Vurus(); break;
+                case CombatEventKind.ChargeStarted: // daralan halka: ağır saldırı geliyor, halka kapanınca vurur
+                    Vector2 y = Yeri(o.Actor); HalkaEkle(y.x, y.y, 3.4f, .5f, (float)dovusAyari.Combat.HeavyCharge, .5f, Altin); Cal(_sesAgir, .6f); break;
                 case CombatEventKind.Hit: Halka(o.Target, 2.2f, .5f, Kan); Cal(_sesDarbe, .7f); break;
                 case CombatEventKind.Poisoned: Halka(o.Target, 1.6f, .35f, Zehir); break;
                 case CombatEventKind.Finisher: Halka(o.Target, 3.6f, 1, Kan); Cal(_sesDarbe, 1); break;
@@ -347,13 +356,14 @@ namespace RitimOyunu.Harita
         }
 
         // ------------------------------------------------------------------ ses (koddan üretilir)
-        private AudioSource _kaynak; private AudioClip _sesBlok, _sesSavustur, _sesDarbe, _sesKirik;
+        private AudioSource _kaynak; private AudioClip _sesAgir, _sesBlok, _sesSavustur, _sesDarbe, _sesKirik;
         private void Cal(AudioClip s, float siddet) { if (_kaynak && s) _kaynak.PlayOneShot(s, siddet); }
 
         private void SesKur()
         {
             var g = new GameObject("DovusSesi") { hideFlags = HideFlags.DontSave }; g.transform.SetParent(transform, false);
             _kaynak = g.AddComponent<AudioSource>(); _kaynak.playOnAwake = false; _kaynak.spatialBlend = 0;
+            _sesAgir = SesUret("Agir", .35f, 5, .1f, 130, 196);
             _sesBlok = SesUret("Blok", .16f, 14, .5f, 190, 310);
             _sesSavustur = SesUret("Savusturma", .5f, 7, .25f, 1240, 1870, 2930);
             _sesDarbe = SesUret("Darbe", .18f, 16, .9f, 95, 140);
@@ -386,6 +396,9 @@ namespace RitimOyunu.Harita
             {
                 case "nisan": DenemeNisan = new Vector2(S(2), S(3)); break;
                 case "vur": SaldiriBas(); break;
+                case "agir": _saldiriTus = true; SaldiriBas(); break;
+                case "agir-birak": SaldiriBirak(); break;
+                case "rakip-agir": Komut(Oteki, CombatAction.AttackHold, bana); break;
                 case "blok": BlokBas(); break;
                 case "birak": BlokBirak(); break;
                 case "kac": DodgeBas(S(2), S(3)); break;

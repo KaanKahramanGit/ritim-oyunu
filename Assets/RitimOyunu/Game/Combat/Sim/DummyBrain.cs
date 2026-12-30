@@ -27,6 +27,8 @@ namespace RitimOyunu.Game.Combat.Sim
         public double DeflectChance = 0.4;
         /// <summary>Savuşturunca hemen karşı saldırma olasılığı.</summary>
         public double RiposteChance = 0.6;
+        /// <summary>Saldırının ağır olma olasılığı.</summary>
+        public double HeavyChance = 0.2;
     }
 
     /// <summary>Bazen vuran, bazen feint atan, bazen savuşturan deneme rakibi. Oyuncuyla aynı komutları kullanır, hile yapmaz.</summary>
@@ -86,16 +88,17 @@ namespace RitimOyunu.Game.Combat.Sim
                 int early = 1 + (int)(Next() * CombatSim.ToTicks(_settings.LatestCancel));
                 _cancelAt = tick + Math.Max(1, _sim.WindupTicks - early);
             }
-            _sim.Submit(new CombatCommand(tick, _self.Id, CombatAction.Attack, aim));
+            bool heavy = !punish && _cancelAt == Fighter.Never && Next() < _settings.HeavyChance;
+            _sim.Submit(new CombatCommand(tick, _self.Id, heavy ? CombatAction.AttackHold : CombatAction.Attack, aim));
             _nextAttack = tick + _sim.WindupTicks + Wait();
         }
 
         /// <summary>Hazırlığı görünce karar verir, darbeden hemen önce basar. Savunuyorsa true.</summary>
         private bool Defend(int tick, double aim, bool near)
         {
-            if (_target.Phase == FighterPhase.Windup && _target.PhaseStart != _seenWindup)
+            if (_target.Phase == FighterPhase.Windup && _target.PhaseEnd != _seenWindup) // Ağırlaşınca bitişi değişir, yeniden karar verir
             {
-                _seenWindup = _target.PhaseStart;
+                _seenWindup = _target.PhaseEnd;
                 _blockAt = near && Next() < _settings.DeflectChance ? _target.PhaseEnd - 2 - (int)(Next() * 8) : Fighter.Never;
             }
             if (tick == _blockAt && _target.Phase == FighterPhase.Windup && _self.Phase == FighterPhase.Free)
