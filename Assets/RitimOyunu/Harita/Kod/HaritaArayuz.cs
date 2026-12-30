@@ -69,6 +69,7 @@ namespace RitimOyunu.Harita
             if (Event.current.type == EventType.Repaint) { _alanEski.Clear(); _alanEski.AddRange(_alan); }
             _alan.Clear();
             if (Event.current.type == EventType.Repaint && _t - _sonMini > .3f) { _sonMini = _t; SisCiz(); }
+            if (_agac) { AgacEkrani(); return; }
             if (_harita) BuyukHarita(); else { Isaretler(); KoyInsaat(); DovusArayuz(); KucukHarita(); Bilgi(); Karakterler(); KoyMenu(); }
             Panel();
         }
@@ -185,7 +186,7 @@ namespace RitimOyunu.Harita
         // ---- karakter seçme ----
         private void Karakterler()
         {
-            var r = new Rect(12, 150, 168, 214); _alan.Add(r); Kutu(r, new Color(.08f, .067f, .055f, .82f)); Cerceve(r, Kagit);
+            var r = new Rect(12, 150, 168, 252); _alan.Add(r); Kutu(r, new Color(.08f, .067f, .055f, .82f)); Cerceve(r, Kagit);
             Yazi(new Rect(22, 157, 150, 20), _v.Klaslar[_secili].ad, 16, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(22, 178, 150, 18), _v.Klaslar[_secili].rol, 13, Kagit);
             for (int i = 0; i < 8; i++)
             {
@@ -200,6 +201,7 @@ namespace RitimOyunu.Harita
                 _dizili = !_dizili; if (_dizili) { Yer b = _v.Bazlar[_ben]; Git(b.x - 1.6f, b.y - .2f); Mesaj("Sekiz karakter base’inde dizildi"); }
             }
             if (Dugme(new Rect(20, 323, 152, 32), "Gece kenar ışığı", _kenar, 13)) _kenar = !_kenar;
+            if (Dugme(new Rect(20, 361, 152, 32), Agacim.Free > 0 ? "Yetenekler (P): " + Agacim.Free : "Yetenekler (P)", Agacim.Free > 0, 13)) AgacAcKapa();
         }
 
         // ---- alttaki düğmeler ("i") ----
@@ -226,7 +228,7 @@ namespace RitimOyunu.Harita
                 y -= 44; x = (_gen - SiraGen(yz) - 130) / 2;
                 for (int i = 0; i < ad.Length; i++) if (DugmeSira(ref x, y, yz[i])) HareketYap(ad[i]);
                 if (DugmeSira(ref x, y, "Koş (Shift)", _kosDugme)) _kosDugme = !_kosDugme;
-                y -= 28; Yazi(new Rect(0, y, _gen, 22), "Yürü WASD, ağır saldırı sol tıkı basılı tut, blok sağ tık, saldırıyı iptal hazırlıkta sağ tık, topla / kullan F, karakter 1-8, yakınlaş fare tekerleği", 14, Kagit, TextAnchor.UpperCenter);
+                y -= 28; Yazi(new Rect(0, y, _gen, 22), "Yürü WASD, ağır saldırı sol tıkı basılı tut, blok sağ tık, saldırıyı iptal hazırlıkta sağ tık, topla / kullan F, yetenek ağacı P, karakter 1-8, yakınlaş fare tekerleği", 14, Kagit, TextAnchor.UpperCenter);
             }
             if (ey != null && Dugme(new Rect(_gen / 2 - 120, y - (_panel ? 50 : 4), 240, 42), ey, true, 18)) EylemYap();
         }

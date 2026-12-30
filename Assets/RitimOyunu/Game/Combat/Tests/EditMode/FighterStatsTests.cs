@@ -1,0 +1,135 @@
+using NUnit.Framework;
+using RitimOyunu.Game.Combat.Sim;
+
+namespace RitimOyunu.Game.Combat.Tests
+{
+    [TestFixture]
+    public sealed class FighterStatsTests
+    {
+        /// <summary>A (0) kuzeye, B (1) güneye bakar; aralarında 1,5 m vardır.</summary>
+        private static CombatSim Duel(FighterStats a = null, FighterStats b = null)
+        {
+            var sim = new CombatSim(new CombatSettings());
+            sim.Add(0, 0, 0);
+            sim.Add(0, 1.5, 180);
+            if (a != null) sim.SetStats(0, a);
+            if (b != null) sim.SetStats(1, b);
+            return sim;
+        }
+
+        private static void Do(CombatSim sim, int who, CombatAction action, double aim) =>
+            Assert.IsTrue(sim.Submit(new CombatCommand(sim.Tick, who, action, aim)));
+
+        private static void Steps(CombatSim sim, int count)
+        {
+            for (int i = 0; i < count; i++) sim.Step();
+        }
+
+        /// <summary>A'nın hafif saldırısının darbeye ve boşa çıkana kadar geçen adımları.</summary>
+        private static void Measure(FighterStats stats, out int strike, out int free)
+        {
+            CombatSim sim = Duel(stats);
+            Do(sim, 0, CombatAction.Attack, 0);
+            sim.Step();
+            strike = free = 0;
+            for (int i = 1; i < 300 && free == 0; i++)
+            {
+                sim.Step();
+                FighterPhase phase = sim.Fighters[0].Phase;
+                if (strike == 0 && phase == FighterPhase.Strike) strike = i;
+                if (phase == FighterPhase.Free) free = i;
+            }
+        }
+
+        [Test]
+        public void AttackRateChangesWholeAttackButNeverTheWindup()
+        {
+            Measure(new FighterStats(), out int strike, out int normal);
+            Assert.AreEqual(60, normal);
+            Measure(new FighterStats { AttackRate = 1.2 }, out int fastStrike, out int fast);
+            Assert.AreEqual(strike, fastStrike);
+            Assert.AreEqual(50, fast);
+            Measure(new FighterStats { AttackRate = 0.8 }, out int slowStrike, out int slow);
+            Assert.AreEqual(strike, slowStrike);
+            Assert.AreEqual(75, slow);
+            Measure(new FighterStats { AttackRate = 5 }, out _, out int fastest);
+            Assert.AreEqual(42, fastest); // toparlanma 0,1 sn'nin altına inmez
+        }
+
+        [Test]
+        public void DamageUsesAttackerAndTargetStats()
+        {
+            CombatSim sim = Duel(new FighterStats { MeleeDamage = 1.5 }, new FighterStats { DamageTaken = 0.5 });
+            Do(sim, 0, CombatAction.Attack, 0);
+            Steps(sim, 31);
+            Assert.AreEqual(100 - 12 * 1.5 * 0.5, sim.Fighters[1].Health, 1e-9);
+        }
+
+        [TestCase(RangedKind.Arrow, 10.0)]
+        [TestCase(RangedKind.Magic, 0.0)]
+        [TestCase(RangedKind.Poison, 0.0)]
+        public void RangedDamageUsesItsOwnStat(RangedKind kind, double extra)
+        {
+            CombatSim plain = Duel(), strong = Duel(new FighterStats { ProjectileDamage = 2 });
+            foreach (CombatSim sim in new[] { plain, strong })
+            {
+                sim.Report(new RangedHit(kind, 0, 1, 0, 0));
+                sim.Step();
+            }
+            Assert.AreEqual(extra, plain.Fighters[1].Health - strong.Fighters[1].Health, 1e-9);
+        }
+
+        [Test]
+        public void ArmourDoesNotStopPoisonButResistDoes()
+        {
+            CombatSim armour = Duel(null, new FighterStats { DamageTaken = 0.5 }), resist = Duel(null, new FighterStats { PoisonTaken = 0.5 });
+            foreach (CombatSim sim in new[] { armour, resist })
+            {
+                sim.Report(new RangedHit(RangedKind.Poison, 0, 1, 0, 0));
+                sim.Step();
+            }
+            Assert.AreEqual(96, armour.Fighters[1].Health, 1e-9);
+            Assert.AreEqual(98, resist.Fighters[1].Health, 1e-9);
+        }
+
+        [Test]
+        public void SwappingStatsNeverHeals()
+        {
+            CombatSim sim = Duel();
+            sim.Report(new RangedHit(RangedKind.Arrow, 1, 0, 0, 1.5));
+            sim.Step();
+            Assert.AreEqual(90, sim.Fighters[0].Health, 1e-9);
+            sim.SetStats(0, new FighterStats { ExtraHealth = 50, ExtraStamina = 20 });
+            Assert.AreEqual(150, sim.MaxHealth(0), 0);
+            Assert.AreEqual(135, sim.Fighters[0].Health, 1e-9);
+            Assert.AreEqual(120, sim.Fighters[0].Stamina, 1e-9);
+            sim.SetStats(0, new FighterStats());
+            Assert.AreEqual(90, sim.Fighters[0].Health, 1e-9);
+            sim.SetStats(0, new FighterStats { ExtraHealth = -500 });
+            Assert.IsTrue(sim.Fighters[0].IsAlive && sim.Fighters[0].Health > 0);
+        }
+
+        [Test]
+        public void BlockedHitCostUsesBothSides()
+        {
+            CombatSim sim = Duel(new FighterStats { StaminaDamage = 1.2 }, new FighterStats { BlockedCost = 0.5, StaminaRegen = 0 });
+            Do(sim, 1, CombatAction.BlockDown, 180);
+            sim.Step();
+            Do(sim, 0, CombatAction.Attack, 0);
+            Steps(sim, 31);
+            Assert.AreEqual(100 - 10 - 25 * 1.2 * 0.5, sim.Fighters[1].Stamina, 1e-9);
+        }
+
+        [Test]
+        public void SpeedStatsReachMovementAndDodge()
+        {
+            CombatSim sim = Duel(new FighterStats { MoveSpeed = 1.1, DodgeDistance = 1.5 });
+            Assert.AreEqual(1.1, sim.MoveScale(0), 1e-9);
+            Assert.AreEqual(1, sim.MoveScale(1), 0);
+            Do(sim, 0, CombatAction.Dodge, 90);
+            Do(sim, 1, CombatAction.Dodge, 90);
+            sim.Step();
+            Assert.AreEqual(sim.ForcedSpeed(1) * 1.5, sim.ForcedSpeed(0), 1e-9);
+        }
+    }
+}

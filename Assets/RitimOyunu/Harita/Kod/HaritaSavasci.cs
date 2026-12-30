@@ -21,7 +21,7 @@ namespace RitimOyunu.Harita
 
         private void HareketYap(string ad)
         {
-            if (_harita) return;
+            if (SayfaAcik) return;
             if (ad == "saldiri") { SaldiriBas(); return; }
             if (ad == "takla") { DodgeBas(0, 0); return; }
             if (DovusMesgul) return;
@@ -54,7 +54,7 @@ namespace RitimOyunu.Harita
 
         private void AniHareket(float sx, float sy, float l)
         {
-            bool yur = l > .15f && !_harita;
+            bool yur = l > .15f && !SayfaAcik;
             if (DovusHareketi(sx, sy, yur)) return;
             bool kos = (_kosTus || _kosDugme) && (!yur || Kosabilir());
             if (yur && (Serbest || _ad == "ziplama") && !YuzKilitli) Bak(sx, sy);
@@ -67,7 +67,7 @@ namespace RitimOyunu.Harita
                 {
                     string ad = kos || _sisYok ? "kosma" : "yurume";
                     if (_ad != ad) { _ad = ad; _an = 0; }
-                    _yol += YolYon(YuzKilitli ? EkranHarita(sx, sy).normalized : new Vector2(_dx, _dy), (_sisYok ? 45 : kos ? KosHizi(_secili) : YuruHizi(_secili)) * Mathf.Min(1, l)); // kareyi yürünen mesafe seçer: ayak kaymaz
+                    _yol += YolYon(YuzKilitli ? EkranHarita(sx, sy).normalized : new Vector2(_dx, _dy), (_sisYok ? 45 : kos ? KosHizi(_secili) : YuruHizi(_secili)) * (float)_sim.MoveScale(Ben) * Mathf.Min(1, l)); // kareyi yürünen mesafe seçer: ayak kaymaz
                     _faz = Mathf.Repeat(_yol / (ad == "kosma" ? _sisYok ? 22 : 10.5f : 5.8f), 1);
                     _adim = _faz * 6.2832f + .001f;
                 }

@@ -26,6 +26,8 @@ namespace RitimOyunu.Game.Combat.Sim
         internal Fighter(int id) { Id = id; }
 
         public int Id { get; }
+        /// <summary>Ayarlardan farkı. CombatSim.SetStats ile değişir.</summary>
+        public FighterStats Stats { get; internal set; } = new FighterStats();
         /// <summary>Uzaktan saldıran: atılmaz, darbesi yakındakine değmez. Mermi dışarıda yürür.</summary>
         public bool Ranged { get; internal set; }
         public double X { get; internal set; }

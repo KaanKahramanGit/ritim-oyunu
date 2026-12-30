@@ -33,7 +33,7 @@ namespace RitimOyunu.Harita
             {
                 yield return null; // Update'ten sonra, LateUpdate'ten önce çalışır
                 Keyboard k = Keyboard.current;
-                if (k != null && k.bKey.wasPressedThisFrame && !_harita) SergiGit();
+                if (k != null && k.bKey.wasPressedThisFrame && !SayfaAcik) SergiGit();
                 if (_bina == null || !SergiIci(_x, _y, 25)) continue;
                 _gorus = Mathf.Max(_gorus, Mathf.Lerp(80, 60, _gece)); // sergide bütün sıra görünsün
                 for (int tur = 0; tur < 3; tur++)
@@ -126,7 +126,7 @@ namespace RitimOyunu.Harita
 
         private void SergiArayuz()
         {
-            if (_v == null || _st == null || _harita) return;
+            if (_v == null || _st == null || SayfaAcik) return;
             GUI.matrix = Matrix4x4.Scale(new Vector3(_ol, _ol, 1));
             bool icinde = _bina != null && SergiIci(_x, _y, 25);
             if (icinde)

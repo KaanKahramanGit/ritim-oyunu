@@ -1,7 +1,7 @@
 {
     "name": "RitimOyunu.Harita",
     "rootNamespace": "RitimOyunu.Harita",
-    "references": ["RitimOyunu.Game.Sim", "RitimOyunu.Game.Combat.Sim", "RitimOyunu.Game.Combat.Unity", "RitimOyunu.Game.Town.Sim", "RitimOyunu.Game.Koy.Sim", "RitimOyunu.Game.Koy.Unity", "Unity.InputSystem", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
+    "references": ["RitimOyunu.Game.Sim", "RitimOyunu.Game.Combat.Sim", "RitimOyunu.Game.Combat.Unity", "RitimOyunu.Game.Skill.Sim", "RitimOyunu.Game.Skill.Unity", "RitimOyunu.Game.Town.Sim", "RitimOyunu.Game.Koy.Sim", "RitimOyunu.Game.Koy.Unity", "Unity.InputSystem", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
     "includePlatforms": [], "excludePlatforms": [], "allowUnsafeCode": false, "overrideReferences": false,
     "precompiledReferences": [], "autoReferenced": true, "defineConstraints": [], "versionDefines": [], "noEngineReferences": false
 }

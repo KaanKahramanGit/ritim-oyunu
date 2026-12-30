@@ -1,0 +1,32 @@
+{
+    "name": "RitimOyunu.Game.Skill.Tests.EditMode",
+    "rootNamespace": "RitimOyunu.Game.Skill.Tests",
+    "references": [
+        "RitimOyunu.Game.Combat.Sim",
+        "RitimOyunu.Game.Skill.Sim",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS",
+        "RITIM_TEST_CERCEVESI"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.test-framework",
+            "expression": "1.0.0",
+            "define": "RITIM_TEST_CERCEVESI"
+        }
+    ],
+    "noEngineReferences": false
+}

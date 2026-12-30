@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using RitimOyunu.Game.Combat.Client;
 using RitimOyunu.Game.Combat.Sim;
+using RitimOyunu.Game.Skill.Sim;
 using RitimOyunu.Game.Sim;
 using UnityEngine;
 using Rastgele = UnityEngine.Random;
@@ -59,7 +60,7 @@ namespace RitimOyunu.Harita
             foreach (AudioClip s in new[] { _sesAgir, _sesBlok, _sesSavustur, _sesDarbe, _sesKirik }) if (s) Destroy(s);
         }
 
-        private void DovusKarakterSec() => _sim?.SetRanged(Ben, Uzakci);
+        private void DovusKarakterSec() { _sim?.SetRanged(Ben, Uzakci); AgacKomut(SkillAction.SelectClass, _secili); }
 
         private void RakipEveDon()
         {
@@ -91,7 +92,7 @@ namespace RitimOyunu.Harita
 
         private void SaldiriBas()
         {
-            if (_harita) return;
+            if (SayfaAcik) return;
             if (Havada) { _sira = "saldiri"; _siraSure = 350; return; }
             Komut(Ben, _saldiriTus ? CombatAction.AttackHold : CombatAction.Attack, Nisan());
         }
@@ -105,7 +106,7 @@ namespace RitimOyunu.Harita
 
         private void DodgeBas(float sx, float sy)
         {
-            if (_harita) return;
+            if (SayfaAcik) return;
             if (Havada) { _sira = "takla"; _siraSure = 350; return; }
             Vector2 d = EkranHarita(sx, sy);
             Komut(Ben, CombatAction.Dodge, Uz(sx, sy) > .15f ? Derece(d.x, d.y) : Benim.Facing);
@@ -120,7 +121,7 @@ namespace RitimOyunu.Harita
 
         private void BlokGonder()
         {
-            if (!_blokTus || _blokGitti || Havada || _harita || !Benim.IsAlive) return;
+            if (!_blokTus || _blokGitti || Havada || SayfaAcik || !Benim.IsAlive) return;
             _blokGitti = true; Komut(Ben, CombatAction.BlockDown, Nisan());
         }
 
@@ -155,7 +156,7 @@ namespace RitimOyunu.Harita
         private void Tik()
         {
             _oncX = _x; _oncY = _y; _rakip.OncX = _rakip.X; _rakip.OncY = _rakip.Y;
-            BlokGonder();
+            YetenekAdim(); BlokGonder();
             if (Benim.IsBlocking || Benim.Phase == FighterPhase.Windup) Komut(Ben, CombatAction.Aim, Nisan());
             AniHareket(_tikSx, _tikSy, _tikL);
             _sim.Place(Ben, _x / Olcek, -_y / Olcek, Derece(_dx, _dy));
@@ -313,7 +314,7 @@ namespace RitimOyunu.Harita
         private float Soluk(Fighter f, float an)
         {
             float gec = Mathf.Clamp(an - _solukAn, 0, 100); _solukAn = an;
-            _soluk += gec * (1 + 2.5f * (1 - (float)(f.Stamina / dovusAyari.Combat.MaxStamina)));
+            _soluk += gec * (1 + 2.5f * (1 - (float)(f.Stamina / _sim.MaxStamina(f.Id))));
             return _soluk;
         }
 
@@ -341,13 +342,13 @@ namespace RitimOyunu.Harita
         /// <summary>Yalnız iki tarafın canı ve kendi staminan görünür; sonuç yazısı yoktur.</summary>
         private void DovusArayuz()
         {
-            CombatSettings a = dovusAyari.Combat; float x = _gen / 2 - 130, y = _yuk - (_panel ? 262 : 84);
+            float x = _gen / 2 - 130, y = _yuk - (_panel ? 262 : 84);
             if (x + 260 > _gen - 480) y -= 96; // dar ekranda inşa menüsünün üstünde dursun
-            Cubuk(new Rect(x, y, 260, 13), (float)(Benim.Health / a.MaxHealth), Kan);
-            Cubuk(new Rect(x, y + 16, 260, 9), (float)(Benim.Stamina / a.MaxStamina), Altin);
+            Cubuk(new Rect(x, y, 260, 13), (float)(Benim.Health / _sim.MaxHealth(Ben)), Kan);
+            Cubuk(new Rect(x, y + 16, 260, 9), (float)(Benim.Stamina / _sim.MaxStamina(Ben)), Altin);
             if (!RakipGorunur || !Rakibim.IsAlive) return;
             Vector2 p = Ekran(_rakip.GX, _rakip.GY, _v.Yukseklik(_rakip.GX, _rakip.GY) + KarakterBoy * 1.15f);
-            Cubuk(new Rect(p.x - 34, p.y - 8, 68, 8), (float)(Rakibim.Health / a.MaxHealth), Kan);
+            Cubuk(new Rect(p.x - 34, p.y - 8, 68, 8), (float)(Rakibim.Health / _sim.MaxHealth(Oteki)), Kan);
         }
 
         private void Cubuk(Rect r, float oran, Color c)

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using RitimOyunu.Game.Combat.Client;
+using RitimOyunu.Game.Skill.Client;
+using RitimOyunu.Game.Skill.Sim;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
@@ -25,7 +27,7 @@ namespace RitimOyunu.Harita
 
         [SerializeField] private CombatTuning dovusAyari;
 
-        public void SetReferences(Camera c, CombatTuning ayar) { kamera = c; dovusAyari = ayar; }
+        public void SetReferences(Camera c, CombatTuning ayar, SkillTuning yetenek) { kamera = c; dovusAyari = ayar; yetenekAyari = yetenek; }
 
         private HaritaVeri _v;
         private HaritaCizim _c;
@@ -71,14 +73,14 @@ namespace RitimOyunu.Harita
                 _hat = Instantiate(u); _hat.hideFlags = HideFlags.DontSave; _hat.msaaSampleCount = 4;
                 QualitySettings.renderPipeline = _hat;
             }
-            Basla(); SisIsle(); GorGuncelle(); DovusKur();
+            Basla(); SisIsle(); GorGuncelle(); DovusKur(); YetenekKur();
             Mesaj("Turuncu base ile başladın. Etrafı gez, sis açılsın.", 6);
         }
 
         private void OnDisable()
         {
             if (_hat) { QualitySettings.renderPipeline = _eskiHat; Destroy(_hat); }
-            _c?.Sil(); ArayuzSil(); KoySil(); DovusSil();
+            _c?.Sil(); ArayuzSil(); KoySil(); DovusSil(); YetenekSil();
             for (int i = transform.childCount - 1; i >= 0; i--)
                 if (!transform.GetChild(i).GetComponent<Camera>()) Destroy(transform.GetChild(i).gameObject);
         }
@@ -115,9 +117,10 @@ namespace RitimOyunu.Harita
                 sy = (k.wKey.isPressed || k.upArrowKey.isPressed ? 1 : 0) - (k.sKey.isPressed || k.downArrowKey.isPressed ? 1 : 0);
                 if (k.qKey.wasPressedThisFrame) _hAci -= Mathf.PI / 4;
                 if (k.eKey.wasPressedThisFrame) _hAci += Mathf.PI / 4;
-                if (k.mKey.wasPressedThisFrame) _harita = !_harita;
-                if (k.iKey.wasPressedThisFrame && !_harita) _panel = !_panel;
-                if (k.fKey.wasPressedThisFrame && !_harita) EylemYap();
+                if (k.mKey.wasPressedThisFrame) { if (_agac) AgacAcKapa(); _harita = !_harita; }
+                if (k.pKey.wasPressedThisFrame || _agac && k.escapeKey.wasPressedThisFrame) AgacAcKapa();
+                if (k.iKey.wasPressedThisFrame && !SayfaAcik) _panel = !_panel;
+                if (k.fKey.wasPressedThisFrame && !SayfaAcik) EylemYap();
                 KeyControl[] sayi = { k.digit1Key, k.digit2Key, k.digit3Key, k.digit4Key, k.digit5Key, k.digit6Key, k.digit7Key, k.digit8Key };
                 for (int i = 0; i < 8; i++) if (sayi[i].wasPressedThisFrame) KarakterSec(i);
                 _egilBas = k.cKey.isPressed; _kosTus = k.leftShiftKey.isPressed || k.rightShiftKey.isPressed;
@@ -133,12 +136,12 @@ namespace RitimOyunu.Harita
                 Vector2 p = f.position.ReadValue();
                 _fare = p; _fareVar = true;
                 float w = f.scroll.ReadValue().y;
-                if (w != 0 && Application.isFocused && !KoyTekerlek(p, w)) _hUz = Mathf.Clamp(_hUz * (w > 0 ? .9f : 1.11f), 42, 170);
+                if (w != 0 && !_agac && Application.isFocused && !KoyTekerlek(p, w)) _hUz = Mathf.Clamp(_hUz * (w > 0 ? .9f : 1.11f), 42, 170);
                 bool arac = AracVar; KoyFare(f, p); // inşa aracı seçiliyken fare köyündür: sol tık inşa eder, sağ tık aracı bırakır
-                if (f.leftButton.wasPressedThisFrame && !_harita && !ArayuzdeMi(p) && !KoyTik(p))
+                if (f.leftButton.wasPressedThisFrame && !SayfaAcik && !ArayuzdeMi(p) && !KoyTik(p))
                 { _saldiriTus = true; SaldiriBas(); }
                 if (f.leftButton.wasReleasedThisFrame) SaldiriBirak();
-                if (f.rightButton.wasPressedThisFrame && !arac && !_harita && !ArayuzdeMi(p)) BlokBas();
+                if (f.rightButton.wasPressedThisFrame && !arac && !SayfaAcik && !ArayuzdeMi(p)) BlokBas();
                 if (f.rightButton.wasReleasedThisFrame) BlokBirak();
             }
         }
@@ -278,7 +281,7 @@ namespace RitimOyunu.Harita
             if (Eylem(out Kaynak k, out Vector3 yer, out float sn) == null) return;
             if (k != null)
             {
-                if (_t - _toplaAn < .35f) return;
+                if (_t - _toplaAn < .35f / (float)Agacim.Totals.Scale(SkillStat.GatherSpeed)) return;
                 _toplaAn = _t; k.mik--; _canta[k.tur]++;
                 Mesaj("+1 " + _v.Turler[k.tur].ad + (k.mik > 0 ? "" : ". Bu nokta bitti, zamanla yenilenir"), 2.5f);
             }
@@ -289,7 +292,7 @@ namespace RitimOyunu.Harita
         {
             if (!_sayacVar) return;
             if (Uz(_x - _sayacYer.x, _y - _sayacYer.y) > _sayacYer.z) { _sayacVar = false; Mesaj("Alandan ayrıldın, çıkış iptal"); return; }
-            _sayac -= _dt; Mesaj("Çıkışa " + Mathf.CeilToInt(_sayac), 1);
+            _sayac -= _dt * (float)Agacim.Totals.Scale(SkillStat.ExtractionSpeed); Mesaj("Çıkışa " + Mathf.CeilToInt(_sayac), 1);
             if (_sayac > 0) return;
             _sayacVar = false; int n = 0;
             for (int i = 0; i < _canta.Length; i++) { n += _canta[i]; _depo[i] += _canta[i]; _canta[i] = 0; }
@@ -508,6 +511,7 @@ namespace RitimOyunu.Harita
                 case "sis": SisAcKapa(); break;
                 case "eylem": EylemYap(); break;
                 case "dovus": return DovusDene(p);
+                case "yetenek": return YetenekDene(p);
             }
             return $"konum {_x:0.0} {_y:0.0} yuk {_h:0.0} hareket {_ad} yon {_yon} sol {_sol} gorus {_gorus:0.0} fps {1 / Mathf.Max(.0001f, Time.smoothDeltaTime):0} mesaj {_mesaj} gizli {_gizli} bakan {_bakan.Count}";
         }

@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using RitimOyunu.Araclar;
 using RitimOyunu.Game.Combat.Client;
+using RitimOyunu.Game.Skill.Client;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEditorInternal;
@@ -70,7 +71,8 @@ oyun.StartCoroutine(Calistir(oyun, File.ReadAllLines(yol)));
             var kamera = new GameObject("Main Camera") { tag = "MainCamera" };
             kamera.AddComponent<AudioListener>();
             var c = kamera.AddComponent<Camera>(); c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = Color.black;
-            new GameObject("Harita").AddComponent<HaritaOyun>().SetReferences(c, AssetDatabase.LoadAssetAtPath<CombatTuning>("Assets/RitimOyunu/Ayarlar/DovusAyarlari.asset"));
+            new GameObject("Harita").AddComponent<HaritaOyun>().SetReferences(c, AssetDatabase.LoadAssetAtPath<CombatTuning>("Assets/RitimOyunu/Ayarlar/DovusAyarlari.asset"),
+                AssetDatabase.LoadAssetAtPath<SkillTuning>("Assets/RitimOyunu/Ayarlar/YetenekAyarlari.asset"));
             EditorSceneManager.SaveScene(sahne, SahneYolu);
         }
     }

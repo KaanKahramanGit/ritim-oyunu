@@ -19,6 +19,7 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 | F | topla, çıkış yap |
 | Q, E, tekerlek | kamerayı döndür, yakınlaş; araç seçili ve imleç banttaysa tekerlek bandı çevirir |
 | M, I | büyük harita, düğme paneli |
+| P | pasif yetenek ağacı ([Yetenek.md](Yetenek.md)) |
 | B | ana bina sergisi: 32 bina çizimi, tekrar basınca kampa dönülür |
 
 ## Neler var
@@ -54,6 +55,7 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 | `Kod/HaritaBina.cs` | ana bina sergisi (yalnız ön izleme, kural içermez) |
 | `Kod/HaritaArayuz.cs` | deneme arayüzü (IMGUI) |
 | `Kod/HaritaKoy.cs` | köyü haritaya bağlar: fare, inşa menüsü, çarpışma, sis |
+| `Kod/HaritaYetenek.cs` | pasif yetenek ağacının ekranı ve oyuna bağlantısı |
 | `Editor/HaritaMenu.cs` | sahne menüsü, doku ayarları, köprü komutları `sahne-harita` ve `harita-dene` |
 | `Resources/Harita` | dokular, harita verisi, gölgelendiriciler |
 

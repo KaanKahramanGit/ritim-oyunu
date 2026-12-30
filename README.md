@@ -19,6 +19,7 @@ Herkesin işi bu dalda birleşti. **Yeni işlere buradan dal açın.** Eski dall
 | Harita | 960 x 960 açık dünya: 14 bölge, gün döngüsü, savaş sisi, kaynak toplama, çıkışlar, yaratıklar. Serbest 360 derece yürüyüş |
 | Karakterler | Sekiz karakter, her birinin kendi saldırısı |
 | Dövüş | Can, stamina, hafif ve ağır saldırı, saldırıyı iptal, blok, savuşturma, kaçınma. Şimdilik bir deneme rakibine karşı |
+| Yetenek ağacı | P ile açılan ortak pasif ağaç: her karakter başka yerden başlar, 10 puandan sonra komşu karaktere geçilir. STR, DEX, INT. Ekip onayı bekliyor; puan şimdilik deneme düğmesinden |
 | Köy | Haritaya binasız girilir. Oyuncu seçtiği yere **bir kez** ana bina kurar (seviye 0, 10 saniye). Çevresine maden ve bant kurar, cevher ana binaya akıp altın olur |
 | Ana bina çizimleri | 8 karakter için 4'er seviye. Şimdilik yalnız sergide (B tuşu); köydeki bina yer tutucudur |
 | Henüz yok | Seviye yükseltme, kule, duvar, yaratıkların canı, extraction kuralları, çok oyunculu |
@@ -27,6 +28,7 @@ Herkesin işi bu dalda birleşti. **Yeni işlere buradan dal açın.** Eski dall
 
 En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/GUNLUK.md).
 
+- **Pasif yetenek ağacı** eklendi (P): 544 node, 24 büyük ve bedelli node, serbest geri alma. Ayrıntı `Docs/Yetenek.md`.
 - **Saldıran yerinde durur.** Vururken ya da ağır saldırıyı basılı tutarken WASD karakteri kaydırmaz.
 - **Ana bina çizimleri** eklendi: 32 bina, haritada B tuşuyla gezilir.
 - **Dövüş ile köy birleşti.** Tek dünya saati var. İnşa aracı seçiliyken sol tık inşa eder, sağ tık aracı bırakır; araç
@@ -60,6 +62,7 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 | Sağ alttaki menü | ana bina, maden, bant, yık |
 | F, M, B | kaynak topla, büyük harita, ana bina sergisi |
 | Q, E, tekerlek | kamerayı döndür, yakınlaş |
+| P | yetenek ağacı |
 | 1-8 | karakter seç |
 
 ## Belgeler
@@ -68,6 +71,7 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 | --- | --- |
 | `Docs/Harita.md` | Harita, karakter ve köyün kuralları; Kaan'ın kararları |
 | `Docs/Dovus.md` | Dövüşte olanlar, konuşulup eklenmeyenler, açık sorular |
+| `Docs/Yetenek.md` | Pasif yetenek ağacı: kurallar, sayılar, açık sorular |
 | `TASARIM_TASLAK.md` | Oyunun bütün tasarımı (taslak) |
 | `CLAUDE.md` | Projede çalışan Claude oturumlarının kuralları |
 
@@ -89,6 +93,7 @@ bölümünü değiştirdi. Bunu yapan betik: `Tools/IsGunlugu`.
 | --- | --- |
 | `Assets/RitimOyunu/Harita` | Açık harita, karakterler; dövüşün ve köyün haritaya bağlandığı yer |
 | `Assets/RitimOyunu/Game/Combat` | Dövüş kuralları ve testleri |
+| `Assets/RitimOyunu/Game/Skill` | Pasif yetenek ağacı kuralları ve testleri |
 | `Assets/RitimOyunu/Game/Koy` | Köy: yer seçimi, ana bina, çizimler ve testleri |
 | `Assets/RitimOyunu/Game/Town` | Maden, bant ve altın kuralları, testleri |
 | `Assets/RitimOyunu/Game/Sim` | Ortak: dünya saati, hücre doluluğu, yürüyüş |

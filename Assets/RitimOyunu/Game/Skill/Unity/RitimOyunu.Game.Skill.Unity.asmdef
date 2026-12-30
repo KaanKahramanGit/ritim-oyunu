@@ -1,0 +1,14 @@
+{
+    "name": "RitimOyunu.Game.Skill.Unity",
+    "rootNamespace": "RitimOyunu.Game.Skill.Client",
+    "references": ["RitimOyunu.Game.Skill.Sim"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

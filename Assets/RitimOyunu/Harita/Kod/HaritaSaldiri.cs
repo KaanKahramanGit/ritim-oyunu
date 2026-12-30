@@ -49,7 +49,7 @@ namespace RitimOyunu.Harita
 
         private void BulutEkle(int sahip, bool agir, float x, float y)
         {
-            CombatSettings a = dovusAyari.Combat; float r = (float)(agir ? a.HeavyPoison : a.Poison).Radius * Olcek;
+            CombatSettings a = dovusAyari.Combat; float r = (float)(agir ? a.HeavyPoison : a.Poison).Radius * Olcek * Alan(sahip);
             _bulut.Add(new Bulut { Sahip = sahip, Agir = agir, X = x, Y = y, Yaricap = r, Sure = (float)(agir ? a.HeavyPoisonTime : a.PoisonTime) });
             HalkaEkle(x, y, .3f, r * 1.07f, .3f, .6f, Zehir);
         }
@@ -66,7 +66,7 @@ namespace RitimOyunu.Harita
                 case 3: At(MermiTur.Ok, 1.3f, 2.9f, 46, 30); break;
                 case 4: At(MermiTur.Buyu, 2.1f, 2.5f, 25, 22); break;
                 case 5:
-                    float R = (float)(agir ? ayar.HeavyDrum : ayar.Drum).Radius * Olcek; // davul dalgası her yöne gider
+                    float R = (float)(agir ? ayar.HeavyDrum : ayar.Drum).Radius * Olcek * Alan(Ben); // davul dalgası her yöne gider
                     Patlat(_x, _y, R, .3f); AlanVur(agir ? RangedKind.HeavyDrum : RangedKind.Drum, Ben, _x, _y, R / Olcek);
                     HalkaEkle(_x, _y, .8f, R * 1.04f, .42f, .8f, Davul); HalkaEkle(_x, _y, .6f, R * .86f, .42f, .5f, Davul, .1f); HalkaEkle(_x, _y, .5f, R * .67f, .42f, .35f, Davul, .2f);
                     break;
@@ -104,7 +104,7 @@ namespace RitimOyunu.Harita
                 if (m.Tur == MermiTur.Ok) _toz.Add(new Vector3(m.X, m.Y, 0));
                 else if (m.Tur == MermiTur.Buyu) 
                 {
-                    float R = (float)(m.Agir ? dovusAyari.Combat.HeavyMagic : dovusAyari.Combat.Magic).Radius * Olcek;
+                    float R = (float)(m.Agir ? dovusAyari.Combat.HeavyMagic : dovusAyari.Combat.Magic).Radius * Olcek * Alan(m.Sahip);
                     Patlat(m.X, m.Y, R, .26f); AlanVur(m.Agir ? RangedKind.HeavyMagic : RangedKind.Magic, m.Sahip, m.X - m.Dx * .5f, m.Y - m.Dy * .5f, R / Olcek);
                     HalkaEkle(m.X, m.Y, .3f, R * 1.02f, .36f, .8f, Turkuaz); HalkaEkle(m.X, m.Y, .2f, R * .7f, .36f, .5f, Color.white, .05f);
                 }

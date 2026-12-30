@@ -12,6 +12,8 @@ namespace RitimOyunu.Game.Combat.Sim
     {
         /// <summary>WorldClock ile aynı olmalı.</summary>
         public const int TicksPerSecond = 60;
+        /// <summary>Saldırı hızı ne olursa olsun toparlanma bundan kısa olmaz; saldıran hep biraz açık kalır.</summary>
+        public const double MinRecovery = 0.1;
 
         private enum Outcome { Hit, Blocked, Deflected }
 
@@ -69,12 +71,26 @@ namespace RitimOyunu.Game.Combat.Sim
 
         public void SetRanged(int id, bool ranged) => _fighters[id].Ranged = ranged;
 
+        public double MaxHealth(int id) => Math.Max(1, _settings.MaxHealth + _fighters[id].Stats.ExtraHealth);
+        public double MaxStamina(int id) => Math.Max(1, _settings.MaxStamina + _fighters[id].Stats.ExtraStamina);
+
+        /// <summary>Dövüşçünün güçlendirmelerini değiştirir. Can ve staminanın doluluk oranı aynı kalır; tak çıkar yaparak can dolmaz.</summary>
+        public void SetStats(int id, FighterStats stats)
+        {
+            if (stats == null) throw new ArgumentNullException(nameof(stats));
+            Fighter fighter = _fighters[id];
+            double health = fighter.Health / MaxHealth(id), stamina = fighter.Stamina / MaxStamina(id);
+            fighter.Stats = stats.Clone();
+            fighter.Health = health * MaxHealth(id);
+            fighter.Stamina = stamina * MaxStamina(id);
+        }
+
         /// <summary>Canı ve staminayı doldurur, süren her şeyi bitirir.</summary>
         public void Revive(int id)
         {
             Fighter fighter = _fighters[id];
-            fighter.Health = _settings.MaxHealth;
-            fighter.Stamina = _settings.MaxStamina;
+            fighter.Health = MaxHealth(id);
+            fighter.Stamina = MaxStamina(id);
             fighter.ActionDirection = fighter.Aim = fighter.Facing;
             fighter.AttackHeld = fighter.BlockHeld = fighter.FaceHeld = fighter.InFight = false;
             fighter.PressTick = fighter.LastFightTick = fighter.RunReadyTick = fighter.FaceHoldEnd = Fighter.Never;
@@ -96,9 +112,9 @@ namespace RitimOyunu.Game.Combat.Sim
             Fighter fighter = _fighters[id];
             switch (fighter.Phase)
             {
-                case FighterPhase.Free: return fighter.IsBlocking ? _settings.BlockMoveScale : 1;
+                case FighterPhase.Free: return (fighter.IsBlocking ? _settings.BlockMoveScale : 1) * fighter.Stats.MoveSpeed;
                 case FighterPhase.Open:
-                case FighterPhase.Exhausted: return _settings.SlowMoveScale;
+                case FighterPhase.Exhausted: return _settings.SlowMoveScale * fighter.Stats.MoveSpeed;
                 default: return 0;
             }
         }
@@ -107,7 +123,7 @@ namespace RitimOyunu.Game.Combat.Sim
         public double ForcedSpeed(int id)
         {
             Fighter fighter = _fighters[id];
-            double distance = fighter.Phase == FighterPhase.Dodge ? _settings.DodgeDistance
+            double distance = fighter.Phase == FighterPhase.Dodge ? _settings.DodgeDistance * fighter.Stats.DodgeDistance
                 : fighter.Phase == FighterPhase.Staggered ? fighter.PushDistance
                 : fighter.Phase == FighterPhase.Strike && !fighter.Ranged ? Lunge(fighter) : 0;
             return distance == 0 ? 0 : distance * TicksPerSecond / Math.Max(1, fighter.PhaseEnd - fighter.PhaseStart);
@@ -117,7 +133,16 @@ namespace RitimOyunu.Game.Combat.Sim
             _fighters[id].Phase == FighterPhase.Staggered ? _fighters[id].PushDirection : _fighters[id].ActionDirection;
 
         private double Lunge(Fighter fighter) => fighter.IsHeavy ? _settings.HeavyLunge : _settings.LungeDistance;
-        private int RecoveryTicks(Fighter fighter) => ToTicks(fighter.IsHeavy ? _settings.HeavyRecovery : _settings.Recovery);
+
+        /// <summary>Saldırı hızı bütün saldırının süresini değiştirir ama farkı yalnız toparlanma öder.</summary>
+        private int RecoveryTicks(Fighter fighter)
+        {
+            double recovery = fighter.IsHeavy ? _settings.HeavyRecovery : _settings.Recovery;
+            double rate = fighter.Stats.AttackRate;
+            if (rate == 1 || rate <= 0) return ToTicks(recovery);
+            double whole = _settings.Windup + (fighter.IsHeavy ? _settings.HeavyCharge : 0) + _settings.Strike + recovery;
+            return ToTicks(Math.Max(Math.Min(MinRecovery, recovery), recovery + whole / rate - whole));
+        }
 
         /// <summary>
         /// Koşmak isteyen her tikte bir kez sorar. Savaşta stamina harcatır; bitince kırılmaz, yalnız koşu kesilir.
@@ -409,12 +434,13 @@ namespace RitimOyunu.Game.Combat.Sim
                         break;
                     case Outcome.Blocked:
                         contact.Target.BlockMet = true;
-                        Spend(contact.Target, contact.Attacker.IsHeavy ? _settings.HeavyBlockedCost : _settings.BlockedHitCost);
+                        Spend(contact.Target, (contact.Attacker.IsHeavy ? _settings.HeavyBlockedCost : _settings.BlockedHitCost) *
+                            contact.Attacker.Stats.StaminaDamage * contact.Target.Stats.BlockedCost);
                         Emit(CombatEventKind.Blocked, contact.Attacker, contact.Target);
                         break;
                     case Outcome.Deflected:
                         contact.Target.BlockMet = true;
-                        Spend(contact.Attacker, _settings.DeflectDamage);
+                        Spend(contact.Attacker, _settings.DeflectDamage * contact.Target.Stats.StaminaDamage);
                         if (contact.Attacker.Phase == FighterPhase.Strike)
                             Enter(contact.Attacker, FighterPhase.Recovery, RecoveryTicks(contact.Attacker));
                         Emit(CombatEventKind.Deflected, contact.Attacker, contact.Target);
@@ -445,12 +471,12 @@ namespace RitimOyunu.Game.Combat.Sim
                 if (_rangedOutcomes[i] != Outcome.Hit)
                 {
                     target.BlockMet = true;
-                    if (_rangedOutcomes[i] == Outcome.Blocked) Spend(target, settings.BlockedCost);
+                    if (_rangedOutcomes[i] == Outcome.Blocked) Spend(target, settings.BlockedCost * attacker.Stats.StaminaDamage * target.Stats.BlockedCost);
                     Emit(_rangedOutcomes[i] == Outcome.Blocked ? CombatEventKind.Blocked : CombatEventKind.Deflected, attacker, target);
                     continue;
                 }
-                target.Health = Math.Max(0, target.Health - settings.Damage);
-                if (settings.StaminaDamage > 0) Spend(target, settings.StaminaDamage);
+                target.Health = Math.Max(0, target.Health - settings.Damage * DamageScale(hit.Kind, attacker, target));
+                if (settings.StaminaDamage > 0) Spend(target, settings.StaminaDamage * attacker.Stats.StaminaDamage);
                 Emit(hit.Kind == RangedKind.Poison || hit.Kind == RangedKind.HeavyPoison ? CombatEventKind.Poisoned : CombatEventKind.Hit, attacker, target);
                 if (settings.Stagger <= 0) continue;
                 Stagger(target, settings.Stagger);
@@ -459,6 +485,18 @@ namespace RitimOyunu.Game.Combat.Sim
                 target.PushDirection = Normalize(Math.Atan2(target.X - hit.FromX, target.Z - hit.FromZ) * 180 / Math.PI);
             }
             _ranged.Clear();
+        }
+
+        private static double DamageScale(RangedKind kind, Fighter attacker, Fighter target)
+        {
+            switch (kind)
+            {
+                case RangedKind.Arrow:
+                case RangedKind.HeavyArrow: return attacker.Stats.ProjectileDamage * target.Stats.DamageTaken;
+                case RangedKind.Poison:
+                case RangedKind.HeavyPoison: return attacker.Stats.PoisonDamage * target.Stats.PoisonTaken;
+                default: return attacker.Stats.SpellDamage * target.Stats.DamageTaken;
+            }
         }
 
         private RangedSettings Settings(RangedKind kind)
@@ -479,8 +517,9 @@ namespace RitimOyunu.Game.Combat.Sim
         private void Hurt(Fighter attacker, Fighter target)
         {
             bool finisher = target.Phase == FighterPhase.Exhausted;
-            double damage = attacker.IsHeavy ? _settings.HeavyDamage : _settings.AttackDamage;
-            target.Health = Math.Max(0, target.Health - (finisher ? Math.Max(damage, _settings.FinisherDamage) : damage));
+            double damage = (attacker.IsHeavy ? _settings.HeavyDamage : _settings.AttackDamage) * attacker.Stats.MeleeDamage;
+            if (finisher) damage = Math.Max(damage, _settings.FinisherDamage * attacker.Stats.FinisherDamage);
+            target.Health = Math.Max(0, target.Health - damage * target.Stats.DamageTaken);
             target.RunReadyTick = Tick + ToTicks(_settings.RunBlockedTime);
             Emit(finisher ? CombatEventKind.Finisher : CombatEventKind.Hit, attacker, target);
             Stagger(target, attacker.IsHeavy ? _settings.HeavyStagger : _settings.StaggerTime);
@@ -529,9 +568,9 @@ namespace RitimOyunu.Game.Combat.Sim
             bool resting = fighter.Phase == FighterPhase.Free || fighter.Phase == FighterPhase.Exhausted;
             // Biten stamina önce kırılmayı başlatmalı; yoksa ceza hiç gelmez
             if (!resting || lastBlock || Tick - fighter.LastSpendTick < ToTicks(_settings.RegenDelay)) return;
-            double perTick = _settings.RegenPerSecond / TicksPerSecond;
+            double perTick = _settings.RegenPerSecond / TicksPerSecond * fighter.Stats.StaminaRegen;
             if (fighter.IsBlocking) perTick *= _settings.BlockRegenScale;
-            fighter.Stamina = Math.Min(_settings.MaxStamina, fighter.Stamina + perTick);
+            fighter.Stamina = Math.Min(MaxStamina(fighter.Id), fighter.Stamina + perTick);
         }
 
         private bool PressedAtLastMoment(Fighter fighter) =>
