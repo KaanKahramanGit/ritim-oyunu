@@ -2,6 +2,15 @@
 
 En yeni kayıt en üsttedir. Bu dosyayı her push'tan sonra GitHub yazar; elle düzenlemeyin.
 
+## 30.12.2026 16:26 · KaanKahramanGit · k6-kasaba
+
+**Değişen yerler:** Hareket deneme ekranı (9 dosya değişti, 1 dosya yeni)
+
+**2 commit** (yeniden eskiye):
+
+- [c91d485](https://github.com/KaanKahramanGit/ritim-oyunu/commit/c91d4853deca0b5d2996018c90e285a61404d203) BeltTurnTests: Unity meta dosyası · Proje muduru (Claude)
+- [eb3ad23](https://github.com/KaanKahramanGit/ritim-oyunu/commit/eb3ad237430e691d25868776d82bc64c34ae3e96) Kasaba: konmuş bantlar tık, tekerlek ve sürüklemeyle çevrilir · Proje muduru (Claude)
+
 ## 30.12.2026 16:12 · KaanKahramanGit · k6-kasaba
 
 **Değişen yerler:** Sahneler (4 dosya yeni); Hareket deneme ekranı (9 dosya değişti, 28 dosya yeni); Unity editör araçları (1 dosya değişti, 6 dosya yeni); Hareket kuralları (4 dosya değişti, 10 dosya yeni); README (1 dosya değişti); Yardımcı araçlar (1 dosya değişti, 3 dosya yeni); Hareket testleri (9 dosya yeni); Ritim deneme ekranı (8 dosya yeni); Ritim testleri (5 dosya yeni); Ritim ve tempo kuralları (12 dosya yeni); Oyun varlıkları (2 dosya yeni); Görüntü ayarları (2 dosya yeni); Unity paketleri (2 dosya yeni); Unity proje ayarları (28 dosya yeni)
