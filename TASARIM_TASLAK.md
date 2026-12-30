@@ -73,8 +73,8 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
   - **Haritadaki ortak hazır yerlerde:** herkese açıktır, savaş çıkma riski vardır.
 - **Craft sırasında silahlar tezgahta kalır** ve çalınabilir. Tezgah ses çıkarır, çevredekiler craft yapıldığını bilir. Pusu kurmak, silahını yem olarak bırakmak ve arkadaşına nöbet tutturmak bu yüzden mümkündür.
 - **Silahsız kalan çaresiz değildir:** craft bölgesindeki moblardan veya cesetlerden zayıf silah bulabilir, ya da arkadaşı ona kendi silahlarından birini verebilir. Aynı anda 2'den fazla silah taşınamaz.
-- **Üç yön:** saldırı ve yetenek yalnızca karakterin yüzünün baktığı yöne ve onun sağ ve sol çaprazına yapılır; fare bu üçünden birini seçer. Blok da bu üç yönde hemen korur.
-- **Arkaya blok:** mümkündür ama önden yavaştır. Dönüş basıldığı anda başlar ve gözle görülür; tuş hiçbir zaman karşılıksız kalmaz. Hızlı yol, önce WASD ile yüzünü çevirip sonra bloğa basmaktır; öne blok anında çıkar.
+- **Üç yön:** saldırı ve yetenek karakterin yüzünün baktığı yöne ve onun sağ ve sol çaprazına hemen yapılır; fare bu üçünden birini seçer. Blok da bu üç yönde hemen korur.
+- **Arkaya blok ve saldırı:** ikisi de mümkündür ama önden yavaştır. Saldırıda dönüş süresi hazırlığa eklenir (0,5 yerine 0,65 sn); dönerken de iptal edilebilir. Öne başlayan saldırı sonradan arkaya çevrilemez. Dönüş basıldığı anda başlar ve gözle görülür; tuş hiçbir zaman karşılıksız kalmaz. Hızlı yol, önce WASD ile yüzünü çevirip sonra bloğa ya da saldırıya basmaktır; öne blok anında çıkar.
 
 **KARAR (önceki belgeden, geçerli)**
 - Güç build çeşitliliğinden gelir, build'ler birbirine counter olur. Arkadan vuruş vardır.

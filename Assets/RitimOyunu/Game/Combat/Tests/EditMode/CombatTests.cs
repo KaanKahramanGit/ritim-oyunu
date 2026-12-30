@@ -135,9 +135,9 @@ namespace RitimOyunu.Game.Combat.Tests
         [TestCase(0, 0)]
         [TestCase(20, 0)]
         [TestCase(30, 45)]
-        [TestCase(170, 45)]
+        [TestCase(85, 45)]
         [TestCase(330, 315)]
-        [TestCase(190, 315)]
+        [TestCase(275, 315)]
         public void MovesGoOnlyForwardOrToTheTwoDiagonals(double aim, double direction)
         {
             var rig = new Rig();
@@ -179,16 +179,6 @@ namespace RitimOyunu.Game.Combat.Tests
                 Assert.IsFalse(rig.A.IsTurningBack);
                 Assert.AreEqual(aim, rig.A.Facing, 1e-6);
             }
-        }
-
-        [Test]
-        public void AttackNeverTurnsTheBody()
-        {
-            var rig = new Rig();
-            rig.Do(rig.A, CombatAction.Attack, 180);
-            rig.Step(60);
-            Assert.AreEqual(0, rig.A.Facing, 0);
-            Assert.IsFalse(rig.A.IsTurningBack);
         }
 
         [Test]
@@ -466,6 +456,51 @@ namespace RitimOyunu.Game.Combat.Tests
         }
 
         [Test]
+        public void AttackBehindTurnsFirstAndLandsLater()
+        {
+            var rig = new Rig();
+            rig.Sim.Place(0, 0, 0, 180); // A'nın sırtı B'ye dönük
+            rig.Do(rig.A, CombatAction.Attack, 0);
+            rig.Step();
+            Assert.IsTrue(rig.A.IsTurningBack);
+            Assert.AreEqual(FighterPhase.Windup, rig.A.Phase);
+            Assert.IsTrue(Math.Abs(rig.A.Facing - 180) >= 15); // Tuş karşılıksız kalmaz
+            rig.Step(9);
+            Assert.IsFalse(rig.A.IsTurningBack);
+            Assert.AreEqual(0, rig.A.Facing, 1e-6);
+            rig.Step(Windup - 1);
+            Assert.AreEqual(0, rig.Count(CombatEventKind.Hit)); // Elle dönüp vuran bu ana kadar çoktan vurmuştu
+            rig.Step();
+            Assert.AreEqual(1, rig.Count(CombatEventKind.Hit));
+            Assert.AreEqual(0, rig.A.Facing, 1e-6);
+        }
+
+        [Test]
+        public void AttackBehindCanBeCancelledWhileTurning()
+        {
+            var rig = new Rig();
+            rig.Do(rig.A, CombatAction.Attack, 180);
+            rig.Step(4);
+            rig.Do(rig.A, CombatAction.Cancel);
+            rig.Step();
+            Assert.AreEqual(FighterPhase.Free, rig.A.Phase);
+            Assert.IsFalse(rig.A.IsTurningBack);
+            Assert.AreEqual(90, rig.A.Stamina, 0);
+        }
+
+        [Test]
+        public void StartedAttackCannotBeTurnedBehind()
+        {
+            var rig = new Rig();
+            rig.Do(rig.A, CombatAction.Attack, 0);
+            rig.Step(2);
+            rig.Do(rig.A, CombatAction.Aim, 170);
+            rig.Step(Windup - 3);
+            Assert.AreEqual(0, rig.A.Facing, 0);
+            Assert.AreEqual(45, rig.A.ActionDirection, 1e-6);
+        }
+
+        [Test]
         public void DodgeIsSafeOnlyAtItsStart()
         {
             foreach ((int before, bool hit) in new[] { (2, false), (20, true) })
@@ -644,7 +679,7 @@ namespace RitimOyunu.Game.Combat.Tests
                     Assert.IsTrue(f.Stamina >= 0 && f.Stamina <= 100 && f.Health >= 0 && f.Health <= 100);
                     Assert.IsTrue(f.Facing >= 0 && f.Facing < 360);
                     Assert.IsFalse(f.IsBlocking && f.Phase != FighterPhase.Free);
-                    Assert.IsFalse(f.IsTurningBack && !f.IsBlocking);
+                    Assert.IsFalse(f.IsTurningBack && !f.IsBlocking && f.Phase != FighterPhase.Windup);
                     Assert.IsTrue(f.IsAlive == f.Health > 0);
                     hash = (hash * 31 + f.Stamina + f.Health * 7 + f.Facing * 13 + (int)f.Phase) % 1000003;
                 }

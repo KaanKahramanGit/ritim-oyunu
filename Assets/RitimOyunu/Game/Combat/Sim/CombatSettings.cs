@@ -74,8 +74,8 @@ namespace RitimOyunu.Game.Combat.Sim
         public double WalkTurnTime = 0;
         /// <summary>Hızlı bir oyuncunun yön tuşu ile blok tuşu arasında geçirdiği süre. Tahmin, ölçülmedi.</summary>
         public double TwoKeyGap = 0.1;
-        /// <summary>Tek tuşla arkaya bloğun, elle dönüp bloklamaya göre fazladan süresi.</summary>
-        public double BackBlockPenalty = 0.05;
+        /// <summary>Tek tuşla arkaya blok ve saldırının, elle dönüp basmaya göre fazladan süresi.</summary>
+        public double BackTurnPenalty = 0.05;
 
         // Hareket
         public double SlowMoveScale = 0.4;
@@ -89,10 +89,10 @@ namespace RitimOyunu.Game.Combat.Sim
         public double InputMemory = 0.2;
 
         /// <summary>
-        /// Arkaya bloğun korumaya başlama süresi. Karakter dönerken parmak da bloğa gittiği için
+        /// Arkaya blok ve saldırıda dönüş süresi. Karakter dönerken parmak da tuşa gittiği için
         /// iki süre toplanmaz, uzun olanı sayılır.
         /// </summary>
-        public double BackBlockTime => Math.Max(WalkTurnTime, TwoKeyGap) + BackBlockPenalty;
+        public double BackTurnTime => Math.Max(WalkTurnTime, TwoKeyGap) + BackTurnPenalty;
 
         public CombatSettings Clone() => (CombatSettings)MemberwiseClone();
     }

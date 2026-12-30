@@ -49,7 +49,7 @@ MonoBehaviour:
     DirectionChangeSpeed: 180
     WalkTurnTime: 0
     TwoKeyGap: 0.1
-    BackBlockPenalty: 0.05
+    BackTurnPenalty: 0.05
     SlowMoveScale: 0.4
     BlockMoveScale: 0.5
     RunBlockedTime: 1

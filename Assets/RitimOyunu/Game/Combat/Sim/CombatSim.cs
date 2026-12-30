@@ -260,7 +260,10 @@ namespace RitimOyunu.Game.Combat.Sim
             }
             fighter.Aim = fighter.PressAim;
             fighter.ActionDirection = ChooseDirection(fighter);
-            Enter(fighter, FighterPhase.Windup, ToTicks(_settings.Windup));
+            bool behind = IsBehind(fighter, _settings.AttackArc);
+            // Dönüş hazırlığa eklenir: elle dönüp vuran her zaman daha hızlıdır
+            Enter(fighter, FighterPhase.Windup, ToTicks(_settings.Windup) + (behind ? ToTicks(_settings.BackTurnTime) : 0));
+            if (behind) StartTurningBack(fighter);
             Emit(CombatEventKind.WindupStarted, fighter);
         }
 
@@ -271,18 +274,35 @@ namespace RitimOyunu.Game.Combat.Sim
             fighter.IsBlocking = true;
             fighter.BlockMet = false;
             fighter.ActionDirection = ChooseDirection(fighter);
-            // Çaprazların koruyamadığı yere yeni basılan blok, gövdeyi oraya döndürür
-            double reach = _settings.DiagonalAngle + _settings.BlockArc / 2;
-            if (Math.Abs(Difference(fighter.Facing, fighter.Aim)) > reach + 1e-6)
-            {
-                fighter.IsTurningBack = true;
-                fighter.BackTurnEnd = Tick + ToTicks(_settings.BackBlockTime);
-                fighter.ActionDirection = fighter.Facing;
-            }
+            if (IsBehind(fighter, _settings.BlockArc)) StartTurningBack(fighter);
             if (fighter.BlockPaid) return; // Aynı basış ikinci kez ödetmez
             fighter.BlockPaid = true;
             Spend(fighter, _settings.BlockPressCost);
             Emit(CombatEventKind.BlockRaised, fighter);
+        }
+
+        /// <summary>Fare, çaprazların bile yetişemediği yerde mi?</summary>
+        private bool IsBehind(Fighter fighter, double arc) =>
+            Math.Abs(Difference(fighter.Facing, fighter.Aim)) > _settings.DiagonalAngle + arc / 2 + 1e-6;
+
+        /// <summary>Arkaya basılan blok ve saldırı gövdeyi oraya döndürür.</summary>
+        private void StartTurningBack(Fighter fighter)
+        {
+            fighter.IsTurningBack = true;
+            fighter.BackTurnEnd = Tick + ToTicks(_settings.BackTurnTime);
+            fighter.ActionDirection = fighter.Facing;
+        }
+
+        private void TurnBack(Fighter fighter)
+        {
+            // Süre açıya bağlı değildir; yoksa elle dönmekten hızlı olabilirdi. İlk adımda bile gözle görülür.
+            if (Tick >= fighter.BackTurnEnd)
+            {
+                fighter.Facing = fighter.Aim;
+                fighter.IsTurningBack = false;
+            }
+            else fighter.Facing = Normalize(fighter.Facing + Difference(fighter.Facing, fighter.Aim) / (fighter.BackTurnEnd - Tick + 1));
+            fighter.ActionDirection = fighter.Facing;
         }
 
         private void DelayBlock(Fighter fighter, double seconds) =>
@@ -296,15 +316,7 @@ namespace RitimOyunu.Game.Combat.Sim
             double turn = Difference(fighter.Facing, fighter.Aim);
             if (fighter.IsTurningBack)
             {
-                // Süre açıya bağlı değildir ve kalkan ancak dönüş bitince korur; yoksa elle dönüp
-                // bloklamaktan hızlı olabilirdi. İlk adımda bile gözle görülür bir dönüş olur.
-                if (Tick >= fighter.BackTurnEnd)
-                {
-                    fighter.Facing = fighter.Aim;
-                    fighter.IsTurningBack = false;
-                }
-                else fighter.Facing = Normalize(fighter.Facing + turn / (fighter.BackTurnEnd - Tick + 1));
-                fighter.ActionDirection = fighter.Facing;
+                TurnBack(fighter); // Kalkan ancak dönüş bitince korur
                 return;
             }
             double step = _settings.StanceTurnSpeed / TicksPerSecond;
@@ -316,9 +328,14 @@ namespace RitimOyunu.Game.Combat.Sim
             fighter.ActionDirection = Normalize(fighter.Facing + Clamp(shield, _settings.DiagonalAngle));
         }
 
-        /// <summary>Hazırlıkta yön, gövde dönmeden ön ile çaprazlar arasında değişebilir.</summary>
+        /// <summary>Hazırlıkta yön, gövde dönmeden ön ile çaprazlar arasında değişebilir. Arkaya basıldıysa önce dönüş biter.</summary>
         private void TrackAim(Fighter fighter)
         {
+            if (fighter.IsTurningBack)
+            {
+                TurnBack(fighter);
+                return;
+            }
             double now = Difference(fighter.Facing, fighter.ActionDirection);
             double wanted = Difference(fighter.Facing, ChooseDirection(fighter));
             double step = _settings.DirectionChangeSpeed / TicksPerSecond;

@@ -41,7 +41,7 @@ namespace RitimOyunu.Game.Combat.Sim
         public int PhaseEnd { get; internal set; }
         /// <summary>Kalkan kalkık. Arkaya dönerken henüz korumaz.</summary>
         public bool IsBlocking { get; internal set; }
-        /// <summary>Blok gövdeyi arkaya döndürüyor. Dönüş basıldığı adımda başlar.</summary>
+        /// <summary>Blok ya da saldırı gövdeyi arkaya döndürüyor. Dönüş basıldığı adımda başlar.</summary>
         public bool IsTurningBack { get; internal set; }
         /// <summary>Son temasın üstünden henüz FightTime geçmedi.</summary>
         public bool InFight { get; internal set; }
