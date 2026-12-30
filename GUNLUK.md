@@ -2,6 +2,14 @@
 
 En yeni kayıt en üsttedir. Bu dosyayı her push'tan sonra GitHub yazar; elle düzenlemeyin.
 
+## 30.12.2026 19:54 · KaanKahramanGit · main
+
+**Değişen yerler:** README (1 dosya değişti)
+
+**1 commit** (yeniden eskiye):
+
+- [73f74b5](https://github.com/KaanKahramanGit/ritim-oyunu/commit/73f74b5ffb516329c7e35021143b00c5527a691d) README: ritim kalktı, güncel dal b1-birlesik · Proje muduru (Claude)
+
 ## 30.12.2026 19:39 · KaanKahramanGit · b1-birlesik
 
 **Değişen yerler:** Köy (16 dosya değişti, 35 dosya yeni, 4 dosya silindi); Harita ve karakterler (29 dosya değişti, 38 dosya yeni); Diğer dosyalar (20 dosya değişti, 4 dosya yeni); README (8 dosya değişti); Kasaba (46 dosya değişti, 27 dosya yeni); Ortak dünya kuralları (13 dosya yeni, 11 dosya değişti, 7 dosya silindi); Ortak dünya testleri (4 dosya değişti, 7 dosya silindi, 11 dosya yeni); Yardımcı araçlar (6 dosya değişti, 6 dosya yeni); Görüntü ayarları (3 dosya değişti, 3 dosya yeni); Oyun kodu (21 dosya değişti, 18 dosya yeni, 8 dosya silindi); Unity editör araçları (2 dosya değişti, 6 dosya yeni); Sahneler (2 dosya silindi, 1 dosya değişti, 4 dosya yeni); Ritim ve tempo kuralları (12 dosya silindi, 12 dosya yeni); Ritim testleri (5 dosya silindi, 5 dosya yeni); Ritim deneme ekranı (8 dosya silindi, 8 dosya yeni); Oyun varlıkları (2 dosya yeni); Unity paketleri (2 dosya yeni); Unity proje ayarları (28 dosya yeni)
