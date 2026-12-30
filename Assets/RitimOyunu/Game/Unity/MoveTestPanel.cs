@@ -64,14 +64,29 @@ namespace RitimOyunu.Game.Client
 
         public static float Scale => Mathf.Max(1f, Screen.height / 720f);
         /// <summary>Panelin yeri, ölçeklenmiş GUI biriminde.</summary>
-        public static Rect Area => new Rect(12, 12, 360, Screen.height / Scale - 24);
+        public static Rect Area => IsOpen ? new Rect(12, 12, 360, Screen.height / Scale - 24) : new Rect(12, 12, 130, 34);
+        /// <summary>Kapalıyken yalnız açma düğmesi görünür; harita örtülmez.</summary>
+        public static bool IsOpen { get; set; } = true;
+
+        private void Awake() => IsOpen = true;
 
         private void OnGUI()
         {
             float scale = Scale;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             // Küçük Game görünümünde de bütün düğmelere ulaşılsın.
+            if (conductor.HasUnconfirmedLatency) IsOpen = true; // Onay beklerken soru görünmeli
             GUILayout.BeginArea(Area, GUI.skin.box);
+            if (GUILayout.Button(IsOpen ? "Ritim panelini kapat" : "Ritim paneli"))
+            {
+                bool open = !IsOpen;
+                _pendingAction = () => IsOpen = open;
+            }
+            if (!IsOpen)
+            {
+                GUILayout.EndArea();
+                return;
+            }
             _scroll = GUILayout.BeginScrollView(_scroll);
             DrawContent();
             GUILayout.EndScrollView();

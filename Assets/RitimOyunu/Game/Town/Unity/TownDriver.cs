@@ -96,18 +96,27 @@ namespace RitimOyunu.Game.Town.Client
             return driver.World.Contains(cell);
         }
 
+        private const float DragPixels = 8f;
+        private Vector2 _pressScreen;
+        private bool _dragging;
+
         private void OnPressed(Vector2 screen, double realTime)
         {
-            if (Selected == null || !driver.AcceptsInput || !TryGetCell(screen, out Cell cell)) return;
+            if (Selected == null || !driver.AcceptsInput || !Application.isFocused || !TryGetCell(screen, out Cell cell)) return;
             double time = driver.JudgeTimeAt(realTime);
             Town.Press(Selected.Value, cell, BeltDirectionAt(cell), time);
             _holding = true;
             _lastDragCell = cell;
+            _pressScreen = screen;
+            _dragging = false;
             Clicked?.Invoke(Selected.Value, cell, time);
         }
 
         private void OnDragged(Vector2 screen, double realTime)
         {
+            // Kamera kayınca fare kıpırdamadan da hücre değişir; yalnız farenin kendisi oynarsa sürüklemedir.
+            if (!_dragging && (screen - _pressScreen).magnitude < DragPixels * MoveTestPanel.Scale) return;
+            _dragging = true;
             if (!_holding || !driver.AcceptsInput || !TryGetCell(screen, out Cell cell) || cell.Equals(_lastDragCell)) return;
             _lastDragCell = cell;
             Town.DragTo(cell, driver.JudgeTimeAt(realTime));

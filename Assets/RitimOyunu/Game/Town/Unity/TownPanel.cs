@@ -51,7 +51,11 @@ namespace RitimOyunu.Game.Town.Client
             return MoveTestPanel.Area.Contains(point) || Bar.Contains(point);
         }
 
-        private void Start() => town.Town.ClickResolved += OnClickResolved;
+        private void Start()
+        {
+            MoveTestPanel.IsOpen = false; // Kasabada harita önemli; panel düğmeyle açılır
+            town.Town.ClickResolved += OnClickResolved;
+        }
 
         private void OnDestroy()
         {
