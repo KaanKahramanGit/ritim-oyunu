@@ -1,6 +1,6 @@
 # Harita ve karakterler
 
-Hızlı işler sohbetinde denenip onaylanan harita ve sekiz karakter. Ritim ve kasaba kodundan bağımsızdır:
+Hızlı işler sohbetinde denenen harita ve sekiz karakter. Ritim ve kasaba kodundan bağımsızdır:
 hepsi `Assets/RitimOyunu/Harita` klasöründe ve kendi sahnesinde durur.
 
 ## Açmak
@@ -56,11 +56,23 @@ Eksen: haritada `(x, y, yükseklik)`, Unity'de `(x, yükseklik, -y)`. Projenin g
 Yeni karakter paketi: `Tools/Harita/karakter_paketle.py`. Haritanın tarayıcıdaki ilk hâli: `Tools/Harita/onizleme`
 (klasörde `python3 -m http.server` çalıştırıp açın; yeni yedi karakterin animasyonları orada yok).
 
-## Birleştirirken karar verilecekler
+## Kararlar (30 Aralık 2026, Kaan)
 
-1. **Hareket:** burada serbest, oyunun kendisinde ızgarada ve ritme bağlı. Kareli ve altıgenli harita denendi, beğenilmedi.
-2. **Sol tık:** burada saldırı. Kasabada fare inşa için, skill'ler klavyede. İkisi çakışıyor.
-3. **Can ve hasar yok:** vurulan yaratık yalnız geri itilir.
+1. **Ritim oyundan kalkıyor.** Haritadaki serbest gezme kalıyor; ızgarada vuruşa bağlı hareket kullanılmayacak.
+2. **Sol tık:** haritada saldırı, kasabada bina kurma. İkisi arasında nasıl geçileceğine sonra bakılacak.
+
+### Ritim kalkınca elden geçecekler
+
+Bu dalda ritim kodu silinmedi; ne zaman ve nasıl kaldırılacağı ana sohbette planlanmalı.
+
+- `Sim`, `Unity` ve `Game` klasörlerindeki vuruş saati, tempo, gecikme ayarı ve ritimli hareket; `VurusSaati` ve `Hareket` sahneleri.
+- Kasaba: inşa ve bantlar şu an vuruşla ilerliyor (`BeatPipeline`), yerine normal zaman gerekir.
+- README'deki oyun tanımı ve çalışma adı.
+- Haritadaki "Ritim taşları" noktaları ve Savaş davulcusunun rolü: isim ve anlam olarak ritme dayanıyor, kod olarak bağlı değiller.
+
+### Hâlâ açık
+
+- Can ve hasar yok: vurulan yaratık yalnız geri itilir.
 
 ## Eksikler
 
