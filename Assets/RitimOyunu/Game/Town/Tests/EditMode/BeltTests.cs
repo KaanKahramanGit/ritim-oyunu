@@ -268,6 +268,7 @@ namespace RitimOyunu.Game.Town.Tests
                 if (end == 0) Add((s, town) => town.Clear(r));
                 else if (end == 1) Add((s, town) => town.Interrupt(r));
                 else if (end != 2) Add((s, town) => town.Release(r)); // Bazen bırakma kaybolur
+                if (roll % 3 == 0) Add((s, town) => town.Rotate(cell, roll, r));
                 Add((s, town) => s.Sim.Press(direction, r));
                 time += 0.05;
                 double u = time;
@@ -331,6 +332,7 @@ namespace RitimOyunu.Game.Town.Tests
                     int x = 4 + random.Next(5), y = 8 + random.Next(5);
                     TownTool tool = random.Next(8) == 0 ? TownTool.Demolish : random.Next(4) == 0 ? TownTool.Mine : TownTool.Belt;
                     rig.Click(tool, new Cell(x, y), rig.Beat, 0, (Direction)random.Next(4));
+                    rig.Town.Rotate(new Cell(4 + random.Next(5), 8 + random.Next(5)), 1, rig.At(rig.Beat, 10));
                     rig.RunThrough(rig.Beat++); // Defteri her vuruşta denetler
                 }
             }

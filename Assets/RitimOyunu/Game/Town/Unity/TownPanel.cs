@@ -1,5 +1,6 @@
 using System;
 using RitimOyunu.Game.Client;
+using RitimOyunu.Game.Sim;
 using RitimOyunu.Game.Town.Sim;
 using UnityEngine;
 
@@ -77,6 +78,7 @@ namespace RitimOyunu.Game.Town.Client
             {
                 case ClickClass.Correct: Show("DOĞRU  " + offset, GoodColor); break;
                 case ClickClass.Wrong: Show($"YANLIŞ  {offset}: iskele, {town.Town.Settings.ScaffoldBeats} vuruş", BadColor); break;
+                case ClickClass.Rotated: Show("Bant çevrildi", Color.white); break;
                 case ClickClass.Demolished: Show("Yıkıldı", Color.white); break;
                 case ClickClass.Ignored: Show("Vuruş başına bir bina", Color.white); break;
                 case ClickClass.Refused: Show(RefusalText(click), BadColor); break;
@@ -155,6 +157,8 @@ namespace RitimOyunu.Game.Town.Client
         private string Hint()
         {
             if (!driver.AcceptsInput) return "İnşa kapalı: soldaki paneli yanıtla ya da devam et";
+            if (town.TryGetPointedCell(out Cell cell) && town.Town.IsBelt(cell))
+                return town.Selected == TownTool.Belt ? "Tıkla veya tekerlek: çevir. Sürükle: yönlendir" : "Tekerlek: çevir";
             switch (town.Selected)
             {
                 case TownTool.Mine: return "Turuncu cevhere vuruşta tıkla. Sağ tık: vazgeç";

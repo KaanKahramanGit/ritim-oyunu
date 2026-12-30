@@ -5,7 +5,9 @@ using RitimOyunu.Game.Sim;
 namespace RitimOyunu.Game.Town.Sim
 {
     /// <summary>
-    /// Farenin çizdiği bant yolu: komşu hücreler, çapraz yok. Kural bilmez; hücrelerin durumunu TownSim'den sorar.
+    /// Farenin çizdiği bant yolu: komşu hücreler, çapraz yok. Hücrelerin durumunu TownSim'den sorar.
+    /// Yol var olan bantların üstünden geçebilir; geçilen bant yolun yönüne döner. Yolun BİTTİĞİ var olan bant dönmez
+    /// (hatta katılma), yalnız kafa kafaya geliyorsa döner.
     /// </summary>
     internal sealed class BeltStroke
     {
@@ -16,17 +18,32 @@ namespace RitimOyunu.Game.Town.Sim
             public bool CanTurn;
             /// <summary>Konmuş bandın World kimliği; 0: sırada bekliyor.</summary>
             public int Building;
+            /// <summary>Bu yol çizilmeden önce de vardı.</summary>
+            public readonly bool Existing;
+            /// <summary>Yol buraya uğramadan önceki yönü.</summary>
+            public readonly Direction Original;
 
-            public Node(Cell cell, Direction direction, int building, bool canTurn)
+            public Node(Cell cell, Direction direction, int building, bool canTurn, bool existing = false)
+                : this(cell, direction, building, canTurn, existing, direction)
             {
+            }
+
+            private Node(Cell cell, Direction direction, int building, bool canTurn, bool existing, Direction original)
+            {
+                Existing = existing;
+                Original = original;
                 Cell = cell;
                 Direction = direction;
                 Building = building;
                 CanTurn = canTurn;
             }
+
+            public Node Clone() => new Node(Cell, Direction, Building, CanTurn, Existing, Original);
         }
 
         public readonly List<Node> Nodes = new List<Node>();
+        /// <summary>Geri gidilince yoldan çıkan var olan bantlar; eski yönlerine döndürülmelidir.</summary>
+        public readonly List<Node> Dropped = new List<Node>();
         /// <summary>Yolu başlatan tık. Önizleme kopyasında null olabilir.</summary>
         public readonly BuildClick Click;
         /// <summary>Hiç sürüklenmeden bırakılırsa tıkın alacağı sınıf.</summary>
@@ -46,15 +63,17 @@ namespace RitimOyunu.Game.Town.Sim
         public BeltStroke Clone()
         {
             var copy = new BeltStroke(Click, null) { IsDragged = IsDragged, IsReleased = IsReleased };
-            foreach (Node n in Nodes) copy.Nodes.Add(new Node(n.Cell, n.Direction, n.Building, n.CanTurn));
+            foreach (Node n in Nodes) copy.Nodes.Add(n.Clone());
             return copy;
         }
 
         /// <summary>
         /// Yolu hedefe doğru uzatır. Her turda hedefe bir hücre yaklaşır ya da durur. Geri gidilirse sırada bekleyen
-        /// hücreler silinir, konmuş olanlar kalır. Dolu hücrede yol durur; orası bant ya da merkezse son bant ona döner.
+        /// hücreler silinir, bu yolla konmuş olanlar kalır. Geçilemeyen hücrede yol durur; orası cevher alıyorsa
+        /// (merkez, sıradaki bant) son bant ona döner.
         /// </summary>
-        public void ExtendTo(Cell target, Func<Cell, bool> isFree, Func<Cell, Cell, bool> accepts)
+        /// <param name="existing">Hücredeki var olan bandın düğümü; bant yoksa null.</param>
+        public void ExtendTo(Cell target, Func<Cell, bool> isFree, Func<Cell, Cell, bool> accepts, Func<Cell, Node> existing)
         {
             while (!Last.Cell.Equals(target))
             {
@@ -67,11 +86,13 @@ namespace RitimOyunu.Game.Town.Sim
 
                 if (IsPrevious(last.Cell.Neighbour(step)))
                 {
-                    if (last.Building == 0)
+                    if (last.Building == 0 || last.Existing)
                     {
+                        if (last.Existing) Dropped.Add(last);
                         Nodes.RemoveAt(Nodes.Count - 1);
                         // Silinen köşeye bakıp kalmasın; geldiği yönde sürsün.
-                        if (Nodes.Count > 1) Last.Direction = DirectionTo(Nodes[Nodes.Count - 2].Cell, Last.Cell);
+                        if (Nodes.Count > 1) Arrive(Last, DirectionTo(Nodes[Nodes.Count - 2].Cell, Last.Cell));
+                        else if (Last.Existing) Last.Direction = Last.Original;
                         continue;
                     }
                     if (dx == 0 || dy == 0) return;
@@ -79,14 +100,23 @@ namespace RitimOyunu.Game.Town.Sim
                 }
 
                 Cell next = last.Cell.Neighbour(step);
-                bool free = isFree(next);
-                if (!free && !accepts(last.Cell, next)) return;
+                Node own = Nodes.Find(n => n.Cell.Equals(next));
+                Node added = own != null ? null : isFree(next) ? new Node(next, step, 0, true) : existing(next);
+                bool joins = own != null ? own.Direction != Opposite(step) : accepts(last.Cell, next);
+                if (added == null && !joins) return;
                 IsDragged = true;
                 if (last.CanTurn) last.Direction = step;
-                if (!free) return;
-                Nodes.Add(new Node(next, step, 0, true));
+                if (added == null) return;
+                Arrive(added, step);
+                Nodes.Add(added);
             }
         }
+
+        /// <summary>Yolun ucundaki hücrenin yönü. Var olan bant, geleni kabul ediyorsa kendi yönünde kalır.</summary>
+        private static void Arrive(Node node, Direction step) =>
+            node.Direction = node.Existing && node.Original != Opposite(step) ? node.Original : step;
+
+        private static Direction Opposite(Direction direction) => (Direction)(((int)direction + 2) % 4);
 
         private bool IsPrevious(Cell cell) => Nodes.Count > 1 && Nodes[Nodes.Count - 2].Cell.Equals(cell);
 

@@ -20,6 +20,8 @@ namespace RitimOyunu.Game.Town.Sim
         /// <summary>Bant sürüklemesinin başlangıcı. Doğru ya da yanlış sayılmaz.</summary>
         Drag,
         Demolished,
+        /// <summary>Konmuş banda kısa tık: bant saat yönünde döndü. Ücretsizdir, vuruşun hakkını harcamaz.</summary>
+        Rotated,
         /// <summary>Aynı vuruşta zaten bir iş yapıldı.</summary>
         Ignored,
         /// <summary>Oraya konamaz (bkz. Refusal). Doğru ya da yanlış sayılmaz.</summary>
@@ -146,6 +148,8 @@ namespace RitimOyunu.Game.Town.Sim
         public int Ignored { get; internal set; }
         public int Refused { get; internal set; }
         public int Demolished { get; internal set; }
+        /// <summary>Tıkla ya da tekerlekle çevrilen bantlar.</summary>
+        public int Rotated { get; internal set; }
         /// <summary>Sürükleyerek döşenen bantlar.</summary>
         public int DragBelts { get; internal set; }
     }

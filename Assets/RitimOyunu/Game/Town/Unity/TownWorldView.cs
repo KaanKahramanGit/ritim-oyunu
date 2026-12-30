@@ -27,6 +27,8 @@ namespace RitimOyunu.Game.Town.Client
             public Transform Root;
             public GameObject Finished, Scaffold;
             public Transform Puff;
+            public GameObject OpenEnd;
+            public Direction Direction;
             public float PopStart;
             public bool Seen;
         }
@@ -60,7 +62,7 @@ namespace RitimOyunu.Game.Town.Client
             _itemMaterial = NewMaterial(0.82f, 0.50f, 0.24f);
             _beltMaterial = NewMaterial(0.17f, 0.18f, 0.19f);
             _railMaterial = NewMaterial(0.42f, 0.44f, 0.45f);
-            _arrowMaterial = NewMaterial(0.62f, 0.60f, 0.48f);
+            _arrowMaterial = NewMaterial(0.90f, 0.88f, 0.72f);
             _mineMaterial = NewMaterial(0.44f, 0.30f, 0.25f);
             _darkMaterial = NewMaterial(0.13f, 0.13f, 0.14f);
             _smokeMaterial = NewMaterial(0.62f, 0.62f, 0.60f);
@@ -114,7 +116,7 @@ namespace RitimOyunu.Game.Town.Client
                     view.Finished.SetActive(true);
                     view.PopStart = Time.time;
                 }
-                if (building.Kind == BuildingKind.Belt) view.Root.localRotation = Rotation(building.Direction);
+                if (building.Kind == BuildingKind.Belt) UpdateBelt(view, building, pulse);
 
                 float pop = 1f + 0.3f * Mathf.Clamp01(1f - (Time.time - view.PopStart) / PopSeconds);
                 bool works = building.Kind == BuildingKind.Mine && building.IsDone;
@@ -134,6 +136,20 @@ namespace RitimOyunu.Game.Town.Client
             }
         }
 
+        private void UpdateBelt(BuildingView view, TownBuilding belt, float pulse)
+        {
+            Direction direction = town.ShownDirection(belt);
+            if (direction != view.Direction)
+            {
+                view.Direction = direction;
+                view.PopStart = Time.time;
+            }
+            view.Root.localRotation = Rotation(direction);
+            bool open = !town.Town.HasOutlet(belt.Cell, direction);
+            view.OpenEnd.SetActive(open);
+            if (open) view.OpenEnd.transform.localScale = new Vector3(0.9f, 0.2f + 0.14f * pulse, 0.12f);
+        }
+
         private BuildingView CreateBuilding(TownBuilding building)
         {
             float offset = building.Kind == BuildingKind.Centre ? (TownSettings.CentreSize - 1) * 0.5f : 0f;
@@ -142,7 +158,7 @@ namespace RitimOyunu.Game.Town.Client
             Transform finished = Empty("Hazir", root);
             var view = new BuildingView
             {
-                Root = root, Finished = finished.gameObject,
+                Direction = building.Direction, Root = root, Finished = finished.gameObject,
                 PopStart = building.Kind == BuildingKind.Centre ? float.NegativeInfinity : Time.time
             };
 
@@ -163,7 +179,9 @@ namespace RitimOyunu.Game.Town.Client
                     Part(PrimitiveType.Cube, finished, new Vector3(0f, 0.04f, 0f), new Vector3(0.76f, 0.08f, 1f), _beltMaterial);
                     Part(PrimitiveType.Cube, finished, new Vector3(-0.42f, 0.06f, 0f), new Vector3(0.08f, 0.12f, 1f), _railMaterial);
                     Part(PrimitiveType.Cube, finished, new Vector3(0.42f, 0.06f, 0f), new Vector3(0.08f, 0.12f, 1f), _railMaterial);
-                    CreateArrow(finished, 0.09f, _arrowMaterial);
+                    CreateArrow(finished, 0.3f, _arrowMaterial); // Cevherin üstünde kalır, dolu bantta da okunur
+                    // Hattın açık ucu: kırmızı takoz
+                    view.OpenEnd = Part(PrimitiveType.Cube, root, new Vector3(0f, 0.14f, 0.44f), Vector3.one, _invalidMaterial);
                     break;
             }
 
@@ -178,7 +196,7 @@ namespace RitimOyunu.Game.Town.Client
             for (int i = -1; i <= 1; i += 2)
                 Part(PrimitiveType.Cube, scaffold, new Vector3(0f, height, 0f), new Vector3(0.09f, 0.05f, 1.15f), _scaffoldMaterial)
                     .transform.localRotation = Quaternion.Euler(0f, 45f * i, 0f);
-            if (building.Kind == BuildingKind.Belt) CreateArrow(scaffold, 0.05f, _scaffoldMaterial);
+            if (building.Kind == BuildingKind.Belt) CreateArrow(scaffold, 0.36f, _scaffoldMaterial);
             return view;
         }
 
@@ -198,11 +216,11 @@ namespace RitimOyunu.Game.Town.Client
         private void ShowItem(TownItem item, double progress)
         {
             if (_itemsUsed == _items.Count)
-                _items.Add(Part(PrimitiveType.Cube, transform, Vector3.zero, new Vector3(0.36f, 0.28f, 0.36f), _itemMaterial).transform);
+                _items.Add(Part(PrimitiveType.Cube, transform, Vector3.zero, new Vector3(0.3f, 0.16f, 0.3f), _itemMaterial).transform);
             Transform shown = _items[_itemsUsed++];
             shown.gameObject.SetActive(true);
             GridPoint point = item.PositionAt(progress);
-            shown.localPosition = new Vector3((float)point.X, 0.24f, (float)point.Y);
+            shown.localPosition = new Vector3((float)point.X, 0.17f, (float)point.Y);
         }
 
         // ---- Önizleme ----
@@ -220,7 +238,11 @@ namespace RitimOyunu.Game.Town.Client
             if (town.Selected.HasValue && !town.IsHolding && town.TryGetPointedCell(out Cell cell))
             {
                 TownTool tool = town.Selected.Value;
-                if (tool == TownTool.Demolish) ShowGhost(cell, town.Town.CanDemolish(cell), null, true);
+                if (tool == TownTool.Belt && town.Town.IsBelt(cell))
+                {
+                    // Tık burada bandı çevirir; önizleme oku örtmesin
+                }
+                else if (tool == TownTool.Demolish) ShowGhost(cell, town.Town.CanDemolish(cell), null, true);
                 else
                 {
                     BuildingKind kind = tool == TownTool.Mine ? BuildingKind.Mine : BuildingKind.Belt;

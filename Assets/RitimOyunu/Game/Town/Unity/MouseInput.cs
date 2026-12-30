@@ -22,8 +22,8 @@ namespace RitimOyunu.Game.Town.Client
         /// <summary>Sol düğme basılıyken her karede bir.</summary>
         public event Action<Vector2, double> Dragged;
         public event Action<double> RightPressed;
-        /// <summary>+1 ya da -1.</summary>
-        public event Action<int> WheelTurned;
+        /// <summary>+1 ya da -1, gerçek zaman.</summary>
+        public event Action<int, double> WheelTurned;
 
         public Vector2 Position { get; private set; }
 
@@ -49,7 +49,7 @@ namespace RitimOyunu.Game.Town.Client
             if (_held) Dragged?.Invoke(position, time);
             if (wheel == 0f || Time.unscaledTime < _wheelReadyAt) return;
             _wheelReadyAt = Time.unscaledTime + WheelPause;
-            WheelTurned?.Invoke(wheel > 0f ? 1 : -1);
+            WheelTurned?.Invoke(wheel > 0f ? 1 : -1, time);
         }
 
 #if ENABLE_INPUT_SYSTEM && RITIM_INPUT_SYSTEM

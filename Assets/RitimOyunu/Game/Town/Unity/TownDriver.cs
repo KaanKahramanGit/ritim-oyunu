@@ -20,6 +20,7 @@ namespace RitimOyunu.Game.Town.Client
         [SerializeField] private Camera viewCamera;
 
         private readonly List<PlannedBuilding> _planned = new List<PlannedBuilding>();
+        private readonly Dictionary<int, Direction> _turned = new Dictionary<int, Direction>();
         private TownMap _map;
         private Direction _rotation = Direction.Right;
         private Cell? _rotatedCell; // Tekerlek bu hücrede çevrildi; otomatik yön burada kullanılmaz
@@ -32,6 +33,10 @@ namespace RitimOyunu.Game.Town.Client
         /// <summary>İstenmiş ama henüz konmamış binalar; her karede yenilenir.</summary>
         public IReadOnlyList<PlannedBuilding> Planned => _planned;
         public bool IsHolding => _holding;
+
+        /// <summary>Bandın gösterilecek yönü: çevirme istendiyse kararı beklemeden yeni yön.</summary>
+        public Direction ShownDirection(TownBuilding belt) =>
+            _turned.TryGetValue(belt.Id, out Direction direction) ? direction : belt.Direction;
 
         /// <summary>Sol tık simülasyona verildi: araç, hücre, yargı zamanı. Kararı beklemeyen tepki (ses) içindir.</summary>
         public event Action<TownTool, Cell, double> Clicked;
@@ -138,9 +143,16 @@ namespace RitimOyunu.Game.Town.Client
             _holding = false;
         }
 
-        private void OnWheelTurned(int turn)
+        /// <summary>İmlecin altında konmuş bant varsa, araç ne olursa olsun onu; yoksa bant önizlemesini çevirir.</summary>
+        private void OnWheelTurned(int turn, double realTime)
         {
-            if (Selected != TownTool.Belt || !TryGetPointedCell(out Cell cell)) return;
+            if (_holding || !TryGetPointedCell(out Cell cell)) return;
+            if (Town.IsBelt(cell))
+            {
+                if (driver.AcceptsInput) Town.Rotate(cell, turn > 0 ? -1 : 1, driver.JudgeTimeAt(realTime));
+                return;
+            }
+            if (Selected != TownTool.Belt) return;
             // Görünen yönden sürsün: otomatik yön gösteriliyorsa ilk çeviriş onu döndürür.
             _rotation = (Direction)(((int)BeltDirectionAt(cell) + (turn > 0 ? 3 : 1)) % 4);
             _rotatedCell = cell;
@@ -161,7 +173,7 @@ namespace RitimOyunu.Game.Town.Client
         private void Update()
         {
             if (!driver.AcceptsInput) Interrupt();
-            Town.GetPlanned(_planned);
+            Town.GetPlanned(_planned, _turned);
         }
     }
 }

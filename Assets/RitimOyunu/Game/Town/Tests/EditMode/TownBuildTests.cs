@@ -297,14 +297,14 @@ namespace RitimOyunu.Game.Town.Tests
         }
 
         [Test]
-        public void DeadEndTurnsWhenDraggedOnAndLineDoesNot()
+        public void DragTurnsBeltItLeavesButNotLineItJoins()
         {
             var rig = new TownTestRig();
             rig.DragBelts(new Cell(3, 3), new Cell(6, 3));
             rig.DragBelts(new Cell(6, 3), new Cell(6, 5));   // Uç döner
-            rig.DragBelts(new Cell(4, 3), new Cell(4, 4));   // Hattın ortası dönmez
+            rig.DragBelts(new Cell(4, 3), new Cell(4, 4));   // Hattın ortası da döner
             rig.DragBelts(new Cell(3, 6), new Cell(3, 4), new Cell(3, 3)); // Var olan hatta birleşir
-            Assert.AreEqual("3,3R 4,3R 5,3R 6,3U 6,4U 6,5U 4,4U 3,6D 3,5D 3,4D", Path(rig));
+            Assert.AreEqual("3,3R 4,3U 5,3R 6,3U 6,4U 6,5U 4,4U 3,6D 3,5D 3,4D", Path(rig));
         }
 
         [Test]
@@ -383,15 +383,18 @@ namespace RitimOyunu.Game.Town.Tests
         }
 
         [Test]
-        public void SingleBeltPointsToCentreThenBeltThenGivenDirection()
+        public void SingleBeltPrefersCentreThenFlowThenJoiningThenGivenDirection()
         {
             var rig = new TownTestRig();
             rig.Belt(6, 6, Direction.Right);
             Assert.AreEqual(Direction.Right, rig.Town.SuggestDirection(new Cell(8, 10), Direction.Up));
             Assert.AreEqual(Direction.Down, rig.Town.SuggestDirection(new Cell(10, 12), Direction.Left));
             Assert.AreEqual(Direction.Down, rig.Town.SuggestDirection(new Cell(6, 7), Direction.Left));
-            Assert.AreEqual(Direction.Left, rig.Town.SuggestDirection(new Cell(7, 6), Direction.Left));
-            Assert.AreEqual(Direction.Up, rig.Town.SuggestDirection(new Cell(7, 6), Direction.Up)); // Kafa kafaya bakmaz
+            Assert.AreEqual(Direction.Right, rig.Town.SuggestDirection(new Cell(7, 6), Direction.Left)); // Akışı sürdürür
+            rig.Belt(7, 7, Direction.Up);
+            Assert.AreEqual(Direction.Right, rig.Town.SuggestDirection(new Cell(7, 6), Direction.Up));   // Katılmadan önce gelir
+            rig.Belt(8, 6, Direction.Left);
+            Assert.AreEqual(Direction.Up, rig.Town.SuggestDirection(new Cell(7, 6), Direction.Down));    // Önü kapalı: katıl
             Assert.AreEqual(Direction.Left, rig.Town.SuggestDirection(new Cell(15, 15), Direction.Left));
         }
 

@@ -17,12 +17,15 @@ namespace RitimOyunu.Game.Town.Sim
     /// Bant basışı vuruşunda konur. Sürüklemeye dönüşürse doğru ya da yanlış sayılmaz ve iskeleyse hemen biter;
     /// kalan hücreler sıraya girer, tık yapılmayan her vuruşta biri döşenir. Sıradaki hücrede oyuncu varsa beklenir;
     /// başka bina varsa ya da altın yetmezse o yolun kalanı iptal olur.
+    ///
+    /// Konmuş bant ücretsiz çevrilir: üstüne kısa tık, tekerlek ya da üstünden sürükleme. Çevirme de kararda uygulanır
+    /// ama vuruşun hakkını harcamaz, doğru ya da yanlış sayılmaz. Üstündeki cevher yerinde kalır, yeni yöne gider.
     /// </summary>
     public sealed class TownSim
     {
         private const int LogLimit = 256;
 
-        private enum EventKind { Press, Drag, Release, Interrupt, Clear }
+        private enum EventKind { Press, Drag, Release, Interrupt, Clear, Rotate }
 
         private readonly struct InputEvent
         {
@@ -31,9 +34,12 @@ namespace RitimOyunu.Game.Town.Sim
             public readonly TownTool Tool;
             public readonly Cell Cell;
             public readonly Direction Direction;
+            /// <summary>Saat yönünde çeyrek tur sayısı, 0-3.</summary>
+            public readonly int Turns;
 
-            public InputEvent(EventKind kind, double time, TownTool tool, Cell cell, Direction direction)
+            public InputEvent(EventKind kind, double time, TownTool tool, Cell cell, Direction direction, int turns = 0)
             {
+                Turns = turns;
                 Kind = kind;
                 Time = time;
                 Tool = tool;
@@ -123,11 +129,27 @@ namespace RitimOyunu.Game.Town.Sim
             return building != null && building.Kind != BuildingKind.Centre;
         }
 
-        /// <summary>Tek tıkla konacak bandın yönü: yanda merkez varsa ona, yoksa cevherini alacak banda, yoksa verilen yöne.</summary>
+        public bool IsBelt(Cell cell) => BuildingAt(cell)?.Kind == BuildingKind.Belt;
+
+        /// <summary>Bu hücreden bu yöne akan bandın cevheri bir yere girebilir mi? Giremiyorsa hattın ucu açıktadır.</summary>
+        public bool HasOutlet(Cell cell, Direction direction) => Accepts(cell, cell.Neighbour(direction));
+
+        /// <summary>
+        /// Tek tıkla konacak bandın yönü. Sıra: yandaki merkeze; bu hücreye akan bandın yönünde sürdür; cevherini
+        /// alacak yandaki banda katıl; verilen yön.
+        /// </summary>
         public Direction SuggestDirection(Cell cell, Direction otherwise)
         {
             for (int d = 0; d < 4; d++)
                 if (BuildingAt(cell.Neighbour((Direction)d))?.Kind == BuildingKind.Centre) return (Direction)d;
+            for (int d = 0; d < 4; d++)
+            {
+                TownBuilding feeder = BuildingAt(cell.Neighbour((Direction)d));
+                if (feeder == null || feeder.Kind != BuildingKind.Belt ||
+                    !feeder.Cell.Neighbour(feeder.Direction).Equals(cell)) continue;
+                TownBuilding ahead = BuildingAt(cell.Neighbour(feeder.Direction));
+                if (ahead == null || Accepts(cell, ahead.Cell)) return feeder.Direction; // Önü kapalıysa sürdürülemez
+            }
             for (int d = 0; d < 4; d++)
                 if (Accepts(cell, cell.Neighbour((Direction)d))) return (Direction)d;
             return otherwise;
@@ -143,9 +165,12 @@ namespace RitimOyunu.Game.Town.Sim
         /// <summary>
         /// Henüz konmamış her şey, bekleyen fare olayları da işlenmiş gibi. Kuralları etkilemez.
         /// </summary>
-        public void GetPlanned(List<PlannedBuilding> result)
+        /// <param name="turned">Verilirse: konmuş bantlardan yönü değişecek olanlar, World kimliğiyle.</param>
+        public void GetPlanned(List<PlannedBuilding> result, Dictionary<int, Direction> turned = null)
         {
             result.Clear();
+            turned = turned ?? new Dictionary<int, Direction>();
+            turned.Clear();
             var strokes = new List<BeltStroke>();
             foreach (BeltStroke stroke in _strokes) strokes.Add(stroke.Clone());
             BeltStroke held = _held == null ? null : strokes[_strokes.IndexOf(_held)];
@@ -163,7 +188,18 @@ namespace RitimOyunu.Game.Town.Sim
                         strokes.Add(held = new BeltStroke(null, first));
                         break;
                     case EventKind.Drag:
-                        if (held != null) Extend(held, e.Cell, strokes);
+                        if (held == null) break;
+                        Extend(held, e.Cell, strokes, turned);
+                        foreach (BeltStroke.Node node in held.Dropped) Turn(node.Building, node.Original);
+                        held.Dropped.Clear();
+                        foreach (BeltStroke.Node node in held.Nodes) Turn(node.Building, node.Direction);
+                        break;
+                    case EventKind.Release:
+                        if (held != null && !held.IsDragged && held.Nodes[0].Existing) Rotate(held.Nodes[0].Cell, 1);
+                        held = null;
+                        break;
+                    case EventKind.Rotate:
+                        Rotate(e.Cell, e.Turns);
                         break;
                     case EventKind.Clear:
                         strokes.Clear();
@@ -181,6 +217,16 @@ namespace RitimOyunu.Game.Town.Sim
                     if (node.Building == 0)
                         result.Add(new PlannedBuilding(BuildingKind.Belt, node.Cell, node.Direction, stroke.IsDragged));
             }
+
+            void Turn(int id, Direction direction)
+            {
+                if (_byId.TryGetValue(id, out TownBuilding belt) && belt.Kind == BuildingKind.Belt) turned[id] = direction;
+            }
+
+            void Rotate(Cell cell, int turns)
+            {
+                if (IsBelt(cell)) Turn(BuildingAt(cell).Id, Clockwise(DirectionOf(BuildingAt(cell), turned), turns));
+            }
         }
 
         // ---- Fare ----
@@ -197,6 +243,11 @@ namespace RitimOyunu.Game.Town.Sim
 
         /// <summary>Odak kaybı ya da duraklatma: basılı tuş bırakılmış sayılır, sıradaki bantlar kalır.</summary>
         public void Interrupt(double time) => Enqueue(new InputEvent(EventKind.Interrupt, time, default, default, default));
+
+        /// <summary>Tekerlek: bu hücredeki konmuş bandı çevirir. Karar anında orada bant yoksa bir şey yapmaz.</summary>
+        /// <param name="quarterTurns">Artı: saat yönü.</param>
+        public void Rotate(Cell cell, int quarterTurns, double time) =>
+            Enqueue(new InputEvent(EventKind.Rotate, time, default, cell, default, (quarterTurns % 4 + 4) % 4));
 
         /// <summary>Sağ tık: sıradaki bütün bantlar da iptal.</summary>
         public void Clear(double time) => Enqueue(new InputEvent(EventKind.Clear, time, default, default, default));
@@ -227,6 +278,7 @@ namespace RitimOyunu.Game.Town.Sim
                     case EventKind.Drag: OnDrag(e.Cell); break;
                     case EventKind.Release: EndHold(false); break;
                     case EventKind.Interrupt: EndHold(true); break;
+                    case EventKind.Rotate: RotateBelt(BuildingAt(e.Cell), e.Turns); break;
                     default:
                         EndHold(true);
                         _strokes.Clear();
@@ -257,7 +309,7 @@ namespace RitimOyunu.Game.Town.Sim
 
             BuildingKind kind = e.Tool == TownTool.Mine ? BuildingKind.Mine : BuildingKind.Belt;
             PlaceResult result = CanPlace(kind, e.Cell);
-            // Var olan bant ya da madenden sürükleme başlatılabilir; tek başına tıklanırsa bir şey yapmaz.
+            // Var olan bant ya da madenden sürükleme başlatılabilir; kısa tık bandı çevirir, madende bir şey yapmaz.
             bool anchor = kind == BuildingKind.Belt && CanDemolish(e.Cell);
             if (result != PlaceResult.Ok && !anchor)
             {
@@ -266,7 +318,7 @@ namespace RitimOyunu.Game.Town.Sim
             }
 
             bool onBeat = click.Judgement.IsOnBeat;
-            ClickClass outcome = anchor ? ClickClass.Refused
+            ClickClass outcome = anchor ? IsBelt(e.Cell) ? ClickClass.Rotated : ClickClass.Refused
                 : _beatUsed ? ClickClass.Ignored : onBeat ? ClickClass.Correct : ClickClass.Wrong;
             click.Refusal = result;
             BeltStroke.Node first = kind == BuildingKind.Belt ? StartNode(e.Cell, e.Direction) : null;
@@ -288,11 +340,11 @@ namespace RitimOyunu.Game.Town.Sim
         {
             if (_held == null) return;
             bool wasDragged = _held.IsDragged;
-            Extend(_held, cell, _strokes);
+            Extend(_held, cell, _strokes, null);
             if (!_held.IsDragged) return;
-            foreach (BeltStroke.Node node in _held.Nodes)
-                if (_byId.TryGetValue(node.Building, out TownBuilding laid) && laid.Kind == BuildingKind.Belt)
-                    laid.Direction = node.Direction;
+            foreach (BeltStroke.Node node in _held.Dropped) SetDirection(node.Building, node.Original);
+            _held.Dropped.Clear();
+            foreach (BeltStroke.Node node in _held.Nodes) SetDirection(node.Building, node.Direction);
             if (wasDragged) return;
             // Bu basışla konan ilk bant da sürüklemenin parçasıdır; ötekiler gibi iskelesiz olur.
             bool placedByClick = _held.ClassIfClick == ClickClass.Correct || _held.ClassIfClick == ClickClass.Wrong;
@@ -304,10 +356,30 @@ namespace RitimOyunu.Game.Town.Sim
         private void EndHold(bool interrupted)
         {
             if (_held == null) return;
-            if (!_held.IsDragged) Resolve(_held.Click, interrupted ? ClickClass.Cancelled : _held.ClassIfClick);
+            if (!_held.IsDragged)
+            {
+                ClickClass result = interrupted ? ClickClass.Cancelled : _held.ClassIfClick;
+                if (result == ClickClass.Rotated && !RotateBelt(BuildingAt(_held.Click.Cell), 1)) result = ClickClass.Cancelled;
+                Resolve(_held.Click, result);
+            }
             _held.IsReleased = true;
             _held = null;
         }
+
+        private bool RotateBelt(TownBuilding belt, int turns)
+        {
+            if (belt == null || belt.Kind != BuildingKind.Belt) return false;
+            belt.Direction = Clockwise(belt.Direction, turns);
+            Stats.Rotated++;
+            return true;
+        }
+
+        private void SetDirection(int id, Direction direction)
+        {
+            if (_byId.TryGetValue(id, out TownBuilding belt) && belt.Kind == BuildingKind.Belt) belt.Direction = direction;
+        }
+
+        private static Direction Clockwise(Direction direction, int turns) => (Direction)(((int)direction + turns) % 4);
 
         private void LayNext()
         {
@@ -336,12 +408,17 @@ namespace RitimOyunu.Game.Town.Sim
             if (building == null)
                 return CanPlace(BuildingKind.Belt, cell) == PlaceResult.Ok ? new BeltStroke.Node(cell, direction, 0, true) : null;
             if (building.Kind == BuildingKind.Centre) return null;
-            // Hattın ortasındaki bandın yönü bozulmaz; yalnız ucu boşta olan döner.
-            bool deadEnd = building.Kind == BuildingKind.Belt && !Accepts(cell, cell.Neighbour(building.Direction));
-            return new BeltStroke.Node(cell, building.Direction, building.Id, deadEnd);
+            return ExistingNode(building, null);
         }
 
-        private void Extend(BeltStroke stroke, Cell target, List<BeltStroke> strokes)
+        private static BeltStroke.Node ExistingNode(TownBuilding building, Dictionary<int, Direction> turned) =>
+            new BeltStroke.Node(building.Cell, DirectionOf(building, turned), building.Id, building.Kind == BuildingKind.Belt, true);
+
+        private static Direction DirectionOf(TownBuilding belt, Dictionary<int, Direction> turned) =>
+            turned != null && turned.TryGetValue(belt.Id, out Direction direction) ? direction : belt.Direction;
+
+        /// <param name="turned">Önizlemede: henüz uygulanmamış yönler. Gerçek işlemde null.</param>
+        private void Extend(BeltStroke stroke, Cell target, List<BeltStroke> strokes, Dictionary<int, Direction> turned)
         {
             stroke.ExtendTo(target,
                 cell => _world.Contains(cell) && !_world.IsObstacle(cell) && _world.BuildingAt(cell) == 0 && Waiting(cell) == null,
@@ -349,7 +426,8 @@ namespace RitimOyunu.Game.Town.Sim
                 {
                     BeltStroke.Node waiting = Waiting(to);
                     return waiting != null ? !to.Neighbour(waiting.Direction).Equals(from) : Accepts(from, to);
-                });
+                },
+                cell => IsBelt(cell) ? ExistingNode(BuildingAt(cell), turned) : null);
 
             BeltStroke.Node Waiting(Cell cell)
             {
@@ -467,7 +545,7 @@ namespace RitimOyunu.Game.Town.Sim
                 foreach (int value in new[]
                          {
                              Ledger.Mined, Ledger.Delivered, Ledger.Removed, Ledger.Spent, Ledger.Refunded, Stats.Correct,
-                             Stats.Wrong, Stats.Ignored, Stats.Refused, Stats.Demolished, Stats.DragBelts
+                             Stats.Wrong, Stats.Ignored, Stats.Refused, Stats.Demolished, Stats.DragBelts, Stats.Rotated
                          }) Add(value);
                 foreach (TownBuilding b in _buildings)
                 {
