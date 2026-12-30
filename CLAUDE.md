@@ -2,6 +2,8 @@
 
 Unity ile geliştirilen, gerçek zamanlı online PvPvE extraction oyunu. Ritim ve ızgara 30 Aralık 2026'da oyundan kalktı. Tasarım `TASARIM_TASLAK.md`, harita ve kararlar `Docs/Harita.md` dosyasında. Her oturumda önce bunları oku.
 
+**Yeni bir sistem kurmadan önce `Docs/Dovus.md` dosyasını oku:** dövüşte neyin kodda olduğu, neyin konuşulup eklenmediği ve neyin hâlâ açık olduğu orada. Yeni sistem oradaki bir maddeyle çelişiyorsa kodlamadan önce sor; bir madde eklenince ya da değişince dosyayı aynı commit'te güncelle.
+
 Bizimle Türkçe konuş. Kod içindeki adlar İngilizce olsun.
 
 ## Çalışma biçimi
