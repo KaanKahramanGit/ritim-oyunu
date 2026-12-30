@@ -2,6 +2,14 @@
 
 En yeni kayıt en üsttedir. Bu dosyayı her push'tan sonra GitHub yazar; elle düzenlemeyin.
 
+## 30.12.2026 18:04 · KaanKahramanGit · h1-harita
+
+**Değişen yerler:** Diğer dosyalar (1 dosya değişti)
+
+**1 commit** (yeniden eskiye):
+
+- [a7e7f3b](https://github.com/KaanKahramanGit/ritim-oyunu/commit/a7e7f3bf220d7e8ee8264c7615815e42955c455b) Harita belgesi: ritim kalkıyor, serbest gezme kalıyor · Hizli isler (Claude)
+
 ## 30.12.2026 18:02 · KaanKahramanGit · h1-harita
 
 **Değişen yerler:** Diğer dosyalar (1 dosya yeni); README (2 dosya değişti); Yardımcı araçlar (6 dosya yeni, 1 dosya değişti); Oyun varlıkları (38 dosya yeni); Hareket deneme ekranı (18 dosya değişti, 29 dosya yeni); Sahneler (4 dosya yeni); Unity editör araçları (1 dosya değişti, 6 dosya yeni); Hareket kuralları (4 dosya değişti, 10 dosya yeni); Hareket testleri (9 dosya yeni); Ritim deneme ekranı (8 dosya yeni); Ritim testleri (5 dosya yeni); Ritim ve tempo kuralları (12 dosya yeni); Görüntü ayarları (2 dosya yeni); Unity paketleri (2 dosya yeni); Unity proje ayarları (28 dosya yeni)
