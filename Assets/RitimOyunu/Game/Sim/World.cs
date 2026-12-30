@@ -41,6 +41,7 @@ namespace RitimOyunu.Game.Sim
         {
             public bool Obstacle;
             public int Building;
+            public bool Walkable; // Binanın üstünden yürünür (bant)
             public int Unit;
             public int ReservedBy;
         }
@@ -83,7 +84,7 @@ namespace RitimOyunu.Game.Sim
         {
             if (IsObstacle(cell)) return false;
             Content content = At(cell);
-            return content.Building == 0 && (content.Unit == 0 || content.Unit == unit) &&
+            return (content.Building == 0 || content.Walkable) && (content.Unit == 0 || content.Unit == unit) &&
                    (content.ReservedBy == 0 || content.ReservedBy == unit);
         }
 
@@ -94,7 +95,10 @@ namespace RitimOyunu.Game.Sim
             if (height <= 0) throw new ArgumentOutOfRangeException(nameof(height));
             for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)
-                if (!CanWalk(0, new Cell(corner.X + x, corner.Y + y))) return false; // 0: hiçbir birime ayrıcalık yok
+            {
+                var cell = new Cell(corner.X + x, corner.Y + y);
+                if (!CanWalk(0, cell) || At(cell).Building != 0) return false; // 0: hiçbir birime ayrıcalık yok
+            }
             return true;
         }
 
@@ -156,13 +160,14 @@ namespace RitimOyunu.Game.Sim
         }
 
         /// <summary>Alan boşsa binayı koyar ve kimliğini verir; değilse hiçbir şeyi değiştirmez ve 0 döner.</summary>
-        public int TryBuild(Cell corner, int width = 1, int height = 1)
+        /// <param name="walkable">Bina hücreyi doldurur (üstüne inşa edilemez) ama birimler üstünden geçebilir.</param>
+        public int TryBuild(Cell corner, int width = 1, int height = 1, bool walkable = false)
         {
             if (!CanBuild(corner, width, height)) return 0;
             int id = ++_lastBuilding;
             var building = new Building(id, corner, width, height);
             _buildings.Add(id, building);
-            Fill(building, id);
+            Fill(building, id, walkable);
             return id;
         }
 
@@ -173,7 +178,7 @@ namespace RitimOyunu.Game.Sim
             if (!_buildings.TryGetValue(id, out Building building))
                 throw new ArgumentException("Böyle bir bina yok.", nameof(id));
             _buildings.Remove(id);
-            Fill(building, 0);
+            Fill(building, 0, false);
         }
 
         /// <summary>Doluluğun özeti. Aynı girdi kaydının aynı sonucu verdiğini denetlemek içindir.</summary>
@@ -186,7 +191,7 @@ namespace RitimOyunu.Game.Sim
                 Add(Width);
                 foreach (Content content in _cells)
                 {
-                    Add(content.Obstacle ? 1 : 0);
+                    Add((content.Obstacle ? 1 : 0) | (content.Walkable ? 2 : 0));
                     Add(content.Building);
                     Add(content.Unit);
                     Add(content.ReservedBy);
@@ -195,11 +200,15 @@ namespace RitimOyunu.Game.Sim
             }
         }
 
-        private void Fill(Building building, int id)
+        private void Fill(Building building, int id, bool walkable)
         {
             for (int y = 0; y < building.Height; y++)
             for (int x = 0; x < building.Width; x++)
-                At(new Cell(building.Corner.X + x, building.Corner.Y + y)).Building = id;
+            {
+                ref Content content = ref At(new Cell(building.Corner.X + x, building.Corner.Y + y));
+                content.Building = id;
+                content.Walkable = walkable;
+            }
             Version++;
         }
 

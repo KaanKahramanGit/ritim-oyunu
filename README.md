@@ -2,8 +2,8 @@
 
 Ritim dövüşü, kasaba kurma ve extraction oyunu. Unity 6.7 LTS ile yapılıyor.
 
-**Şu anki aşama:** ilk denemeler. Çalan iki deneme var: müziğin vuruşunu tutan saat ve ritme bağlı hareket.
-Dövüş, kasaba ve extraction henüz yok.
+**Şu anki aşama:** ilk denemeler. Üç deneme var: müziğin vuruşunu tutan saat, ritme bağlı hareket ve düşmansız kasaba.
+Dövüş ve extraction henüz yok.
 
 ## Oyunu açmak
 
@@ -18,6 +18,7 @@ Dövüş, kasaba ve extraction henüz yok.
 4. `Assets/RitimOyunu/Scenes` içinden bir sahne açıp Play'e basın:
    - `VurusSaati`: metronom, basış testi, gecikme ayarı ve kayma testi
    - `Hareket`: ızgarada ritme bağlı hareket (WASD ya da ok tuşları)
+   - `Kasaba`: fareyle inşa, maden ve bant. Sahne ilk kez menüden kurulur: **Ritim Oyunu > Kasaba sahnesini oluştur**
 
 ## Çalışma düzeni
 
@@ -41,6 +42,7 @@ Kimsenin commit'i değiştirilmez. Bunu yapan betik: `Tools/IsGunlugu`.
 | `Assets/RitimOyunu/Unity` | Metronom ve vuruş saati deneme ekranı |
 | `Assets/RitimOyunu/Game/Sim` | Izgara hareketinin kuralları (Unity'ye bağlı değil) |
 | `Assets/RitimOyunu/Game/Unity` | Tuşlar ve hareket deneme ekranı |
+| `Assets/RitimOyunu/Game/Town` | Kasaba: `Sim` kurallar, `Unity` fare ve görüntü, `Tests` testler |
 | `Assets/RitimOyunu/Tests`, `Game/Tests` | Otomatik testler |
 | `Assets/RitimOyunu/Araclar` | Unity editöründe komut çalıştıran yardımcılar |
 | `Tools/TestKosucu` | Testleri Unity'siz çalıştırır |

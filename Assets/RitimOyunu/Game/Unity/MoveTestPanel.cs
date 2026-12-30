@@ -62,12 +62,16 @@ namespace RitimOyunu.Game.Client
             }
         }
 
+        public static float Scale => Mathf.Max(1f, Screen.height / 720f);
+        /// <summary>Panelin yeri, ölçeklenmiş GUI biriminde.</summary>
+        public static Rect Area => new Rect(12, 12, 360, Screen.height / Scale - 24);
+
         private void OnGUI()
         {
-            float scale = Mathf.Max(1f, Screen.height / 720f);
+            float scale = Scale;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             // Küçük Game görünümünde de bütün düğmelere ulaşılsın.
-            GUILayout.BeginArea(new Rect(12, 12, 360, Screen.height / scale - 24), GUI.skin.box);
+            GUILayout.BeginArea(Area, GUI.skin.box);
             _scroll = GUILayout.BeginScrollView(_scroll);
             DrawContent();
             GUILayout.EndScrollView();

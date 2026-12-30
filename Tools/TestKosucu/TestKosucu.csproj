@@ -15,5 +15,7 @@
     <Compile Include="../../Assets/RitimOyunu/Tests/EditMode/**/*.cs" LinkBase="Tests" />
     <Compile Include="../../Assets/RitimOyunu/Game/Sim/**/*.cs" LinkBase="GameSim" />
     <Compile Include="../../Assets/RitimOyunu/Game/Tests/EditMode/**/*.cs" LinkBase="GameTests" />
+    <Compile Include="../../Assets/RitimOyunu/Game/Town/Sim/**/*.cs" LinkBase="TownSim" />
+    <Compile Include="../../Assets/RitimOyunu/Game/Town/Tests/EditMode/**/*.cs" LinkBase="TownTests" />
   </ItemGroup>
 </Project>

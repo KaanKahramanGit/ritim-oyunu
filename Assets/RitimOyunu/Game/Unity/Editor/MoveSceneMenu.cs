@@ -39,7 +39,7 @@ namespace RitimOyunu.Game.EditorTools
         }
 
         /// <summary>Sahnenin gösterdiği bu malzeme, gölgelendiricinin derlenmiş oyuna girmesini sağlar.</summary>
-        private static Material BaseMaterial()
+        public static Material BaseMaterial()
         {
             Shader shader = MoveTestWorld.FindShader();
             var material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);

@@ -168,6 +168,14 @@ namespace RitimOyunu.Game.Client
 
         private Material NewMaterial(Color color)
         {
+            Material material = CreateMaterial(color, fallbackMaterial);
+            if (material != null) _materials.Add(material);
+            return material;
+        }
+
+        /// <summary>Etkin çizim hattına uygun düz renkli malzeme; hiç bulunamazsa null. Silmek çağıranın işidir.</summary>
+        public static Material CreateMaterial(Color color, Material fallbackMaterial)
+        {
             Shader shader = FindShader();
             Material material = shader != null ? new Material(shader)
                 : fallbackMaterial != null ? new Material(fallbackMaterial) : null;
@@ -176,7 +184,6 @@ namespace RitimOyunu.Game.Client
                 Debug.LogWarning("Uygun gölgelendirici bulunamadı; nesneler varsayılan malzemeyle çizilecek.");
                 return null;
             }
-            _materials.Add(material);
             if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color); // URP
             if (material.HasProperty("_Color")) material.SetColor("_Color", color);         // Yerleşik
             if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.1f);

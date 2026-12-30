@@ -28,21 +28,22 @@ namespace RitimOyunu.Game.Sim
         /// <summary>Vuruşun kendi anı (t_n), yargı zamanıyla. Karar anı bundan pencere kadar sonradır.</summary>
         public readonly double Time;
         public readonly World World;
-        private readonly double _window;
+        /// <summary>Tek yana yargı penceresi, saniye. Hareketle aynıdır; panelden değişirse ikisi birden değişir.</summary>
+        public readonly double Window;
 
         public BeatContext(long beat, double time, double window, World world)
         {
             Beat = beat;
             Time = time;
             World = world;
-            _window = window;
+            Window = window;
         }
 
         /// <summary>
         /// Verilen anda gelen girdi bu vuruşa yetişti mi? Yetişmeyen, sırada bekletilip sonraki vuruşta sorulur;
         /// böylece takılmada birkaç vuruş birden çalışırken de her girdi kendi vuruşuna düşer. Sınır BeatJudge ile aynıdır.
         /// </summary>
-        public bool Includes(double inputTime) => inputTime - Time <= _window + BeatJudge.Tolerance;
+        public bool Includes(double inputTime) => inputTime - Time <= Window + BeatJudge.Tolerance;
     }
 
     /// <summary>Vuruşta iş yapan oyun sistemi. Rastgelelik ve gerçek zaman kullanmamalı; tohumlu üreteç olur.</summary>

@@ -1,0 +1,27 @@
+{
+    "name": "RitimOyunu.Game.Town.Unity",
+    "rootNamespace": "RitimOyunu.Game.Town.Client",
+    "references": [
+        "RitimOyunu.Sim",
+        "RitimOyunu.Unity",
+        "RitimOyunu.Game.Sim",
+        "RitimOyunu.Game.Unity",
+        "RitimOyunu.Game.Town.Sim",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "1.0.0",
+            "define": "RITIM_INPUT_SYSTEM"
+        }
+    ],
+    "noEngineReferences": false
+}

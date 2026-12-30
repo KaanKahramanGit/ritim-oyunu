@@ -11,6 +11,8 @@ namespace RitimOyunu.Game.Client
     {
         [SerializeField] private BeatConductor conductor;
         [SerializeField] private DirectionInput input;
+        [Tooltip("Boşsa hareket deneme alanı kurulur.")]
+        [SerializeField] private MapSource mapSource;
 
         private readonly double[] _pressedAt = new double[4]; // Gerçek zaman, yöne göre
         private MoveSession _session;
@@ -29,8 +31,19 @@ namespace RitimOyunu.Game.Client
         /// <summary>Şu anki yargı zamanı (gecikme ayarı çıkarılmış). Görsel konum bununla sorulur.</summary>
         public double Now => _latency.JudgeTime(conductor.SongTime);
 
-        public void SetReferences(BeatConductor beatConductor, DirectionInput directionInput)
+        /// <summary>
+        /// Girdi şu an alınıyor mu? Duraklatırken ve ayar geçişinde bütün tuşlar zaten bırakılmış sayılır.
+        /// Eski gecikme ayarı onaylanmadan basışlar yanlış değerlendirilirdi; BeatClockPanel de almaz.
+        /// </summary>
+        public bool AcceptsInput =>
+            _session != null && !conductor.IsPaused && !conductor.HasUnconfirmedLatency && !_rebasing;
+
+        /// <summary>Girdi olayının gerçek zamanının yargı zamanı. Bütün girdiler aynı ayarı kullanır.</summary>
+        public double JudgeTimeAt(double realTime) => _latency.JudgeTime(conductor.SongTimeAt(realTime));
+
+        public void SetReferences(BeatConductor beatConductor, DirectionInput directionInput, MapSource source = null)
         {
+            mapSource = source;
             conductor = beatConductor;
             input = directionInput;
         }
@@ -39,8 +52,15 @@ namespace RitimOyunu.Game.Client
         private void Start()
         {
             _latency = conductor.Latency;
-            GridMap map = CreateTestMap();
-            _session = new MoveSession(conductor.Clock, map, new MoveSettings(), new Cell(map.Width / 2, map.Height / 2), Now);
+            GridMap map;
+            Cell start;
+            if (mapSource != null) map = mapSource.CreateMap(out start);
+            else
+            {
+                map = CreateTestMap();
+                start = new Cell(map.Width / 2, map.Height / 2);
+            }
+            _session = new MoveSession(conductor.Clock, map, new MoveSettings(), start, Now);
         }
 
         private void OnEnable() => input.Changed += OnKeyChanged;
@@ -51,10 +71,8 @@ namespace RitimOyunu.Game.Client
 
         private void OnKeyChanged(Direction direction, bool pressed, double realTime)
         {
-            // Duraklatırken ve ayar geçişinde bütün tuşlar zaten bırakılmış sayıldı.
-            // Eski gecikme ayarı onaylanmadan basışlar yanlış değerlendirilirdi; BeatClockPanel de almaz.
-            if (_session == null || conductor.IsPaused || conductor.HasUnconfirmedLatency || _rebasing) return;
-            double time = _latency.JudgeTime(conductor.SongTimeAt(realTime));
+            if (!AcceptsInput) return;
+            double time = JudgeTimeAt(realTime);
             if (pressed)
             {
                 _pressedAt[(int)direction] = realTime;
