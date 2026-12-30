@@ -1,0 +1,324 @@
+{
+"binalar": [
+{
+"klas": 0,
+"seviye": 0,
+"ad": "Kamp",
+"atlas": 0,
+"hucre": 0,
+"boy": 9.87,
+"en": 7.56,
+"yuk": 9.56
+},
+{
+"klas": 0,
+"seviye": 1,
+"ad": "Savaş salonu",
+"atlas": 0,
+"hucre": 1,
+"boy": 11.8,
+"en": 11.0,
+"yuk": 11.43
+},
+{
+"klas": 0,
+"seviye": 2,
+"ad": "Karargâh",
+"atlas": 0,
+"hucre": 2,
+"boy": 14.8,
+"en": 14.17,
+"yuk": 14.34
+},
+{
+"klas": 0,
+"seviye": 3,
+"ad": "Savaş kalesi",
+"atlas": 0,
+"hucre": 3,
+"boy": 20.57,
+"en": 19.23,
+"yuk": 19.93
+},
+{
+"klas": 1,
+"seviye": 0,
+"ad": "Kamp",
+"atlas": 0,
+"hucre": 4,
+"boy": 9.48,
+"en": 8.73,
+"yuk": 8.37
+},
+{
+"klas": 1,
+"seviye": 1,
+"ad": "Kütük sığınak",
+"atlas": 0,
+"hucre": 5,
+"boy": 12.26,
+"en": 11.88,
+"yuk": 10.56
+},
+{
+"klas": 1,
+"seviye": 2,
+"ad": "Tabya",
+"atlas": 0,
+"hucre": 6,
+"boy": 18.11,
+"en": 17.55,
+"yuk": 11.74
+},
+{
+"klas": 1,
+"seviye": 3,
+"ad": "Kalkan kalesi",
+"atlas": 0,
+"hucre": 7,
+"boy": 20.84,
+"en": 20.19,
+"yuk": 18.97
+},
+{
+"klas": 2,
+"seviye": 0,
+"ad": "Kamp",
+"atlas": 0,
+"hucre": 8,
+"boy": 9.68,
+"en": 7.75,
+"yuk": 9.32
+},
+{
+"klas": 2,
+"seviye": 1,
+"ad": "Gizli barınak",
+"atlas": 0,
+"hucre": 9,
+"boy": 11.7,
+"en": 10.71,
+"yuk": 11.34
+},
+{
+"klas": 2,
+"seviye": 2,
+"ad": "Gölge evi",
+"atlas": 0,
+"hucre": 10,
+"boy": 15.34,
+"en": 13.66,
+"yuk": 14.86
+},
+{
+"klas": 2,
+"seviye": 3,
+"ad": "Gölge kulesi",
+"atlas": 0,
+"hucre": 11,
+"boy": 21.15,
+"en": 18.67,
+"yuk": 20.48
+},
+{
+"klas": 3,
+"seviye": 0,
+"ad": "Kamp",
+"atlas": 0,
+"hucre": 12,
+"boy": 9.29,
+"en": 8.12,
+"yuk": 8.97
+},
+{
+"klas": 3,
+"seviye": 1,
+"ad": "Av kulübesi",
+"atlas": 0,
+"hucre": 13,
+"boy": 11.43,
+"en": 10.97,
+"yuk": 11.07
+},
+{
+"klas": 3,
+"seviye": 2,
+"ad": "Ağaç ev",
+"atlas": 0,
+"hucre": 14,
+"boy": 15.77,
+"en": 13.63,
+"yuk": 15.27
+},
+{
+"klas": 3,
+"seviye": 3,
+"ad": "Ulu ağaç kalesi",
+"atlas": 0,
+"hucre": 15,
+"boy": 20.26,
+"en": 19.63,
+"yuk": 19.53
+},
+{
+"klas": 4,
+"seviye": 0,
+"ad": "Kamp",
+"atlas": 1,
+"hucre": 0,
+"boy": 9.9,
+"en": 7.53,
+"yuk": 9.59
+},
+{
+"klas": 4,
+"seviye": 1,
+"ad": "Eğri kulübe",
+"atlas": 1,
+"hucre": 1,
+"boy": 12.59,
+"en": 9.86,
+"yuk": 12.2
+},
+{
+"klas": 4,
+"seviye": 2,
+"ad": "Büyü kulesi",
+"atlas": 1,
+"hucre": 2,
+"boy": 18.87,
+"en": 11.39,
+"yuk": 18.28
+},
+{
+"klas": 4,
+"seviye": 3,
+"ad": "Kırık kristal kule",
+"atlas": 1,
+"hucre": 3,
+"boy": 20.93,
+"en": 18.89,
+"yuk": 20.28
+},
+{
+"klas": 5,
+"seviye": 0,
+"ad": "Kamp",
+"atlas": 1,
+"hucre": 4,
+"boy": 9.32,
+"en": 8.07,
+"yuk": 9.03
+},
+{
+"klas": 5,
+"seviye": 1,
+"ad": "Şifa evi",
+"atlas": 1,
+"hucre": 5,
+"boy": 11.46,
+"en": 11.1,
+"yuk": 10.95
+},
+{
+"klas": 5,
+"seviye": 2,
+"ad": "Davul tapınağı",
+"atlas": 1,
+"hucre": 6,
+"boy": 14.76,
+"en": 14.21,
+"yuk": 14.3
+},
+{
+"klas": 5,
+"seviye": 3,
+"ad": "Büyük tapınak",
+"atlas": 1,
+"hucre": 7,
+"boy": 20.26,
+"en": 19.63,
+"yuk": 19.53
+},
+{
+"klas": 6,
+"seviye": 0,
+"ad": "Kamp",
+"atlas": 1,
+"hucre": 8,
+"boy": 9.13,
+"en": 8.27,
+"yuk": 8.84
+},
+{
+"klas": 6,
+"seviye": 1,
+"ad": "İksir kulübesi",
+"atlas": 1,
+"hucre": 9,
+"boy": 11.73,
+"en": 10.69,
+"yuk": 11.36
+},
+{
+"klas": 6,
+"seviye": 2,
+"ad": "Laboratuvar",
+"atlas": 1,
+"hucre": 10,
+"boy": 14.83,
+"en": 14.15,
+"yuk": 14.36
+},
+{
+"klas": 6,
+"seviye": 3,
+"ad": "Büyük damıtma kalesi",
+"atlas": 1,
+"hucre": 11,
+"boy": 20.3,
+"en": 19.67,
+"yuk": 19.49
+},
+{
+"klas": 7,
+"seviye": 0,
+"ad": "Kamp",
+"atlas": 1,
+"hucre": 12,
+"boy": 9.45,
+"en": 7.96,
+"yuk": 9.16
+},
+{
+"klas": 7,
+"seviye": 1,
+"ad": "Atölye",
+"atlas": 1,
+"hucre": 13,
+"boy": 11.42,
+"en": 10.99,
+"yuk": 11.06
+},
+{
+"klas": 7,
+"seviye": 2,
+"ad": "Dökümhane",
+"atlas": 1,
+"hucre": 14,
+"boy": 14.92,
+"en": 14.45,
+"yuk": 14.44
+},
+{
+"klas": 7,
+"seviye": 3,
+"ad": "Makine kalesi",
+"atlas": 1,
+"hucre": 15,
+"boy": 20.35,
+"en": 19.44,
+"yuk": 19.72
+}
+]
+}
