@@ -1,0 +1,1 @@
+{ "name": "RitimOyunu.Araclar.Urp", "references": ["RitimOyunu.Araclar", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"], "includePlatforms": ["Editor"], "autoReferenced": false, "defineConstraints": ["RITIM_URP"], "versionDefines": [ { "name": "com.unity.render-pipelines.universal", "expression": "1.0.0", "define": "RITIM_URP" } ] }
