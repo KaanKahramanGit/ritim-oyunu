@@ -2,6 +2,14 @@
 
 En yeni kayıt en üsttedir. Bu dosyayı her push'tan sonra GitHub yazar; elle düzenlemeyin.
 
+## 31.12.2026 00:57 · KaanKahramanGit · b1-birlesik
+
+**Değişen yerler:** Görüntü ayarları (1 dosya değişti); Oyun kodu (3 dosya değişti); Diğer dosyalar (1 dosya değişti); README (1 dosya değişti)
+
+**1 commit** (yeniden eskiye):
+
+- [c4c180b](https://github.com/KaanKahramanGit/ritim-oyunu/commit/c4c180be10dfa731e60acc29c9610294892d78dd) Saldıran karakter yerinde duruyor: vururken W/A/S/D kaydırmıyor · Proje muduru (Claude)
+
 ## 30.12.2026 19:54 · KaanKahramanGit · b1-birlesik
 
 **Değişen yerler:** README (2 dosya değişti); Diğer dosyalar (1 dosya değişti); Harita ve karakterler (4 dosya yeni)
