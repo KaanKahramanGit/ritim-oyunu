@@ -3,7 +3,8 @@
 Kasaba kurma ve extraction oyunu. Unity 6.7 LTS ile yapılıyor. Klasör, menü ve repo adlarındaki "Ritim Oyunu" eski
 çalışma adıdır; ritim mekaniği 30 Aralık 2026'da oyundan kalktı, yeni ad sonra seçilecek.
 
-**Şu anki aşama:** ilk denemeler. İki deneme var: düşmansız kasaba ve sekiz karakterle gezilen açık harita.
+**Şu anki aşama:** ilk denemeler. Oyun, sekiz karakterle gezilen açık haritada geçiyor; her base'in ana binası
+çevresinde maden ve bantla köy kurulabiliyor (düşmansız, geçici küp görünümüyle).
 Karakterlerin saldırıları görünür ama can ve hasar yok; extraction kuralları da henüz yok.
 
 ## Oyunu açmak
@@ -13,18 +14,18 @@ Karakterlerin saldırıları görünür ama can ve hasar yok; extraction kuralla
    ```
    git clone https://github.com/KaanKahramanGit/ritim-oyunu.git
    cd ritim-oyunu
-   git switch k7-dunya-saati
+   git switch k8-koy
    ```
 3. Klasörü Unity Hub'da **Add project from disk** ile açın. İlk açılış birkaç dakika sürebilir.
 4. Bir sahne açıp Play'e basın:
-   - Kasaba: `Assets/RitimOyunu/Scenes/Kasaba.unity`. WASD ya da ok tuşlarıyla yürünür; alttaki menüden bina seçilip
+   - Kasaba (yalnız kural denemesi): `Assets/RitimOyunu/Scenes/Kasaba.unity`. WASD ya da ok tuşlarıyla yürünür; alttaki menüden bina seçilip
      fareyle konur. Bant sürüklenerek döşenir, tık ya da tekerlekle çevrilir.
-   - Harita: menüden **Ritim Oyunu > Harita sahnesini aç**. Ayrıntılar: [Docs/Harita.md](Docs/Harita.md)
+   - Harita ve köy: menüden **Ritim Oyunu > Harita sahnesini aç**. Ayrıntılar: [Docs/Harita.md](Docs/Harita.md)
 
 ## Çalışma düzeni
 
 - `main` yalnızca ekibin onayladığı işi içerir.
-- Her görev kendi dalında yapılır, örneğin `k7-dunya-saati`.
+- Her görev kendi dalında yapılır, örneğin `k8-koy`.
 - Bağımsız test raporu ve ekip onayı olmadan dal birleştirilmez.
 
 ## Kim ne yaptı?
@@ -41,6 +42,7 @@ Kimsenin commit'i değiştirilmez. Bunu yapan betik: `Tools/IsGunlugu`.
 | --- | --- |
 | `Assets/RitimOyunu/Game/Sim` | Ortak kurallar: dünya saati, hücre doluluğu, yürüyüş (Unity'ye bağlı değil) |
 | `Assets/RitimOyunu/Game/Town` | Kasaba: `Sim` kurallar, `Unity` girdi ve görüntü, `Tests` testler |
+| `Assets/RitimOyunu/Game/Koy` | Köyün haritaya oturması: `Sim` ızgara, inşa alanı, cevher; `Unity` küp görüntü; `Tests` testler |
 | `Assets/RitimOyunu/Scenes` | Kasaba sahnesi ve malzemesi |
 | `Assets/RitimOyunu/Harita` | Açık dünya haritası ve sekiz karakter |
 | `Assets/RitimOyunu/Game/Tests` | Ortak kuralların otomatik testleri |

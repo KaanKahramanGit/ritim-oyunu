@@ -19,6 +19,7 @@ EN_COK_COMMIT = 50
 
 # İlk eşleşen kazanır; özel klasörler genel olanlardan önce gelir.
 BOLUMLER = [
+    ("Assets/RitimOyunu/Game/Koy/", "Köy"),
     ("Assets/RitimOyunu/Game/Town/", "Kasaba"),
     ("Assets/RitimOyunu/Game/Tests/", "Ortak dünya testleri"),
     ("Assets/RitimOyunu/Game/Sim/", "Ortak dünya kuralları"),

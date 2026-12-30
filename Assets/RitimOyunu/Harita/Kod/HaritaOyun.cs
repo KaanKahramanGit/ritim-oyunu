@@ -11,7 +11,7 @@ namespace RitimOyunu.Harita
 {
     /// <summary>
     /// "Harita denemesi" sayfasının Unity karşılığı: gezme, savaşçı animasyonları, gün döngüsü, savaş sisi,
-    /// kaynak toplama, base ve çıkışlar, yaratıklar, saklanma. Ritim ve kasaba kodundan bağımsızdır.
+    /// kaynak toplama, base ve çıkışlar, yaratıklar, saklanma. Köyler HaritaKoy.cs'dedir.
     /// </summary>
     public sealed partial class HaritaOyun : MonoBehaviour
     {
@@ -34,7 +34,7 @@ namespace RitimOyunu.Harita
         private int _sonAyak, _secili, _ben, _gunNo = 1;
         // görüş ve sis
         private readonly byte[] _sis = new byte[SisN * SisN];
-        private float _gorus = 30, _sonAn, _sonSim, _sonBuyu;
+        private float _gorus = 30, _sonAn, _sonSim;
         private bool _sisYok, _dizili, _kenar = true, _harita;
         // kaynak ve çıkış
         private readonly int[] _canta = new int[16], _depo = new int[16];
@@ -55,7 +55,7 @@ namespace RitimOyunu.Harita
         private void OnEnable()
         {
             if (!kamera) kamera = Camera.main;
-            _v = HaritaVeri.Yukle();
+            _v = HaritaVeri.Yukle(); KoyKur();
             _c = new HaritaCizim(_v, transform);
             kamera.nearClipPlane = 2; kamera.farClipPlane = 200; kamera.fieldOfView = YariAci * 2 * Mathf.Rad2Deg;
             kamera.clearFlags = CameraClearFlags.SolidColor; kamera.backgroundColor = new Color(.010f, .012f, .016f);
@@ -75,12 +75,12 @@ namespace RitimOyunu.Harita
         private void OnDisable()
         {
             if (_hat) { QualitySettings.renderPipeline = _eskiHat; Destroy(_hat); }
-            _c?.Sil(); ArayuzSil();
+            _c?.Sil(); ArayuzSil(); KoySil();
             for (int i = transform.childCount - 1; i >= 0; i--)
                 if (!transform.GetChild(i).GetComponent<Camera>()) Destroy(transform.GetChild(i).gameObject);
         }
 
-        private void Basla() { Yer b = _v.Bazlar[_ben]; _x = b.x + 1; _y = b.y + 5; _h = _v.Yukseklik(_x, _y); }
+        private void Basla() { Yer b = _v.Bazlar[_ben]; Git(b.x + 1, b.y + 5); }
 
         private void Git(float x, float y)
         {
@@ -124,8 +124,9 @@ namespace RitimOyunu.Harita
                 if (_fareVar) _fareYol += (p - _fare).magnitude;
                 _fare = p; _fareVar = true;
                 float w = f.scroll.ReadValue().y;
-                if (w != 0 && Application.isFocused) _hUz = Mathf.Clamp(_hUz * (w > 0 ? .9f : 1.11f), 42, 170);
-                if (f.leftButton.wasPressedThisFrame && !_harita && !ArayuzdeMi(p))
+                if (w != 0 && Application.isFocused && !KoyTekerlek(p, w)) _hUz = Mathf.Clamp(_hUz * (w > 0 ? .9f : 1.11f), 42, 170);
+                KoyFare(f, p);
+                if (f.leftButton.wasPressedThisFrame && !_harita && !ArayuzdeMi(p) && !KoyTik(p))
                 {
                     if (_ad == "bekleme") FareyeBak();
                     HareketYap("saldiri");
@@ -143,7 +144,7 @@ namespace RitimOyunu.Harita
             if (DenemeYon.sqrMagnitude > 0) { sx = DenemeYon.x; sy = DenemeYon.y; }
             _aci += (_hAci - _aci) * Mathf.Min(1, _dt * 9); _uz += (_hUz - _uz) * Mathf.Min(1, _dt * 7);
             float l = Uz(sx, sy);
-            AniHareket(sx, sy, l); SaldiriIlerle();
+            AniHareket(sx, sy, l); KoyAksin(); SaldiriIlerle();
 
             if (saatAksin) { saat += _dt / 12; if (saat >= 24) { saat -= 24; _gunNo++; } }
             _h += (_v.Yukseklik(_x, _y) - _h) * Mathf.Min(1, _dt * 14);
@@ -162,7 +163,7 @@ namespace RitimOyunu.Harita
             kamera.transform.SetPositionAndRotation(Dunya(_x, _y, _h + 1) - yon * Vector3.forward * _uz, yon);
             Shader.SetGlobalVector("_HCam", new Vector4(_x, _y)); Shader.SetGlobalFloat("_HYaw", _aci);
             Shader.SetGlobalFloat("_HZaman", _t); Shader.SetGlobalFloat("_HGor", _gorus);
-            CanliDiz(); KarakterDiz(); LekeDiz(); IzDiz(); EfektDiz();
+            CanliDiz(); KarakterDiz(); LekeDiz(); IzDiz(); EfektDiz(); KoyDiz();
         }
 
         // ------------------------------------------------------------------ gün döngüsü
@@ -247,7 +248,6 @@ namespace RitimOyunu.Harita
                     if (p.mik > 0 && Rastgele.value < .5f) p.mik--; else if (p.mik < p.max) p.mik++;
                 }
             }
-            if (_t - _sonBuyu > 22) { _sonBuyu = _t; Yer b = _v.Bazlar[Rastgele.Range(0, _v.Bazlar.Length)]; if (b.no != _ben && b.sev < 5) b.sev++; }
         }
 
         // ------------------------------------------------------------------ kaynak toplama ve çıkış
@@ -289,7 +289,7 @@ namespace RitimOyunu.Harita
 
         private void BaskaBase()
         {
-            _ben = (_ben + 1) % _v.Bazlar.Length; Array.Clear(_sis, 0, _sis.Length);
+            AracSec(null); _ben = (_ben + 1) % _v.Bazlar.Length; Array.Clear(_sis, 0, _sis.Length);
             foreach (Yer p in _v.Yerler) { p.kesif = p.acildi = false; p.gSev = 0; }
             foreach (Kaynak p in _v.Kaynaklar) { p.kesif = false; p.gMik = -1; }
             Array.Clear(_canta, 0, _canta.Length); Array.Clear(_depo, 0, _depo.Length);
@@ -313,20 +313,13 @@ namespace RitimOyunu.Harita
                     _yakinEngel.Add(new Vector3(p.x + p.yer[i].a, p.y + p.yer[i].b - .1f, _v.Turler[p.tur].boy * p.yer[i].s * (p.t == "lif" || p.t == "sifali" ? .2f : .33f)));
             }
             foreach (Yaratik m in _v.Yaratiklar) if (Mathf.Abs(m.x - _x) < 8 && Mathf.Abs(m.y - _y) < 8) _yakinEngel.Add(new Vector3(m.x, m.y, m.b * .17f));
-            foreach (Yer p in _v.Bazlar)
-                if (Uz(p.x - _x, p.y - _y) < 24)
-                    for (int i = 0; i < Mathf.Min(5, p.sev); i++)
-                    {
-                        float a = i * 1.257f + .63f, X = p.x + Mathf.Cos(a) * 8.6f, Y = p.y + Mathf.Sin(a) * 8.2f + .2f;
-                        _yakinEngel.Add(new Vector3(X - .9f, Y, 1.6f)); _yakinEngel.Add(new Vector3(X + .9f, Y, 1.6f));
-                    }
             if (_dizili) for (int i = 0; i < 8; i++) { Vector2 d = DizYer(i); _yakinEngel.Add(new Vector3(d.x, d.y, .6f)); }
         }
 
         private static float Ittir(ref float X, ref float Y, float ex, float ey, float er)
         {
             float a = X - ex, b = Y - ey, d = Uz(a, b); if (d == 0) d = .001f;
-            float g = er + .6f - d; if (g <= 0) return 0;
+            float g = er + Govde - d; if (g <= 0) return 0;
             X += a / d * g; Y += b / d * g; return g;
         }
 
@@ -342,6 +335,7 @@ namespace RitimOyunu.Harita
                 en = 0;
                 foreach (int i in _v.Engeller(X, Y)) { Vector4 e = _v.Engel(i); en = Mathf.Max(en, Ittir(ref X, ref Y, e.x, e.y, e.z)); }
                 foreach (Vector3 e in _yakinEngel) en = Mathf.Max(en, Ittir(ref X, ref Y, e.x, e.y, e.z));
+                en = Mathf.Max(en, KoyIttir(ref X, ref Y));
                 if (en <= .01f) break;
             }
             if (en < .12f && _v.ZeminUygun(X, Y)) { _x = X; _y = Y; }
@@ -373,11 +367,6 @@ namespace RitimOyunu.Harita
                 if (p.t != "baz") continue;
                 Ekle(O, "bayrak" + p.no, p.x - 6.6f, p.y + 2, _v.Yukseklik(p.x - 6.6f, p.y + 2), 6, false);
                 Ekle(O, p.no == _ben ? "kapi" : "kapiK", p.x, p.y - 12.6f, _v.Yukseklik(p.x, p.y - 12.6f), -8, false);
-                for (int i = 0; i < Mathf.Min(5, g ? p.sev : p.gSev); i++)
-                {
-                    float a = i * 1.257f + .63f, X = p.x + Mathf.Cos(a) * 8.6f, Y = p.y + Mathf.Sin(a) * 8.2f + .6f;
-                    Ekle(O, "cadir", X, Y, _v.Yukseklik(X, Y), -6.4f, i % 2 > 0);
-                }
             }
             // adım tozu
             int ayak = Mathf.FloorToInt(_adim / Mathf.PI);
@@ -475,6 +464,7 @@ namespace RitimOyunu.Harita
         public string Dene(string satir)
         {
             string[] p = satir.Split(' ');
+            if (p[0] == "koy") return KoyDene(p);
             float S(int i) => float.Parse(p[i], System.Globalization.CultureInfo.InvariantCulture);
             switch (p[0])
             {

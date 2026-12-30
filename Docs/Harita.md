@@ -1,7 +1,7 @@
 # Harita ve karakterler
 
-Hızlı işler sohbetinde denenen harita ve sekiz karakter. Kasaba kodundan bağımsızdır:
-hepsi `Assets/RitimOyunu/Harita` klasöründe ve kendi sahnesinde durur.
+Hızlı işler sohbetinde denenen harita ve sekiz karakter. Hepsi `Assets/RitimOyunu/Harita`
+klasöründe ve kendi sahnesindedir. Base'lerdeki köyün kuralları `Game/Town` ve `Game/Koy` klasörlerinden gelir.
 
 ## Açmak
 
@@ -10,11 +10,12 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 | Tuş | İş |
 | --- | --- |
 | WASD / oklar, Shift | yürü, koş |
-| Sol tık | karakterin saldırısı |
+| Sol tık | karakterin saldırısı; inşa aracı seçiliyken inşa |
+| Sağ tık | inşa aracını bırakır |
 | Boşluk, R, X, C, H, K | zıpla, takla, dash, eğil, darbe al, öl / kalk |
 | 1-8 | karakter seç |
 | F | topla, çıkış yap |
-| Q, E, tekerlek | kamerayı döndür, yakınlaş |
+| Q, E, tekerlek | kamerayı döndür, yakınlaş; araç seçili ve imleç banttaysa tekerlek bandı çevirir |
 | M, I | büyük harita, düğme paneli |
 
 ## Neler var
@@ -25,6 +26,7 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 - Altı base, altı ortak çıkış (4 saatte bir değişir), dokuz kaynak türü, çanta ve base deposu.
 - Çarpışma, çalıya ve nesne arkasına saklanma, yaratıkların fark etmesi.
 - Sekiz karakter, on hareket, 360 derece yön.
+- Her base'de ana bina ve köy alanı: maden, bant, altın (aşağıda).
 
 | Karakter | Saldırı |
 | --- | --- |
@@ -47,6 +49,7 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 | `Kod/HaritaSavasci.cs` | bütün karakterlerin hareketleri ve yönü |
 | `Kod/HaritaSaldiri.cs` | saldırılar, mermiler, dalgalar |
 | `Kod/HaritaArayuz.cs` | deneme arayüzü (IMGUI) |
+| `Kod/HaritaKoy.cs` | köyü haritaya bağlar: fare, inşa menüsü, çarpışma, sis |
 | `Editor/HaritaMenu.cs` | sahne menüsü, doku ayarları, köprü komutları `sahne-harita` ve `harita-dene` |
 | `Resources/Harita` | dokular, harita verisi, gölgelendiriciler |
 
@@ -55,6 +58,24 @@ Eksen: haritada `(x, y, yükseklik)`, Unity'de `(x, yükseklik, -y)`. Projenin g
 
 Yeni karakter paketi: `Tools/Harita/karakter_paketle.py`. Haritanın tarayıcıdaki ilk hâli: `Tools/Harita/onizleme`
 (klasörde `python3 -m http.server` çalıştırıp açın; yeni yedi karakterin animasyonları orada yok).
+
+## Köy
+
+Base'ine yakınken sağ altta inşa menüsü çıkar. Kurallar kasabanınkilerin aynısıdır; altın, F ile toplanan kaynaklardan ve
+çantadan ayrıdır. Bütün köyler aynı dünya saatiyle işler, oyuncu uzaktayken de üretir. Sayılar `Game/Koy/Sim/VillageSettings.cs`
+dosyasındadır, başlangıç değeridir:
+
+| Değer | Şimdi | Neden |
+| --- | --- | --- |
+| hücre | 2 birim | karakterin gövdesi 1,2 birim; bir hücrelik aradan rahat geçer. Ana bina 6 birim, eski çadır kadar |
+| inşa yarıçapı | 13 birim | base düzlüğü ve taş halka 14 birimde |
+| cevher yatağı | base başına 2, her biri 2x2 hücre | ana binadan ve birbirinden en uzak yerler; harita dosyasından hesaplanır, rastgele değildir |
+
+Su, dağ, ağaç, kaya, kaynak noktaları, bayrak direği, kütük, kuzeydeki kapı ve önündeki 6 birimlik yol inşaya kapalıdır. Ana bina,
+base ortasındaki ateşin ve çadırların yerini aldı. Başkasının köyü yalnız görüş alanında görünür; uzaklaşınca akılda ana binası kalır.
+
+`harita-dene` komutları (hücreler ana binanın ortasına göre, x doğu, y kuzey): `koy arac maden|bant|yik|yok`, `koy koy x y`,
+`koy surukle x1 y1 x2 y2`, `koy cevir x y`, `koy durum`.
 
 ## Kararlar (30 Aralık 2026, Kaan)
 
@@ -116,7 +137,7 @@ Bu daldaki hareket geçerlidir: 360 derece, ızgarasız.
 
 ### 4. Sol tık
 
-Haritada saldırı, kasabada bina kurma. İkisi arasındaki geçişe sonra bakılacak.
+Haritada saldırı; alt menüden inşa aracı seçiliyken bina kurma. Sağ tık aracı bırakır, sol tık yeniden saldırı olur.
 
 ### 5. Davulcu kalıyor
 
@@ -157,6 +178,7 @@ Oyunun adı ve inşaat süresi, iş ilerlerken kararlaştırılacak.
 - Savaşçının önden ve arkadan kılıç kareleri eldeki çizimlerden kol döndürülerek yapıldı.
 - Ok, büyü, şişe ve dalgalar kodla çizilen geçici efektlerdir.
 - Yaratıkların tek duruşu var, animasyonu yok. Birçok nesne hâlâ kodla çizilmiş yer tutucudur.
-- Otomatik test yok; sahne Unity içinde `harita-dene` ile gezilerek denendi.
+- Köy küplerle çizilir; ana bina, maden, bant ve cevher çizimleri üretilecek. Ok ve büyü binaların içinden geçer.
+- Haritanın otomatik testi yok (köyün var); sahne Unity içinde `harita-dene` ile gezilerek denendi.
 
 Karakter animasyonları, karakterler, kule, çadır ve boynuzlu yaratık AI ile üretildi (ElevenLabs, gpt-image-2.6-sunburst). Steam beyanına yazılmalı.

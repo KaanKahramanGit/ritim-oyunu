@@ -43,7 +43,7 @@ namespace RitimOyunu.Game.Sim
 
         private sealed class Unit
         {
-            public Cell Cell;
+            public Cell? Cell; // null: ziyaretçi
             public readonly List<Cell> Reserved = new List<Cell>(); // Gidiş sırasıyla; sonuncusu varış
         }
 
@@ -108,12 +108,26 @@ namespace RitimOyunu.Game.Sim
             return id;
         }
 
-        public Cell CellOf(int unit) => Find(unit).Cell;
+        /// <summary>
+        /// Izgarada hücresi olmayan birim: ızgaranın dışından gelip geçen karakter. Yalnız TryReserve ve
+        /// CancelReservations ile değdiği hücreleri tutar; oralara bina konamaz.
+        /// </summary>
+        public int AddVisitor()
+        {
+            int id = ++_lastUnit;
+            _units.Add(id, new Unit());
+            return id;
+        }
+
+        public Cell CellOf(int unit) => CellOf(Find(unit));
+
+        private static Cell CellOf(Unit unit) => unit.Cell ?? throw new InvalidOperationException("Ziyaretçinin hücresi yok.");
 
         public void RemoveUnit(int unit)
         {
             CancelReservations(unit);
-            At(Find(unit).Cell).Unit = 0;
+            Cell? cell = Find(unit).Cell;
+            if (cell.HasValue) At(cell.Value).Unit = 0;
             _units.Remove(unit);
             Version++;
         }
@@ -137,9 +151,10 @@ namespace RitimOyunu.Game.Sim
         {
             Unit mover = Find(unit);
             if (mover.Reserved.Count == 0) return;
+            Cell from = CellOf(mover);
             Cell target = mover.Reserved[mover.Reserved.Count - 1];
             CancelReservations(unit);
-            At(mover.Cell).Unit = 0;
+            At(from).Unit = 0;
             At(target).Unit = unit;
             mover.Cell = target;
             Version++;
