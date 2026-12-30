@@ -1,63 +1,102 @@
 # Adı henüz seçilmemiş oyun
 
-Kasaba kurma ve extraction oyunu. Unity 6.7 LTS ile yapılıyor. Klasör, menü ve repo adlarındaki "Ritim Oyunu" eski
-çalışma adıdır; ritim mekaniği 30 Aralık 2026'da oyundan kalktı, yeni ad sonra seçilecek.
+Açık haritada geçen, köy kurma ve gerçek zamanlı dövüş üzerine bir extraction oyunu. Unity 6.7 LTS ile yapılıyor.
 
-**Şu anki aşama:** ilk denemeler. Oyun, sekiz karakterle gezilen açık haritada geçiyor; oyuncu istediği yere bir kez
-ana bina kurup çevresinde maden ve bantla köyünü işletiyor (geçici çizimlerle). Can, stamina, blok ve savuşturmalı
-dövüş var; şimdilik bir deneme rakibine karşı oynanıyor. Yaratıkların canı ve extraction kuralları henüz yok.
+> **Ritim oyundan tamamen kalktı (30 Aralık 2026).** Ritim, tempo, metronom ve ızgarada adım yok. Klasör, menü ve repo
+> adlarındaki "Ritim Oyunu" yalnız eski çalışma adıdır; yeni ad sonra seçilecek.
+
+## Güncel dal: `b1-birlesik`
+
+Herkesin işi bu dalda birleşti. **Yeni işlere buradan dal açın.** Eski dallardan (`h1-harita`, `k7-dunya-saati`, `k8-koy`,
+`y3-dovus`) devam etmeyin; `k4-hareket`, `k6-kasaba` ve `h1-harita` silinen ritim kodunu hâlâ içerir.
+
+`main` dalında oyun kodu yoktur; ekip onaylayınca gelecek.
+
+## Şu an oyunda ne var?
+
+| Bölüm | Durum |
+| --- | --- |
+| Harita | 960 x 960 açık dünya: 14 bölge, gün döngüsü, savaş sisi, kaynak toplama, çıkışlar, yaratıklar. Serbest 360 derece yürüyüş |
+| Karakterler | Sekiz karakter, her birinin kendi saldırısı |
+| Dövüş | Can, stamina, hafif ve ağır saldırı, saldırıyı iptal, blok, savuşturma, kaçınma. Şimdilik bir deneme rakibine karşı |
+| Köy | Haritaya binasız girilir. Oyuncu seçtiği yere **bir kez** ana bina kurar (seviye 0, 10 saniye). Çevresine maden ve bant kurar, cevher ana binaya akıp altın olur |
+| Ana bina çizimleri | 8 karakter için 4'er seviye. Şimdilik yalnız sergide (B tuşu); köydeki bina yer tutucudur |
+| Henüz yok | Seviye yükseltme, kule, duvar, yaratıkların canı, extraction kuralları, çok oyunculu |
+
+## Son değişiklikler (30 Aralık 2026)
+
+En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/GUNLUK.md).
+
+- **Ana bina çizimleri** eklendi: 32 bina, haritada B tuşuyla gezilir.
+- **Dövüş ile köy birleşti.** Tek dünya saati var. İnşa aracı seçiliyken sol tık inşa eder, sağ tık aracı bırakır; araç
+  yokken sol tık saldırı, sağ tık bloktur.
+- **Dövüş** geldi (Rauniee): stamina, blok, savuşturma, ağır saldırı, uzak saldırıların hasarı, deneme rakibi.
+- **Köy ana haritaya taşındı.** Ayrı kasaba haritası yok; ana binanın yerini oyuncu seçer.
+- **Objeler hep ön yüzünü gösterir** (Don't Starve gibi), harita dönse de. Bantlar yere yatıktır.
+- **Ritim silindi.** Maden ve bant artık sabit dünya saatiyle işler: bant saniyede 4 hücre, maden 2 saniyede 1 cevher.
+- **Açık harita ve sekiz karakter** eklendi.
 
 ## Oyunu açmak
 
 1. Unity Hub'dan **6000.7.1f1** sürümünü kurun.
-2. Repoyu indirin ve denenecek dala geçin. Onay bekleyen iş `main`'de değil, kendi dalındadır:
+2. Repoyu indirip güncel dala geçin:
    ```
    git clone https://github.com/KaanKahramanGit/ritim-oyunu.git
    cd ritim-oyunu
    git switch b1-birlesik
    ```
 3. Klasörü Unity Hub'da **Add project from disk** ile açın. İlk açılış birkaç dakika sürebilir.
-4. Bir sahne açıp Play'e basın:
-   - Kasaba (yalnız kural denemesi): `Assets/RitimOyunu/Scenes/Kasaba.unity`. WASD ya da ok tuşlarıyla yürünür; alttaki menüden bina seçilip
-     fareyle konur. Bant sürüklenerek döşenir, tık ya da tekerlekle çevrilir.
-   - Harita ve köy: menüden **Ritim Oyunu > Harita sahnesini aç**. Ayrıntılar: [Docs/Harita.md](Docs/Harita.md)
+4. Menüden **Ritim Oyunu > Harita sahnesini aç** deyip Play'e basın. Oyun budur.
+
+`Assets/RitimOyunu/Scenes/Kasaba.unity` yalnız maden ve bant kurallarını denemek içindir.
+
+| Tuş | İş |
+| --- | --- |
+| WASD, Shift | yürü, koş |
+| Sol tık (basılı tut) | saldırı (ağır saldırı) |
+| Sağ tık | blok; saldırı hazırlığında iptal |
+| R, Boşluk | kaçın, zıpla |
+| Sağ alttaki menü | ana bina, maden, bant, yık |
+| F, M, B | kaynak topla, büyük harita, ana bina sergisi |
+| Q, E, tekerlek | kamerayı döndür, yakınlaş |
+| 1-8 | karakter seç |
+
+## Belgeler
+
+| Dosya | İçinde ne var |
+| --- | --- |
+| `Docs/Harita.md` | Harita, karakter ve köyün kuralları; Kaan'ın kararları |
+| `Docs/Dovus.md` | Dövüşte olanlar, konuşulup eklenmeyenler, açık sorular |
+| `TASARIM_TASLAK.md` | Oyunun bütün tasarımı (taslak) |
+| `CLAUDE.md` | Projede çalışan Claude oturumlarının kuralları |
 
 ## Çalışma düzeni
 
-- `main` yalnızca ekibin onayladığı işi içerir.
-- Her görev kendi dalında yapılır, örneğin `k8-koy` ya da `y3-dovus`.
-- Bağımsız test raporu ve ekip onayı olmadan dal birleştirilmez.
+- Her iş kendi dalında yapılır, güncel daldan açılır.
+- `main` yalnızca ekibin onayladığı işi içerir. Bağımsız test ve ekip onayı olmadan birleştirilmez.
+- **Commit mesajı:** ilk satır neyin değiştiğini oyuncunun anlayacağı dille söyler ("Maden artık yaratığın üstüne
+  konmuyor"). Gerekirse altına neden ve bilinmesi gerekenler yazılır. "update", "fix" gibi mesaj yazılmaz.
+- Oyunda görünen bir şeyi değiştiren her push, yukarıdaki "Son değişiklikler" bölümünü de günceller.
+- Unity projesine aynı anda tek kişi ya da tek sohbet yazar.
 
-## Kim ne yaptı?
-
-**[İş günlüğü](../../blob/is-gunlugu/GUNLUK.md)** her push'tan sonra kendiliğinden yazılır: kim, ne zaman, oyunun
-hangi bölümünü değiştirdi. Commit'leri sıraya koymanız ya da özel bir biçimde yazmanız gerekmez. Mesaj belirsizse
-("update", "fix" gibi) günlük, değişen dosyalara bakarak hangi bölümlere dokunulduğunu yazar.
-
-Kimsenin commit'i değiştirilmez. Bunu yapan betik: `Tools/IsGunlugu`.
+**[İş günlüğü](../../blob/is-gunlugu/GUNLUK.md)** her push'tan sonra kendiliğinden yazılır: kim, ne zaman, oyunun hangi
+bölümünü değiştirdi. Bunu yapan betik: `Tools/IsGunlugu`.
 
 ## Klasörler
 
 | Klasör | İçinde ne var |
 | --- | --- |
-| `Assets/RitimOyunu/Game/Sim` | Ortak kurallar: dünya saati, hücre doluluğu, yürüyüş (Unity'ye bağlı değil) |
-| `Assets/RitimOyunu/Game/Town` | Kasaba: `Sim` kurallar, `Unity` girdi ve görüntü, `Tests` testler |
-| `Docs/Dovus.md` | Dövüşte olanlar, konuşulup eklenmeyenler ve açık sorular; yeni sistemden önce okunur |
-| `Assets/RitimOyunu/Game/Combat` | Dövüş: `Sim` kurallar, `Unity` ayar dosyası, `Tests` testler |
-| `Assets/RitimOyunu/Game/Koy` | Köyün haritaya oturması: `Sim` yer seçimi, ana bina, cevher; `Unity` görüntü ve çizim klasörü; `Tests` testler |
-| `Assets/RitimOyunu/Scenes` | Kasaba sahnesi ve malzemesi |
-| `Assets/RitimOyunu/Harita` | Açık dünya haritası ve sekiz karakter |
-| `Assets/RitimOyunu/Game/Tests` | Ortak kuralların otomatik testleri |
+| `Assets/RitimOyunu/Harita` | Açık harita, karakterler; dövüşün ve köyün haritaya bağlandığı yer |
+| `Assets/RitimOyunu/Game/Combat` | Dövüş kuralları ve testleri |
+| `Assets/RitimOyunu/Game/Koy` | Köy: yer seçimi, ana bina, çizimler ve testleri |
+| `Assets/RitimOyunu/Game/Town` | Maden, bant ve altın kuralları, testleri |
+| `Assets/RitimOyunu/Game/Sim` | Ortak: dünya saati, hücre doluluğu, yürüyüş |
+| `Assets/RitimOyunu/Ayarlar` | Dövüş sayıları ve görüntü ayarları |
 | `Assets/RitimOyunu/Araclar` | Unity editöründe komut çalıştıran yardımcılar |
 | `Tools/TestKosucu` | Testleri Unity'siz çalıştırır |
-| `Tools/Harita` | Karakter animasyonlarını dokuya çeviren betik, haritanın tarayıcı önizlemesi |
-| `Tools/IsGunlugu` | İş günlüğünü yazar |
-
-Oyun klasörleri görev dalındadır; onaylandıkça `main`'e gelir.
+| `Tools/Harita`, `Tools/IsGunlugu` | Karakter paketleme betiği, iş günlüğü betiği |
 
 ## Testler (Unity gerekmez, .NET 8 yeter)
-
-Görev dalındayken:
 
 ```
 dotnet run --project Tools/TestKosucu -c Release
