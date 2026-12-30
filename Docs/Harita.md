@@ -75,11 +75,42 @@ eski plan ve görevlerde ritimle ilgili bir madde görülürse uygulanmaz.
 Ritmin yerine ne geleceği **şimdi kararlaştırılmadı**. Kalan planlar (dövüş, kasaba, ekonomi, extraction, skill'ler)
 zamanı gelince Kaan ve ekiple tek tek konuşulup ayrıntılandırılacak. O konuşma olmadan yerine yeni bir mekanik uydurulmaz.
 
-### 2. Haritada serbest gezme kalıyor
+### 2. Dünya canlı ve düzenli kalıyor, ama ritimsiz
+
+Ritim kalkınca dünya durmaz, rastgele de akmaz. Ağaçların sallanması, konveyörlerin yük taşıması, madenin üretmesi
+gibi her hareket **belli bir düzen içinde** sürer. Fark şu: düzeni müzik değil, oyunun kendi sabit zamanı verir.
+
+**Kurallar**
+
+- Tek bir **dünya saati** olur. Sabit hızla akar; müziğe, şarkıya, BPM'e ya da oyuncunun bastığı tuşa bağlı değildir.
+- Müzik yalnız müziktir. Çalan şarkı değişse de kapansa da dünyanın hızı aynı kalır.
+- Süreler **saniye**, hızlar **saniyede hücre / birim** ile yazılır. "Vuruş" birimi hiçbir yerde kalmaz.
+- Hareket akıcıdır: her vuruşta zıplayan, duraklayıp atan ya da nabız gibi büyüyüp küçülen hareket olmaz.
+- Oyun durunca dünya saati de durur. Bilgisayar yavaşlasa bile üretim ve taşıma aynı sonucu verir.
+
+**İki tür düzen**
+
+| Tür | Örnek | Nasıl hareket eder |
+| --- | --- | --- |
+| İşleyen şeyler | konveyör, maden, inşaat, ileride makineler | dünya saatine bağlı; aynı tür her yerde aynı hızda, bantlar birbiriyle uyumlu, yük eşit aralıkla ve kesintisiz kayar |
+| Doğa ve süs | ağaç, ot, su, ateş, bayrak, yaratıkların nefesi | yavaş ve sürekli döngü; her biri biraz farklı anda başlar, hepsi aynı anda aynı yöne sallanmaz |
+
+**Kasabadaki karşılıkları** (`TownSettings`). Saniyeler denenen 150 BPM'den çevrildi, bugünkü hızı korumak için
+başlangıç değeridir; son değerler oynanarak seçilecek:
+
+| Şimdi | Yerine |
+| --- | --- |
+| bant: vuruşta 2 hücre | saniyede 5 hücre, akıcı |
+| maden: 4 vuruşta 1 cevher | 1,6 saniyede 1 cevher |
+| ritim dışı konan bina 4 vuruş iskele kalır | ritim cezası kalkar; inşaat süresi olup olmayacağı sonra konuşulacak |
+
+Bu daldaki harita zaten böyle çalışıyor: ağaçlar, su ve ateş müziğe bağlı değil, konumlarına göre farklı anlarda hareket ediyor.
+
+### 3. Haritada serbest gezme kalıyor
 
 Bu daldaki hareket geçerlidir: 360 derece, ızgarasız.
 
-### 3. Sol tık
+### 4. Sol tık
 
 Haritada saldırı, kasabada bina kurma. İkisi arasındaki geçişe sonra bakılacak.
 
@@ -87,11 +118,11 @@ Haritada saldırı, kasabada bina kurma. İkisi arasındaki geçişe sonra bakı
 
 Bu dalda ritim kodu **silinmedi**. Kasaba ona bağlı olduğu için silme işi ana sohbette sırayla planlanmalı.
 
-1. **Kasaba** (`Game/Town`): vuruşla ilerleyen akış (`BeatPipeline`, `BeatConductor`) normal zamana geçmeli. Önce bu yapılmalı.
+1. **Kasaba** (`Game/Town`): vuruşla ilerleyen akış (`BeatPipeline`, `BeatConductor`) dünya saatine geçmeli (karar 2). Önce bu yapılmalı.
 2. **Ortak dünya** (`Game/Sim/World.cs`, `BeatPipeline.cs`): doluluk bilgisi kasabada kullanılıyor, vuruş hattı kısmı kalkmalı.
 3. **Ritimli hareket** (`Game/Sim`, `Game/Unity`): `GridMoveSim`, `MoveSession`, `MoveTest...` dosyaları ve `Hareket` sahnesi.
 4. **Vuruş saati** (`Sim`, `Unity`): tempo, vuruş, gecikme, metronom ve `VurusSaati` sahnesi.
-5. **Testler:** ritim kurallarını sınayan testler ilgili kodla birlikte kalkar, kasaba testleri normal zamana uyarlanır.
+5. **Testler:** ritim kurallarını sınayan testler ilgili kodla birlikte kalkar, kasaba testleri dünya saatine uyarlanır.
 6. **README:** oyun tanımı, sahne listesi ve klasör tablosu.
 7. **İsim ve anlam:** haritadaki "Ritim taşları" noktaları ve Savaş davulcusu ritim fikrinden geliyor. Kodları ritme bağlı değil,
    çalışmaya devam ederler; kalıp kalmayacakları ya da ne olacakları Kaan'a sorulacak.
