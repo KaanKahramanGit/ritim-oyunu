@@ -2,6 +2,22 @@
 
 En yeni kayıt en üsttedir. Bu dosyayı her push'tan sonra GitHub yazar; elle düzenlemeyin.
 
+## 30.12.2026 15:09 · KaanKahramanGit · k4-hareket
+
+**Değişen yerler:** Yardımcı araçlar (3 dosya yeni); Unity editör araçları (6 dosya yeni); Hareket deneme ekranı (7 dosya yeni); Sahneler (3 dosya yeni); Hareket testleri (7 dosya yeni); Hareket kuralları (8 dosya yeni); Ritim deneme ekranı (8 dosya yeni); Ritim testleri (5 dosya yeni); Ritim ve tempo kuralları (12 dosya yeni); Oyun varlıkları (2 dosya yeni); Görüntü ayarları (2 dosya yeni); Unity paketleri (2 dosya yeni); Unity proje ayarları (28 dosya yeni)
+
+**9 commit** (yeniden eskiye):
+
+- [f66da74](https://github.com/KaanKahramanGit/ritim-oyunu/commit/f66da74252d7fef7fb4be4dbe378646ad07c6845) Unity'siz test koşucusu · Kaan Kahraman
+- [efb480d](https://github.com/KaanKahramanGit/ritim-oyunu/commit/efb480d5e72ec2075bc5c8b341fbd45e3ee94c5d) Unity editör araçları: ajan köprüsü · Kaan Kahraman
+- [0dad384](https://github.com/KaanKahramanGit/ritim-oyunu/commit/0dad3847b71eee9ada3d90d70fc1af8e280ce3f3) Hareket deneme sahnesi · Kaan Kahraman
+- [96aa23b](https://github.com/KaanKahramanGit/ritim-oyunu/commit/96aa23b0ede68e1fd49ad1a61cee37b09dd6c28b) Hareket kurallarının testleri · Kaan Kahraman
+- [87a2966](https://github.com/KaanKahramanGit/ritim-oyunu/commit/87a296620e160fd213b28d6cf87736f1b596dae0) Hareket kuralları: ızgarada ritme bağlı adım ve yürüyüş · Kaan Kahraman
+- [19b525a](https://github.com/KaanKahramanGit/ritim-oyunu/commit/19b525a902cdc60727dae0e623f24623e23885d1) Vuruş saati deneme sahnesi · Kaan Kahraman
+- [b6486d4](https://github.com/KaanKahramanGit/ritim-oyunu/commit/b6486d41906d7ec913e84c4aa9e82558f44f6740) Ritim kurallarının testleri · Kaan Kahraman
+- [7bf65d8](https://github.com/KaanKahramanGit/ritim-oyunu/commit/7bf65d878095c7b5f225bb23a8a47c4e3cc64b77) Ritim kuralları: vuruş saati, tempo haritası ve gecikme ayarı · Kaan Kahraman
+- [f55ba40](https://github.com/KaanKahramanGit/ritim-oyunu/commit/f55ba40c48209f9cd5ca765a015f019a5c2de6c2) Unity 6.7 projesi: paketler, proje ve görüntü ayarları · Kaan Kahraman
+
 ## 30.12.2026 15:08 · KaanKahramanGit · main
 
 **Değişen yerler:** README (1 dosya yeni); GitHub otomasyonu (1 dosya yeni); Yardımcı araçlar (2 dosya yeni); Diğer dosyalar (2 dosya yeni)
