@@ -117,6 +117,23 @@ namespace RitimOyunu.Game.Tests
         }
 
         [Test]
+        public void VisitorHoldsCellsWithoutLivingInOne()
+        {
+            World world = NewWorld();
+            ulong empty = world.StateHash();
+            int visitor = world.AddVisitor();
+            Assert.IsTrue(world.TryReserve(visitor, new Cell(1, 1)));
+            Assert.IsTrue(world.TryReserve(visitor, new Cell(2, 1)));
+            Assert.IsFalse(world.TryReserve(visitor, new Cell(7, 5))); // Engel
+            Assert.IsFalse(world.CanBuild(new Cell(1, 1)));
+            Assert.Throws<ArgumentException>(() => world.AddUnit(new Cell(2, 1)));
+            Assert.Throws<InvalidOperationException>(() => world.CellOf(visitor));
+            Assert.Throws<InvalidOperationException>(() => world.CommitMove(visitor));
+            world.RemoveUnit(visitor);
+            Assert.IsTrue(empty == world.StateHash());
+        }
+
+        [Test]
         public void WalkableBuildingFillsTheCellButLetsUnitsThrough()
         {
             World world = NewWorld();

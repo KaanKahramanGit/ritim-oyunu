@@ -93,13 +93,14 @@ Bloklanan ağır ok itmez. Deneme rakibi saldırılarının bir kısmını ağı
 - Bir oyuncuda kaç yetenek olsun?
 - Class sistemi, "Avcı bir sınıf değil, seçilen bir yoldur" kararıyla nasıl bir arada durur?
 - Davulcu destek karakteri: iyileştirme nasıl çalışacak, şimdiki dalga hasarı kalsın mı?
-- Haritada sol tık saldırı, kasabada bina kurma: geçiş nasıl olacak?
+- Oklar, büyüler ve gaz binadan geçsin mi, binaların canı olsun mu? (Şimdi geçiyor, can yok.)
 - İnternet gecikmesinde son an süresi savunanın ekranına göre mi ölçülsün?
 
 ## 6. Konuşma notları
 
 Yeni fikir ve tartışmalar önce buraya tarihle yazılır, netleşince yukarıdaki bölümlere taşınır. En yenisi üstte.
 
+- **30 Aralık 2026** Köy ile dövüş birleşti (`b1-birlesik`). İnşa aracı seçiliyken sol tık inşa eder, sağ tık aracı bırakır; araç yokken sol tık saldırı, sağ tık bloktur. Dövüş ve köy aynı dünya saatinin tikinde ilerler. Binalar dövüşçüleri durdurur; bina, deneme rakibinin üstüne kurulamaz.
 - **30 Aralık 2026** Ağır saldırı istendi: basılı tutarak. Okçuda itme ve stamina hasarı, büyücüde daha geniş alan, simyacıda yakına gaz. Eklendi. Yakın dövüşçüler ve davulcu için ne olacağı söylenmedi; bölüm 2'deki ÖNERİ kondu, onay bekliyor.
 - **30 Aralık 2026** Karakterlerin ok, büyü topu, zehir ve dalga çizimleri vardı ama rakibe işlemiyordu; hasar eklendi.
 - **30 Aralık 2026** Arkaya saldırının da blok gibi "yavaş ama mümkün" olduğu netleşti ve eklendi.

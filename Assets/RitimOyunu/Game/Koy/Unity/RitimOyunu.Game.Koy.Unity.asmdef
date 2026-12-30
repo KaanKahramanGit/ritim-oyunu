@@ -1,0 +1,14 @@
+{
+    "name": "RitimOyunu.Game.Koy.Unity",
+    "rootNamespace": "RitimOyunu.Game.Koy.Client",
+    "references": ["RitimOyunu.Game.Sim", "RitimOyunu.Game.Town.Sim", "RitimOyunu.Game.Koy.Sim"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -17,7 +17,7 @@ Bizimle Türkçe konuş. Kod içindeki adlar İngilizce olsun.
 - **Zaman:** Tek kaynak dünya saatidir (`Game/Sim/WorldClock`, saniyede 60 tik). Kurallar tikte ilerler; kare süresiyle oynanış hesaplanmaz. Müzik oynanışı yönetmez.
 - **Girdi:** Tuşlar komuta çevrilir ve sıradaki tikte işlenir (`CombatCommand`).
 - **Mantık ve görsel ayrı:** Oyun mantığı Unity'ye bağlı olmayan saf C# olsun (`Sim` klasörleri). `Update` yalnızca görseli yumuşatır.
-- **Tik sırası:** oyuncu hareketi, rakip hareketi, dövüş kuralları (komutlar, iptaller, evreler ve dönüş, darbeler, stamina), sonra görünüş. Aynı tikteki darbeler birlikte uygulanır; oyuncu numarası kimseye üstünlük vermez.
+- **Tik sırası:** oyuncu hareketi, rakip hareketi, köy (inşaat, maden, bant), dövüş kuralları (komutlar, iptaller, evreler ve dönüş, darbeler, stamina), sonra görünüş. Aynı tikteki darbeler birlikte uygulanır; oyuncu numarası kimseye üstünlük vermez.
 - **Sayılar:** Hepsi ScriptableObject'te dursun, koda gömülmesin.
 - **Online'a hazırlık:** Girdiler komut olsun ve tik numarası taşısın. Rastgelelik seed'den gelsin. Hiçbir sistem tek oyuncu varsaymasın, oyuncuya singleton ile erişme. K8'e kadar ağ kodu yazma.
 - **Planlanan ağ yapısı (öneri):** ayrı sunucu ve Unity Netcode. K8'den önce tekrar değerlendirilecek.
@@ -28,7 +28,8 @@ Bizimle Türkçe konuş. Kod içindeki adlar İngilizce olsun.
 Assets/RitimOyunu/
   Game/Sim/     dünya saati, hücre doluluğu, yürüyüş (ortak)
   Game/Combat/  dövüş kuralları, ayarları ve testleri (Rol 1)
-  Game/Town/    kasaba (Rol 2)
+  Game/Town/    kasaba: maden, bant, ekonomi (Rol 2)
+  Game/Koy/     köyün haritaya oturması: yer seçimi, ana bina, çizimler (Rol 2); haritaya bağlandığı yer Kod/HaritaKoy.cs
   Harita/       açık harita ve sekiz karakter; dövüşün haritaya bağlandığı yer Kod/HaritaDovus.cs
   Ayarlar/      sayıların durduğu ayar dosyaları
 ```

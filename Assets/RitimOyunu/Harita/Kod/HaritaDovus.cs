@@ -162,7 +162,7 @@ namespace RitimOyunu.Harita
             RakipYuru();
             _sim.Place(Oteki, _rakip.X / Olcek, -_rakip.Y / Olcek, Derece(_rakip.Dx, _rakip.Dy));
             if (_rakip.Pesinde && !(DenemeSuruyor && DenemeBeyinsiz)) _beyin.Think();
-            SaldiriIlerle();
+            SaldiriIlerle(); KoyAdim();
             _sim.Step();
             foreach (CombatEvent o in _sim.Events) Oldu(o);
             Esitle(); Kaldir();
@@ -342,6 +342,7 @@ namespace RitimOyunu.Harita
         private void DovusArayuz()
         {
             CombatSettings a = dovusAyari.Combat; float x = _gen / 2 - 130, y = _yuk - (_panel ? 262 : 84);
+            if (x + 260 > _gen - 480) y -= 96; // dar ekranda inşa menüsünün üstünde dursun
             Cubuk(new Rect(x, y, 260, 13), (float)(Benim.Health / a.MaxHealth), Kan);
             Cubuk(new Rect(x, y + 16, 260, 9), (float)(Benim.Stamina / a.MaxStamina), Altin);
             if (!RakipGorunur || !Rakibim.IsAlive) return;

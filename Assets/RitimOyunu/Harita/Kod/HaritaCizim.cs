@@ -78,6 +78,7 @@ namespace RitimOyunu.Harita
         private readonly Texture2D _zemin, _yuk, _kesif;
         private readonly Transform _kok;
         private readonly List<Object> _sil = new List<Object>();
+        private readonly float[] _nesneler; private readonly DizAgi[] _nesneAg;
 
         public HaritaCizim(HaritaVeri v, Transform kok)
         {
@@ -102,7 +103,7 @@ namespace RitimOyunu.Harita
             MatOyuncu = Karakter(_klas[0]); _golgeOyuncu = Malzeme("HaritaGolge", _klas[0]);
 
             Nesne("Zemin", ZeminAgi(), mZemin);
-            Parcala(v.Nesneler, 8, .1202f, "Nesneler", mNesne, gNesne);
+            _nesneler = v.Nesneler; _nesneAg = Parcala(v.Nesneler, 8, .1202f, "Nesneler", mNesne, gNesne);
             Parcala(v.Agaclar, 4, .2402f, "Agaclar", mAgac, gAgac);
             Nesne("Canli", Canli.Ag, mNesne, gNesne);
             Dizili = new DizAgi[kn]; _matDizili = new Material[kn];
@@ -166,12 +167,12 @@ namespace RitimOyunu.Harita
             return m;
         }
 
-        private void Parcala(float[] d, int sutun, float pay, string ad, params Material[] m)
+        private DizAgi[] Parcala(float[] d, int sutun, float pay, string ad, params Material[] m)
         {
             var ag = new DizAgi[ParcaN * ParcaN];
             for (int i = 0; i < d.Length; i += 6)
             {
-                int k = Mathf.Clamp((int)(d[i + 1] / Parca), 0, ParcaN - 1) * ParcaN + Mathf.Clamp((int)(d[i] / Parca), 0, ParcaN - 1);
+                int k = ParcaNo(d[i + 1]) * ParcaN + ParcaNo(d[i]);
                 (ag[k] ??= new DizAgi()).Ekle(d[i], d[i + 1], d[i + 2], d[i + 3], (int)d[i + 4], sutun, pay, d[i + 5] > .5f);
             }
             foreach (DizAgi a in ag)
@@ -179,6 +180,23 @@ namespace RitimOyunu.Harita
                 if (a == null) continue;
                 a.Yaz(true); _sil.Add(a.Ag); Nesne(ad, a.Ag, m);
             }
+            return ag;
+        }
+
+        private static int ParcaNo(float v) => Mathf.Clamp((int)(v / Parca), 0, ParcaN - 1);
+
+        /// <summary>Bu dikdörtgene değen parçaları yeniden kurar; dibi dolu yerde olan ot, saz, çiçek çizilmez.</summary>
+        public void SusGizle(float x0, float y0, float x1, float y1, System.Func<float, float, bool> dolu)
+        {
+            float[] d = _nesneler; int a0 = ParcaNo(x0), a1 = ParcaNo(x1), b0 = ParcaNo(y0), b1 = ParcaNo(y1);
+            for (int b = b0; b <= b1; b++) for (int a = a0; a <= a1; a++) _nesneAg[b * ParcaN + a]?.Temizle();
+            for (int i = 0; i < d.Length; i += 6)
+            {
+                float x = d[i], y = d[i + 1]; int a = ParcaNo(x), b = ParcaNo(y); if (a < a0 || a > a1 || b < b0 || b > b1) continue;
+                if (x < x0 || x > x1 || y < y0 || y > y1 || !dolu(x, y))
+                    _nesneAg[b * ParcaN + a].Ekle(x, y, d[i + 2], d[i + 3], (int)d[i + 4], 8, .1202f, d[i + 5] > .5f);
+            }
+            for (int b = b0; b <= b1; b++) for (int a = a0; a <= a1; a++) _nesneAg[b * ParcaN + a]?.Yaz(true);
         }
 
         public void KesifYaz(byte[] f) { _kesif.LoadRawTextureData(f); _kesif.Apply(false); }

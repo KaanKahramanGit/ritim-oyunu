@@ -35,6 +35,8 @@ namespace RitimOyunu.Harita
         public Dictionary<string, Hareket>[] Ani; public KlasVeri[] KlasAni;
         public float[] Yuk, Nesneler, Agaclar;
         public byte[] Zemin;
+        /// <summary>Haritaya sonradan konan binalar: (x, y, pay) dolu mu? Yoksa null.</summary>
+        public Func<float, float, float, bool> Dolu;
         private byte[] _kural;
         private Vector4[] _engel;
         private readonly List<int>[] _engelHucre = new List<int>[Hucre * Hucre];
@@ -90,10 +92,11 @@ namespace RitimOyunu.Harita
         public bool ZeminUygun(float x, float y) => _kural[H(x, y) * 3] > 0 && Dag(x, y) < 10;
         public List<int> Engeller(float x, float y) => _engelHucre[Mathf.Clamp(Mathf.FloorToInt(y / 8), 0, Hucre - 1) * Hucre + Mathf.Clamp(Mathf.FloorToInt(x / 8), 0, Hucre - 1)];
         public Vector4 Engel(int i) => _engel[i];
+        public int EngelSayisi => _engel.Length;
 
         public bool Gecer(float x, float y, float pay = .5f)
         {
-            if (!ZeminUygun(x, y)) return false;
+            if (!ZeminUygun(x, y) || Dolu != null && Dolu(x, y, pay)) return false;
             foreach (int i in Engeller(x, y))
             {
                 Vector4 e = _engel[i]; float a = x - e.x, b = y - e.y, r = e.z + pay;

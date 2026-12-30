@@ -1,7 +1,7 @@
 # Harita ve karakterler
 
-Hızlı işler sohbetinde denenen harita ve sekiz karakter. Kasaba kodundan bağımsızdır:
-hepsi `Assets/RitimOyunu/Harita` klasöründe ve kendi sahnesinde durur.
+Hızlı işler sohbetinde denenen harita ve sekiz karakter. Hepsi `Assets/RitimOyunu/Harita`
+klasöründe ve kendi sahnesindedir. Köyün kuralları `Game/Town` ve `Game/Koy` klasörlerinden gelir.
 
 ## Açmak
 
@@ -13,10 +13,11 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 | Sol tık | karakterin saldırısı: yüzün baktığı yöne ya da iki çaprazına, fareye en yakın olana; fare arkadaysa önce döner, biraz geç vurur |
 | Sol tık basılı | ağır saldırı |
 | Sağ tık | blok (basılı tut); saldırı hazırlığındayken saldırıyı iptal eder |
+| İnşa aracı seçiliyken | sol tık yer seçer ve inşa eder, sağ tık aracı bırakır; saldırı ve blok araç bırakılınca döner |
 | Boşluk, R, X, C, H, K | zıpla, takla, dash, eğil, darbe al, öl / kalk |
 | 1-8 | karakter seç |
 | F | topla, çıkış yap |
-| Q, E, tekerlek | kamerayı döndür, yakınlaş |
+| Q, E, tekerlek | kamerayı döndür, yakınlaş; araç seçili ve imleç banttaysa tekerlek bandı çevirir |
 | M, I | büyük harita, düğme paneli |
 
 ## Neler var
@@ -27,6 +28,7 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 - Altı base, altı ortak çıkış (4 saatte bir değişir), dokuz kaynak türü, çanta ve base deposu.
 - Çarpışma, çalıya ve nesne arkasına saklanma, yaratıkların fark etmesi.
 - Sekiz karakter, on hareket, 360 derece yön.
+- Oyuncunun seçtiği yere bir kez kurduğu ana bina ve köyü: maden, bant, altın (aşağıda).
 
 | Karakter | Saldırı |
 | --- | --- |
@@ -49,6 +51,7 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 | `Kod/HaritaSavasci.cs` | bütün karakterlerin hareketleri ve yönü |
 | `Kod/HaritaSaldiri.cs` | saldırılar, mermiler, dalgalar |
 | `Kod/HaritaArayuz.cs` | deneme arayüzü (IMGUI) |
+| `Kod/HaritaKoy.cs` | köyü haritaya bağlar: fare, inşa menüsü, çarpışma, sis |
 | `Editor/HaritaMenu.cs` | sahne menüsü, doku ayarları, köprü komutları `sahne-harita` ve `harita-dene` |
 | `Resources/Harita` | dokular, harita verisi, gölgelendiriciler |
 
@@ -57,6 +60,57 @@ Eksen: haritada `(x, y, yükseklik)`, Unity'de `(x, yükseklik, -y)`. Projenin g
 
 Yeni karakter paketi: `Tools/Harita/karakter_paketle.py`. Haritanın tarayıcıdaki ilk hâli: `Tools/Harita/onizleme`
 (klasörde `python3 -m http.server` çalıştırıp açın; yeni yedi karakterin animasyonları orada yok).
+
+## Köy
+
+Oyuna başlangıç kampında, köysüz başlanır. Sağ alttaki menüden **Ana bina** seçilip haritada istenen yere tıklanır, küçük bir
+onaydan sonra kurulur. Hak tektir: ana bina taşınmaz, yıkılmaz, ikinci kez kurulmaz. Ücretsizdir ve 10 saniyede biter; bu sırada
+gezilebilir. Bitince çevresinde iki cevher yatağı ortaya çıkar ve maden, bant, yık açılır (köyün yakınındayken).
+
+Yer seçerken 3x3'lük yer, köy alanının sınırı ve cevherin çıkacağı yerler görünür; yeşil uygun, kırmızı değil, nedeni menüde yazar.
+Uygun yer: su, dağ, ağaç, kaya, saklanma çalısı, kaynak, kamp, çıkış, mağara, harabe gibi yerlerin dışında, düz, karaktere en çok 12 birim uzakta
+ve çevresinde iki cevher yatağıyla bant yoluna yer olan yerdir. Bina konunca karakter ağaç, su ve bina arasında kapalı kalacaksa kurulmaz ("Çıkışını kapatır"; hesap
+`Game/Koy/Sim/WalkMap.cs`). Haritanın %12'si, yürünür karanın %17'si uygundur; asıl engel
+ağaçlardır. Yine de yürünen noktaların %97'sinde 12 birim içinde uygun bir yer vardır.
+
+Yaratığın değdiği hücreye maden konmaz, bant konur. Maden ve bantlar karakteri kapatabilir ama her zaman içeriden yıkılabilir.
+Binaların altında kalan ot, saz ve çiçek çizilmez, yıkınca geri gelir. Ölü karakter kuramaz ve inşa edemez. Köyün iki haritada da
+çerçeveli kamp simgesiyle görünür.
+
+Kurallar kasabanınkilerin aynısıdır; altın, F ile toplanan kaynaklardan ve çantadan ayrıdır. Köy dünya saatiyle işler: oyuncu
+uzaktayken, çıkış yapınca ya da başlangıç kampı değişince de yerinde kalır ve üretir. Sayılar `Game/Koy/Sim/VillageSettings.cs`
+dosyasındadır, başlangıç değeridir:
+
+| Değer | Şimdi | Neden |
+| --- | --- | --- |
+| hücre | 2 birim | karakterin gövdesi 1,2 birim; bir hücrelik aradan rahat geçer. Ana bina 6 birim, çadır kadar |
+| inşa yarıçapı | 13 birim | yaklaşık 80 hücre; büyüme kuralı sonra |
+| eğim sınırı | ana binanın altında 1 birim | bina havada ya da gömülü durmasın |
+| cevher yatağı | 2 tane, her biri 2x2 hücre | GEÇİCİ: `TemporaryOre` uydurur. Haritadaki gerçek kaynaklardan mı geleceği ekibe soruldu |
+
+Ana binanın seviyesi ve inşaat süreleri `MainBuilding.cs` dosyasındadır; şimdilik yalnız seviye 0 var.
+
+**Çizimler.** PNG'ler `Assets/RitimOyunu/Game/Koy/Unity/Resources/Koy/Cizim` klasörüne aşağıdaki adlarla konur; dosya yoksa kodla
+boyanan yer tutucu görünür. İçe aktarma ayarları kendiliğinden yapılır. Boylar ve ayak noktaları `Game/Koy/Sim/ArtTable.cs` dosyasındadır.
+Hepsi saydam zeminli PNG, eni ve boyu 4'ün katıdır.
+
+| Dosya | Piksel | Dünyada | Nasıl çizilir |
+| --- | --- | --- | --- |
+| `ana-bina-0.png` (sonra `-1`, `-2`...) | 1024x1024 | resmin eni 8,5 birim | önden, 48 derece yukarıdan; tabanı yuvarlak ya da sekizgen, ayağı alt ortada, alttan %4 boşluk |
+| `ana-bina-insaat.png` | 1024x1024 | 8,5 birim | ana binayla aynı yer ve taban |
+| `maden.png` | 512x512 | 2,6 birim | ana bina gibi |
+| `cevher.png` | 128x128 | 0,9 birim | önden, ayağı alttan %10 |
+| `duman.png` (istenirse) | 128x128 | 0,8 birim | yumuşak top, ortadan |
+| `bant-duz.png` | 256x256 | bir hücre, 2x2 birim | tam tepeden; akış alttan üste, üst ve alt kenarı kesintisiz |
+| `bant-kose.png` | 256x256 | bir hücre | tam tepeden; soldan girer, üstten çıkar (sağdan giriş aynalanır) |
+| `bant-uc.png` | 256x256 | bir hücre | tam tepeden; alttan gelir, üstte biter |
+| `cevher-yatagi.png` | 256x256 | bir hücre, yan yana dört tane | tam tepeden |
+
+Akış oku ve kırmızı açık uç işareti kodla çizilir, resimlere konmaz. Gölge ve ışık da oyundan gelir.
+
+`harita-dene` komutları: `koy uygun x y` (nedenini yazar), `koy kur x y` (onay sormaz; ikisi de harita noktası), `koy durum`. Köy
+kurulunca, hücreler ana binanın ortasına göre (x doğu, y kuzey): `koy arac ana|maden|bant|yik|yok`, `koy koy x y`,
+`koy surukle x1 y1 x2 y2`, `koy cevir x y`.
 
 ## Kararlar (30 Aralık 2026, Kaan)
 
@@ -118,16 +172,31 @@ Bu daldaki hareket geçerlidir: 360 derece, ızgarasız.
 
 ### 4. Sol tık
 
-Haritada saldırı, kasabada bina kurma. İkisi arasındaki geçişe sonra bakılacak.
+Haritada saldırı; alt menüden inşa aracı seçiliyken bina kurma. Sağ tık önce aracı bırakır; araç yokken sol tık saldırı,
+sağ tık bloktur. Karakter ölünce araç kendiliğinden bırakılır.
 
 ### 5. Davulcu kalıyor
 
 Savaş davulcusu destek karakteridir: healer / priest gibi düşünülür. İyileştirmenin nasıl çalışacağı, can ve dövüş
 konuşulurken kararlaştırılacak.
 
-### 6. Sonraya bırakılanlar
+### 6. Köy ana haritanın içinde, oyuncunun seçtiği yerde büyür
 
-Oyunun adı ve inşaat süresi, iş ilerlerken kararlaştırılacak.
+Ayrı bir kasaba haritası olmayacak. Karakter haritaya girince ana bina hazır gelmez: herkesin **bir kez** base kurma hakkı var ve
+yerini kendi seçer. Ana bina seviye 0 olarak kurulur, inşası 10 saniye sürer. İleride seviye yükseltilecek ve her seviye daha uzun
+sürecek; maliyeti ve süreleri sonra kararlaştırılacak. Seviye çizimlerini Kaan üretecek. Köy, Age of Empires'taki gibi bu binanın
+etrafında büyür; alanın ne kadar ve nasıl genişleyeceği sonra kararlaştırılacak. Haritadaki altı base yalnız başlangıç kampıdır.
+`Kasaba` sahnesi yalnız kuralları denemek içindir.
+
+### 7. Objeler hep kameraya dönük
+
+Görünüş Don't Starve Together gibidir. Q/E ile harita döndürülünce objelerin arkası ya da yanı görülmez: ağaç, çadır, ana bina,
+maden, cevher hep kameraya döner ve tek ön yüzü görünür. Haritada 3B küp ya da model bina olmaz. Bantlar ve cevher yatakları
+zemin gibi yere yatıktır, haritayla döner; yönleri böyle okunur. `Kasaba` deneme sahnesi küplerle kalır.
+
+### 8. Sonraya bırakılanlar
+
+Oyunun adı, maden ve bandın inşaat süresi, ana binanın seviye 1 ve sonrası, iş ilerlerken kararlaştırılacak.
 
 ## Ritmi kaldırırken elden geçenler
 
@@ -145,7 +214,9 @@ Oyunun adı ve inşaat süresi, iş ilerlerken kararlaştırılacak.
 
 ## Hâlâ açık
 
-- Can ve hasar yok: vurulan yaratık yalnız geri itilir.
+- Yaratıkların canı yok: vurulan yaratık yalnız geri itilir. Oyuncu ve deneme rakibinin canı var ([Dovus.md](Dovus.md)).
+- Ok, büyü ve yaratıkların görüşü binaların içinden geçiyor; binaların canı yok. Dövüşle birlikte kararlaştırılacak.
+- İnşa ederken saldırıya uğrayınca araç kendiliğinden bırakılsın mı, yoksa sağ tıkla mı bırakılsın (şimdi böyle)?
 
 ## Eksikler
 
@@ -153,6 +224,7 @@ Oyunun adı ve inşaat süresi, iş ilerlerken kararlaştırılacak.
 - Savaşçının önden ve arkadan kılıç kareleri eldeki çizimlerden kol döndürülerek yapıldı.
 - Ok, büyü, şişe ve dalgalar kodla çizilen geçici efektlerdir.
 - Yaratıkların tek duruşu var, animasyonu yok. Birçok nesne hâlâ kodla çizilmiş yer tutucudur.
-- Otomatik test yok; sahne Unity içinde `harita-dene` ile gezilerek denendi.
+- Köy çizimleri yer tutucudur; ana bina, maden, bant ve cevher çizimleri üretilecek (liste yukarıda). Ok ve büyü binaların içinden geçer.
+- Haritanın otomatik testi yok (köyün var); sahne Unity içinde `harita-dene` ile gezilerek denendi.
 
 Karakter animasyonları, karakterler, kule, çadır ve boynuzlu yaratık AI ile üretildi (ElevenLabs, gpt-image-2.6-sunburst). Steam beyanına yazılmalı.
