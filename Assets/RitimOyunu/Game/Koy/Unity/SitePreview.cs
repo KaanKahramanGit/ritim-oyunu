@@ -11,17 +11,17 @@ namespace RitimOyunu.Game.Koy.Client
     {
         private const int RingParts = 72;
 
-        private readonly MeshObject _marks;
-        private readonly Func<float, float, float> _height;
+        private readonly FlatMesh _marks;
+        private readonly MeshObject _object;
 
         public SitePreview(Transform parent, Func<float, float, float> height)
         {
-            _marks = new MeshObject("Koy yer secimi", parent, "Koy/KoyIsaret");
-            _height = height;
+            _marks = new FlatMesh(height);
+            _object = new MeshObject("Koy yer secimi", parent, _marks.Mesh, "Koy/KoyIsaret");
         }
 
-        public void Dispose() => _marks.Dispose();
-        public void Hide() => _marks.SetActive(false);
+        public void Dispose() => _object.Dispose();
+        public void Hide() => _object.SetActive(false);
 
         /// <param name="map">VillageWorld.Check'in verdiği harita; yer uygun değilse null.</param>
         public void Draw(double x, double y, VillageSettings settings, TownMap map)
@@ -29,28 +29,27 @@ namespace RitimOyunu.Game.Koy.Client
             var grid = new VillageGrid(VillageWorld.Snap(x), VillageWorld.Snap(y), settings);
             var middle = new Vector2((float)grid.CentreX, (float)grid.CentreY);
             Color color = map != null ? VillageView.Good : VillageView.Bad;
-            BoxMesh boxes = _marks.Boxes;
-            boxes.Clear();
+            _marks.Clear();
             float half = (float)settings.CellSize * 0.44f;
             for (int cy = -1; cy <= 1; cy++)
             for (int cx = -1; cx <= 1; cx++)
-                boxes.Draped(MapPoint(grid, grid.FromCentre(cx, cy)), VillageView.North, half, half, 0.1f, 0.2f, VillageView.Fade(color, 0.6f), _height);
+                _marks.Add(MapPoint(grid, grid.FromCentre(cx, cy)), VillageView.North, half, half, 0.15f, VillageView.Fade(color, 0.6f));
 
             float radius = (float)settings.BuildRadius, part = Mathf.PI * radius / RingParts;
             for (int i = 0; i < RingParts; i++)
             {
                 float angle = i * 2f * Mathf.PI / RingParts;
                 var outward = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-                boxes.Draped(middle + outward * radius, outward, part, 0.09f, 0.1f, 0.16f, VillageView.Fade(color, 0.75f), _height);
+                _marks.Add(middle + outward * radius, outward, part, 0.09f, 0.12f, VillageView.Fade(color, 0.75f));
             }
             if (map != null)
                 for (int cell = 0; cell < grid.Size * grid.Size; cell++)
                 {
                     var ore = new Cell(cell % grid.Size, cell / grid.Size);
-                    if (map.IsOre(ore)) boxes.Draped(MapPoint(grid, ore), VillageView.North, half, half, 0.05f, 0.12f, VillageView.Fade(VillageView.Ore, 0.8f), _height);
+                    if (map.IsOre(ore)) _marks.Add(MapPoint(grid, ore), VillageView.North, half, half, 0.1f, VillageView.Fade(VillageView.Ore, 0.8f));
                 }
-            boxes.Write();
-            _marks.SetActive(true);
+            _marks.Write();
+            _object.SetActive(true);
         }
 
         private static Vector2 MapPoint(VillageGrid grid, Cell cell)

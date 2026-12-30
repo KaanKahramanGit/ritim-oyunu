@@ -78,10 +78,28 @@ dosyasındadır, başlangıç değeridir:
 | --- | --- | --- |
 | hücre | 2 birim | karakterin gövdesi 1,2 birim; bir hücrelik aradan rahat geçer. Ana bina 6 birim, çadır kadar |
 | inşa yarıçapı | 13 birim | yaklaşık 80 hücre; büyüme kuralı sonra |
-| eğim sınırı | ana binanın altında 1 birim | küp havada ya da gömülü durmasın |
+| eğim sınırı | ana binanın altında 1 birim | bina havada ya da gömülü durmasın |
 | cevher yatağı | 2 tane, her biri 2x2 hücre | GEÇİCİ: `TemporaryOre` uydurur. Haritadaki gerçek kaynaklardan mı geleceği ekibe soruldu |
 
-Ana binanın seviyesi ve inşaat süreleri `MainBuilding.cs`, görünüşü `MainBuildingLook.cs` dosyasındadır; şimdilik yalnız seviye 0 var.
+Ana binanın seviyesi ve inşaat süreleri `MainBuilding.cs` dosyasındadır; şimdilik yalnız seviye 0 var.
+
+**Çizimler.** PNG'ler `Assets/RitimOyunu/Game/Koy/Unity/Resources/Koy/Cizim` klasörüne aşağıdaki adlarla konur; dosya yoksa kodla
+boyanan yer tutucu görünür. İçe aktarma ayarları kendiliğinden yapılır. Boylar ve ayak noktaları `Game/Koy/Sim/ArtTable.cs` dosyasındadır.
+Hepsi saydam zeminli PNG, eni ve boyu 4'ün katıdır.
+
+| Dosya | Piksel | Dünyada | Nasıl çizilir |
+| --- | --- | --- | --- |
+| `ana-bina-0.png` (sonra `-1`, `-2`...) | 1024x1024 | resmin eni 8,5 birim | önden, 48 derece yukarıdan; tabanı yuvarlak ya da sekizgen, ayağı alt ortada, alttan %4 boşluk |
+| `ana-bina-insaat.png` | 1024x1024 | 8,5 birim | ana binayla aynı yer ve taban |
+| `maden.png` | 512x512 | 2,6 birim | ana bina gibi |
+| `cevher.png` | 128x128 | 0,9 birim | önden, ayağı alttan %10 |
+| `duman.png` (istenirse) | 128x128 | 0,8 birim | yumuşak top, ortadan |
+| `bant-duz.png` | 256x256 | bir hücre, 2x2 birim | tam tepeden; akış alttan üste, üst ve alt kenarı kesintisiz |
+| `bant-kose.png` | 256x256 | bir hücre | tam tepeden; soldan girer, üstten çıkar (sağdan giriş aynalanır) |
+| `bant-uc.png` | 256x256 | bir hücre | tam tepeden; alttan gelir, üstte biter |
+| `cevher-yatagi.png` | 256x256 | bir hücre, yan yana dört tane | tam tepeden |
+
+Akış oku ve kırmızı açık uç işareti kodla çizilir, resimlere konmaz. Gölge ve ışık da oyundan gelir.
 
 `harita-dene` komutları: `koy uygun x y` (nedenini yazar), `koy kur x y` (onay sormaz; ikisi de harita noktası), `koy durum`. Köy
 kurulunca, hücreler ana binanın ortasına göre (x doğu, y kuzey): `koy arac ana|maden|bant|yik|yok`, `koy koy x y`,
@@ -162,7 +180,13 @@ sürecek; maliyeti ve süreleri sonra kararlaştırılacak. Seviye çizimlerini 
 etrafında büyür; alanın ne kadar ve nasıl genişleyeceği sonra kararlaştırılacak. Haritadaki altı base yalnız başlangıç kampıdır.
 `Kasaba` sahnesi yalnız kuralları denemek içindir.
 
-### 7. Sonraya bırakılanlar
+### 7. Objeler hep kameraya dönük
+
+Görünüş Don't Starve Together gibidir. Q/E ile harita döndürülünce objelerin arkası ya da yanı görülmez: ağaç, çadır, ana bina,
+maden, cevher hep kameraya döner ve tek ön yüzü görünür. Haritada 3B küp ya da model bina olmaz. Bantlar ve cevher yatakları
+zemin gibi yere yatıktır, haritayla döner; yönleri böyle okunur. `Kasaba` deneme sahnesi küplerle kalır.
+
+### 8. Sonraya bırakılanlar
 
 Oyunun adı, maden ve bandın inşaat süresi, ana binanın seviye 1 ve sonrası, iş ilerlerken kararlaştırılacak.
 
@@ -190,7 +214,7 @@ Oyunun adı, maden ve bandın inşaat süresi, ana binanın seviye 1 ve sonrası
 - Savaşçının önden ve arkadan kılıç kareleri eldeki çizimlerden kol döndürülerek yapıldı.
 - Ok, büyü, şişe ve dalgalar kodla çizilen geçici efektlerdir.
 - Yaratıkların tek duruşu var, animasyonu yok. Birçok nesne hâlâ kodla çizilmiş yer tutucudur.
-- Köy küplerle çizilir; ana bina, maden, bant ve cevher çizimleri üretilecek. Ok ve büyü binaların içinden geçer.
+- Köy çizimleri yer tutucudur; ana bina, maden, bant ve cevher çizimleri üretilecek (liste yukarıda). Ok ve büyü binaların içinden geçer.
 - Haritanın otomatik testi yok (köyün var); sahne Unity içinde `harita-dene` ile gezilerek denendi.
 
 Karakter animasyonları, karakterler, kule, çadır ve boynuzlu yaratık AI ile üretildi (ElevenLabs, gpt-image-2.6-sunburst). Steam beyanına yazılmalı.

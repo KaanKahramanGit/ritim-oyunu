@@ -8,28 +8,33 @@ using UnityEngine;
 namespace RitimOyunu.Game.Koy.Client
 {
     /// <summary>
-    /// Bir köyün geçici küp görüntüsü. Ölçüler harita birimidir; bir hücre 2 birimdir ve parçalar ona göre yazılmıştır.
-    /// Işık, gün döngüsü ve savaş sisi haritanın gölgelendirici değerlerinden gelir (KoyKup, KoyGolge).
+    /// Köyün görüntüsü. Ana bina, maden ve cevher hep kameraya dönük çizimlerdir: harita döndürülünce de ön yüzleri görünür.
+    /// Bant ve cevher yatağı yere yatıktır, haritayla döner. Boylar ve dosya adları ArtTable'dadır. Işık, gün döngüsü,
+    /// gölge ve savaş sisi haritanınkidir.
     /// </summary>
     public sealed class VillageView : IDisposable
     {
         private const float SmokeSeconds = 2.6f;
         private const int SmokeCount = 3;
-        private const int BuildSteps = 60;
+        private const float BuildingAlphaWhileBuilding = 0.45f; // Araç seçiliyken arkasındaki hücreler de görünsün
 
-        internal static readonly Color Ore = new Color(0.58f, 0.36f, 0.20f), Bad = new Color(0.78f, 0.24f, 0.18f),
+        internal static readonly Color Ore = new Color(0.86f, 0.52f, 0.24f), Bad = new Color(0.78f, 0.24f, 0.18f),
             Good = new Color(0.42f, 0.72f, 0.42f);
         internal static readonly Vector2 North = new Vector2(0f, -1f);
 
-        private static readonly Color Item = new Color(0.86f, 0.52f, 0.24f),
-            Belt = new Color(0.20f, 0.21f, 0.22f), Rail = new Color(0.46f, 0.47f, 0.47f), Arrow = new Color(0.90f, 0.86f, 0.68f),
-            Mine = new Color(0.47f, 0.32f, 0.26f), Dark = new Color(0.15f, 0.14f, 0.14f), Smoke = new Color(0.62f, 0.61f, 0.58f),
+        private static readonly Color Arrow = new Color(0.90f, 0.86f, 0.68f), Dark = new Color(0.15f, 0.14f, 0.14f),
             Line = new Color(0.90f, 0.84f, 0.66f);
 
         private readonly Village _village;
-        private readonly Func<float, float, float> _height;
-        private readonly MeshObject _fixed, _moving, _marks;
+        private readonly ArtTextures _art = new ArtTextures();
+        private readonly List<MeshObject> _objects = new List<MeshObject>();
         private readonly List<PlannedBelt> _planned = new List<PlannedBelt>();
+
+        // Yere yatanlar
+        private readonly FlatMesh _beds, _straight, _corners, _ends, _signs, _marks;
+        // Kameraya dönenler
+        private readonly SpriteMesh _main = new SpriteMesh(), _mines = new SpriteMesh(), _items = new SpriteMesh(), _smoke = new SpriteMesh();
+        private readonly MeshObject _mainObject, _marksObject;
         private long _drawnState;
         private bool _hasDrawn;
 
@@ -37,24 +42,53 @@ namespace RitimOyunu.Game.Koy.Client
         public VillageView(Village village, Transform parent, Func<float, float, float> height)
         {
             _village = village;
-            _height = height;
-            _fixed = new MeshObject("Koy binalar", parent, "Koy/KoyKup", "Koy/KoyGolge"); // Kutular ve yere düşen gölgeleri
-            _moving = new MeshObject("Koy hareketli", parent, "Koy/KoyKup", "Koy/KoyGolge");
-            _marks = new MeshObject("Koy isaretler", parent, "Koy/KoyIsaret");
+            _beds = new FlatMesh(height);
+            _straight = new FlatMesh(height);
+            _corners = new FlatMesh(height);
+            _ends = new FlatMesh(height);
+            _signs = new FlatMesh(height);
+            _marks = new FlatMesh(height);
+
+            // Zemin 2000, gölge 2005, ağaç ve binalar 2020, karakter 2025. Oklar cevherin üstünde, karakterin altındadır.
+            AddFlat("Koy cevher yatagi", _beds, ArtTable.OreBed, 2001, 0.2f);
+            AddFlat("Koy bant duz", _straight, ArtTable.BeltStraight, 2002, 0.3f);
+            AddFlat("Koy bant kose", _corners, ArtTable.BeltCorner, 2002, 0.3f);
+            AddFlat("Koy bant uc", _ends, ArtTable.BeltEnd, 2002, 0.3f);
+            AddFlat("Koy bant isaretleri", _signs, null, 2023, 1f);
+            _mainObject = AddStanding("Koy ana bina", _main);
+            AddStanding("Koy madenler", _mines).With(_art.Get(ArtTable.Mine.File));
+            AddStanding("Koy cevher", _items).With(_art.Get(ArtTable.Ore.File));
+            AddStanding("Koy duman", _smoke).With(_art.Get(ArtTable.Smoke.File));
+
+            _marksObject = new MeshObject("Koy isaretler", parent, _marks.Mesh, "Koy/KoyIsaret");
+            _marksObject.SetActive(false);
+
+            void AddFlat(string name, FlatMesh mesh, string file, int queue, float towardCamera)
+            {
+                MeshObject added = new MeshObject(name, parent, mesh.Mesh, "Koy/KoyYer").With(queue, towardCamera);
+                if (file != null) added.With(_art.Get(file));
+                _objects.Add(added);
+            }
+
+            MeshObject AddStanding(string name, SpriteMesh mesh)
+            {
+                var added = new MeshObject(name, parent, mesh.Mesh, "Koy/KoyCizim", "Harita/HaritaGolge");
+                _objects.Add(added);
+                return added;
+            }
         }
 
         public void Dispose()
         {
-            _fixed.Dispose();
-            _moving.Dispose();
-            _marks.Dispose();
+            foreach (MeshObject shown in _objects) shown.Dispose();
+            _marksObject.Dispose();
+            _art.Dispose();
         }
 
         public void Hide()
         {
-            _fixed.SetActive(false);
-            _moving.SetActive(false);
-            _marks.SetActive(false);
+            foreach (MeshObject shown in _objects) shown.SetActive(false);
+            _marksObject.SetActive(false);
         }
 
         /// <summary>Oyuncunun kendi köyü: binaları uzaktan da son hâliyle, solgun görünür; hareketliler yalnız görüş alanında.</summary>
@@ -62,11 +96,11 @@ namespace RitimOyunu.Game.Koy.Client
         /// <param name="time">Duman için, saniye.</param>
         public void Draw(Func<float, float, bool> isSeen, double blend, float time)
         {
-            _fixed.SetActive(true);
-            _moving.SetActive(true);
+            foreach (MeshObject shown in _objects) shown.SetActive(true);
             DrawBuildings();
 
-            _moving.Boxes.Clear();
+            _items.Clear();
+            _smoke.Clear();
             double progress = _village.Town.BeltProgress(blend);
             foreach (TownBuilding building in _village.Town.Buildings)
             {
@@ -76,76 +110,61 @@ namespace RitimOyunu.Game.Koy.Client
                 if (isSeen(at.x, at.y)) DrawSmoke(at, building.Cell, time);
             }
             foreach (TownItem item in _village.Town.Arrived) DrawItem(item, progress, isSeen);
-            _moving.Boxes.Write();
+            _items.Write();
+            _smoke.Write();
         }
 
         // ---- Binalar ----
 
-        /// <summary>Durağan ağ yalnız bir şey değişince yeniden kurulur.</summary>
+        /// <summary>Durağan ağlar yalnız bir şey değişince yeniden kurulur; harita dönünce değil.</summary>
         private void DrawBuildings()
         {
             TownSim town = _village.Town;
-            long state = (long)(_village.Main.Progress * BuildSteps); // İnşaat adım adım yükselir
+            long state = _village.Main.IsDone ? _village.Main.Level + 1 : 0;
             foreach (TownBuilding b in town.Buildings)
-                state = unchecked(state * 1000003 + b.Id * 8 + (int)b.Direction * 2 + (IsOpenEnd(b) ? 1 : 0));
+                state = unchecked(state * 1000003 + b.Id * 32 + (int)b.Direction * 8 +
+                    (b.Kind == BuildingKind.Belt ? (int)BeltShapes.Of(town, b) * 2 + (town.HasOutlet(b.Cell, b.Direction) ? 0 : 1) : 0));
             if (_hasDrawn && state == _drawnState) return;
             _hasDrawn = true;
             _drawnState = state;
 
-            _fixed.Boxes.Clear();
+            _beds.Clear();
+            _straight.Clear();
+            _corners.Clear();
+            _ends.Clear();
+            _signs.Clear();
+            _main.Clear();
+            _mines.Clear();
+
             TownMap map = town.Map;
             for (int y = 0; _village.Main.IsDone && y < map.Grid.Height; y++) // Cevher köyle birlikte ortaya çıkar
             for (int x = 0; x < map.Grid.Width; x++)
-                if (map.IsOre(new Cell(x, y))) DrawOre(MapPoint(new Cell(x, y)));
-            foreach (TownBuilding building in town.Buildings) DrawBuilding(building);
-            _fixed.Boxes.Write();
+                if (map.IsOre(new Cell(x, y))) _beds.Add(MapPoint(new Cell(x, y)), North, 1f, 1f, 0.02f, Color.white);
+
+            StandingArt main = _village.Main.IsDone ? ArtTable.MainBuilding(_village.Main.Level) : ArtTable.Construction;
+            _mainObject.With(_art.Get(main.File));
+            _main.Add(new Vector2((float)_village.Grid.CentreX, (float)_village.Grid.CentreY), main, _art.Aspect(main.File));
+            foreach (TownBuilding building in town.Buildings)
+                if (building.Kind == BuildingKind.Mine) _mines.Add(MapPoint(building.Cell), ArtTable.Mine, _art.Aspect(ArtTable.Mine.File));
+                else if (building.Kind == BuildingKind.Belt) DrawBelt(building);
+
+            _beds.Write();
+            _straight.Write();
+            _corners.Write();
+            _ends.Write();
+            _signs.Write();
+            _main.Write();
+            _mines.Write();
         }
 
-        private bool IsOpenEnd(TownBuilding b) => b.Kind == BuildingKind.Belt && !_village.Town.HasOutlet(b.Cell, b.Direction);
-
-        private void DrawOre(Vector2 at)
+        private void DrawBelt(TownBuilding belt)
         {
-            BoxMesh boxes = _fixed.Boxes;
-            boxes.Draped(at, North, 0.92f, 0.92f, -0.3f, 0.07f, Ore, _height);
-            boxes.Draped(at + new Vector2(-0.4f, -0.36f), North, 0.26f, 0.22f, 0f, 0.28f, Item, _height);
-            boxes.Draped(at + new Vector2(0.4f, 0.32f), North, 0.2f, 0.28f, 0f, 0.22f, Item, _height);
-        }
-
-        private void DrawBuilding(TownBuilding building)
-        {
-            Vector2 at = MapPoint(building.Cell);
-            BoxMesh boxes = _fixed.Boxes;
-            switch (building.Kind)
-            {
-                case BuildingKind.Centre:
-                    at = new Vector2((float)_village.Grid.CentreX, (float)_village.Grid.CentreY);
-                    MainBuildingLook.Draw(boxes, at, Highest(at, 3f), _village.Main.Level, (float)_village.Main.Progress);
-                    break;
-                case BuildingKind.Mine:
-                    float ground = Highest(at, 0.92f);
-                    boxes.Box(at, North, 0.92f, 0.92f, ground - 1.5f, ground + 1.1f, Mine);
-                    boxes.Box(at + new Vector2(-0.25f, 0.28f), North, 0.44f, 0.4f, ground + 1.1f, ground + 1.18f, Dark);
-                    boxes.Box(at + ChimneyOffset, North, 0.26f, 0.26f, ground + 1.1f, ground + 1.75f, Rail);
-                    break;
-                default:
-                    Vector2 forward = Forward(building.Direction);
-                    var side = new Vector2(-forward.y, forward.x);
-                    boxes.Draped(at, forward, 0.78f, 1f, -0.3f, 0.1f, Belt, _height);
-                    boxes.Draped(at - side * 0.86f, forward, 0.08f, 1f, -0.3f, 0.18f, Rail, _height);
-                    boxes.Draped(at + side * 0.86f, forward, 0.08f, 1f, -0.3f, 0.18f, Rail, _height);
-                    DrawArrow(boxes, at, forward, 0.44f, Arrow); // Cevherin üstünde
-                    if (IsOpenEnd(building)) boxes.Draped(at + forward * 0.88f, forward, 0.9f, 0.1f, 0f, 0.42f, Bad, _height);
-                    break;
-            }
-        }
-
-        /// <summary>Düz tabanlı bina, altındaki zeminin en yüksek köşesine oturur; altı eteğiyle örtülür.</summary>
-        private float Highest(Vector2 at, float half)
-        {
-            float highest = _height(at.x, at.y);
-            for (int i = 0; i < 4; i++)
-                highest = Mathf.Max(highest, _height(at.x + (i % 2 == 0 ? -half : half), at.y + (i < 2 ? -half : half)));
-            return highest;
+            Vector2 at = MapPoint(belt.Cell), forward = Forward(belt.Direction);
+            BeltShape shape = BeltShapes.Of(_village.Town, belt);
+            FlatMesh mesh = shape == BeltShape.Straight ? _straight : shape == BeltShape.End ? _ends : _corners;
+            mesh.Add(at, forward, 1f, 1f, 0.03f, Color.white, shape == BeltShape.CornerFromRight);
+            DrawArrow(_signs, at, forward, 0.05f, Arrow);
+            if (!_village.Town.HasOutlet(belt.Cell, belt.Direction)) _signs.Add(at + forward * 0.86f, forward, 0.9f, 0.12f, 0.05f, Bad);
         }
 
         // ---- Hareketliler ----
@@ -154,20 +173,17 @@ namespace RitimOyunu.Game.Koy.Client
         {
             GridPoint point = _village.Grid.ToMap(item.PositionAt(progress));
             var at = new Vector2((float)point.X, (float)point.Y);
-            if (!isSeen(at.x, at.y)) return;
-            float ground = _height(at.x, at.y);
-            _moving.Boxes.Box(at, North, 0.3f, 0.3f, ground + 0.1f, ground + 0.4f, Item);
+            if (isSeen(at.x, at.y)) _items.Add(at, ArtTable.Ore, _art.Aspect(ArtTable.Ore.File), 0.05f);
         }
 
-        /// <summary>Bacadan sürekli yükselir; her maden biraz farklı anda başlar.</summary>
+        /// <summary>Madenin üstünden sürekli yükselir; her maden biraz farklı anda başlar.</summary>
         private void DrawSmoke(Vector2 at, Cell cell, float time)
         {
-            float start = (cell.X * 0.37f + cell.Y * 0.61f) % 1f, ground = Highest(at, 0.92f);
+            float start = (cell.X * 0.37f + cell.Y * 0.61f) % 1f;
             for (int i = 0; i < SmokeCount; i++)
             {
                 float rise = (time / SmokeSeconds + start + (float)i / SmokeCount) % 1f;
-                float half = 0.24f * Mathf.Sin(Mathf.PI * rise), middle = ground + 1.8f + 1.7f * rise;
-                _moving.Boxes.Box(at + ChimneyOffset + new Vector2(0.25f * rise, 0f), North, half, half, middle - half, middle + half, Smoke);
+                _smoke.Add(at, ArtTable.Smoke, _art.Aspect(ArtTable.Smoke.File), 3.6f + 2.2f * rise, Mathf.Sin(Mathf.PI * rise));
             }
         }
 
@@ -176,7 +192,8 @@ namespace RitimOyunu.Game.Koy.Client
         /// <summary>Araç seçili değilken: ızgara ve önizleme yok.</summary>
         public void HideMarks()
         {
-            _marks.SetActive(false);
+            _marksObject.SetActive(false);
+            _mainObject.SetFloat("_Gorun", 1f);
         }
 
         /// <param name="pointed">İmlecin hücresi; yoksa null.</param>
@@ -184,8 +201,9 @@ namespace RitimOyunu.Game.Koy.Client
         public void DrawMarks(TownTool tool, Cell? pointed, Direction direction)
         {
             TownSim town = _village.Town;
-            _marks.SetActive(true);
-            _marks.Boxes.Clear();
+            _marksObject.SetActive(true);
+            _mainObject.SetFloat("_Gorun", BuildingAlphaWhileBuilding);
+            _marks.Clear();
             for (int y = 0; y < _village.World.Height; y++)
             for (int x = 0; x < _village.World.Width; x++)
             {
@@ -206,15 +224,15 @@ namespace RitimOyunu.Game.Koy.Client
                     DrawGhost(cell, town.CanPlace(kind, cell) == PlaceResult.Ok, kind == BuildingKind.Belt ? direction : (Direction?)null);
                 }
             }
-            _marks.Boxes.Write();
+            _marks.Write();
         }
 
         private void DrawGhost(Cell cell, bool valid, Direction? arrow)
         {
             Vector2 at = MapPoint(cell);
             float level = _village.Town.BuildingAt(cell) == null ? 0.1f : 1.3f;
-            _marks.Boxes.Draped(at, North, 0.88f, 0.88f, level, level + 0.1f, Fade(valid ? Good : Bad, 0.6f), _height);
-            if (arrow.HasValue) DrawArrow(_marks.Boxes, at, Forward(arrow.Value), level + 0.2f, Dark);
+            _marks.Add(at, North, 0.88f, 0.88f, level, Fade(valid ? Good : Bad, 0.6f));
+            if (arrow.HasValue) DrawArrow(_marks, at, Forward(arrow.Value), level + 0.1f, Dark);
         }
 
         private void DrawFrame(Cell cell, float above, float half, Color color)
@@ -223,13 +241,11 @@ namespace RitimOyunu.Game.Koy.Client
             for (int d = 0; d < 4; d++)
             {
                 Vector2 forward = Forward((Direction)d);
-                _marks.Boxes.Draped(at + forward * (0.97f - half), forward, 0.97f, half, above, above + 0.04f, color, _height);
+                _marks.Add(at + forward * (0.97f - half), forward, 0.97f, half, above, color);
             }
         }
 
         // ---- Parçalar ----
-
-        private static readonly Vector2 ChimneyOffset = new Vector2(0.42f, -0.42f);
 
         internal static Color Fade(Color color, float alpha) => new Color(color.r, color.g, color.b, alpha);
 
@@ -245,14 +261,14 @@ namespace RitimOyunu.Game.Koy.Client
             }
         }
 
-        private void DrawArrow(BoxMesh mesh, Vector2 at, Vector2 forward, float level, Color color)
+        private static void DrawArrow(FlatMesh mesh, Vector2 at, Vector2 forward, float level, Color color)
         {
             var side = new Vector2(-forward.y, forward.x);
             for (int i = -1; i <= 1; i += 2)
             {
                 // Ucu önde birleşen iki çubuk
                 Vector2 arm = forward * 0.77f - side * (0.64f * i);
-                mesh.Draped(at + side * (0.22f * i) + forward * 0.16f, arm, 0.1f, 0.38f, level, level + 0.05f, color, _height);
+                mesh.Add(at + side * (0.22f * i) + forward * 0.16f, arm, 0.1f, 0.38f, level, color);
             }
         }
 
