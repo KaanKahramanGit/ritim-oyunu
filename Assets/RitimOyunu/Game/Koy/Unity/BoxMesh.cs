@@ -27,22 +27,30 @@ namespace RitimOyunu.Game.Koy.Client
             _triangles.Clear();
         }
 
+        /// <summary>Düz kutu; bottom ve top haritadaki yüksekliktir.</summary>
         /// <param name="forward">Kutunun önü, haritada birim vektör.</param>
         /// <param name="halfSide">Yana ve öne yarı boyları.</param>
-        public void Box(Vector2 middle, Vector2 forward, float halfSide, float halfForward, float bottom, float top, Color color)
+        public void Box(Vector2 middle, Vector2 forward, float halfSide, float halfForward, float bottom, float top, Color color) =>
+            Draped(middle, forward, halfSide, halfForward, bottom, top, color, null);
+
+        /// <summary>Zemine yatan kutu: her köşesi kendi altındaki zemine göre durur; bottom ve top zeminden yüksekliktir.</summary>
+        public void Draped(Vector2 middle, Vector2 forward, float halfSide, float halfForward, float bottom, float top, Color color,
+            Func<float, float, float> ground)
         {
             var side = new Vector2(-forward.y, forward.x);
             Vector2 s = side * halfSide, f = forward * halfForward;
             Vector2 a = middle - s - f, b = middle + s - f, c = middle + s + f, d = middle - s + f;
             float w = halfSide * 2, l = halfForward * 2, h = top - bottom;
-            Quad(Point(a, top), Point(b, top), Point(c, top), Point(d, top), new Vector3(0, 0, 1), w, l, color);
-            Wall(a, b, -forward, w);
-            Wall(b, c, side, l);
-            Wall(c, d, forward, w);
-            Wall(d, a, -side, l);
+            float G(Vector2 p) => ground == null ? 0f : ground(p.x, p.y);
+            float ga = G(a), gb = G(b), gc = G(c), gd = G(d);
+            Quad(Point(a, ga + top), Point(b, gb + top), Point(c, gc + top), Point(d, gd + top), new Vector3(0, 0, 1), w, l, color);
+            Wall(a, ga, b, gb, -forward, w);
+            Wall(b, gb, c, gc, side, l);
+            Wall(c, gc, d, gd, forward, w);
+            Wall(d, gd, a, ga, -side, l);
 
-            void Wall(Vector2 from, Vector2 to, Vector2 normal, float length) =>
-                Quad(Point(from, bottom), Point(to, bottom), Point(to, top), Point(from, top), new Vector3(normal.x, normal.y, 0), length, h, color);
+            void Wall(Vector2 from, float fromGround, Vector2 to, float toGround, Vector2 normal, float length) =>
+                Quad(Point(from, fromGround + bottom), Point(to, toGround + bottom), Point(to, toGround + top), Point(from, fromGround + top), new Vector3(normal.x, normal.y, 0), length, h, color);
         }
 
         private static Vector3 Point(Vector2 map, float height) => new Vector3(map.x, height, -map.y);

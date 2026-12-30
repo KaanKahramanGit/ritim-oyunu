@@ -11,16 +11,24 @@ namespace RitimOyunu.Game.Koy.Tests
     /// Oyunun gerçek harita dosyaları, Unity'siz okunur (biçim: HaritaVeri.cs). Testler hem Unity'de hem koşucuda proje
     /// kökünden başlar.
     /// </summary>
-    internal sealed class MapFile : IVillageGround
+    internal sealed class MapFile
     {
-        private const int Size = 960;
+        public const int Size = 960;
         private static MapFile _loaded;
 
+        public readonly struct Circle
+        {
+            public readonly double X, Y, R;
+            public Circle(double x, double y, double r) { X = x; Y = y; R = r; }
+        }
+
         private readonly byte[] _rules;
-        public readonly List<GroundObstacle> Obstacles = new List<GroundObstacle>();
-        public readonly List<GroundObstacle> Resources = new List<GroundObstacle>();
-        /// <summary>Base ortaları, dosyadaki sırayla.</summary>
-        public readonly List<(string name, double x, double y)> Bases = new List<(string, double, double)>();
+        public readonly float[] Heights;
+        /// <summary>Ağaç, kaya ve kaynaklar.</summary>
+        public readonly List<Circle> Obstacles = new List<Circle>();
+        public readonly List<(string kind, Circle area)> Places = new List<(string, Circle)>();
+        public readonly List<string> Regions = new List<string>();
+        public readonly GroundMap Ground;
 
         public static MapFile Load() => _loaded = _loaded ?? new MapFile();
 
@@ -28,31 +36,32 @@ namespace RitimOyunu.Game.Koy.Tests
         {
             string folder = Path.Combine(Directory.GetCurrentDirectory(), "Assets/RitimOyunu/Harita/Resources/Harita");
             _rules = File.ReadAllBytes(Path.Combine(folder, "kurallar.bytes"));
-            byte[] raw = File.ReadAllBytes(Path.Combine(folder, "engeller.bytes"));
+            byte[] raw = File.ReadAllBytes(Path.Combine(folder, "yukseklik.bytes"));
+            Heights = new float[raw.Length / 4];
+            Buffer.BlockCopy(raw, 0, Heights, 0, raw.Length);
+            raw = File.ReadAllBytes(Path.Combine(folder, "engeller.bytes"));
             for (int i = 0; i < raw.Length; i += 16)
-                Obstacles.Add(new GroundObstacle(BitConverter.ToSingle(raw, i), BitConverter.ToSingle(raw, i + 4), BitConverter.ToSingle(raw, i + 8)));
+                Obstacles.Add(new Circle(BitConverter.ToSingle(raw, i), BitConverter.ToSingle(raw, i + 4), BitConverter.ToSingle(raw, i + 8)));
 
             string json = File.ReadAllText(Path.Combine(folder, "HaritaVeri.json"));
-            foreach (Match m in Regex.Matches(json, "\"t\":\\s*\"baz\",\\s*\"x\":\\s*([\\d.]+),\\s*\"y\":\\s*([\\d.]+),\\s*\"ad\":\\s*\"([^\"]*)\""))
-                Bases.Add((m.Groups[3].Value, Number(m, 1), Number(m, 2)));
-            // Kaynaklar: ortası ve yarıçapı; parçaları bu dairenin içindedir
-            foreach (Match m in Regex.Matches(json, "\"x\":\\s*([\\d.]+),\\s*\"y\":\\s*([\\d.]+),\\s*\"r\":\\s*([\\d.]+),\\s*\"mik\""))
-                Resources.Add(new GroundObstacle(Number(m, 1), Number(m, 2), Number(m, 3)));
+            const string number = "([\\d.]+)";
+            foreach (Match m in Regex.Matches(json, $"\"t\":\\s*\"(\\w+)\",\\s*\"x\":\\s*{number},\\s*\"y\":\\s*{number},\\s*\"ad\":\\s*\"[^\"]*\",\\s*\"r\":\\s*{number}"))
+                Places.Add((m.Groups[1].Value, new Circle(Number(m, 2), Number(m, 3), Number(m, 4))));
+            foreach (Match m in Regex.Matches(json, $"\"x\":\\s*{number},\\s*\"y\":\\s*{number},\\s*\"r\":\\s*{number},\\s*\"mik\""))
+                Obstacles.Add(new Circle(Number(m, 1), Number(m, 2), Number(m, 3)));
+            string regions = Regex.Match(json, "\"bolge\":\\s*\\[(.*?)\\]", RegexOptions.Singleline).Groups[1].Value;
+            foreach (Match m in Regex.Matches(regions, "\"ad\":\\s*\"([^\"]*)\"")) Regions.Add(m.Groups[1].Value);
+
+            Ground = new GroundMap(Size, Heights, IsOpen);
+            foreach (Circle o in Obstacles) Ground.AddObstacle(o.X, o.Y, o.R);
+            foreach ((string kind, Circle area) in Places)
+                if (kind == "baz") Ground.AddCamp(area.X, area.Y, area.R);
+                else Ground.AddReserved(area.X, area.Y, area.R);
         }
 
         private static double Number(Match match, int group) => double.Parse(match.Groups[group].Value, CultureInfo.InvariantCulture);
 
-        public bool IsOpen(double x, double y)
-        {
-            int index = ((int)Math.Floor(y) * Size + (int)Math.Floor(x)) * 3;
-            return _rules[index] > 0 && _rules[index + 1] < 10;
-        }
-
-        public IEnumerable<GroundObstacle> ObstaclesNear(double x, double y, double distance)
-        {
-            foreach (List<GroundObstacle> list in new[] { Obstacles, Resources })
-            foreach (GroundObstacle o in list)
-                if (Math.Abs(o.X - x) < distance + o.Radius && Math.Abs(o.Y - y) < distance + o.Radius) yield return o;
-        }
+        public bool IsOpen(int x, int y) => _rules[(y * Size + x) * 3] > 0 && _rules[(y * Size + x) * 3 + 1] < 10;
+        public int RegionAt(int x, int y) => _rules[(y * Size + x) * 3 + 2];
     }
 }

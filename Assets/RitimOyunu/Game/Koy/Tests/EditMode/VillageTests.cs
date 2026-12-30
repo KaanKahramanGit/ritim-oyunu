@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using NUnit.Framework;
 using RitimOyunu.Game.Koy.Sim;
@@ -8,111 +9,273 @@ using RitimOyunu.Game.Town.Sim;
 
 namespace RitimOyunu.Game.Koy.Tests
 {
-    /// <summary>Gerçek haritanın altı base'inde köy.</summary>
+    /// <summary>Gerçek haritada ana bina kurmak ve köyü işletmek.</summary>
     [TestFixture]
     public class VillageTests
     {
         private const double Body = 0.6; // Haritadaki karakterin yarıçapı
 
-        private sealed class OpenField : IVillageGround
+        private static VillageWorld New(int gold = 60, GroundMap ground = null)
         {
-            public readonly List<GroundObstacle> Obstacles = new List<GroundObstacle>();
-            public Func<double, double, bool> Open = (x, y) => true;
-            public bool IsOpen(double x, double y) => Open(x, y);
-            public IEnumerable<GroundObstacle> ObstaclesNear(double x, double y, double distance) => Obstacles;
+            var settings = new VillageSettings();
+            return new VillageWorld(ground ?? MapFile.Load().Ground, settings, new TownSettings(startGold: gold), new TemporaryOre(settings.OrePatches));
         }
 
-        private static Village New(int index, int gold = 60)
+        /// <summary>Düz ve boş deneme zemini.</summary>
+        private static GroundMap Field(Func<int, int, bool> isOpen = null, Func<int, int, float> height = null)
+        {
+            const int size = 200;
+            var heights = new float[size * size];
+            if (height != null)
+                for (int i = 0; i < heights.Length; i++) heights[i] = height(i % size, i / size);
+            return new GroundMap(size, heights, isOpen ?? ((x, y) => true));
+        }
+
+        /// <summary>Haritadan rastgele uygun yerler, hep aynı sırayla.</summary>
+        private static List<(int x, int y)> GoodSites(int count, int seed = 5)
+        {
+            var random = new Random(seed);
+            VillageWorld world = New();
+            var sites = new List<(int, int)>();
+            while (sites.Count < count)
+            {
+                int x = random.Next(MapFile.Size), y = random.Next(MapFile.Size);
+                if (world.CheckSite(x, y, out _) == SiteVerdict.Ok) sites.Add((x, y));
+            }
+            return sites;
+        }
+
+        /// <summary>Karakter güneyinde dururken kurar.</summary>
+        private static VillageWorld Found(int x, int y, int gold = 60, bool finish = true)
+        {
+            VillageWorld world = New(gold);
+            Assert.AreEqual(SiteVerdict.Ok, world.TryFound(x, y, x, y + 5, Body));
+            for (int i = 0; finish && i < 100; i++) world.Advance(0.1);
+            Assert.AreEqual(finish, world.Village.Main.IsDone);
+            return world;
+        }
+
+        private static IEnumerable<Cell> Cells(TownMap map)
+        {
+            for (int y = 0; y < map.Grid.Height; y++)
+            for (int x = 0; x < map.Grid.Width; x++) yield return new Cell(x, y);
+        }
+
+        private static List<Cell> OreCells(TownMap map) => Cells(map).Where(map.IsOre).ToList();
+
+        // ---- Yer seçimi ----
+
+        /// <summary>GroundMap'ten bağımsız, dosyadaki dairelerle: bu dikdörtgene inşa edilebilir mi?</summary>
+        private static bool IsFree(double minX, double minY, double maxX, double maxY, double maxRise)
         {
             MapFile map = MapFile.Load();
-            return new Village(map.Bases[index].x, map.Bases[index].y, new VillageSettings(), new TownSettings(startGold: gold), map);
-        }
-
-        private static IEnumerable<Cell> Cells(Village village)
-        {
-            for (int y = 0; y < village.Grid.Size; y++)
-            for (int x = 0; x < village.Grid.Size; x++) yield return new Cell(x, y);
-        }
-
-        private static List<Cell> OreCells(Village village) => Cells(village).Where(village.Town.Map.IsOre).ToList();
-
-        private static string Drawing(Village village) => string.Join("\n", Enumerable.Range(0, village.Grid.Size).Reverse()
-            .Select(y => string.Concat(Enumerable.Range(0, village.Grid.Size).Select(x =>
+            if (minX < 0 || minY < 0 || maxX > MapFile.Size || maxY > MapFile.Size) return false;
+            float low = float.MaxValue, high = float.MinValue;
+            for (int y = (int)minY; y < maxY; y++)
+            for (int x = (int)minX; x < maxX; x++)
             {
-                var cell = new Cell(x, y);
-                return village.World.BuildingAt(cell) != 0 ? 'M' : village.Town.Map.IsOre(cell) ? 'o' : village.World.CanBuild(cell) ? '.' : ' ';
-            }))));
+                if (!map.IsOpen(x, y)) return false;
+                low = Math.Min(low, map.Heights[y * MapFile.Size + x]);
+                high = Math.Max(high, map.Heights[y * MapFile.Size + x]);
+            }
+            if (high - low > maxRise) return false;
+            bool Touches(double x, double y, double r)
+            {
+                double dx = x - Math.Max(minX, Math.Min(maxX, x)), dy = y - Math.Max(minY, Math.Min(maxY, y));
+                return dx * dx + dy * dy < r * r;
+            }
+            if (map.Obstacles.Any(o => Touches(o.X, o.Y, o.R)) || map.Places.Any(p => Touches(p.area.X, p.area.Y, p.area.R))) return false;
+            // Kampın kuzeyindeki kapı yolu
+            return !map.Places.Any(p => p.kind == "baz" && maxX > p.area.X - 2 && minX < p.area.X + 2 && maxY > p.area.Y - 20 && minY < p.area.Y);
+        }
 
         [Test]
-        public void MapHasSixBases()
+        public void VerdictMatchesTheRawMapAndWhatIsReallyBuilt()
         {
-            Assert.AreEqual(6, MapFile.Load().Bases.Count);
-            Assert.IsTrue(MapFile.Load().Resources.Count > 200);
-            TestContext.WriteLine("Turuncu base (M ana bina, o cevher, . boş):\n" + Drawing(New(0)));
-        }
-
-        [TestCase(0)]
-        [TestCase(1)]
-        [TestCase(2)]
-        [TestCase(3)]
-        [TestCase(4)]
-        [TestCase(5)]
-        public void CellsAndMapPointsConvertBothWays(int index)
-        {
-            Village village = New(index);
-            VillageGrid grid = village.Grid;
-            (string name, double x, double y) home = MapFile.Load().Bases[index];
-            Assert.AreEqual(grid.FromCentre(0, 0), grid.CellAt(home.x, home.y));
-            foreach (Cell cell in Cells(village))
+            var random = new Random(1);
+            var counts = new Dictionary<SiteVerdict, int>();
+            for (int i = 0; i < 1500; i++)
             {
-                GridPoint middle = grid.ToMap(cell);
-                foreach (double dx in new[] { -0.99, 0, 0.99 })
-                foreach (double dy in new[] { -0.99, 0, 0.99 })
-                    Assert.AreEqual(cell, grid.CellAt(middle.X + dx, middle.Y + dy));
-                Cell offset = grid.OffsetOf(cell);
-                Assert.AreEqual(cell, grid.FromCentre(offset.X, offset.Y));
-                GridPoint back = grid.ToMap(grid.ToGrid(middle.X + 0.3, middle.Y - 0.7));
-                Assert.AreEqual(middle.X + 0.3, back.X, 1e-9);
-                Assert.AreEqual(middle.Y - 0.7, back.Y, 1e-9);
-            }
-            // Kuzey haritada küçülen y, ızgarada Up; doğu ikisinde de artı
-            GridPoint north = grid.ToMap(grid.FromCentre(0, 0).Neighbour(Direction.Up));
-            Assert.AreEqual(home.y - 2, north.Y, 1e-9);
-            Assert.AreEqual(home.x + 2, grid.ToMap(grid.FromCentre(1, 0)).X, 1e-9);
-        }
+                double x = random.NextDouble() * MapFile.Size, y = random.NextDouble() * MapFile.Size;
+                double cx = VillageWorld.Snap(x), cy = VillageWorld.Snap(y);
+                VillageWorld world = New();
+                SiteVerdict verdict = world.CheckSite(x, y, out TownMap map);
+                counts[verdict] = counts.TryGetValue(verdict, out int n) ? n + 1 : 1;
+                Assert.AreEqual(IsFree(cx - 3, cy - 3, cx + 3, cy + 3, 1), verdict == SiteVerdict.Ok || verdict == SiteVerdict.NoRoom);
+                Assert.AreEqual(verdict == SiteVerdict.Ok, map != null);
 
-        [TestCase(0)]
-        [TestCase(1)]
-        [TestCase(2)]
-        [TestCase(3)]
-        [TestCase(4)]
-        [TestCase(5)]
-        public void BuildableCellsAreInsideAreaAndTrulyFree(int index)
-        {
-            Village village = New(index);
-            MapFile map = MapFile.Load();
-            (string name, double x, double y) home = map.Bases[index];
-            var free = Cells(village).Where(c => village.World.CanBuild(c)).ToList();
-            Assert.IsTrue(free.Count >= 60);
-            foreach (Cell cell in free)
-            {
-                GridPoint middle = village.Grid.ToMap(cell);
-                for (double dx = -0.95; dx < 1; dx += 0.19)
-                for (double dy = -0.95; dy < 1; dy += 0.19)
+                // Kurma aynı kararı verir; reddedilirse hiçbir şey değişmez
+                Assert.AreEqual(verdict, world.TryFound(x, y, cx, cy + 5, Body));
+                Assert.AreEqual(verdict == SiteVerdict.Ok, world.Village != null);
+                if (world.Village == null) continue;
+                foreach (Cell cell in Cells(map))
                 {
-                    double x = middle.X + dx, y = middle.Y + dy;
-                    Assert.IsTrue(map.IsOpen(x, y));
-                    Assert.IsTrue(Math.Sqrt((x - home.x) * (x - home.x) + (y - home.y) * (y - home.y)) < 13);
-                    foreach (GroundObstacle o in map.ObstaclesNear(x, y, 0))
-                        Assert.IsTrue((o.X - x) * (o.X - x) + (o.Y - y) * (o.Y - y) >= o.Radius * o.Radius);
-                    // Kapı ve önündeki yol
-                    Assert.IsFalse(Math.Abs(x - home.x) < 3 && y < home.y - 5);
+                    if (map.Grid.IsBlocked(cell) || world.Village.World.BuildingAt(cell) != 0) continue;
+                    GridPoint p = world.Village.Grid.ToMap(cell);
+                    Assert.IsTrue(IsFree(p.X - 1, p.Y - 1, p.X + 1, p.Y + 1, 1));
+                    Assert.IsTrue(Math.Sqrt(Math.Pow(Math.Abs(p.X - cx) + 1, 2) + Math.Pow(Math.Abs(p.Y - cy) + 1, 2)) <= 13);
                 }
             }
-            for (int x = -1; x <= 1; x++)
-            for (int y = -1; y <= 1; y++)
-                Assert.AreEqual(BuildingKind.Centre, village.Town.BuildingAt(village.Grid.FromCentre(x, y)).Kind);
+            Assert.IsTrue(counts[SiteVerdict.Ok] > 50);
+            TestContext.WriteLine("1500 rastgele yer: " + string.Join(", ", counts.OrderBy(c => -c.Value).Select(c => $"{c.Key} {c.Value}")));
         }
+
+        [Test]
+        public void ShareOfTheMapThatCanBeSettled()
+        {
+            MapFile map = MapFile.Load();
+            VillageWorld world = New();
+            var regions = new Dictionary<string, Dictionary<SiteVerdict, int>>();
+            for (int y = 3; y < MapFile.Size; y += 6)
+            for (int x = 3; x < MapFile.Size; x += 6)
+            {
+                SiteVerdict verdict = world.CheckSite(x, y, out _);
+                foreach (string name in new[] { map.Regions[map.RegionAt(x, y)], "BÜTÜN HARİTA" })
+                {
+                    if (!regions.TryGetValue(name, out Dictionary<SiteVerdict, int> counts)) regions.Add(name, counts = new Dictionary<SiteVerdict, int>());
+                    counts[verdict] = counts.TryGetValue(verdict, out int n) ? n + 1 : 1;
+                }
+            }
+            foreach (KeyValuePair<string, Dictionary<SiteVerdict, int>> region in regions)
+            {
+                double total = region.Value.Values.Sum();
+                TestContext.WriteLine($"{region.Key}: " + string.Join(", ", ((SiteVerdict[])Enum.GetValues(typeof(SiteVerdict)))
+                    .Where(region.Value.ContainsKey).Select(v => $"{v} %{100 * region.Value[v] / total:F1}")));
+                Assert.IsTrue(region.Value.ContainsKey(SiteVerdict.Ok)); // Her bölgede kurulacak yer var
+            }
+        }
+
+        [Test]
+        public void EachReasonIsReported()
+        {
+            GroundMap ground = Field((x, y) => x < 150, (x, y) => y < 40 ? y * 0.3f : 12);
+            ground.AddObstacle(60, 100, 0.5);
+            ground.AddReserved(100, 100, 9);
+            ground.AddCamp(100, 160, 14);
+            VillageWorld world = New(ground: ground);
+            SiteVerdict At(double x, double y) => world.CheckSite(x, y, out _);
+            Assert.AreEqual(SiteVerdict.Ok, At(40, 100));
+            Assert.AreEqual(SiteVerdict.Closed, At(148, 100));
+            Assert.AreEqual(SiteVerdict.Closed, At(2, 100));      // Harita kenarı
+            Assert.AreEqual(SiteVerdict.Obstacle, At(62.4, 101.6));
+            Assert.AreEqual(SiteVerdict.Reserved, At(90, 100));
+            Assert.AreEqual(SiteVerdict.Reserved, At(100, 141));  // Kapı yolu
+            Assert.AreEqual(SiteVerdict.Ok, At(100, 185));        // Kampın öbür yanı serbest
+            Assert.AreEqual(SiteVerdict.Steep, At(40, 20));
+
+            Assert.AreEqual(SiteVerdict.TooFar, world.Check(40, 100, 40, 112.5, Body, out _));
+            Assert.AreEqual(SiteVerdict.PlayerInWay, world.Check(40, 100, 43.5, 100, Body, out _));
+            Assert.AreEqual(SiteVerdict.Ok, world.Check(40, 100, 43.7, 100, Body, out _));
+
+            GroundMap island = Field((x, y) => Math.Abs(x - 100) < 5 && Math.Abs(y - 100) < 5);
+            Assert.AreEqual(SiteVerdict.NoRoom, New(ground: island).CheckSite(100, 100, out _));
+        }
+
+        [Test]
+        public void PreviewIsFastEnoughForEveryFrame()
+        {
+            VillageWorld world = New();
+            List<(int x, int y)> sites = GoodSites(200); // En pahalısı: uygun yerde cevher de aranır
+            foreach ((int x, int y) in sites) world.CheckSite(x, y, out _);
+            var watch = Stopwatch.StartNew();
+            for (int i = 0; i < 5; i++)
+                foreach ((int x, int y) in sites) world.CheckSite(x, y, out _);
+            double each = watch.Elapsed.TotalMilliseconds / (5 * sites.Count);
+            TestContext.WriteLine($"Uygunluk hesabı: {each:F3} ms");
+            Assert.LessOrEqual(each, 2);
+        }
+
+        // ---- Kurma hakkı ve inşaat ----
+
+        [Test]
+        public void OnlyOneMainBuildingEver()
+        {
+            List<(int x, int y)> sites = GoodSites(2);
+            VillageWorld world = Found(sites[0].x, sites[0].y);
+            Village village = world.Village;
+            Assert.AreEqual(SiteVerdict.AlreadyFounded, world.TryFound(sites[1].x, sites[1].y, sites[1].x, sites[1].y + 5, Body));
+            Assert.IsTrue(village == world.Village);
+
+            // Yıkılamaz
+            village.Town.Press(TownTool.Demolish, village.Grid.FromCentre(0, 0), default);
+            village.Town.Press(TownTool.Demolish, village.Grid.FromCentre(1, -1), default);
+            Assert.AreEqual(BuildingKind.Centre, village.Town.BuildingAt(village.Grid.FromCentre(0, 0)).Kind);
+            Assert.AreEqual(0, village.Town.Stats.Demolished);
+        }
+
+        [Test]
+        public void ConstructionTakesTenSecondsAtAnyFrameRate()
+        {
+            (int x, int y) = GoodSites(1)[0];
+            foreach (double fps in new[] { 30.0, 60, 144 })
+            {
+                VillageWorld world = Found(x, y, finish: false);
+                Assert.AreEqual(0, world.Village.Main.Level);
+                Assert.AreEqual(10, world.Village.Main.SecondsLeft, 1e-9);
+                for (int i = 0; i < fps * 5; i++) world.Advance(1 / fps);
+                Assert.AreEqual(0.5, world.Village.Main.Progress, 1e-9);
+                while (world.Clock.Tick < 598) world.Advance(1 / fps);
+                Assert.IsFalse(world.Village.Main.IsDone);
+                while (world.Clock.Tick < 600) world.Advance(1 / fps);
+                Assert.IsTrue(world.Village.Main.IsDone);
+                Assert.AreEqual(60, world.Village.Town.Gold); // Ücretsiz
+            }
+        }
+
+        [Test]
+        public void NothingCanBeBuiltUntilItIsFinishedButItAlreadyTakesSpace()
+        {
+            (int x, int y) = GoodSites(1)[0];
+            VillageWorld world = Found(x, y, finish: false);
+            Village village = world.Village;
+            Cell ore = OreCells(village.Town.Map)[0];
+            var refusals = new List<PlaceResult>();
+            village.Town.Happened += e => refusals.Add(e.Refusal);
+            foreach (TownTool tool in new[] { TownTool.Mine, TownTool.Belt, TownTool.Demolish })
+            {
+                village.Town.Press(tool, ore, default);
+                village.Town.DragTo(village.Grid.FromCentre(0, -3));
+                village.Town.Release();
+            }
+            Assert.IsTrue(refusals.SequenceEqual(new[] { PlaceResult.NotOpen, PlaceResult.NotOpen, PlaceResult.NotOpen }));
+            Assert.AreEqual(1, village.Town.Buildings.Count);
+            Assert.AreEqual(60, village.Town.Gold);
+            Assert.IsTrue(village.Hits(x, y + 3, Body));
+
+            for (int i = 0; i < 100; i++) world.Advance(0.1);
+            village.Town.Press(TownTool.Mine, ore, default);
+            Assert.AreEqual(1, village.Town.MineCount);
+        }
+
+        // ---- Izgara ----
+
+        [Test]
+        public void CellsAndMapPointsConvertBothWays()
+        {
+            foreach ((int x, int y) in GoodSites(6))
+            {
+                var grid = new VillageGrid(x, y, new VillageSettings());
+                Assert.AreEqual(grid.FromCentre(0, 0), grid.CellAt(x, y));
+                for (int i = 0; i < grid.Size * grid.Size; i++)
+                {
+                    var cell = new Cell(i % grid.Size, i / grid.Size);
+                    GridPoint middle = grid.ToMap(cell);
+                    foreach (double dx in new[] { -0.99, 0, 0.99 })
+                    foreach (double dy in new[] { -0.99, 0, 0.99 })
+                        Assert.AreEqual(cell, grid.CellAt(middle.X + dx, middle.Y + dy));
+                    Cell offset = grid.OffsetOf(cell);
+                    Assert.AreEqual(cell, grid.FromCentre(offset.X, offset.Y));
+                    GridPoint back = grid.ToMap(grid.ToGrid(middle.X + 0.3, middle.Y - 0.7));
+                    Assert.AreEqual(middle.X + 0.3, back.X, 1e-9);
+                    Assert.AreEqual(middle.Y - 0.7, back.Y, 1e-9);
+                }
+                // Kuzey haritada küçülen y, ızgarada Up; doğu ikisinde de artı
+                Assert.AreEqual(y - 2, grid.ToMap(grid.FromCentre(0, 0).Neighbour(Direction.Up)).Y, 1e-9);
+                Assert.AreEqual(x + 2, grid.ToMap(grid.FromCentre(1, 0)).X, 1e-9);
+            }
+        }
+
+        // ---- Cevher ----
 
         /// <summary>Cevherli bir hücreden ana binaya, boş hücrelerden en kısa yol; ilki cevher, sonuncusu ana bina.</summary>
         private static List<Cell> PathToCentre(Village village, Cell ore)
@@ -141,94 +304,84 @@ namespace RitimOyunu.Game.Koy.Tests
             return null;
         }
 
-        private static void Connect(Village village, Cell ore)
+        private static void Connect(Village village, IEnumerable<Cell> patch)
         {
-            village.Town.Press(TownTool.Mine, ore, default);
-            village.Town.Release();
-            Assert.AreEqual(BuildingKind.Mine, village.Town.BuildingAt(ore).Kind);
+            Cell ore = patch.Where(c => PathToCentre(village, c) != null).OrderBy(c => PathToCentre(village, c).Count).First();
             List<Cell> path = PathToCentre(village, ore);
-            Assert.IsTrue(path != null);
+            village.Town.Press(TownTool.Mine, ore, default);
             village.Town.Press(TownTool.Belt, ore, default);
             foreach (Cell cell in path.Skip(1)) village.Town.DragTo(cell);
             village.Town.Release();
         }
 
-        [TestCase(0)]
-        [TestCase(1)]
-        [TestCase(2)]
-        [TestCase(3)]
-        [TestCase(4)]
-        [TestCase(5)]
-        public void EveryBaseHasTwoPatchesThatReallyFeedTheCentre(int index)
+        /// <summary>İlk hücrenin ait olduğu 2x2 yatak ve kalanlar.</summary>
+        private static (List<Cell> first, List<Cell> second) Patches(TownMap map)
         {
-            Village village = New(index);
-            List<Cell> ore = OreCells(village);
+            List<Cell> ore = OreCells(map);
             Assert.AreEqual(8, ore.Count);
-            Assert.IsTrue(ore.SequenceEqual(OreCells(New(index)))); // Belirlenimci
-            Cell first = ore[0], last = ore[7];
-            Assert.IsTrue(ore.Take(4).All(c => c.X - first.X >= 0 && c.X - first.X < 2 && c.Y - first.Y >= 0 && c.Y - first.Y < 2));
-            Assert.IsTrue(ore.Skip(4).All(c => last.X - c.X >= 0 && last.X - c.X < 2 && last.Y - c.Y >= 0 && last.Y - c.Y < 2));
-
-            // 60 altınla ilk maden hemen bağlanabilir
-            Connect(village, ore[3]);
-            for (int i = 0; i < 600; i++) village.Town.Tick();
-            Assert.IsTrue(village.Town.Ledger.Delivered >= 3);
-
-            // Bir yatak tamamen madenle dolu olsa da ötekinin yolu açık
-            foreach (bool south in new[] { true, false })
+            bool Square(List<Cell> c) => c.Count == 4 && c.Max(o => o.X) - c.Min(o => o.X) == 1 && c.Max(o => o.Y) - c.Min(o => o.Y) == 1;
+            // Yan yana düşmüş olabilirler; iki kareye ayrılan bir bölüş aranır
+            foreach (Cell corner in ore)
             {
-                village = New(index, 5000);
-                var full = south ? ore.Take(4) : ore.Skip(4);
-                foreach (Cell cell in full)
+                List<Cell> first = ore.Where(c => c.X - corner.X >= 0 && c.X - corner.X < 2 && c.Y - corner.Y >= 0 && c.Y - corner.Y < 2).ToList();
+                List<Cell> second = ore.Except(first).ToList();
+                if (Square(first) && Square(second)) return (first, second);
+            }
+            throw new AssertionException("Cevher iki 2x2 yatak değil");
+        }
+
+        [Test]
+        public void EveryFoundedVillageHasTwoPatchesThatReallyFeedTheCentre()
+        {
+            foreach ((int x, int y) in GoodSites(150))
+            {
+                Village village = Found(x, y).Village;
+                (List<Cell> first, List<Cell> second) = Patches(village.Town.Map);
+                New().CheckSite(x, y, out TownMap again);
+                Assert.IsTrue(OreCells(village.Town.Map).SequenceEqual(OreCells(again))); // Belirlenimci
+
+                foreach (List<Cell> patch in new[] { first, second })
                 {
-                    village.Town.Press(TownTool.Mine, cell, default);
-                    village.Town.Release();
+                    VillageWorld world = Found(x, y, 5000);
+                    // Öteki yatak tamamen madenle doluyken bile
+                    foreach (Cell cell in patch == first ? second : first) world.Village.Town.Press(TownTool.Mine, cell, default);
+                    Connect(world.Village, patch);
+                    for (int i = 0; i < 100; i++) world.Advance(0.1);
+                    Assert.IsTrue(world.Village.Town.Ledger.Delivered >= 1);
                 }
-                Assert.IsTrue((south ? ore.Skip(4) : ore.Take(4)).Any(c => PathToCentre(village, c) != null));
             }
         }
 
         [Test]
-        public void WaterMountainAndObstaclesCloseCells()
+        public void VillageKeepsWorkingWhilePlayerIsAway()
         {
-            var settings = new VillageSettings();
-            var field = new OpenField { Open = (x, y) => x < 106 }; // Doğuda su
-            field.Obstacles.Add(new GroundObstacle(92.5, 100.5, 0.4)); // yalnız (-4, 0) hücresinin içinde
-            field.Obstacles.Add(new GroundObstacle(95, 106, 0.2));   // (-3, -3) ile (-2, -3) arasındaki kenar
-            var village = new Village(100, 100, settings, new TownSettings(), field);
-            bool Free(int x, int y) => village.World.CanBuild(village.Grid.FromCentre(x, y));
-            Assert.IsTrue(Free(2, 0));
-            Assert.IsFalse(Free(3, 0));  // 105-107
-            Assert.IsFalse(Free(-4, 0));
-            Assert.IsTrue(Free(-5, 0));
-            Assert.IsFalse(Free(-3, -3));
-            Assert.IsFalse(Free(-2, -3));
-            Assert.IsTrue(Free(-3, -2));
-        }
-
-        [Test]
-        public void TooSmallSiteIsReportedInsteadOfMadeUp()
-        {
-            var field = new OpenField { Open = (x, y) => Math.Abs(x - 100) < 4 && Math.Abs(y - 100) < 4 };
-            Assert.Throws<InvalidOperationException>(() => new Village(100, 100, new VillageSettings(), new TownSettings(), field));
+            (int x, int y) = GoodSites(1)[0];
+            VillageWorld world = Found(x, y);
+            Connect(world.Village, Patches(world.Village.Town.Map).first);
+            world.Village.SetVisitor(-500, 2000, Body);
+            for (int i = 0; i < 144 * 60; i++) world.Advance(1 / 144.0);
+            Assert.AreEqual(30, world.Village.Town.Ledger.Mined, 1);
+            Assert.IsTrue(world.Village.Town.Ledger.Delivered >= 26);
         }
 
         // ---- Karakter ----
 
         [Test]
-        public void PlayerNeverEntersBuildingsAndNothingIsBuiltOnHim()
+        public void PlayerNeverEntersBuildingsAndIsNeverTrapped()
         {
-            MapFile map = MapFile.Load();
-            for (int seed = 0; seed < 30; seed++)
+            List<(int x, int y)> sites = GoodSites(30, 9);
+            for (int seed = 0; seed < sites.Count; seed++)
             {
                 var random = new Random(seed);
-                Village village = New(seed % 6, 100000);
-                (string name, double x, double y) home = map.Bases[seed % 6];
-                double x = home.x + 1, y = home.y + 5;
-                Assert.IsFalse(village.Hits(x, y, Body));
-                village.SetVisitor(x, y, Body);
+                // Kurarken binaya yapışık dursun
+                double x = sites[seed].x + 3 + Body, y = sites[seed].y + random.Next(-3, 4);
+                VillageWorld world = New(100000);
+                Assert.AreEqual(SiteVerdict.Ok, world.TryFound(sites[seed].x, sites[seed].y, x, y, Body));
+                Village village = world.Village;
+                Assert.IsFalse(village.Hits(x, y, Body - 1e-6));
                 for (int i = 0; i < 300; i++)
                 {
+                    world.Advance(0.1);
                     var cell = new Cell(random.Next(village.Grid.Size), random.Next(village.Grid.Size));
                     TownTool tool = village.Town.Map.IsOre(cell) && random.Next(3) > 0 ? TownTool.Mine
                         : random.Next(4) == 0 ? TownTool.Demolish : TownTool.Belt;
@@ -238,26 +391,36 @@ namespace RitimOyunu.Game.Koy.Tests
 
                     // Haritanın yürüyüşü: dash'te bile parça en çok 0,4 birimdir
                     double angle = random.NextDouble() * 2 * Math.PI;
-                    for (int step = random.Next(40); step >= 0; step--)
-                    {
-                        double nextX = x + Math.Cos(angle) * 0.4, nextY = y + Math.Sin(angle) * 0.4;
-                        for (int k = 0; k < 6 && village.PushOut(ref nextX, ref nextY, Body) > 0; k++) { }
-                        Assert.IsFalse(village.Hits(nextX, nextY, Body - 1e-6));
-                        Assert.LessOrEqual(Math.Abs(nextX - x) + Math.Abs(nextY - y), 1.2); // Işınlanmaz
-                        x = nextX;
-                        y = nextY;
-                        village.SetVisitor(x, y, Body);
-                        Cell under = village.Grid.CellAt(x, y);
-                        Assert.IsFalse(village.World.CanBuild(under));
-                    }
+                    for (int step = random.Next(40); step >= 0; step--) Step(village, ref x, ref y, angle);
                 }
+                // Bütün madenler yıkılınca bir yöne dümdüz çıkıp gidebilir
+                foreach (Cell cell in OreCells(village.Town.Map)) village.Town.Press(TownTool.Demolish, cell, default);
+                double away = Math.Atan2(y - sites[seed].y, x - sites[seed].x), fromX = x, fromY = y;
+                for (int i = 0; i < 100; i++) Step(village, ref x, ref y, away);
+                Assert.IsTrue(Math.Abs(x - fromX) + Math.Abs(y - fromY) > 30);
             }
+        }
+
+        private static void Step(Village village, ref double x, ref double y, double angle)
+        {
+            double nextX = x + Math.Cos(angle) * 0.4, nextY = y + Math.Sin(angle) * 0.4;
+            for (int k = 0; k < 6 && village.PushOut(ref nextX, ref nextY, Body) > 0; k++) { }
+            Assert.IsFalse(village.Hits(nextX, nextY, Body - 1e-6));
+            Assert.LessOrEqual(Math.Abs(nextX - x) + Math.Abs(nextY - y), 1.2); // Işınlanmaz
+            x = nextX;
+            y = nextY;
+            village.SetVisitor(x, y, Body);
+            Assert.IsFalse(village.World.CanBuild(village.Grid.CellAt(x, y)));
         }
 
         [Test]
         public void LeavingFreesTheCellsAndWaitingBeltIsLaid()
         {
-            Village village = New(0);
+            VillageWorld world = New(ground: Field());
+            Assert.AreEqual(SiteVerdict.Ok, world.TryFound(100, 100, 100, 110, Body));
+            for (int i = 0; i < 100; i++) world.Advance(0.1);
+            Village village = world.Village;
+            village.SetVisitor(400, 400, Body);
             Cell cell = village.Grid.FromCentre(0, -3);
             GridPoint at = village.Grid.ToMap(cell);
             ulong empty = village.World.StateHash();
@@ -266,66 +429,18 @@ namespace RitimOyunu.Game.Koy.Tests
             Assert.AreEqual(PlaceResult.Ok, village.Town.CanPlace(BuildingKind.Belt, village.Grid.FromCentre(1, -3)));
             village.SetVisitor(at.X + 0.8, at.Y, Body); // İki hücreye değer
             Assert.AreEqual(PlaceResult.Occupied, village.Town.CanPlace(BuildingKind.Belt, village.Grid.FromCentre(1, -3)));
-
-            village.SetVisitor(at.X + 400, at.Y - 300, Body); // Haritanın öbür ucu
+            village.SetVisitor(at.X + 400, at.Y - 300, Body);
             Assert.IsTrue(empty == village.World.StateHash());
 
             village.SetVisitor(at.X, at.Y, Body);
             village.Town.Press(TownTool.Belt, village.Grid.FromCentre(-2, -3), default);
             village.Town.DragTo(village.Grid.FromCentre(2, -3));
             village.Town.Release();
-            village.Town.Tick();
+            world.Advance(0.1);
             Assert.AreEqual(4, village.Town.Stats.Placed);
             village.SetVisitor(at.X, at.Y + 6, Body);
-            village.Town.Tick();
+            world.Advance(0.1);
             Assert.AreEqual(5, village.Town.Stats.Placed);
-        }
-
-        // ---- Bütün köyler ----
-
-        private static VillageWorld All()
-        {
-            MapFile map = MapFile.Load();
-            var all = new VillageWorld();
-            foreach ((string name, double x, double y) home in map.Bases) all.Add(home.x, home.y, new VillageSettings(), new TownSettings(), map);
-            return all;
-        }
-
-        [Test]
-        public void VillagesAreSeparateAndKeepWorkingOnOneClock()
-        {
-            VillageWorld all = All();
-            Connect(all.Villages[0], OreCells(all.Villages[0])[3]);
-            Connect(all.Villages[4], OreCells(all.Villages[4])[4]);
-            ulong idle = all.Villages[2].World.StateHash();
-            int before = all.Villages[0].Town.Gold;
-            foreach (Village village in all.Villages) village.SetVisitor(500, 500, Body); // Oyuncu uzakta
-            for (int i = 0; i < 144 * 60; i++) all.Advance(1 / 144.0);
-            Assert.AreEqual(3600, all.Clock.Tick);
-            Assert.AreEqual(30, all.Villages[0].Town.Ledger.Mined);
-            Assert.AreEqual(29, all.Villages[0].Town.Ledger.Delivered);
-            Assert.AreEqual(before + 29, all.Villages[0].Town.Gold);
-            Assert.AreEqual(29, all.Villages[4].Town.Ledger.Delivered);
-            foreach (int other in new[] { 1, 2, 3, 5 })
-            {
-                Assert.AreEqual(60, all.Villages[other].Town.Gold);
-                Assert.AreEqual(1, all.Villages[other].Town.Buildings.Count); // Yalnız ana bina
-            }
-            Assert.IsTrue(idle == all.Villages[2].World.StateHash());
-        }
-
-        [Test]
-        public void SameActionsGiveSameVillagesAtAnyFrameRate()
-        {
-            var results = new HashSet<string>();
-            foreach (double fps in new[] { 30.0, 60, 144 })
-            {
-                VillageWorld all = All();
-                foreach (Village village in all.Villages) Connect(village, OreCells(village)[3]);
-                for (int i = 0; i < fps * 30; i++) all.Advance(1 / fps);
-                results.Add(string.Join(",", all.Villages.Select(v => v.Town.StateHash())));
-            }
-            Assert.AreEqual(1, results.Count);
         }
 
         // ---- İmleç ----

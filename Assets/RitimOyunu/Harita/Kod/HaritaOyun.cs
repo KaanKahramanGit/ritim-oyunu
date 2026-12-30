@@ -11,7 +11,7 @@ namespace RitimOyunu.Harita
 {
     /// <summary>
     /// "Harita denemesi" sayfasının Unity karşılığı: gezme, savaşçı animasyonları, gün döngüsü, savaş sisi,
-    /// kaynak toplama, base ve çıkışlar, yaratıklar, saklanma. Köyler HaritaKoy.cs'dedir.
+    /// kaynak toplama, base ve çıkışlar, yaratıklar, saklanma. Köy HaritaKoy.cs'dedir.
     /// </summary>
     public sealed partial class HaritaOyun : MonoBehaviour
     {
@@ -34,7 +34,7 @@ namespace RitimOyunu.Harita
         private int _sonAyak, _secili, _ben, _gunNo = 1;
         // görüş ve sis
         private readonly byte[] _sis = new byte[SisN * SisN];
-        private float _gorus = 30, _sonAn, _sonSim;
+        private float _gorus = 30, _sonAn, _sonSim, _sonBuyu;
         private bool _sisYok, _dizili, _kenar = true, _harita;
         // kaynak ve çıkış
         private readonly int[] _canta = new int[16], _depo = new int[16];
@@ -80,7 +80,7 @@ namespace RitimOyunu.Harita
                 if (!transform.GetChild(i).GetComponent<Camera>()) Destroy(transform.GetChild(i).gameObject);
         }
 
-        private void Basla() { Yer b = _v.Bazlar[_ben]; Git(b.x + 1, b.y + 5); }
+        private void Basla() { Yer b = _v.Bazlar[_ben]; _x = b.x + 1; _y = b.y + 5; _h = _v.Yukseklik(_x, _y); }
 
         private void Git(float x, float y)
         {
@@ -248,6 +248,7 @@ namespace RitimOyunu.Harita
                     if (p.mik > 0 && Rastgele.value < .5f) p.mik--; else if (p.mik < p.max) p.mik++;
                 }
             }
+            if (_t - _sonBuyu > 22) { _sonBuyu = _t; Yer b = _v.Bazlar[Rastgele.Range(0, _v.Bazlar.Length)]; if (b.no != _ben && b.sev < 5) b.sev++; }
         }
 
         // ------------------------------------------------------------------ kaynak toplama ve çıkış
@@ -289,7 +290,7 @@ namespace RitimOyunu.Harita
 
         private void BaskaBase()
         {
-            AracSec(null); _ben = (_ben + 1) % _v.Bazlar.Length; Array.Clear(_sis, 0, _sis.Length);
+            AracBirak(); _ben = (_ben + 1) % _v.Bazlar.Length; Array.Clear(_sis, 0, _sis.Length);
             foreach (Yer p in _v.Yerler) { p.kesif = p.acildi = false; p.gSev = 0; }
             foreach (Kaynak p in _v.Kaynaklar) { p.kesif = false; p.gMik = -1; }
             Array.Clear(_canta, 0, _canta.Length); Array.Clear(_depo, 0, _depo.Length);
@@ -313,6 +314,13 @@ namespace RitimOyunu.Harita
                     _yakinEngel.Add(new Vector3(p.x + p.yer[i].a, p.y + p.yer[i].b - .1f, _v.Turler[p.tur].boy * p.yer[i].s * (p.t == "lif" || p.t == "sifali" ? .2f : .33f)));
             }
             foreach (Yaratik m in _v.Yaratiklar) if (Mathf.Abs(m.x - _x) < 8 && Mathf.Abs(m.y - _y) < 8) _yakinEngel.Add(new Vector3(m.x, m.y, m.b * .17f));
+            foreach (Yer p in _v.Bazlar)
+                if (Uz(p.x - _x, p.y - _y) < 24)
+                    for (int i = 0; i < Mathf.Min(5, p.sev); i++)
+                    {
+                        float a = i * 1.257f + .63f, X = p.x + Mathf.Cos(a) * 8.6f, Y = p.y + Mathf.Sin(a) * 8.2f + .2f;
+                        _yakinEngel.Add(new Vector3(X - .9f, Y, 1.6f)); _yakinEngel.Add(new Vector3(X + .9f, Y, 1.6f));
+                    }
             if (_dizili) for (int i = 0; i < 8; i++) { Vector2 d = DizYer(i); _yakinEngel.Add(new Vector3(d.x, d.y, .6f)); }
         }
 
@@ -367,6 +375,11 @@ namespace RitimOyunu.Harita
                 if (p.t != "baz") continue;
                 Ekle(O, "bayrak" + p.no, p.x - 6.6f, p.y + 2, _v.Yukseklik(p.x - 6.6f, p.y + 2), 6, false);
                 Ekle(O, p.no == _ben ? "kapi" : "kapiK", p.x, p.y - 12.6f, _v.Yukseklik(p.x, p.y - 12.6f), -8, false);
+                for (int i = 0; i < Mathf.Min(5, g ? p.sev : p.gSev); i++)
+                {
+                    float a = i * 1.257f + .63f, X = p.x + Mathf.Cos(a) * 8.6f, Y = p.y + Mathf.Sin(a) * 8.2f + .6f;
+                    Ekle(O, "cadir", X, Y, _v.Yukseklik(X, Y), -6.4f, i % 2 > 0);
+                }
             }
             // adım tozu
             int ayak = Mathf.FloorToInt(_adim / Mathf.PI);

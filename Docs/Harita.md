@@ -1,7 +1,7 @@
 # Harita ve karakterler
 
 Hızlı işler sohbetinde denenen harita ve sekiz karakter. Hepsi `Assets/RitimOyunu/Harita`
-klasöründe ve kendi sahnesindedir. Base'lerdeki köyün kuralları `Game/Town` ve `Game/Koy` klasörlerinden gelir.
+klasöründe ve kendi sahnesindedir. Köyün kuralları `Game/Town` ve `Game/Koy` klasörlerinden gelir.
 
 ## Açmak
 
@@ -10,7 +10,7 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 | Tuş | İş |
 | --- | --- |
 | WASD / oklar, Shift | yürü, koş |
-| Sol tık | karakterin saldırısı; inşa aracı seçiliyken inşa |
+| Sol tık | karakterin saldırısı; inşa aracı seçiliyken yer seçme ve inşa |
 | Sağ tık | inşa aracını bırakır |
 | Boşluk, R, X, C, H, K | zıpla, takla, dash, eğil, darbe al, öl / kalk |
 | 1-8 | karakter seç |
@@ -26,7 +26,7 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 - Altı base, altı ortak çıkış (4 saatte bir değişir), dokuz kaynak türü, çanta ve base deposu.
 - Çarpışma, çalıya ve nesne arkasına saklanma, yaratıkların fark etmesi.
 - Sekiz karakter, on hareket, 360 derece yön.
-- Her base'de ana bina ve köy alanı: maden, bant, altın (aşağıda).
+- Oyuncunun seçtiği yere bir kez kurduğu ana bina ve köyü: maden, bant, altın (aşağıda).
 
 | Karakter | Saldırı |
 | --- | --- |
@@ -61,21 +61,31 @@ Yeni karakter paketi: `Tools/Harita/karakter_paketle.py`. Haritanın tarayıcıd
 
 ## Köy
 
-Base'ine yakınken sağ altta inşa menüsü çıkar. Kurallar kasabanınkilerin aynısıdır; altın, F ile toplanan kaynaklardan ve
-çantadan ayrıdır. Bütün köyler aynı dünya saatiyle işler, oyuncu uzaktayken de üretir. Sayılar `Game/Koy/Sim/VillageSettings.cs`
+Oyuna başlangıç kampında, köysüz başlanır. Sağ alttaki menüden **Ana bina** seçilip haritada istenen yere tıklanır, küçük bir
+onaydan sonra kurulur. Hak tektir: ana bina taşınmaz, yıkılmaz, ikinci kez kurulmaz. Ücretsizdir ve 10 saniyede biter; bu sırada
+gezilebilir. Bitince çevresinde iki cevher yatağı ortaya çıkar ve maden, bant, yık açılır (köyün yakınındayken).
+
+Yer seçerken 3x3'lük yer, köy alanının sınırı ve cevherin çıkacağı yerler görünür; yeşil uygun, kırmızı değil, nedeni menüde yazar.
+Uygun yer: su, dağ, ağaç, kaya, kaynak, kamp, çıkış, mağara, harabe gibi yerlerin dışında, düz, karaktere en çok 12 birim uzakta
+ve çevresinde iki cevher yatağıyla bant yoluna yer olan yerdir. Haritanın %13'ü, yürünür karanın %17'si uygundur; asıl engel
+ağaçlardır. Yine de yürünen noktaların %97'sinde 12 birim içinde uygun bir yer vardır.
+
+Kurallar kasabanınkilerin aynısıdır; altın, F ile toplanan kaynaklardan ve çantadan ayrıdır. Köy dünya saatiyle işler: oyuncu
+uzaktayken, çıkış yapınca ya da başlangıç kampı değişince de yerinde kalır ve üretir. Sayılar `Game/Koy/Sim/VillageSettings.cs`
 dosyasındadır, başlangıç değeridir:
 
 | Değer | Şimdi | Neden |
 | --- | --- | --- |
-| hücre | 2 birim | karakterin gövdesi 1,2 birim; bir hücrelik aradan rahat geçer. Ana bina 6 birim, eski çadır kadar |
-| inşa yarıçapı | 13 birim | base düzlüğü ve taş halka 14 birimde |
-| cevher yatağı | base başına 2, her biri 2x2 hücre | ana binadan ve birbirinden en uzak yerler; harita dosyasından hesaplanır, rastgele değildir |
+| hücre | 2 birim | karakterin gövdesi 1,2 birim; bir hücrelik aradan rahat geçer. Ana bina 6 birim, çadır kadar |
+| inşa yarıçapı | 13 birim | yaklaşık 80 hücre; büyüme kuralı sonra |
+| eğim sınırı | ana binanın altında 1 birim | küp havada ya da gömülü durmasın |
+| cevher yatağı | 2 tane, her biri 2x2 hücre | GEÇİCİ: `TemporaryOre` uydurur. Haritadaki gerçek kaynaklardan mı geleceği ekibe soruldu |
 
-Su, dağ, ağaç, kaya, kaynak noktaları, bayrak direği, kütük, kuzeydeki kapı ve önündeki 6 birimlik yol inşaya kapalıdır. Ana bina,
-base ortasındaki ateşin ve çadırların yerini aldı. Başkasının köyü yalnız görüş alanında görünür; uzaklaşınca akılda ana binası kalır.
+Ana binanın seviyesi ve inşaat süreleri `MainBuilding.cs`, görünüşü `MainBuildingLook.cs` dosyasındadır; şimdilik yalnız seviye 0 var.
 
-`harita-dene` komutları (hücreler ana binanın ortasına göre, x doğu, y kuzey): `koy arac maden|bant|yik|yok`, `koy koy x y`,
-`koy surukle x1 y1 x2 y2`, `koy cevir x y`, `koy durum`.
+`harita-dene` komutları: `koy uygun x y` (nedenini yazar), `koy kur x y` (onay sormaz; ikisi de harita noktası), `koy durum`. Köy
+kurulunca, hücreler ana binanın ortasına göre (x doğu, y kuzey): `koy arac ana|maden|bant|yik|yok`, `koy koy x y`,
+`koy surukle x1 y1 x2 y2`, `koy cevir x y`.
 
 ## Kararlar (30 Aralık 2026, Kaan)
 
@@ -144,15 +154,17 @@ Haritada saldırı; alt menüden inşa aracı seçiliyken bina kurma. Sağ tık 
 Savaş davulcusu destek karakteridir: healer / priest gibi düşünülür. İyileştirmenin nasıl çalışacağı, can ve dövüş
 konuşulurken kararlaştırılacak.
 
-### 6. Köy ana haritanın içinde büyür
+### 6. Köy ana haritanın içinde, oyuncunun seçtiği yerde büyür
 
-Ayrı bir kasaba haritası olmayacak. Ana haritada her oyuncunun bir **ana binası** olur; oyuncu köyünü Age of Empires'taki gibi
-bu binanın etrafında büyütür. `Kasaba` sahnesi yalnız kuralları denemek içindir. Köy alanının ne kadar ve nasıl
-genişleyeceği sonra kararlaştırılacak.
+Ayrı bir kasaba haritası olmayacak. Karakter haritaya girince ana bina hazır gelmez: herkesin **bir kez** base kurma hakkı var ve
+yerini kendi seçer. Ana bina seviye 0 olarak kurulur, inşası 10 saniye sürer. İleride seviye yükseltilecek ve her seviye daha uzun
+sürecek; maliyeti ve süreleri sonra kararlaştırılacak. Seviye çizimlerini Kaan üretecek. Köy, Age of Empires'taki gibi bu binanın
+etrafında büyür; alanın ne kadar ve nasıl genişleyeceği sonra kararlaştırılacak. Haritadaki altı base yalnız başlangıç kampıdır.
+`Kasaba` sahnesi yalnız kuralları denemek içindir.
 
 ### 7. Sonraya bırakılanlar
 
-Oyunun adı ve inşaat süresi, iş ilerlerken kararlaştırılacak.
+Oyunun adı, maden ve bandın inşaat süresi, ana binanın seviye 1 ve sonrası, iş ilerlerken kararlaştırılacak.
 
 ## Ritmi kaldırırken elden geçenler
 

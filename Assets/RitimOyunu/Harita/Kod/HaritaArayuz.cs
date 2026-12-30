@@ -69,7 +69,7 @@ namespace RitimOyunu.Harita
             if (Event.current.type == EventType.Repaint) { _alanEski.Clear(); _alanEski.AddRange(_alan); }
             _alan.Clear();
             if (Event.current.type == EventType.Repaint && _t - _sonMini > .3f) { _sonMini = _t; SisCiz(); }
-            if (_harita) BuyukHarita(); else { Isaretler(); KucukHarita(); Bilgi(); Karakterler(); KoyMenu(); }
+            if (_harita) BuyukHarita(); else { Isaretler(); KoyInsaat(); KucukHarita(); Bilgi(); Karakterler(); KoyMenu(); }
             Panel();
         }
 

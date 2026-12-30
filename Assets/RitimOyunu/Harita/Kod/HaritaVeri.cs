@@ -92,6 +92,7 @@ namespace RitimOyunu.Harita
         public bool ZeminUygun(float x, float y) => _kural[H(x, y) * 3] > 0 && Dag(x, y) < 10;
         public List<int> Engeller(float x, float y) => _engelHucre[Mathf.Clamp(Mathf.FloorToInt(y / 8), 0, Hucre - 1) * Hucre + Mathf.Clamp(Mathf.FloorToInt(x / 8), 0, Hucre - 1)];
         public Vector4 Engel(int i) => _engel[i];
+        public int EngelSayisi => _engel.Length;
 
         public bool Gecer(float x, float y, float pay = .5f)
         {

@@ -6,8 +6,8 @@ using RitimOyunu.Game.Town.Sim;
 namespace RitimOyunu.Game.Koy.Sim
 {
     /// <summary>
-    /// Bir base'in köyü. Kurallar ve doluluk kasabanınkidir (TownSim, World); burada yalnız haritadaki yeri ve
-    /// haritada gezen karakterle ilişkisi vardır. Konumlar harita birimindedir.
+    /// Kurulmuş bir köy. Kurallar ve doluluk kasabanınkidir (TownSim, World); burada yalnız ana binanın inşaatı, haritadaki
+    /// yeri ve haritada gezen karakterle ilişkisi vardır. Konumlar harita birimindedir.
     /// </summary>
     public sealed class Village
     {
@@ -18,13 +18,13 @@ namespace RitimOyunu.Game.Koy.Sim
         public VillageGrid Grid { get; }
         public World World { get; }
         public TownSim Town { get; }
+        public MainBuilding Main { get; } = new MainBuilding(0);
 
-        public Village(double centreX, double centreY, VillageSettings settings, TownSettings town, IVillageGround ground)
+        internal Village(VillageGrid grid, TownMap map, TownSettings town)
         {
-            Grid = new VillageGrid(centreX, centreY, settings);
-            TownMap map = VillageSite.Create(Grid, settings, ground);
+            Grid = grid;
             World = new World(map.Grid);
-            Town = new TownSim(World, map, town);
+            Town = new TownSim(World, map, town) { IsOpen = false }; // Ana bina bitince açılır
             _visitor = World.AddVisitor();
             // Yalnız binalar: haritanın ağaç ve kayalarına çarpmak haritanın işidir
             _isSolid = cell =>
@@ -32,6 +32,13 @@ namespace RitimOyunu.Game.Koy.Sim
                 TownBuilding building = Town.BuildingAt(cell);
                 return building != null && building.Kind != BuildingKind.Belt;
             };
+        }
+
+        internal void Tick()
+        {
+            Main.Tick();
+            Town.IsOpen = Main.IsDone;
+            Town.Tick();
         }
 
         /// <summary>Karakter burada: gövdesinin değdiği hücrelere bina konamaz. Uzaktaysa hiçbir hücreyi tutmaz.</summary>
@@ -75,25 +82,63 @@ namespace RitimOyunu.Game.Koy.Sim
         }
     }
 
-    /// <summary>Haritadaki bütün köyler. Hepsi aynı dünya saatiyle işler; oyuncunun nerede olduğu fark etmez.</summary>
+    /// <summary>
+    /// Haritadaki köy ve onu kurma hakkı. Hak oyun başına birdir: ana bina taşınmaz, yıkılmaz, ikinci kez kurulmaz.
+    /// Köy dünya saatiyle işler; oyuncunun nerede olduğu fark etmez.
+    /// </summary>
     public sealed class VillageWorld
     {
-        private readonly List<Village> _villages = new List<Village>();
+        private readonly GroundMap _ground;
+        private readonly IOreSource _ore;
+        private readonly TownSettings _town;
         private readonly Action _onTick;
 
         public WorldClock Clock { get; } = new WorldClock();
-        public IReadOnlyList<Village> Villages => _villages;
+        public VillageSettings Settings { get; }
+        /// <summary>Kurulmadıysa null.</summary>
+        public Village Village { get; private set; }
 
-        public VillageWorld() => _onTick = () =>
+        public VillageWorld(GroundMap ground, VillageSettings settings, TownSettings town, IOreSource ore)
         {
-            foreach (Village village in _villages) village.Town.Tick();
-        };
+            _ground = ground ?? throw new ArgumentNullException(nameof(ground));
+            Settings = settings ?? throw new ArgumentNullException(nameof(settings));
+            _town = town ?? throw new ArgumentNullException(nameof(town));
+            _ore = ore ?? throw new ArgumentNullException(nameof(ore));
+            _onTick = () => Village?.Tick();
+        }
 
-        public Village Add(double centreX, double centreY, VillageSettings settings, TownSettings town, IVillageGround ground)
+        /// <summary>
+        /// Ana binanın ortası haritada tam sayıya oturur: haritanın kuralları 1 birimlik karelerdedir, hücreler de
+        /// böylece karelerle çakışır.
+        /// </summary>
+        public static double Snap(double value) => Math.Floor(value + 0.5);
+
+        /// <summary>Yalnız yer uygun mu; kimin nereden kurduğuna bakmaz. x ve y en yakın tam sayıya oturtulur.</summary>
+        /// <param name="map">Uygunsa kurulacak köyün haritası; değilse null.</param>
+        public SiteVerdict CheckSite(double x, double y, out TownMap map) =>
+            VillageSite.Check(new VillageGrid(Snap(x), Snap(y), Settings), Settings, _ground, _ore, out map);
+
+        /// <summary>Bu karakter ana binayı şu an buraya kurabilir mi?</summary>
+        public SiteVerdict Check(double x, double y, double playerX, double playerY, double playerRadius, out TownMap map)
         {
-            var village = new Village(centreX, centreY, settings, town, ground);
-            _villages.Add(village);
-            return village;
+            map = null;
+            if (Village != null) return SiteVerdict.AlreadyFounded;
+            double dx = playerX - Snap(x), dy = playerY - Snap(y);
+            if (Math.Sqrt(dx * dx + dy * dy) > Settings.Reach) return SiteVerdict.TooFar;
+            double half = TownSettings.CentreSize * Settings.CellSize / 2;
+            double outX = Math.Max(0, Math.Abs(dx) - half), outY = Math.Max(0, Math.Abs(dy) - half);
+            if (Math.Sqrt(outX * outX + outY * outY) < playerRadius - 1e-6) return SiteVerdict.PlayerInWay;
+            return CheckSite(x, y, out map);
+        }
+
+        /// <summary>Uygunsa inşaatı başlatır; değilse hiçbir şey değişmez, hak durur.</summary>
+        public SiteVerdict TryFound(double x, double y, double playerX, double playerY, double playerRadius)
+        {
+            SiteVerdict verdict = Check(x, y, playerX, playerY, playerRadius, out TownMap map);
+            if (verdict != SiteVerdict.Ok) return verdict;
+            Village = new Village(new VillageGrid(Snap(x), Snap(y), Settings), map, _town);
+            Village.SetVisitor(playerX, playerY, playerRadius);
+            return verdict;
         }
 
         public void Advance(double seconds) => Clock.Advance(seconds, _onTick);

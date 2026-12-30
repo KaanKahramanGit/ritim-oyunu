@@ -3,8 +3,8 @@
 Kasaba kurma ve extraction oyunu. Unity 6.7 LTS ile yapılıyor. Klasör, menü ve repo adlarındaki "Ritim Oyunu" eski
 çalışma adıdır; ritim mekaniği 30 Aralık 2026'da oyundan kalktı, yeni ad sonra seçilecek.
 
-**Şu anki aşama:** ilk denemeler. Oyun, sekiz karakterle gezilen açık haritada geçiyor; her base'in ana binası
-çevresinde maden ve bantla köy kurulabiliyor (düşmansız, geçici küp görünümüyle).
+**Şu anki aşama:** ilk denemeler. Oyun, sekiz karakterle gezilen açık haritada geçiyor; oyuncu istediği yere bir kez
+ana bina kurup çevresinde maden ve bantla köyünü işletiyor (düşmansız, geçici küp görünümüyle).
 Karakterlerin saldırıları görünür ama can ve hasar yok; extraction kuralları da henüz yok.
 
 ## Oyunu açmak
@@ -42,7 +42,7 @@ Kimsenin commit'i değiştirilmez. Bunu yapan betik: `Tools/IsGunlugu`.
 | --- | --- |
 | `Assets/RitimOyunu/Game/Sim` | Ortak kurallar: dünya saati, hücre doluluğu, yürüyüş (Unity'ye bağlı değil) |
 | `Assets/RitimOyunu/Game/Town` | Kasaba: `Sim` kurallar, `Unity` girdi ve görüntü, `Tests` testler |
-| `Assets/RitimOyunu/Game/Koy` | Köyün haritaya oturması: `Sim` ızgara, inşa alanı, cevher; `Unity` küp görüntü; `Tests` testler |
+| `Assets/RitimOyunu/Game/Koy` | Köyün haritaya oturması: `Sim` yer seçimi, ana bina, cevher; `Unity` küp görüntü; `Tests` testler |
 | `Assets/RitimOyunu/Scenes` | Kasaba sahnesi ve malzemesi |
 | `Assets/RitimOyunu/Harita` | Açık dünya haritası ve sekiz karakter |
 | `Assets/RitimOyunu/Game/Tests` | Ortak kuralların otomatik testleri |

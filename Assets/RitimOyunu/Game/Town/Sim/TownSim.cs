@@ -40,6 +40,8 @@ namespace RitimOyunu.Game.Town.Sim
         public TownLedger Ledger { get; } = new TownLedger();
         public int Gold { get; private set; }
         public int MineCount { get; private set; }
+        /// <summary>false: ana bina henüz bitmedi; hiçbir şey konamaz, yıkılamaz. Kasaba sahnesinde hep açıktır.</summary>
+        public bool IsOpen { get; set; } = true;
 
         public IReadOnlyList<TownBuilding> Buildings => _buildings;
         /// <summary>Şu an merkeze girmekte olan cevherler; görsel onları içeri kadar götürür.</summary>
@@ -73,6 +75,7 @@ namespace RitimOyunu.Game.Town.Sim
         /// <summary>Şu an konabilir mi?</summary>
         public PlaceResult CanPlace(BuildingKind kind, Cell cell)
         {
+            if (!IsOpen) return PlaceResult.NotOpen;
             if (!_world.Contains(cell)) return PlaceResult.Outside;
             if (!_world.CanBuild(cell)) return PlaceResult.Occupied;
             if (kind == BuildingKind.Mine && !Map.IsOre(cell)) return PlaceResult.NotOre;
@@ -139,6 +142,11 @@ namespace RitimOyunu.Game.Town.Sim
         {
             EndHold(); // Bırakma olayı kaybolduysa
             _heldAt = cell;
+            if (!IsOpen)
+            {
+                Refuse(tool, cell, PlaceResult.NotOpen);
+                return;
+            }
             TownBuilding there = BuildingAt(cell);
             if (tool == TownTool.Demolish)
             {

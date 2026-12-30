@@ -6,7 +6,7 @@ namespace RitimOyunu.Game.Town.Sim
 
     public enum TownTool { Mine, Belt, Demolish }
 
-    public enum PlaceResult { Ok, Outside, NotOre, Occupied, NoGold }
+    public enum PlaceResult { Ok, Outside, NotOre, Occupied, NoGold, NotOpen }
 
     public enum TownEventKind
     {
