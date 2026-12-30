@@ -104,17 +104,27 @@ namespace RitimOyunu.Game.Tests
         [Test]
         public void PlayerCannotEnterBuildingOrReservedCell()
         {
-            var session = new MoveSession(new RitimOyunu.Sim.BeatClock(150), new GridMap(5, 5), new MoveSettings(), new Cell(2, 2), 0.1);
-            session.World.TryBuild(new Cell(3, 2));
-            int mob = session.World.AddUnit(new Cell(2, 4));
-            session.World.TryReserve(mob, new Cell(2, 3));
-            session.Sim.Press(Direction.Right, 4.0);
-            session.Sim.Release(Direction.Right, 4.02);
-            session.Sim.Press(Direction.Up, 4.4);
-            session.AdvanceTo(4.6);
-            Assert.AreEqual(new Cell(2, 2), session.Sim.Cell);
-            Assert.IsTrue(session.Sim.Log[0].Blocked);
-            Assert.IsTrue(session.Sim.Log[1].Blocked);
+            var world = new World(new GridMap(5, 5));
+            var player = new Walker(world, new Cell(2, 2), 4);
+            world.TryBuild(new Cell(3, 2));
+            int mob = world.AddUnit(new Cell(2, 4));
+            Assert.IsTrue(world.TryReserve(mob, new Cell(2, 3)));
+            for (int i = 0; i < 60; i++) player.Tick(1, 0);
+            for (int i = 0; i < 60; i++) player.Tick(0, 1);
+            Assert.AreEqual(new Cell(2, 2), world.CellOf(player.Unit));
+            Assert.AreEqual(2.5 - Walker.Radius, player.Position.X, 1e-6);
+            Assert.AreEqual(2.5 - Walker.Radius, player.Position.Y, 1e-6);
+        }
+
+        [Test]
+        public void WalkableBuildingFillsTheCellButLetsUnitsThrough()
+        {
+            World world = NewWorld();
+            int unit = world.AddUnit(new Cell(1, 1));
+            Assert.IsTrue(world.TryBuild(new Cell(2, 1), walkable: true) != 0);
+            Assert.IsFalse(world.CanBuild(new Cell(2, 1)));
+            Assert.AreEqual(0, world.TryBuild(new Cell(2, 1), walkable: true));
+            Assert.IsTrue(world.TryReserve(unit, new Cell(2, 1)));
         }
     }
 }

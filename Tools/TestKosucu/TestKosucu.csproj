@@ -11,8 +11,6 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../Assets/RitimOyunu/Sim/**/*.cs" LinkBase="Sim" />
-    <Compile Include="../../Assets/RitimOyunu/Tests/EditMode/**/*.cs" LinkBase="Tests" />
     <Compile Include="../../Assets/RitimOyunu/Game/Sim/**/*.cs" LinkBase="GameSim" />
     <Compile Include="../../Assets/RitimOyunu/Game/Tests/EditMode/**/*.cs" LinkBase="GameTests" />
     <Compile Include="../../Assets/RitimOyunu/Game/Town/Sim/**/*.cs" LinkBase="TownSim" />

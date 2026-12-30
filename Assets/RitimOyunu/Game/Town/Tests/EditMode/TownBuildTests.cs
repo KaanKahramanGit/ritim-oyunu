@@ -129,6 +129,13 @@ namespace RitimOyunu.Game.Town.Tests
             rig.DragTo(4, 5);
             rig.Town.Release();
             Assert.AreEqual("3,3R 4,3U 5,3R 6,3R 7,3R 8,3R 4,4U 4,5U", rig.Path);
+
+            rig = new TownTestRig();
+            rig.Press(3, 3);
+            rig.DragTo(5, 3);
+            rig.DragTo(5, 5);
+            rig.DragTo(5, 3); // Köşeye geri dönüş, köşenin bağlantısını koparmaz
+            Assert.AreEqual("3,3R 4,3R 5,3U 5,4U 5,5U", rig.Path);
         }
 
         [Test]

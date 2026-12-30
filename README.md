@@ -1,9 +1,10 @@
-# Ritim oyunu (çalışma adı)
+# Adı henüz seçilmemiş oyun
 
-Ritim dövüşü, kasaba kurma ve extraction oyunu. Unity 6.7 LTS ile yapılıyor.
+Kasaba kurma ve extraction oyunu. Unity 6.7 LTS ile yapılıyor. Klasör, menü ve repo adlarındaki "Ritim Oyunu" eski
+çalışma adıdır; ritim mekaniği 30 Aralık 2026'da oyundan kalktı, yeni ad sonra seçilecek.
 
-**Şu anki aşama:** ilk denemeler. Üç deneme var: müziğin vuruşunu tutan saat, ritme bağlı hareket ve düşmansız kasaba.
-Dövüş ve extraction henüz yok.
+**Şu anki aşama:** ilk denemeler. İki deneme var: düşmansız kasaba ve sekiz karakterle gezilen açık harita.
+Karakterlerin saldırıları görünür ama can ve hasar yok; extraction kuralları da henüz yok.
 
 ## Oyunu açmak
 
@@ -12,19 +13,18 @@ Dövüş ve extraction henüz yok.
    ```
    git clone https://github.com/KaanKahramanGit/ritim-oyunu.git
    cd ritim-oyunu
-   git switch k4-hareket
+   git switch k7-dunya-saati
    ```
 3. Klasörü Unity Hub'da **Add project from disk** ile açın. İlk açılış birkaç dakika sürebilir.
-4. `Assets/RitimOyunu/Scenes` içinden bir sahne açıp Play'e basın:
-   - `VurusSaati`: metronom, basış testi, gecikme ayarı ve kayma testi
-   - `Hareket`: ızgarada ritme bağlı hareket (WASD ya da ok tuşları)
-   - `Kasaba`: fareyle inşa, maden ve bant. Sahne ilk kez menüden kurulur: **Ritim Oyunu > Kasaba sahnesini oluştur**
-   - Harita: dalı `h1-harita`, menüden **Ritim Oyunu > Harita sahnesini aç**. Ayrıntılar: [Docs/Harita.md](Docs/Harita.md)
+4. Bir sahne açıp Play'e basın:
+   - Kasaba: `Assets/RitimOyunu/Scenes/Kasaba.unity`. WASD ya da ok tuşlarıyla yürünür; alttaki menüden bina seçilip
+     fareyle konur. Bant sürüklenerek döşenir, tık ya da tekerlekle çevrilir.
+   - Harita: menüden **Ritim Oyunu > Harita sahnesini aç**. Ayrıntılar: [Docs/Harita.md](Docs/Harita.md)
 
 ## Çalışma düzeni
 
 - `main` yalnızca ekibin onayladığı işi içerir.
-- Her görev kendi dalında yapılır, örneğin `k4-hareket`.
+- Her görev kendi dalında yapılır, örneğin `k7-dunya-saati`.
 - Bağımsız test raporu ve ekip onayı olmadan dal birleştirilmez.
 
 ## Kim ne yaptı?
@@ -39,13 +39,11 @@ Kimsenin commit'i değiştirilmez. Bunu yapan betik: `Tools/IsGunlugu`.
 
 | Klasör | İçinde ne var |
 | --- | --- |
-| `Assets/RitimOyunu/Sim` | Vuruş, tempo ve gecikme kuralları (Unity'ye bağlı değil) |
-| `Assets/RitimOyunu/Unity` | Metronom ve vuruş saati deneme ekranı |
-| `Assets/RitimOyunu/Game/Sim` | Izgara hareketinin kuralları (Unity'ye bağlı değil) |
-| `Assets/RitimOyunu/Game/Unity` | Tuşlar ve hareket deneme ekranı |
-| `Assets/RitimOyunu/Game/Town` | Kasaba: `Sim` kurallar, `Unity` fare ve görüntü, `Tests` testler |
+| `Assets/RitimOyunu/Game/Sim` | Ortak kurallar: dünya saati, hücre doluluğu, yürüyüş (Unity'ye bağlı değil) |
+| `Assets/RitimOyunu/Game/Town` | Kasaba: `Sim` kurallar, `Unity` girdi ve görüntü, `Tests` testler |
+| `Assets/RitimOyunu/Scenes` | Kasaba sahnesi ve malzemesi |
 | `Assets/RitimOyunu/Harita` | Açık dünya haritası ve sekiz karakter |
-| `Assets/RitimOyunu/Tests`, `Game/Tests` | Otomatik testler |
+| `Assets/RitimOyunu/Game/Tests` | Ortak kuralların otomatik testleri |
 | `Assets/RitimOyunu/Araclar` | Unity editöründe komut çalıştıran yardımcılar |
 | `Tools/TestKosucu` | Testleri Unity'siz çalıştırır |
 | `Tools/Harita` | Karakter animasyonlarını dokuya çeviren betik, haritanın tarayıcı önizlemesi |

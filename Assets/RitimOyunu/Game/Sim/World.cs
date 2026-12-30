@@ -27,13 +27,8 @@ namespace RitimOyunu.Game.Sim
     /// Birimin hareketi iki adımdır: TryReserve gidilecek hücreyi ayırır, CommitMove oraya taşır. Arada birim hem
     /// eski hücresini doldurur hem ayırdıklarını tutar; ikisine de başka birim giremez, bina konamaz.
     ///
-    /// Oyuncu, karar anını beklemeden BASTIĞI ANDA ayırır ve kendi aşamasında taşınır (BeatStage.PlayerMove).
-    /// Sonuçları:
-    /// - Bir hücreyi önce ayıran alır. Mob ya da inşa isteği hücreyi önceden seçmiş olsa da ayırmadıysa oyuncu geçer;
-    ///   bu yüzden herkes niyetini kendi aşamasında TryReserve / TryBuild ile yeniden dener, sonucu varsaymaz.
-    /// - Mob aşaması oyuncununkinden önce gelir: oyuncunun terk ettiği hücreye mob en erken sonraki vuruşta girer.
-    /// - İnşa aşaması oyuncununkinden sonra gelir: terk edilen hücreye aynı vuruşta inşa edilebilir, varılana edilemez.
-    /// - Mob da vuruşlar arasında yer ayırırsa oyuncu oraya giremez; basışı "engelli" sayılır.
+    /// Bir hücreyi önce ayıran alır. Herkes niyetini kendi sırası gelince TryReserve / TryBuild ile dener, sonucu
+    /// varsaymaz. Serbest yürüyen karakter (Walker) gövdesinin değdiği bütün hücreleri ayrılmış tutar.
     /// </summary>
     public sealed class World
     {
@@ -124,8 +119,8 @@ namespace RitimOyunu.Game.Sim
         }
 
         /// <summary>
-        /// Birimin gideceği hücreyi ayırır; giremiyorsa false döner. Karardan önce art arda çağrılabilir
-        /// (oyuncunun borç adımı): birim son ayrılan hücreye gider.
+        /// Birimin gideceği hücreyi ayırır; giremiyorsa false döner. Art arda çağrılabilir:
+        /// CommitMove birimi son ayrılan hücreye taşır.
         /// </summary>
         public bool TryReserve(int unit, Cell cell)
         {

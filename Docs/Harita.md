@@ -1,6 +1,6 @@
 # Harita ve karakterler
 
-Hızlı işler sohbetinde denenen harita ve sekiz karakter. Ritim ve kasaba kodundan bağımsızdır:
+Hızlı işler sohbetinde denenen harita ve sekiz karakter. Kasaba kodundan bağımsızdır:
 hepsi `Assets/RitimOyunu/Harita` klasöründe ve kendi sahnesinde durur.
 
 ## Açmak
@@ -96,13 +96,14 @@ gibi her hareket **belli bir düzen içinde** sürer. Fark şu: düzeni müzik d
 | Doğa ve süs | ağaç, ot, su, ateş, bayrak, yaratıkların nefesi | yavaş ve sürekli döngü; her biri biraz farklı anda başlar, hepsi aynı anda aynı yöne sallanmaz |
 
 **Kasabadaki karşılıkları** (`TownSettings`). Saniyeler kasabanın denendiği 120 BPM'den çevrildi, bugünkü hızı
-koruyan başlangıç değeridir (Kaan onayladı, 30 Aralık 2026); son değerler oynanarak seçilecek:
+koruyan başlangıç değeridir (Kaan onayladı, 30 Aralık 2026); son değerler oynanarak seçilecek. `k7-dunya-saati`
+dalında uygulandı:
 
-| Şimdi | Yerine |
+| Eskiden | Şimdi |
 | --- | --- |
 | bant: vuruşta 2 hücre | saniyede 4 hücre, akıcı |
 | maden: 4 vuruşta 1 cevher | 2 saniyede 1 cevher |
-| ritim dışı konan bina 4 vuruş iskele kalır | ritim cezası kalkar; bina şimdilik anında biter, inşaat süresi sonra kararlaştırılacak |
+| ritim dışı konan bina 4 vuruş iskele kalır | ritim cezası kalktı; bina şimdilik anında biter, inşaat süresi sonra kararlaştırılacak |
 
 Bu daldaki harita zaten böyle çalışıyor: ağaçlar, su ve ateş müziğe bağlı değil, konumlarına göre farklı anlarda hareket ediyor.
 
@@ -123,18 +124,19 @@ konuşulurken kararlaştırılacak.
 
 Oyunun adı ve inşaat süresi, iş ilerlerken kararlaştırılacak.
 
-## Ritmi kaldırırken elden geçecekler
+## Ritmi kaldırırken elden geçenler
 
-Bu dalda ritim kodu **silinmedi**. Kasaba ona bağlı olduğu için silme işi ana sohbette sırayla planlanmalı.
+`k7-dunya-saati` dalında ritim kodu silindi. Unity'de denenmesi bekleniyor.
 
-1. **Kasaba** (`Game/Town`): vuruşla ilerleyen akış (`BeatPipeline`, `BeatConductor`) dünya saatine geçmeli (karar 2). Önce bu yapılmalı.
-2. **Ortak dünya** (`Game/Sim/World.cs`, `BeatPipeline.cs`): doluluk bilgisi kasabada kullanılıyor, vuruş hattı kısmı kalkmalı.
-3. **Ritimli hareket** (`Game/Sim`, `Game/Unity`): `GridMoveSim`, `MoveSession`, `MoveTest...` dosyaları ve `Hareket` sahnesi.
-4. **Vuruş saati** (`Sim`, `Unity`): tempo, vuruş, gecikme, metronom ve `VurusSaati` sahnesi.
-5. **Testler:** ritim kurallarını sınayan testler ilgili kodla birlikte kalkar, kasaba testleri dünya saatine uyarlanır.
-6. **README:** oyun tanımı, sahne listesi ve klasör tablosu.
-7. **İsim ve anlam:** Savaş davulcusu kalıyor (karar 5). Haritadaki "Ritim taşları" noktalarının kodu ritme bağlı değil,
-   çalışmaya devam eder; kalıp kalmayacağı Kaan'a sorulacak.
+- [x] **Kasaba** (`Game/Town`): dünya saatiyle işliyor (karar 2). Saat `Game/Sim/WorldClock.cs`, tikteki sıra `Game/Town/Sim/TownGame.cs`.
+- [x] **Ortak dünya** (`Game/Sim`): doluluk bilgisi `World.cs` kaldı, vuruş hattı silindi.
+- [x] **Ritimli hareket:** kodu, testleri ve `Hareket` sahnesi silindi. Kasabada karakter `Game/Sim/Walker.cs` ile 360 derece yürüyor;
+  haritadaki karakter kodu kasabaya henüz bağlanmadı, ayrı iştir.
+- [x] **Vuruş saati:** tempo, gecikme, metronom ve `VurusSaati` sahnesi silindi.
+- [x] **Testler:** ritim testleri kalktı, kasaba testleri dünya saatine uyarlandı.
+- [x] **README:** oyun tanımı, sahne listesi ve klasör tablosu.
+- [x] **İsim ve anlam:** Savaş davulcusu (karar 5) ve haritadaki "Ritim taşları" kalıyor. Klasör, ad alanı ve menülerdeki
+  "RitimOyunu" oyunun adı seçilince değişecek.
 
 ## Hâlâ açık
 

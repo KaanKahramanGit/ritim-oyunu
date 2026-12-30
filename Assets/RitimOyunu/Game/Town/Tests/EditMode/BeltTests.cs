@@ -69,8 +69,8 @@ namespace RitimOyunu.Game.Town.Tests
             var rig = new TownTestRig(settings: new TownSettings(1000, 1, 0, 1, 1.7, 3.5));
             rig.Mine(5, 10);
             rig.DragBelts(new Cell(5, 10), new Cell(9, 10));
-            rig.Wait(170);
-            Assert.AreEqual(100, rig.Town.Ledger.Mined, 1);
+            rig.Wait(1700);
+            Assert.AreEqual(1000, rig.Town.Ledger.Mined, 1);
         }
 
         [Test]

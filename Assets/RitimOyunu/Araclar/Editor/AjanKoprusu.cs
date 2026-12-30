@@ -33,8 +33,6 @@ namespace RitimOyunu.Araclar
             Kaydet("paket-urp", () => PaketEkle("com.unity.render-pipelines.universal"));
             Kaydet("paket-girdi", () => PaketEkle("com.unity.inputsystem"));
             Kaydet("paket-test", () => PaketEkle("com.unity.test-framework"));
-            Kaydet("sahne-saat", () => Menu("Ritim Oyunu/Vuruş saati sahnesini oluştur"));
-            Kaydet("sahne-hareket", () => Menu("Ritim Oyunu/Hareket sahnesini oluştur"));
             Kaydet("sahne-kasaba", () => Menu("Ritim Oyunu/Kasaba sahnesini oluştur"));
             Kaydet("oynat", () => EditorApplication.isPlaying = true);
             Kaydet("dur", () => EditorApplication.isPlaying = false);
