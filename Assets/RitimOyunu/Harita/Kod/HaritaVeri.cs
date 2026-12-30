@@ -1,0 +1,122 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace RitimOyunu.Harita
+{
+    [Serializable] public sealed class Yer { public string t, ad; public float x, y, r; public int no, sev, zor; [NonSerialized] public bool kesif, acildi, gAcik; [NonSerialized] public int gSev; }
+    [Serializable] public sealed class KaynakParca { public float a, b, s; public bool f; }
+    [Serializable] public sealed class Kaynak { public string t; public float x, y, r; public int mik, max; public KaynakParca[] yer; [NonSerialized] public bool kesif; [NonSerialized] public int gMik = -1; [NonSerialized] public int tur; }
+    [Serializable] public sealed class Yaratik { public float hx, hy, x, y, b, t, a; public bool f; [NonSerialized] public float gx, gy, hz, itX, itY, itT; [NonSerialized] public bool yur; }
+    [Serializable] public sealed class Nokta { public float x, y, r; }
+    [Serializable] public sealed class KaynakTuru { public string id, ad, renk; public int dolu, bos; public float boy; }
+    [Serializable] public sealed class Adli { public string id, ad, rol; public float x, y; public int no; }
+    [Serializable] public sealed class Hareket { public string ad; public int n, ms; public int[] yan, on, arka; public int[] Yon(int y) => y == 0 ? yan : y == 1 ? on : arka; }
+    [Serializable] public sealed class KlasVeri { public string id, atlas, saldiri; public Hareket[] ani; }
+
+    /// <summary>
+    /// Harita verisi: "Harita denemesi" sayfasından aynen çıkarıldı. Eksen (x, y) metre, y aşağı (güney) artar;
+    /// Unity'de (x, yükseklik, -y) olur.
+    /// </summary>
+    public sealed class HaritaVeri
+    {
+        public const int N = 960, Hucre = 120;
+        [Serializable] private sealed class Dosya
+        {
+            public Yer[] poi; public Kaynak[] dugum; public Yaratik[] mob; public Nokta[] sakla, isik;
+            public KaynakTuru[] kay; public Adli[] bolge, tur, klas, sp;
+        }
+        [Serializable] private sealed class KlasDosya { public KlasVeri[] klaslar; }
+
+        public Yer[] Yerler; public Kaynak[] Kaynaklar; public Yaratik[] Yaratiklar; public Nokta[] Calilar, Isiklar;
+        public KaynakTuru[] Turler; public Adli[] Bolgeler, YerTurleri, Klaslar; public Yer[] Bazlar;
+        public readonly Dictionary<string, int> Cizim = new Dictionary<string, int>();
+        /// <summary>Her karakterin hareketleri: Ani[karakter][hareket adı].</summary>
+        public Dictionary<string, Hareket>[] Ani; public KlasVeri[] KlasAni;
+        public float[] Yuk, Nesneler, Agaclar;
+        public byte[] Zemin;
+        private byte[] _kural;
+        private Vector4[] _engel;
+        private readonly List<int>[] _engelHucre = new List<int>[Hucre * Hucre];
+
+        public static HaritaVeri Yukle()
+        {
+            var v = new HaritaVeri();
+            var d = JsonUtility.FromJson<Dosya>(Resources.Load<TextAsset>("Harita/HaritaVeri").text);
+            v.Yerler = d.poi; v.Kaynaklar = d.dugum; v.Yaratiklar = d.mob; v.Calilar = d.sakla; v.Isiklar = d.isik;
+            v.Turler = d.kay; v.Bolgeler = d.bolge; v.YerTurleri = d.tur; v.Klaslar = d.klas;
+            v.Bazlar = Array.FindAll(d.poi, p => p.t == "baz");
+            foreach (Adli s in d.sp) v.Cizim[s.ad] = s.no;
+            v.KlasAni = JsonUtility.FromJson<KlasDosya>(Resources.Load<TextAsset>("Harita/KlasVeri").text).klaslar;
+            v.Ani = Array.ConvertAll(v.KlasAni, k => { var s = new Dictionary<string, Hareket>(); foreach (Hareket h in k.ani) s[h.ad] = h; return s; });
+            foreach (Kaynak k in v.Kaynaklar) { k.gMik = -1; k.tur = Array.FindIndex(v.Turler, t => t.id == k.t); }
+            v.Yuk = Sayi("yukseklik"); v.Nesneler = Sayi("nesneler"); v.Agaclar = Sayi("agaclar");
+            v.Zemin = Resources.Load<TextAsset>("Harita/zemin").bytes;
+            v._kural = Resources.Load<TextAsset>("Harita/kurallar").bytes;
+            float[] e = Sayi("engeller");
+            v._engel = new Vector4[e.Length / 4];
+            for (int i = 0; i < v._engelHucre.Length; i++) v._engelHucre[i] = new List<int>();
+            for (int i = 0; i < v._engel.Length; i++)
+            {
+                Vector4 q = v._engel[i] = new Vector4(e[i * 4], e[i * 4 + 1], e[i * 4 + 2], e[i * 4 + 3]);
+                float a = q.z + 1.5f;
+                for (int y = Mathf.Max(0, Mathf.FloorToInt((q.y - a) / 8)); y <= Mathf.Min(Hucre - 1, Mathf.FloorToInt((q.y + a) / 8)); y++)
+                    for (int x = Mathf.Max(0, Mathf.FloorToInt((q.x - a) / 8)); x <= Mathf.Min(Hucre - 1, Mathf.FloorToInt((q.x + a) / 8)); x++)
+                        v._engelHucre[y * Hucre + x].Add(i);
+            }
+            return v;
+        }
+
+        private static float[] Sayi(string ad)
+        {
+            byte[] b = Resources.Load<TextAsset>("Harita/" + ad).bytes;
+            var f = new float[b.Length / 4];
+            Buffer.BlockCopy(b, 0, f, 0, b.Length);
+            return f;
+        }
+
+        private static int H(float x, float y) => Mathf.Clamp(Mathf.FloorToInt(y), 0, N - 1) * N + Mathf.Clamp(Mathf.FloorToInt(x), 0, N - 1);
+        public int Bolge(float x, float y) => _kural[H(x, y) * 3 + 2];
+        private int Dag(float x, float y) => _kural[H(x, y) * 3 + 1]; // 4 = 1 birim
+
+        public float Yukseklik(float x, float y)
+        {
+            float a = Mathf.Clamp(x - .5f, 0, N - 2), b = Mathf.Clamp(y - .5f, 0, N - 2);
+            int i = Mathf.Min((int)a, N - 2), j = Mathf.Min((int)b, N - 2), k = j * N + i;
+            float f = a - i, g = b - j;
+            return (Yuk[k] * (1 - f) + Yuk[k + 1] * f) * (1 - g) + (Yuk[k + N] * (1 - f) + Yuk[k + N + 1] * f) * g;
+        }
+
+        public bool ZeminUygun(float x, float y) => _kural[H(x, y) * 3] > 0 && Dag(x, y) < 10;
+        public List<int> Engeller(float x, float y) => _engelHucre[Mathf.Clamp(Mathf.FloorToInt(y / 8), 0, Hucre - 1) * Hucre + Mathf.Clamp(Mathf.FloorToInt(x / 8), 0, Hucre - 1)];
+        public Vector4 Engel(int i) => _engel[i];
+
+        public bool Gecer(float x, float y, float pay = .5f)
+        {
+            if (!ZeminUygun(x, y)) return false;
+            foreach (int i in Engeller(x, y))
+            {
+                Vector4 e = _engel[i]; float a = x - e.x, b = y - e.y, r = e.z + pay;
+                if (a * a + b * b < r * r) return false;
+            }
+            return true;
+        }
+
+        /// <summary>İki nokta arasında görüşü kesen gövde, kaya, çadır ya da yamaç var mı?</summary>
+        public bool OnuKapali(float x, float y, float X, float Y)
+        {
+            int n = Mathf.CeilToInt(Mathf.Sqrt((X - x) * (X - x) + (Y - y) * (Y - y)) / .7f);
+            for (int i = 2; i < n - 1; i++)
+            {
+                float a = x + (X - x) * i / n, b = y + (Y - y) * i / n;
+                foreach (int k in Engeller(a, b))
+                {
+                    Vector4 e = _engel[k];
+                    if (e.w > .5f && (a - e.x) * (a - e.x) + (b - e.y) * (b - e.y) < e.z * e.z) return true;
+                }
+                if (Dag(a, b) > 12) return true;
+            }
+            return false;
+        }
+    }
+}

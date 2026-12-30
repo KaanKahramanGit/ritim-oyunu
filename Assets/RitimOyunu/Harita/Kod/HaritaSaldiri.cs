@@ -1,0 +1,170 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace RitimOyunu.Harita
+{
+    /// <summary>Her karakterin kendi saldırısı: yakın vuruşlar, ok, büyü topu, davul dalgası, zehir şişesi, çekiç darbesi.</summary>
+    public sealed partial class HaritaOyun
+    {
+        // Savaşçı, Koruyucu, Suikastçı, Avcı, Büyücü, Davulcu, Simyacı, Usta: vururken öne atılma hızı (0 = uzaktan)
+        private static readonly float[] Atilma = { 12, 9, 17, 0, 0, 0, 0, 8 };
+        private enum MermiTur { Ok, Buyu, Sise }
+        private sealed class Mermi { public MermiTur Tur; public float X, Y, H, Dx, Dy, Hiz, Yol, Menzil, H0; }
+        private sealed class Halka { public float X, Y, R0, R1, T, Sure, Kal; public Color Renk; }
+        private sealed class Bulut { public float X, Y, T, Sonraki; }
+
+        private float _nisan = 9;
+        private readonly List<Mermi> _mermi = new List<Mermi>();
+        private readonly List<Halka> _halka = new List<Halka>();
+        private readonly List<Bulut> _bulut = new List<Bulut>();
+
+        private static readonly Color Koyu = new Color(.09f, .07f, .055f), Turkuaz = new Color(.36f, .88f, .82f), Zehir = new Color(.66f, .74f, .16f), Toprak = new Color(.62f, .5f, .33f), Davul = new Color(.93f, .62f, .34f);
+        private static Color Alfa(Color c, float a) => new Color(c.r, c.g, c.b, a);
+
+        private void It(Yaratik m, float a, float b, float sure)
+        {
+            float d = Mathf.Max(.001f, Uz(a, b)); m.itX = a / d; m.itY = b / d; m.itT = sure;
+            for (int i = 0; i < 3; i++) _toz.Add(new Vector3(m.x + Random.value * 1.4f - .7f, m.y + .1f, -i * .03f));
+        }
+
+        /// <summary>Baktığın yöndeki koninin içindekileri iter (cos: koninin genişliği).</summary>
+        private void Savur(float menzil, float cos, float sure)
+        {
+            foreach (Yaratik m in _v.Yaratiklar)
+            {
+                float a = m.x - _x, b = m.y - _y, d = Mathf.Max(.001f, Uz(a, b)), e = (a * _dx + b * _dy) / d;
+                if (d < menzil + m.b * .2f && (e > cos || d < 1.6f)) It(m, a, b, sure);
+            }
+        }
+
+        private void Patlat(float x, float y, float r, float sure)
+        {
+            foreach (Yaratik m in _v.Yaratiklar) { float a = m.x - x, b = m.y - y; if (Uz(a, b) < r + m.b * .2f) It(m, a, b, sure); }
+        }
+
+        private void HalkaEkle(float x, float y, float r0, float r1, float sure, float kal, Color renk, float gecikme = 0) =>
+            _halka.Add(new Halka { X = x, Y = y, R0 = r0, R1 = r1, Sure = sure, Kal = kal, Renk = renk, T = -gecikme });
+
+        private void At(MermiTur t, float ileri, float yuk, float hiz, float menzil) =>
+            _mermi.Add(new Mermi { Tur = t, X = _x + _dx * ileri, Y = _y + _dy * ileri, H = _h + yuk, H0 = _h + yuk, Dx = _dx, Dy = _dy, Hiz = hiz, Menzil = menzil });
+
+        /// <summary>Saldırı animasyonunun vurduğu an.</summary>
+        private void Vurus()
+        {
+            float ox = _x + _dx * 2.7f, oy = _y + _dy * 2.7f;
+            switch (_secili)
+            {
+                case 0: Savur(4.8f, .17f, .22f); break;
+                case 1: Savur(4.5f, .3f, .34f); HalkaEkle(ox, oy, .4f, 2.4f, .3f, .5f, Toprak); break;
+                case 2: Savur(3.9f, .2f, .15f); break;
+                case 3: At(MermiTur.Ok, 1.3f, 2.9f, 46, 30); break;
+                case 4: At(MermiTur.Buyu, 2.1f, 2.5f, 25, 22); break;
+                case 5:
+                    Patlat(_x, _y, 6.5f, .3f); // davul dalgası her yöne gider
+                    HalkaEkle(_x, _y, .8f, 6.8f, .42f, .8f, Davul); HalkaEkle(_x, _y, .6f, 5.6f, .42f, .5f, Davul, .1f); HalkaEkle(_x, _y, .5f, 4.4f, .42f, .35f, Davul, .2f);
+                    break;
+                case 6: At(MermiTur.Sise, 1.2f, 2.6f, 17, Mathf.Clamp(_nisan, 4, 11)); break;
+                case 7: Patlat(ox, oy, 3.6f, .32f); HalkaEkle(ox, oy, .4f, 3.6f, .34f, .8f, Toprak); HalkaEkle(ox, oy, .3f, 2.6f, .34f, .5f, Toprak, .07f); break;
+            }
+        }
+
+        private void SaldiriIlerle()
+        {
+            for (int i = _mermi.Count - 1; i >= 0; i--)
+            {
+                Mermi m = _mermi[i]; bool bitti = false; int adim = Mathf.Max(1, Mathf.CeilToInt(m.Hiz * _dt / .5f));
+                for (int k = 0; k < adim && !bitti; k++)
+                {
+                    float d = m.Hiz * _dt / adim; m.X += m.Dx * d; m.Y += m.Dy * d; m.Yol += d;
+                    float zemin = _v.Yukseklik(m.X, m.Y);
+                    if (m.Tur == MermiTur.Sise)
+                    {
+                        float f = Mathf.Clamp01(m.Yol / m.Menzil); m.H = Mathf.Lerp(m.H0, zemin + .3f, f) + Mathf.Sin(f * Mathf.PI) * m.Menzil * .22f;
+                        bitti = f >= 1; continue; // şişe yaylı uçar, engelin üstünden geçer
+                    }
+                    m.H = Mathf.Max(m.H, zemin + 1.1f);
+                    bitti = m.Yol >= m.Menzil || zemin > m.H0 + 2.5f;
+                    if (m.Yol > 1) foreach (int e in _v.Engeller(m.X, m.Y)) { Vector4 q = _v.Engel(e); if (q.w > .5f && Uz(m.X - q.x, m.Y - q.y) < q.z) { bitti = true; break; } }
+                    foreach (Yaratik y in _v.Yaratiklar)
+                        if (Uz(m.X - y.x, m.Y - y.y) < y.b * .24f + .3f) { if (m.Tur == MermiTur.Ok) It(y, m.Dx, m.Dy, .2f); bitti = true; break; }
+                }
+                if (!bitti) continue;
+                _mermi.RemoveAt(i);
+                if (m.Tur == MermiTur.Ok) _toz.Add(new Vector3(m.X, m.Y, 0));
+                else if (m.Tur == MermiTur.Buyu) { Patlat(m.X, m.Y, 3, .26f); HalkaEkle(m.X, m.Y, .3f, 3.2f, .36f, .8f, Turkuaz); HalkaEkle(m.X, m.Y, .2f, 2.2f, .36f, .5f, Color.white, .05f); }
+                else { _bulut.Add(new Bulut { X = m.X, Y = m.Y }); HalkaEkle(m.X, m.Y, .3f, 2.8f, .3f, .6f, Zehir); }
+            }
+            for (int i = _halka.Count - 1; i >= 0; i--) { _halka[i].T += _dt; if (_halka[i].T >= _halka[i].Sure) _halka.RemoveAt(i); }
+            for (int i = _bulut.Count - 1; i >= 0; i--)
+            {
+                Bulut b = _bulut[i]; b.T += _dt;
+                if (b.T >= b.Sonraki) { b.Sonraki += .5f; Patlat(b.X, b.Y, 2.6f, .08f); }
+                if (b.T > 3.2f) _bulut.RemoveAt(i);
+            }
+        }
+
+        // ---- çizim ----
+        private readonly List<Vector3> _ha = new List<Vector3>(), _hb = new List<Vector3>();
+        private void EfektDiz()
+        {
+            IzAgi E = _c.Efekt; E.Basla(); Transform k = kamera.transform; Vector3 sag = k.right, ust = k.up;
+            float isik = Mathf.Lerp(1, .38f, Mathf.Clamp01((_gece - .3f) / .7f)); // ok ve şişe geceye uyar, büyü parlar
+            Color L(Color c, float a = 1) => new Color(c.r * isik, c.g * isik, c.b * isik, a);
+
+            foreach (Halka h in _halka)
+            {
+                if (h.T <= 0) continue;
+                float p = h.T / h.Sure, r = Mathf.Lerp(h.R0, h.R1, 1 - (1 - p) * (1 - p)), kal = h.Kal * (1 - p * .6f), a = (1 - p) * .85f;
+                void Cember(float dis, float ic, Color c)
+                {
+                    _ha.Clear(); _hb.Clear();
+                    for (int i = 0; i <= 56; i++)
+                    {
+                        float q = i * Mathf.PI / 28, dl = 1 + .012f * Mathf.Sin(q * 5 + h.X), cx = Mathf.Cos(q), cy = Mathf.Sin(q);
+                        float x1 = h.X + cx * dis * dl, y1 = h.Y + cy * dis * dl, x2 = h.X + cx * ic * dl, y2 = h.Y + cy * ic * dl;
+                        _ha.Add(Dunya(x1, y1, _v.Yukseklik(x1, y1) + .3f)); _hb.Add(Dunya(x2, y2, _v.Yukseklik(x2, y2) + .3f));
+                    }
+                    E.Serit(_ha, _hb, c);
+                }
+                Cember(r + .07f, Mathf.Max(0, r - kal - .07f), Alfa(Koyu, a * .8f)); Cember(r, Mathf.Max(0, r - kal), Alfa(h.Renk, a)); Cember(r, Mathf.Max(0, r - kal * .4f), Alfa(Color.Lerp(h.Renk, Color.white, .5f), a));
+            }
+            foreach (Bulut b in _bulut)
+            {
+                float g = Mathf.Min(1, b.T * 4) * Mathf.Clamp01((3.2f - b.T) * 1.2f);
+                for (int i = 0; i < 11; i++)
+                {
+                    float q = i * 2.4f, r = Mathf.Sqrt(i / 11f) * 2.3f, x = b.X + Mathf.Cos(q + b.T * .5f) * r, y = b.Y + Mathf.Sin(q + b.T * .5f) * r * .8f, s = (1.05f + .3f * Mathf.Sin(b.T * 2 + i)) * Mathf.Min(1, .4f + b.T * 3);
+                    Vector3 o = Dunya(x, y, _v.Yukseklik(x, y) + .7f + .25f * Mathf.Sin(b.T * 1.7f + i * 1.3f));
+                    E.Daire(o, sag, ust, s, L(Alfa(new Color(.36f, .42f, .1f), 1), .30f * g)); E.Daire(o + ust * .18f - sag * .12f, sag, ust, s * .66f, L(Zehir, .34f * g));
+                }
+            }
+            foreach (Mermi m in _mermi)
+            {
+                Vector3 o = Dunya(m.X, m.Y, m.H), d = Dunya(m.Dx, m.Dy, 0), y = Vector3.Cross(d, k.forward).normalized;
+                if (m.Tur == MermiTur.Ok)
+                {
+                    Vector3 on = o + d * .7f, ark = o - d * 1.1f;
+                    void Cubuk(Vector3 a, Vector3 b, float w, Color c) => E.Dortgen(a + y * w, b + y * w, b - y * w, a - y * w, c);
+                    Cubuk(ark - d * .05f, on, .11f, L(Koyu)); Cubuk(ark, on, .055f, L(new Color(.62f, .45f, .28f)));
+                    E.Dortgen(on - d * .05f + y * .22f, on + d * .62f, on + d * .62f, on - d * .05f - y * .22f, L(Koyu)); E.Dortgen(on + y * .13f, on + d * .45f, on + d * .45f, on - y * .13f, L(new Color(.78f, .76f, .72f)));
+                    foreach (int s in new[] { -1, 1 }) { E.Dortgen(ark - d * .08f, ark + d * .5f, ark + d * .3f + y * s * .26f, ark - d * .3f + y * s * .26f, L(Koyu)); E.Dortgen(ark, ark + d * .42f, ark + d * .25f + y * s * .2f, ark - d * .2f + y * s * .2f, L(new Color(.85f, .76f, .58f))); }
+                    Cubuk(ark - d * 1.8f, ark, .04f, new Color(1, .95f, .8f, .25f));
+                }
+                else if (m.Tur == MermiTur.Buyu)
+                {
+                    for (int i = 6; i > 0; i--) E.Daire(o - d * i * .32f + ust * .1f * Mathf.Sin(m.Yol * 3 + i), sag, ust, .5f - i * .06f, Alfa(Turkuaz, .30f - i * .035f));
+                    float n = 1 + .12f * Mathf.Sin(m.Yol * 4);
+                    E.Daire(o, sag, ust, 1.15f * n, Alfa(Turkuaz, .16f)); E.Daire(o, sag, ust, .8f * n, Alfa(Turkuaz, .24f)); E.Daire(o, sag, ust, .53f, Koyu); E.Daire(o, sag, ust, .46f, new Color(.2f, .62f, .6f)); E.Daire(o + ust * .06f, sag, ust, .34f, Turkuaz); E.Daire(o + ust * .12f - sag * .08f, sag, ust, .15f, Color.white);
+                }
+                else
+                {
+                    float a = -m.Yol * 1.3f; Vector3 u = ust * Mathf.Cos(a) + sag * Mathf.Sin(a), s = sag * Mathf.Cos(a) - ust * Mathf.Sin(a);
+                    void Kutu3(float w, float h0, float h1, Color c) => E.Dortgen(o + u * h0 - s * w, o + u * h1 - s * w, o + u * h1 + s * w, o + u * h0 + s * w, c);
+                    Kutu3(.17f, .2f, .68f, L(Koyu)); E.Daire(o, sag, ust, .42f, L(Koyu)); Kutu3(.1f, .2f, .5f, L(new Color(.75f, .78f, .6f))); Kutu3(.12f, .5f, .62f, L(new Color(.5f, .33f, .2f)));
+                    E.Daire(o, sag, ust, .34f, L(Zehir)); E.Daire(o + ust * .08f - sag * .1f, sag, ust, .11f, L(new Color(.95f, .97f, .7f)));
+                }
+            }
+            E.Bitir();
+        }
+    }
+}

@@ -1,0 +1,190 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace RitimOyunu.Harita
+{
+    /// <summary>Kameraya dönük çizimleri (ağaç, nesne, karakter) tek ağda toplar.</summary>
+    public sealed class DizAgi
+    {
+        private readonly List<Vector3> _p = new List<Vector3>(), _k = new List<Vector3>();
+        private readonly List<Vector2> _u = new List<Vector2>();
+        private readonly List<int> _i = new List<int>();
+        public readonly Mesh Ag = new Mesh { indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
+
+        public void Temizle() { _p.Clear(); _k.Clear(); _u.Clear(); _i.Clear(); }
+
+        /// <param name="boy">Eksi ise rüzgârda sallanmaz.</param>
+        public void Ekle(float x, float y, float z, float boy, int hucre, int sutun, float pay, bool ters, float egim = 0)
+        {
+            int n = _p.Count; var p = new Vector3(x, z, -y);
+            float s = 1f / sutun, u = hucre % sutun * s, v = hucre / sutun * s, c = Mathf.Cos(egim), e = Mathf.Sin(egim);
+            for (int q = 0; q < 4; q++)
+            {
+                float a = q == 1 || q == 2 ? 1 : 0, g = q >= 2 ? 1 : 0, X = a - .5f, Y = g - .3f;
+                _p.Add(p);
+                _k.Add(egim == 0 ? new Vector3(X, g, boy) : new Vector3(X * c - Y * e, .3f + X * e + Y * c, boy));
+                _u.Add(new Vector2(u + (ters ? 1 - a : a) * s, 1 - (v + (1 - g) * pay)));
+            }
+            _i.Add(n); _i.Add(n + 1); _i.Add(n + 2); _i.Add(n); _i.Add(n + 2); _i.Add(n + 3);
+        }
+
+        public void Yaz(bool sabit = false)
+        {
+            Ag.Clear();
+            Ag.SetVertices(_p); Ag.SetUVs(0, _k); Ag.SetUVs(1, _u); Ag.SetTriangles(_i, 0, false);
+            if (sabit) { Ag.RecalculateBounds(); Bounds b = Ag.bounds; b.Expand(90); Ag.bounds = b; }
+            else Ag.bounds = new Bounds(Vector3.zero, Vector3.one * 1e5f);
+        }
+    }
+
+    /// <summary>Düz renkli şeritlerden kurulan izler ve efektler (kılıç izi, ok, büyü, halka, bulut).</summary>
+    public sealed class IzAgi
+    {
+        public readonly Mesh Ag = new Mesh { hideFlags = HideFlags.DontSave };
+        private readonly List<Vector3> _p = new List<Vector3>(); private readonly List<Color> _r = new List<Color>(); private readonly List<int> _i = new List<int>();
+        public void Basla() { _p.Clear(); _r.Clear(); _i.Clear(); }
+        public void Serit(IList<Vector3> a, IList<Vector3> b, Color r)
+        {
+            int n = _p.Count;
+            for (int i = 0; i < a.Count; i++) { _p.Add(a[i]); _p.Add(b[i]); _r.Add(r); _r.Add(r); }
+            for (int i = 0; i < a.Count - 1; i++) { int k = n + i * 2; _i.Add(k); _i.Add(k + 1); _i.Add(k + 2); _i.Add(k + 1); _i.Add(k + 3); _i.Add(k + 2); }
+        }
+        public void Dortgen(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color r)
+        {
+            int n = _p.Count; _p.Add(a); _p.Add(b); _p.Add(c); _p.Add(d); for (int i = 0; i < 4; i++) _r.Add(r);
+            _i.Add(n); _i.Add(n + 1); _i.Add(n + 2); _i.Add(n); _i.Add(n + 2); _i.Add(n + 3);
+        }
+        public void Daire(Vector3 o, Vector3 sag, Vector3 ust, float r, Color renk, int n = 18)
+        {
+            int k = _p.Count; _p.Add(o); _r.Add(renk);
+            for (int i = 0; i <= n; i++) { float a = i * Mathf.PI * 2 / n; _p.Add(o + (sag * Mathf.Cos(a) + ust * Mathf.Sin(a)) * r); _r.Add(renk); }
+            for (int i = 1; i <= n; i++) { _i.Add(k); _i.Add(k + i); _i.Add(k + i + 1); }
+        }
+        public void Bitir()
+        {
+            Ag.Clear(); Ag.SetVertices(_p); Ag.SetColors(_r); Ag.SetTriangles(_i, 0, false);
+            Ag.bounds = new Bounds(Vector3.zero, Vector3.one * 1e5f);
+        }
+    }
+
+    public sealed class HaritaCizim
+    {
+        private const int Parca = 48, ParcaN = 20, Yari = 95;
+        public readonly DizAgi Canli = new DizAgi(), Oyuncu = new DizAgi(), Leke = new DizAgi();
+        public readonly DizAgi[] Dizili; public readonly IzAgi Iz = new IzAgi(), Efekt = new IzAgi();
+        public readonly Material MatOyuncu; private readonly Material _golgeOyuncu; private readonly Material[] _matDizili; private readonly Texture2D[] _klas;
+        public readonly Texture2D KucukHarita, Simgeler, Yuzler;
+        private readonly Texture2D _zemin, _yuk, _kesif;
+        private readonly Transform _kok;
+        private readonly List<Object> _sil = new List<Object>();
+
+        public HaritaCizim(HaritaVeri v, Transform kok)
+        {
+            _kok = kok;
+            Texture2D nesne = Doku("AtlasNesne"), agac = Doku("AtlasAgac"); int kn = v.KlasAni.Length;
+            _klas = new Texture2D[kn]; for (int i = 0; i < kn; i++) _klas[i] = Doku(v.KlasAni[i].atlas);
+            KucukHarita = Doku("KucukHarita"); Simgeler = Doku("Simgeler"); Yuzler = Doku("Yuzler");
+
+            _zemin = new Texture2D(HaritaVeri.N, HaritaVeri.N, TextureFormat.RGBA32, false, true) { filterMode = FilterMode.Point };
+            _zemin.LoadRawTextureData(v.Zemin); _zemin.Apply(false, true);
+            _yuk = new Texture2D(HaritaVeri.N, HaritaVeri.N, TextureFormat.RFloat, false, true) { filterMode = FilterMode.Point };
+            _yuk.SetPixelData(v.Yuk, 0); _yuk.Apply(false, true);
+            _kesif = new Texture2D(480, 480, TextureFormat.R8, false, true) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            _sil.Add(_zemin); _sil.Add(_yuk); _sil.Add(_kesif);
+            Shader.SetGlobalTexture("_HMap", _zemin); Shader.SetGlobalTexture("_HYuk", _yuk); Shader.SetGlobalTexture("_HKesif", _kesif);
+
+            Material mZemin = Malzeme("HaritaZemin", null), mNesne = Malzeme("HaritaNesne", nesne), mAgac = Malzeme("HaritaNesne", agac);
+            Material gNesne = Malzeme("HaritaGolge", nesne), gAgac = Malzeme("HaritaGolge", agac);
+            Material leke = Malzeme("HaritaGolge", nesne);
+            leke.SetFloat("_Yumu", 1); leke.SetFloat("_Karsi", (float)CompareFunction.Always); leke.SetFloat("_Islem", (float)StencilOp.Keep);
+            leke.renderQueue = 2010;
+            MatOyuncu = Karakter(_klas[0]); _golgeOyuncu = Malzeme("HaritaGolge", _klas[0]);
+
+            Nesne("Zemin", ZeminAgi(), mZemin);
+            Parcala(v.Nesneler, 8, .1202f, "Nesneler", mNesne, gNesne);
+            Parcala(v.Agaclar, 4, .2402f, "Agaclar", mAgac, gAgac);
+            Nesne("Canli", Canli.Ag, mNesne, gNesne);
+            Dizili = new DizAgi[kn]; _matDizili = new Material[kn];
+            for (int i = 0; i < kn; i++)
+            {
+                Dizili[i] = new DizAgi(); _sil.Add(Dizili[i].Ag); _matDizili[i] = Karakter(_klas[i]);
+                Nesne("Dizili " + v.KlasAni[i].id, Dizili[i].Ag, _matDizili[i], Malzeme("HaritaGolge", _klas[i]));
+            }
+            Nesne("Oyuncu", Oyuncu.Ag, MatOyuncu, _golgeOyuncu);
+            Nesne("TemasGolgesi", Leke.Ag, leke);
+            Material mIz = Malzeme("HaritaIz", null), mEfekt = Malzeme("HaritaIz", null);
+            mEfekt.SetFloat("_ZT", (float)CompareFunction.LessEqual); mEfekt.renderQueue = 2030; // efektler ağaçların arkasında kalabilir
+            Nesne("Iz", Iz.Ag, mIz); Nesne("Efekt", Efekt.Ag, mEfekt);
+            foreach (DizAgi a in new[] { Canli, Oyuncu, Leke }) _sil.Add(a.Ag);
+            _sil.Add(Iz.Ag); _sil.Add(Efekt.Ag);
+        }
+
+        private Material Karakter(Texture2D t) { Material m = Malzeme("HaritaNesne", t); m.SetFloat("_Krk", 1); m.renderQueue = 2025; return m; }
+        private static Texture2D Doku(string ad)
+        {
+            var t = Resources.Load<Texture2D>("Harita/" + ad);
+            if (!t) Debug.LogError("Harita dokusu bulunamadı: " + ad);
+            return t;
+        }
+
+        private Material Malzeme(string ad, Texture t)
+        {
+            var g = Resources.Load<Shader>("Harita/" + ad);
+            if (!g || !g.isSupported) Debug.LogError("Harita gölgelendiricisi çalışmıyor: " + ad);
+            var m = new Material(g) { name = ad, hideFlags = HideFlags.DontSave };
+            if (t) m.SetTexture("_Atlas", t);
+            _sil.Add(m);
+            return m;
+        }
+
+        private GameObject Nesne(string ad, Mesh ag, params Material[] m)
+        {
+            var g = new GameObject(ad) { hideFlags = HideFlags.DontSave };
+            g.transform.SetParent(_kok, false);
+            g.AddComponent<MeshFilter>().sharedMesh = ag;
+            var r = g.AddComponent<MeshRenderer>();
+            r.sharedMaterials = m; // aynı ağ iki malzemeyle: çizim ve yere düşen gölgesi
+            r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+            r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            return g;
+        }
+
+        private Mesh ZeminAgi()
+        {
+            const int G = Yari * 2 + 1;
+            var p = new Vector3[G * G]; var t = new int[(G - 1) * (G - 1) * 6]; int n = 0;
+            for (int y = 0; y < G; y++) for (int x = 0; x < G; x++) p[y * G + x] = new Vector3(x - Yari, 0, y - Yari);
+            for (int y = 0; y < G - 1; y++)
+                for (int x = 0; x < G - 1; x++)
+                {
+                    int k = y * G + x;
+                    t[n++] = k; t[n++] = k + 1; t[n++] = k + G; t[n++] = k + 1; t[n++] = k + G + 1; t[n++] = k + G;
+                }
+            var m = new Mesh { vertices = p, triangles = t, bounds = new Bounds(Vector3.zero, Vector3.one * 1e5f), hideFlags = HideFlags.DontSave };
+            _sil.Add(m);
+            return m;
+        }
+
+        private void Parcala(float[] d, int sutun, float pay, string ad, params Material[] m)
+        {
+            var ag = new DizAgi[ParcaN * ParcaN];
+            for (int i = 0; i < d.Length; i += 6)
+            {
+                int k = Mathf.Clamp((int)(d[i + 1] / Parca), 0, ParcaN - 1) * ParcaN + Mathf.Clamp((int)(d[i] / Parca), 0, ParcaN - 1);
+                (ag[k] ??= new DizAgi()).Ekle(d[i], d[i + 1], d[i + 2], d[i + 3], (int)d[i + 4], sutun, pay, d[i + 5] > .5f);
+            }
+            foreach (DizAgi a in ag)
+            {
+                if (a == null) continue;
+                a.Yaz(true); _sil.Add(a.Ag); Nesne(ad, a.Ag, m);
+            }
+        }
+
+        public void KesifYaz(byte[] f) { _kesif.LoadRawTextureData(f); _kesif.Apply(false); }
+        public void KlasSec(int i) { MatOyuncu.SetTexture("_Atlas", _klas[i]); _golgeOyuncu.SetTexture("_Atlas", _klas[i]); }
+        public void KenarIsigi(bool a) { MatOyuncu.SetFloat("_RimU", a ? 1 : 0); foreach (Material m in _matDizili) m.SetFloat("_RimU", a ? 1 : 0); }
+
+        public void Sil() { foreach (Object o in _sil) if (o) Object.Destroy(o); }
+    }
+}
