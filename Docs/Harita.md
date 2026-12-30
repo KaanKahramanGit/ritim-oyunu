@@ -95,14 +95,14 @@ gibi her hareket **belli bir düzen içinde** sürer. Fark şu: düzeni müzik d
 | İşleyen şeyler | konveyör, maden, inşaat, ileride makineler | dünya saatine bağlı; aynı tür her yerde aynı hızda, bantlar birbiriyle uyumlu, yük eşit aralıkla ve kesintisiz kayar |
 | Doğa ve süs | ağaç, ot, su, ateş, bayrak, yaratıkların nefesi | yavaş ve sürekli döngü; her biri biraz farklı anda başlar, hepsi aynı anda aynı yöne sallanmaz |
 
-**Kasabadaki karşılıkları** (`TownSettings`). Saniyeler denenen 150 BPM'den çevrildi, bugünkü hızı korumak için
-başlangıç değeridir; son değerler oynanarak seçilecek:
+**Kasabadaki karşılıkları** (`TownSettings`). Saniyeler kasabanın denendiği 120 BPM'den çevrildi, bugünkü hızı
+koruyan başlangıç değeridir (Kaan onayladı, 30 Aralık 2026); son değerler oynanarak seçilecek:
 
 | Şimdi | Yerine |
 | --- | --- |
-| bant: vuruşta 2 hücre | saniyede 5 hücre, akıcı |
-| maden: 4 vuruşta 1 cevher | 1,6 saniyede 1 cevher |
-| ritim dışı konan bina 4 vuruş iskele kalır | ritim cezası kalkar; inşaat süresi olup olmayacağı sonra konuşulacak |
+| bant: vuruşta 2 hücre | saniyede 4 hücre, akıcı |
+| maden: 4 vuruşta 1 cevher | 2 saniyede 1 cevher |
+| ritim dışı konan bina 4 vuruş iskele kalır | ritim cezası kalkar; bina şimdilik anında biter, inşaat süresi sonra kararlaştırılacak |
 
 Bu daldaki harita zaten böyle çalışıyor: ağaçlar, su ve ateş müziğe bağlı değil, konumlarına göre farklı anlarda hareket ediyor.
 
@@ -114,6 +114,15 @@ Bu daldaki hareket geçerlidir: 360 derece, ızgarasız.
 
 Haritada saldırı, kasabada bina kurma. İkisi arasındaki geçişe sonra bakılacak.
 
+### 5. Davulcu kalıyor
+
+Savaş davulcusu destek karakteridir: healer / priest gibi düşünülür. İyileştirmenin nasıl çalışacağı, can ve dövüş
+konuşulurken kararlaştırılacak.
+
+### 6. Sonraya bırakılanlar
+
+Oyunun adı ve inşaat süresi, iş ilerlerken kararlaştırılacak.
+
 ## Ritmi kaldırırken elden geçecekler
 
 Bu dalda ritim kodu **silinmedi**. Kasaba ona bağlı olduğu için silme işi ana sohbette sırayla planlanmalı.
@@ -124,8 +133,8 @@ Bu dalda ritim kodu **silinmedi**. Kasaba ona bağlı olduğu için silme işi a
 4. **Vuruş saati** (`Sim`, `Unity`): tempo, vuruş, gecikme, metronom ve `VurusSaati` sahnesi.
 5. **Testler:** ritim kurallarını sınayan testler ilgili kodla birlikte kalkar, kasaba testleri dünya saatine uyarlanır.
 6. **README:** oyun tanımı, sahne listesi ve klasör tablosu.
-7. **İsim ve anlam:** haritadaki "Ritim taşları" noktaları ve Savaş davulcusu ritim fikrinden geliyor. Kodları ritme bağlı değil,
-   çalışmaya devam ederler; kalıp kalmayacakları ya da ne olacakları Kaan'a sorulacak.
+7. **İsim ve anlam:** Savaş davulcusu kalıyor (karar 5). Haritadaki "Ritim taşları" noktalarının kodu ritme bağlı değil,
+   çalışmaya devam eder; kalıp kalmayacağı Kaan'a sorulacak.
 
 ## Hâlâ açık
 
