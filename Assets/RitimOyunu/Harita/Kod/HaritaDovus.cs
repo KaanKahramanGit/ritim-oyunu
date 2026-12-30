@@ -155,6 +155,7 @@ namespace RitimOyunu.Harita
             RakipYuru();
             _sim.Place(Oteki, _rakip.X / Olcek, -_rakip.Y / Olcek, Derece(_rakip.Dx, _rakip.Dy));
             if (_rakip.Pesinde && !(DenemeSuruyor && DenemeBeyinsiz)) _beyin.Think();
+            SaldiriIlerle();
             _sim.Step();
             foreach (CombatEvent o in _sim.Events) Oldu(o);
             Esitle(); Kaldir();
@@ -260,6 +261,32 @@ namespace RitimOyunu.Harita
             an = k * _v.Ani[klas][ad].ms;
         }
 
+        // ------------------------------------------------------------------ uzak saldırılar: yer haritada, sonuç CombatSim'de
+        private Vector2 Yeri(int kim) => kim == Ben ? new Vector2(_x, _y) : new Vector2(_rakip.X, _rakip.Y);
+
+        /// <summary>Merminin değdiği dövüşçü, yoksa -1. Dodge atanın içinden geçer.</summary>
+        private int MermiDegdi(Mermi m)
+        {
+            float r = (float)dovusAyari.Combat.Arrow.Radius * Olcek;
+            for (int i = 0; i < _sim.Fighters.Count; i++)
+            {
+                Vector2 y = Yeri(i);
+                if (i != m.Sahip && _sim.CanBeHit(i) && Uz(y.x - m.X, y.y - m.Y) < r) return i;
+            }
+            return -1;
+        }
+
+        private void UzakVur(RangedKind tur, int sahip, int kim, float x, float y) => _sim.Report(new RangedHit(tur, sahip, kim, x / Olcek, -y / Olcek));
+
+        private void AlanVur(RangedKind tur, int sahip, float x, float y, double yaricap)
+        {
+            for (int i = 0; i < _sim.Fighters.Count; i++)
+            {
+                Vector2 k = Yeri(i);
+                if (i != sahip && _sim.CanBeHit(i) && Uz(k.x - x, k.y - y) < yaricap * Olcek) UzakVur(tur, sahip, i, x, y);
+            }
+        }
+
         private void RakipDiz(DizAgi d)
         {
             if (!RakipGorunur) return;
@@ -286,12 +313,13 @@ namespace RitimOyunu.Harita
         private void Oldu(CombatEvent o)
         {
             if (_olaylar.Count < 200) _olaylar.Add(o.Kind + ":" + o.Actor + ">" + o.Target);
-            Vector2 K(int kim) => kim == Ben ? new Vector2(_x, _y) : new Vector2(_rakip.X, _rakip.Y);
-            void Halka(int kim, float r, float kal, Color c) { Vector2 k = K(kim); HalkaEkle(k.x, k.y, .4f, r, .28f, kal, c); }
+            if (o.Target == Oteki) _rakip.Pesinde = true; // uzaktan vurulan rakip atanın üstüne gelir
+            void Halka(int kim, float r, float kal, Color c) { Vector2 k = Yeri(kim); HalkaEkle(k.x, k.y, .4f, r, .28f, kal, c); }
             switch (o.Kind)
             {
                 case CombatEventKind.StrikeStarted: if (o.Actor == Ben) Vurus(); break;
                 case CombatEventKind.Hit: Halka(o.Target, 2.2f, .5f, Kan); Cal(_sesDarbe, .7f); break;
+                case CombatEventKind.Poisoned: Halka(o.Target, 1.6f, .35f, Zehir); break;
                 case CombatEventKind.Finisher: Halka(o.Target, 3.6f, 1, Kan); Cal(_sesDarbe, 1); break;
                 case CombatEventKind.Blocked: Halka(o.Target, 2, .4f, Toprak); Cal(_sesBlok, .7f); break;
                 case CombatEventKind.Deflected: Halka(o.Target, 3, .7f, Color.white); Cal(_sesSavustur, .8f); break;

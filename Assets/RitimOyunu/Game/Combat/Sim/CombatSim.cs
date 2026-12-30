@@ -33,6 +33,8 @@ namespace RitimOyunu.Game.Combat.Sim
         private readonly List<CombatCommand> _commands = new List<CombatCommand>();
         private readonly List<CombatEvent> _events = new List<CombatEvent>();
         private readonly List<Contact> _contacts = new List<Contact>();
+        private readonly List<RangedHit> _ranged = new List<RangedHit>();
+        private readonly List<Outcome> _rangedOutcomes = new List<Outcome>();
         private readonly List<Fighter> _baited = new List<Fighter>();
         private CombatSettings _settings;
 
@@ -138,6 +140,12 @@ namespace RitimOyunu.Game.Combat.Sim
             _commands.Add(command);
             return true;
         }
+
+        /// <summary>Mermi bu dövüşçüye değer mi? Dodge'un güvenli anında ve ölüyken içinden geçer.</summary>
+        public bool CanBeHit(int id) => _fighters[id].IsAlive && !IsSafe(_fighters[id]);
+
+        /// <summary>Uzak bir etkinin değdiğini bildirir; sıradaki adımda yakın darbelerle birlikte çözülür.</summary>
+        public void Report(RangedHit hit) => _ranged.Add(hit);
 
         public void Step()
         {
@@ -365,9 +373,13 @@ namespace RitimOyunu.Game.Combat.Sim
                     if (target == attacker || !target.IsAlive || attacker.Struck.Contains(target.Id)) continue;
                     if (IsSafe(target) || !Reaches(attacker, target, 0)) continue;
                     attacker.Struck.Add(target.Id);
-                    _contacts.Add(new Contact(attacker, target, Judge(attacker, target)));
+                    _contacts.Add(new Contact(attacker, target, Judge(target, attacker.X, attacker.Z)));
                 }
             }
+
+            _rangedOutcomes.Clear();
+            foreach (RangedHit hit in _ranged)
+                _rangedOutcomes.Add(Settings(hit.Kind).CanBeBlocked ? Judge(_fighters[hit.Target], hit.FromX, hit.FromZ) : Outcome.Hit);
 
             foreach (Contact contact in _contacts)
             {
@@ -392,6 +404,8 @@ namespace RitimOyunu.Game.Combat.Sim
                 }
             }
 
+            ResolveRanged();
+
             foreach (Fighter fighter in _fighters)
             {
                 if (!fighter.IsAlive || fighter.Health > 0) continue;
@@ -401,12 +415,51 @@ namespace RitimOyunu.Game.Combat.Sim
             }
         }
 
+        private void ResolveRanged()
+        {
+            for (int i = 0; i < _ranged.Count; i++)
+            {
+                RangedHit hit = _ranged[i];
+                Fighter attacker = _fighters[hit.Attacker], target = _fighters[hit.Target];
+                if (!CanBeHit(target.Id)) continue;
+                RangedSettings settings = Settings(hit.Kind);
+                if (settings.StartsFight) attacker.LastFightTick = target.LastFightTick = Tick;
+                if (_rangedOutcomes[i] != Outcome.Hit)
+                {
+                    target.BlockMet = true;
+                    if (_rangedOutcomes[i] == Outcome.Blocked) Spend(target, settings.BlockedCost);
+                    Emit(_rangedOutcomes[i] == Outcome.Blocked ? CombatEventKind.Blocked : CombatEventKind.Deflected, attacker, target);
+                    continue;
+                }
+                target.Health = Math.Max(0, target.Health - settings.Damage);
+                Emit(hit.Kind == RangedKind.Poison ? CombatEventKind.Poisoned : CombatEventKind.Hit, attacker, target);
+                if (settings.Stagger > 0) Stagger(target, settings.Stagger);
+            }
+            _ranged.Clear();
+        }
+
+        private RangedSettings Settings(RangedKind kind)
+        {
+            switch (kind)
+            {
+                case RangedKind.Arrow: return _settings.Arrow;
+                case RangedKind.Magic: return _settings.Magic;
+                case RangedKind.Drum: return _settings.Drum;
+                default: return _settings.Poison;
+            }
+        }
+
         private void Hurt(Fighter attacker, Fighter target)
         {
             bool finisher = target.Phase == FighterPhase.Exhausted;
             target.Health = Math.Max(0, target.Health - (finisher ? _settings.FinisherDamage : _settings.AttackDamage));
             target.RunReadyTick = Tick + ToTicks(_settings.RunBlockedTime);
             Emit(finisher ? CombatEventKind.Finisher : CombatEventKind.Hit, attacker, target);
+            Stagger(target, _settings.StaggerTime);
+        }
+
+        private void Stagger(Fighter target, double seconds)
+        {
             switch (target.Phase)
             {
                 case FighterPhase.Windup:
@@ -420,12 +473,12 @@ namespace RitimOyunu.Game.Combat.Sim
                     return; // Çıkmış darbe kesilmez; sendeleyen, açık kalan ve kırılanın süresi uzamaz
             }
             target.PressTick = Fighter.Never;
-            Enter(target, FighterPhase.Staggered, ToTicks(_settings.StaggerTime));
+            Enter(target, FighterPhase.Staggered, ToTicks(seconds));
         }
 
-        private Outcome Judge(Fighter attacker, Fighter target)
+        private Outcome Judge(Fighter target, double fromX, double fromZ)
         {
-            if (!target.IsBlocking || target.IsTurningBack || !Within(target, attacker, _settings.BlockArc)) return Outcome.Hit;
+            if (!target.IsBlocking || target.IsTurningBack || !Within(target, fromX, fromZ, _settings.BlockArc)) return Outcome.Hit;
             return PressedAtLastMoment(target) ? Outcome.Deflected : Outcome.Blocked;
         }
 
@@ -458,13 +511,13 @@ namespace RitimOyunu.Game.Combat.Sim
         private bool Reaches(Fighter attacker, Fighter target, double extra)
         {
             double dx = target.X - attacker.X, dz = target.Z - attacker.Z, range = _settings.AttackRange + extra;
-            return dx * dx + dz * dz <= range * range && Within(attacker, target, _settings.AttackArc);
+            return dx * dx + dz * dz <= range * range && Within(attacker, target.X, target.Z, _settings.AttackArc);
         }
 
-        /// <summary>other, from'un hamle yönündeki toplam arc derecelik dilimde mi?</summary>
-        private static bool Within(Fighter from, Fighter other, double arc)
+        /// <summary>Nokta, from'un hamle yönündeki toplam arc derecelik dilimde mi?</summary>
+        private static bool Within(Fighter from, double x, double z, double arc)
         {
-            double dx = other.X - from.X, dz = other.Z - from.Z;
+            double dx = x - from.X, dz = z - from.Z;
             if (dx == 0 && dz == 0) return true;
             double direction = Math.Atan2(dx, dz) * 180 / Math.PI;
             return Math.Abs(Difference(from.ActionDirection, direction)) <= arc / 2 + 1e-6;

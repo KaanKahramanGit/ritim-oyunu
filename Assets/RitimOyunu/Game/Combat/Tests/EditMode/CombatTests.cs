@@ -501,6 +501,79 @@ namespace RitimOyunu.Game.Combat.Tests
         }
 
         [Test]
+        public void ArrowHurtsAndStaggersButForcesNoFight()
+        {
+            var rig = new Rig();
+            rig.Do(rig.B, CombatAction.Attack);
+            rig.Step(5);
+            rig.Sim.Report(new RangedHit(RangedKind.Arrow, 0, 1, 0, -5));
+            rig.Step();
+            Assert.AreEqual(90, rig.B.Health, 0);
+            Assert.AreEqual(FighterPhase.Staggered, rig.B.Phase); // Hazırlığı kesilir
+            Assert.IsFalse(rig.A.InFight);
+            Assert.IsFalse(rig.B.InFight);
+            rig.Step(10);
+            Assert.AreEqual(FighterPhase.Free, rig.B.Phase);
+            Assert.IsTrue(rig.Sim.TryRun(1)); // Kaçan koşmaya devam edebilir
+        }
+
+        [TestCase(-5, 20, 100, 80)]
+        [TestCase(-5, 5, 100, 90)]
+        [TestCase(5, 5, 90, 90)]
+        public void ShieldStopsArrowsItFaces(double fromZ, int ticksBefore, double health, double stamina)
+        {
+            var rig = new Rig();
+            rig.Do(rig.B, CombatAction.BlockDown); // B, A'ya bakar (-Z)
+            rig.Step(ticksBefore);
+            rig.Sim.Report(new RangedHit(RangedKind.Arrow, 0, 1, 0, fromZ));
+            rig.Step();
+            Assert.AreEqual(health, rig.B.Health, 0);
+            Assert.AreEqual(stamina, rig.B.Stamina, 0);
+            Assert.AreEqual(100, rig.A.Stamina, 0); // Uzaktaki, savuşturulunca stamina kaybetmez
+        }
+
+        [Test]
+        public void ArrowFliesThroughADodge()
+        {
+            var rig = new Rig();
+            rig.Do(rig.B, CombatAction.Dodge, 90);
+            rig.Step(3);
+            Assert.IsFalse(rig.Sim.CanBeHit(1));
+            rig.Sim.Report(new RangedHit(RangedKind.Arrow, 0, 1, 0, -5));
+            rig.Step();
+            Assert.AreEqual(100, rig.B.Health, 0);
+            rig.Step(15);
+            Assert.IsTrue(rig.Sim.CanBeHit(1));
+        }
+
+        [Test]
+        public void PoisonIgnoresTheShieldAndDoesNotStagger()
+        {
+            var rig = new Rig();
+            rig.Do(rig.B, CombatAction.BlockDown);
+            rig.Step();
+            rig.Sim.Report(new RangedHit(RangedKind.Poison, 0, 1, 0, 0));
+            rig.Step();
+            Assert.AreEqual(96, rig.B.Health, 0);
+            Assert.IsTrue(rig.B.IsBlocking);
+            Assert.AreEqual(1, rig.Count(CombatEventKind.Poisoned));
+            Assert.IsFalse(rig.B.InFight);
+        }
+
+        [Test]
+        public void DrumWaveStartsAFightAndRangedDamageCanKill()
+        {
+            var rig = new Rig();
+            rig.Sim.Report(new RangedHit(RangedKind.Drum, 0, 1, 0, 0));
+            rig.Step();
+            Assert.IsTrue(rig.A.InFight && rig.B.InFight);
+            for (int i = 0; i < 30; i++) { rig.Sim.Report(new RangedHit(RangedKind.Arrow, 0, 1, 0, -5)); rig.Step(); }
+            Assert.IsFalse(rig.B.IsAlive);
+            Assert.AreEqual(0, rig.B.Health, 0);
+            Assert.AreEqual(1, rig.Count(CombatEventKind.Died));
+        }
+
+        [Test]
         public void DodgeIsSafeOnlyAtItsStart()
         {
             foreach ((int before, bool hit) in new[] { (2, false), (20, true) })

@@ -2,6 +2,24 @@ using System;
 
 namespace RitimOyunu.Game.Combat.Sim
 {
+    /// <summary>Elle vurulmayan bir saldırının etkisi: mermi, patlama, dalga ya da yerdeki zehir.</summary>
+    [Serializable]
+    public sealed class RangedSettings
+    {
+        public double Damage;
+        /// <summary>0 ise sendeletmez.</summary>
+        public double Stagger;
+        public bool CanBeBlocked;
+        /// <summary>Normal blokta karşılayanın harcadığı stamina. Son an blokta harcanmaz.</summary>
+        public double BlockedCost;
+        /// <summary>Ok kimseyi savaşa zorlayamaz: savaşı başlatmaz, uzatmaz ve kaçanın koşusunu kesmez.</summary>
+        public bool StartsFight;
+        /// <summary>Etki alanının yarıçapı, metre. Okta gövdeye değme payıdır.</summary>
+        public double Radius;
+
+        public RangedSettings Clone() => (RangedSettings)MemberwiseClone();
+    }
+
     /// <summary>Dövüşün bütün sayıları. Süreler saniye, açılar derece, uzunluklar metre.</summary>
     [Serializable]
     public sealed class CombatSettings
@@ -65,6 +83,15 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Dodge'un başında hasar alınmayan süre.</summary>
         public double DodgeSafeTime = 0.25;
 
+        // Uzak saldırılar
+        public RangedSettings Arrow = new RangedSettings { Damage = 10, Stagger = 0.15, CanBeBlocked = true, BlockedCost = 10, Radius = 0.4 };
+        public RangedSettings Magic = new RangedSettings { Damage = 10, Stagger = 0.15, CanBeBlocked = true, BlockedCost = 15, Radius = 1.2 };
+        public RangedSettings Drum = new RangedSettings { Damage = 8, Stagger = 0.15, CanBeBlocked = true, BlockedCost = 15, StartsFight = true, Radius = 2.5 };
+        /// <summary>Yerdeki zehrin tek dokunuşu.</summary>
+        public RangedSettings Poison = new RangedSettings { Damage = 4, Radius = 1 };
+        public double PoisonInterval = 0.5;
+        public double PoisonTime = 3.2;
+
         // Yön
         /// <summary>Sağ ve sol çaprazın yüzün baktığı yönden uzaklığı.</summary>
         public double DiagonalAngle = 45;
@@ -94,6 +121,14 @@ namespace RitimOyunu.Game.Combat.Sim
         /// </summary>
         public double BackTurnTime => Math.Max(WalkTurnTime, TwoKeyGap) + BackTurnPenalty;
 
-        public CombatSettings Clone() => (CombatSettings)MemberwiseClone();
+        public CombatSettings Clone()
+        {
+            var copy = (CombatSettings)MemberwiseClone();
+            copy.Arrow = Arrow.Clone();
+            copy.Magic = Magic.Clone();
+            copy.Drum = Drum.Clone();
+            copy.Poison = Poison.Clone();
+            return copy;
+        }
     }
 }

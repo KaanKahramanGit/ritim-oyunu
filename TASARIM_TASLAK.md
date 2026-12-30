@@ -102,6 +102,8 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 - **Beklemeyi bozan yetenekler:** yetenekler son an dengesini birçok yolla kırabilir. Hangileri olacağı build'ler tasarlanırken belirlenir; bloklanamayan, geciktirilebilen ve alan kaplayan saldırılar yalnızca ilk örneklerdir.
 - **Haritadaki ölçü:** 4,71 birimlik karakter 1,8 m sayılır; yürüyüş 2,6-3,7, koşu 5,4-6,5 m/sn (Kaan'ın hızları). Yukarıdaki 4 ve 6,5 m/sn eski tahmindir.
 - **Darbe yiyenin sendelemesi:** 0,3 sn. Kırılmış rakibe bitirici vuruş 30 hasar.
+- **Uzak saldırılar (başlangıç sayıları):** ok 10 hasar; büyü topu patladığı yerin 1,2 m çevresine 10; davul dalgası 2,5 m çevreye 8; zehir şişesi yerde 3,2 sn kalır, 1 m içinde durana 0,5 sn'de bir 4. Ok, büyü ve davul 0,15 sn sendeletir ve bloklanabilir (10-15 stamina, son anda basılırsa bedava). Zehri kalkan durdurmaz, içinden çıkmak gerekir. Dodge'un başında hiçbiri değmez.
+- **Savaşı başlatma:** ok, büyü ve zehir savaşı başlatmaz ve kaçanın koşusunu kesmez. Davul dalgası yakın mesafede olduğu için başlatır.
 - **Savaşta koşu:** saniyede 10 stamina; bitince kırılmaz, yalnız koşu kesilir.
 - **Bakış yönü:** yüzü WASD döndürür, karakter gittiği yöne bakar. Saldırı sırasında yüz kilitlidir. Blok basılıyken savaş duruşu geçerlidir. Dururken son yürüdüğü yöne bakar.
 - **Saldırırken yürüme:** hazırlıkta yavaşça yürünür; darbe karakteri ileri atar, o an yön değişmez.
@@ -228,7 +230,7 @@ Eski K kartlarıyla karışmaması için yeni kartlar **Y** ile başlar. Sayıla
 
 ### Aşama 2: Dövüş
 
-**Y3. Temel saldırı ve stamina.** Oyuncu canı 100, stamina 100. Saldırı: 0,5 sn hazırlık, 0,1 sn vuruş, 0,4 sn toparlanma, 12 hasar, 20 stamina. Hedef: hareketsiz ve saldıran kukla. **Durum:** Y3 ve Y4'ün kuralları haritada oynanabilir, oynayıp onaylamanız bekleniyor. Uzakçı karakterlerin mermisi henüz hasar vermez, blok animasyonu yoktur. *Bitti: tuş ezen, bekleyip vurandan daha kötü sonuç alıyor.*
+**Y3. Temel saldırı ve stamina.** Oyuncu canı 100, stamina 100. Saldırı: 0,5 sn hazırlık, 0,1 sn vuruş, 0,4 sn toparlanma, 12 hasar, 20 stamina. Hedef: hareketsiz ve saldıran kukla. **Durum:** Y3 ve Y4'ün kuralları haritada oynanabilir, oynayıp onaylamanız bekleniyor. Uzak saldırılar da hasar verir. Blok animasyonu yoktur. *Bitti: tuş ezen, bekleyip vurandan daha kötü sonuç alıyor.*
 
 **Y4. Kaçınma ve blok.** Kaçınma 3 m, 25 stamina. Üç yönlü blok; normal ve son an blok farkı. *Bitti: ölen oyuncu neden öldüğünü söyleyebiliyor.*
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RitimOyunu.Game.Combat.Sim;
 using UnityEngine;
 
 namespace RitimOyunu.Harita
@@ -7,9 +8,9 @@ namespace RitimOyunu.Harita
     public sealed partial class HaritaOyun
     {
         private enum MermiTur { Ok, Buyu, Sise }
-        private sealed class Mermi { public MermiTur Tur; public float X, Y, H, Dx, Dy, Hiz, Yol, Menzil, H0; }
+        private sealed class Mermi { public MermiTur Tur; public int Sahip; public float X, Y, H, Dx, Dy, Hiz, Yol, Menzil, H0; }
         private sealed class Halka { public float X, Y, R0, R1, T, Sure, Kal; public Color Renk; }
-        private sealed class Bulut { public float X, Y, T, Sonraki; }
+        private sealed class Bulut { public int Sahip; public float X, Y, T, Sonraki; }
 
         private float _nisan = 9;
         private readonly List<Mermi> _mermi = new List<Mermi>();
@@ -44,7 +45,7 @@ namespace RitimOyunu.Harita
             _halka.Add(new Halka { X = x, Y = y, R0 = r0, R1 = r1, Sure = sure, Kal = kal, Renk = renk, T = -gecikme });
 
         private void At(MermiTur t, float ileri, float yuk, float hiz, float menzil) =>
-            _mermi.Add(new Mermi { Tur = t, X = _x + _dx * ileri, Y = _y + _dy * ileri, H = _h + yuk, H0 = _h + yuk, Dx = _dx, Dy = _dy, Hiz = hiz, Menzil = menzil });
+            _mermi.Add(new Mermi { Tur = t, Sahip = Ben, X = _x + _dx * ileri, Y = _y + _dy * ileri, H = _h + yuk, H0 = _h + yuk, Dx = _dx, Dy = _dy, Hiz = hiz, Menzil = menzil });
 
         /// <summary>Saldırı animasyonunun vurduğu an.</summary>
         private void Vurus()
@@ -59,6 +60,7 @@ namespace RitimOyunu.Harita
                 case 4: At(MermiTur.Buyu, 2.1f, 2.5f, 25, 22); break;
                 case 5:
                     Patlat(_x, _y, 6.5f, .3f); // davul dalgası her yöne gider
+                    AlanVur(RangedKind.Drum, Ben, _x, _y, dovusAyari.Combat.Drum.Radius);
                     HalkaEkle(_x, _y, .8f, 6.8f, .42f, .8f, Davul); HalkaEkle(_x, _y, .6f, 5.6f, .42f, .5f, Davul, .1f); HalkaEkle(_x, _y, .5f, 4.4f, .42f, .35f, Davul, .2f);
                     break;
                 case 6: At(MermiTur.Sise, 1.2f, 2.6f, 17, Mathf.Clamp(_nisan, 4, 11)); break;
@@ -83,21 +85,23 @@ namespace RitimOyunu.Harita
                     m.H = Mathf.Max(m.H, zemin + 1.1f);
                     bitti = m.Yol >= m.Menzil || zemin > m.H0 + 2.5f;
                     if (m.Yol > 1) foreach (int e in _v.Engeller(m.X, m.Y)) { Vector4 q = _v.Engel(e); if (q.w > .5f && Uz(m.X - q.x, m.Y - q.y) < q.z) { bitti = true; break; } }
+                    int kim = MermiDegdi(m);
+                    if (kim >= 0) { if (m.Tur == MermiTur.Ok) UzakVur(RangedKind.Arrow, m.Sahip, kim, m.X - m.Dx * 3, m.Y - m.Dy * 3); bitti = true; }
                     foreach (Yaratik y in _v.Yaratiklar)
                         if (Uz(m.X - y.x, m.Y - y.y) < y.b * .24f + .3f) { if (m.Tur == MermiTur.Ok) It(y, m.Dx, m.Dy, .2f); bitti = true; break; }
                 }
                 if (!bitti) continue;
                 _mermi.RemoveAt(i);
                 if (m.Tur == MermiTur.Ok) _toz.Add(new Vector3(m.X, m.Y, 0));
-                else if (m.Tur == MermiTur.Buyu) { Patlat(m.X, m.Y, 3, .26f); HalkaEkle(m.X, m.Y, .3f, 3.2f, .36f, .8f, Turkuaz); HalkaEkle(m.X, m.Y, .2f, 2.2f, .36f, .5f, Color.white, .05f); }
-                else { _bulut.Add(new Bulut { X = m.X, Y = m.Y }); HalkaEkle(m.X, m.Y, .3f, 2.8f, .3f, .6f, Zehir); }
+                else if (m.Tur == MermiTur.Buyu) { Patlat(m.X, m.Y, 3, .26f); AlanVur(RangedKind.Magic, m.Sahip, m.X - m.Dx * .5f, m.Y - m.Dy * .5f, dovusAyari.Combat.Magic.Radius); HalkaEkle(m.X, m.Y, .3f, 3.2f, .36f, .8f, Turkuaz); HalkaEkle(m.X, m.Y, .2f, 2.2f, .36f, .5f, Color.white, .05f); }
+                else { _bulut.Add(new Bulut { Sahip = m.Sahip, X = m.X, Y = m.Y }); HalkaEkle(m.X, m.Y, .3f, 2.8f, .3f, .6f, Zehir); }
             }
             for (int i = _halka.Count - 1; i >= 0; i--) { _halka[i].T += _dt; if (_halka[i].T >= _halka[i].Sure) _halka.RemoveAt(i); }
             for (int i = _bulut.Count - 1; i >= 0; i--)
             {
                 Bulut b = _bulut[i]; b.T += _dt;
-                if (b.T >= b.Sonraki) { b.Sonraki += .5f; Patlat(b.X, b.Y, 2.6f, .08f); }
-                if (b.T > 3.2f) _bulut.RemoveAt(i);
+                if (b.T >= b.Sonraki) { b.Sonraki += (float)dovusAyari.Combat.PoisonInterval; Patlat(b.X, b.Y, 2.6f, .08f); AlanVur(RangedKind.Poison, b.Sahip, b.X, b.Y, dovusAyari.Combat.Poison.Radius); }
+                if (b.T > dovusAyari.Combat.PoisonTime) _bulut.RemoveAt(i);
             }
         }
 
@@ -128,7 +132,7 @@ namespace RitimOyunu.Harita
             }
             foreach (Bulut b in _bulut)
             {
-                float g = Mathf.Min(1, b.T * 4) * Mathf.Clamp01((3.2f - b.T) * 1.2f);
+                float g = Mathf.Min(1, b.T * 4) * Mathf.Clamp01(((float)dovusAyari.Combat.PoisonTime - b.T) * 1.2f);
                 for (int i = 0; i < 11; i++)
                 {
                     float q = i * 2.4f, r = Mathf.Sqrt(i / 11f) * 2.3f, x = b.X + Mathf.Cos(q + b.T * .5f) * r, y = b.Y + Mathf.Sin(q + b.T * .5f) * r * .8f, s = (1.05f + .3f * Mathf.Sin(b.T * 2 + i)) * Mathf.Min(1, .4f + b.T * 3);
@@ -138,7 +142,8 @@ namespace RitimOyunu.Harita
             }
             foreach (Mermi m in _mermi)
             {
-                Vector3 o = Dunya(m.X, m.Y, m.H), d = Dunya(m.Dx, m.Dy, 0), y = Vector3.Cross(d, k.forward).normalized;
+                float geri = m.Hiz * (1 - (float)_dunyaSaati.Blend) / RitimOyunu.Game.Sim.WorldClock.TicksPerSecond; // mermi tikte ilerler, arası yumuşatılır
+                Vector3 o = Dunya(m.X - m.Dx * geri, m.Y - m.Dy * geri, m.H), d = Dunya(m.Dx, m.Dy, 0), y = Vector3.Cross(d, k.forward).normalized;
                 if (m.Tur == MermiTur.Ok)
                 {
                     Vector3 on = o + d * .7f, ark = o - d * 1.1f;

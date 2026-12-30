@@ -150,7 +150,7 @@ namespace RitimOyunu.Harita
             Girdi(out float sx, out float sy);
             if (DenemeYon.sqrMagnitude > 0) { sx = DenemeYon.x; sy = DenemeYon.y; }
             _aci += (_hAci - _aci) * Mathf.Min(1, _dt * 9); _uz += (_hUz - _uz) * Mathf.Min(1, _dt * 7);
-            DovusIlerle(sx, sy, Uz(sx, sy)); SaldiriIlerle();
+            DovusIlerle(sx, sy, Uz(sx, sy));
 
             if (saatAksin) { saat += _dt / 12; if (saat >= 24) { saat -= 24; _gunNo++; } }
             _h += (_v.Yukseklik(_x, _y) - _h) * Mathf.Min(1, _dt * 14);

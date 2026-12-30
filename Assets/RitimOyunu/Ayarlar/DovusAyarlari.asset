@@ -45,6 +45,36 @@ MonoBehaviour:
     DodgeTime: 0.5
     DodgeDistance: 3
     DodgeSafeTime: 0.25
+    Arrow:
+      Damage: 10
+      Stagger: 0.15
+      CanBeBlocked: 1
+      BlockedCost: 10
+      StartsFight: 0
+      Radius: 0.4
+    Magic:
+      Damage: 10
+      Stagger: 0.15
+      CanBeBlocked: 1
+      BlockedCost: 15
+      StartsFight: 0
+      Radius: 1.2
+    Drum:
+      Damage: 8
+      Stagger: 0.15
+      CanBeBlocked: 1
+      BlockedCost: 15
+      StartsFight: 1
+      Radius: 2.5
+    Poison:
+      Damage: 4
+      Stagger: 0
+      CanBeBlocked: 0
+      BlockedCost: 0
+      StartsFight: 0
+      Radius: 1
+    PoisonInterval: 0.5
+    PoisonTime: 3.2
     DiagonalAngle: 45
     DirectionChangeSpeed: 180
     WalkTurnTime: 0

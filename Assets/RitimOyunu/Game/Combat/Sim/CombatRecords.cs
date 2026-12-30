@@ -20,6 +20,28 @@ namespace RitimOyunu.Game.Combat.Sim
         }
     }
 
+    public enum RangedKind { Arrow, Magic, Drum, Poison }
+
+    /// <summary>Haritadaki bir merminin ya da alanın bir dövüşçüye değdiği. Sonucuna CombatSim karar verir.</summary>
+    public readonly struct RangedHit
+    {
+        public readonly RangedKind Kind;
+        public readonly int Attacker;
+        public readonly int Target;
+        /// <summary>Etkinin geldiği yer; blok buraya bakıyorsa korur.</summary>
+        public readonly double FromX;
+        public readonly double FromZ;
+
+        public RangedHit(RangedKind kind, int attacker, int target, double fromX, double fromZ)
+        {
+            Kind = kind;
+            Attacker = attacker;
+            Target = target;
+            FromX = fromX;
+            FromZ = fromZ;
+        }
+    }
+
     public enum CombatEventKind
     {
         WindupStarted,
@@ -28,10 +50,12 @@ namespace RitimOyunu.Game.Combat.Sim
         DodgeStarted,
         BlockRaised,
         Hit,
+        /// <summary>Yerdeki zehir işledi.</summary>
+        Poisoned,
         /// <summary>Kırılmış rakibe inen darbe. Hit yerine gelir.</summary>
         Finisher,
         Blocked,
-        /// <summary>Target son anda blokladı, Actor'ün staminası kırıldı.</summary>
+        /// <summary>Target son anda blokladı. Yakın dövüşte Actor stamina kaybeder.</summary>
         Deflected,
         /// <summary>Actor iptal etti, Target blok basıp açık kaldı.</summary>
         Baited,
