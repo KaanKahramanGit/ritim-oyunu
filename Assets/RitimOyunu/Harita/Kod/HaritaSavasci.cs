@@ -167,13 +167,13 @@ namespace RitimOyunu.Harita
                     Serit(14, k => P((k * 2 - 1) * yari, 2.2f, 2.7f), k => P((k * 2 - 1) * yari, 2.2f, .7f), new Color(.09f, .07f, .055f, alfa * .6f));
                     Serit(14, k => P((k * 2 - 1) * yari * .96f, 2.2f, 2.55f), k => P((k * 2 - 1) * yari * .96f, 2.2f, .85f), new Color(.85f, .76f, .58f, alfa * .6f));
                 }
-                if (_ad == Atak) Vurus(_secili);
+                if (_ad == Atak && Benim.Phase != FighterPhase.Windup) Vurus(_secili); // iz, darbe çıkmadan görünmez
                 Kalkan(Benim);
                 if (RakipGorunur)
                 {
                     Fighter f = Rakibim; ox = _rakip.GX; oy = _rakip.GY; oh = _v.Yukseklik(ox, oy); odx = _rakip.Dx; ody = _rakip.Dy;
                     DovusKare(f, RakipKlas, false, out string ad, out float an); oan = an / _v.Ani[RakipKlas][ad].ms; agirlik = f.IsHeavy ? 1.6f : 1;
-                    if (ad == _v.KlasAni[RakipKlas].saldiri) Vurus(RakipKlas);
+                    if (ad == _v.KlasAni[RakipKlas].saldiri && f.Phase != FighterPhase.Windup) Vurus(RakipKlas);
                     Kalkan(f);
                 }
             }
