@@ -2,6 +2,14 @@
 
 En yeni kayıt en üsttedir. Bu dosyayı her push'tan sonra GitHub yazar; elle düzenlemeyin.
 
+## 30.12.2026 19:21 · KaanKahramanGit · k8-koy
+
+**Değişen yerler:** Köy (13 dosya yeni, 4 dosya silindi, 3 dosya değişti); Diğer dosyalar (1 dosya değişti); README (1 dosya değişti)
+
+**1 commit** (yeniden eskiye):
+
+- [438a696](https://github.com/KaanKahramanGit/ritim-oyunu/commit/438a696d156b129d885a5b5f0eef77985b06d659) Köy çizimleri kameraya dönük, bantlar yere yatık · Proje muduru (Claude)
+
 ## 30.12.2026 19:12 · KaanKahramanGit · k8-koy
 
 **Değişen yerler:** Köy (21 dosya yeni, 8 dosya değişti); Kasaba (2 dosya değişti); Harita ve karakterler (8 dosya değişti, 1 dosya yeni); Diğer dosyalar (2 dosya değişti); README (2 dosya değişti); Ortak dünya kuralları (1 dosya yeni, 2 dosya değişti); Ortak dünya testleri (1 dosya değişti); Yardımcı araçlar (2 dosya değişti)
