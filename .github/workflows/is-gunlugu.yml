@@ -1,0 +1,28 @@
+# Her push'tan sonra kimin neyi değiştirdiğini is-gunlugu dalındaki GUNLUK.md dosyasına yazar.
+name: İş günlüğü
+
+on:
+  push:
+    branches-ignore: [is-gunlugu]
+
+permissions:
+  contents: write
+
+jobs:
+  yaz:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Günlüğe ekle
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          DAL: ${{ github.ref_name }}
+          ANA_DAL: ${{ github.event.repository.default_branch }}
+          KISI: ${{ github.actor }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: bash Tools/IsGunlugu/yayinla.sh
