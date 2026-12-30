@@ -2,6 +2,16 @@
 
 En yeni kayıt en üsttedir. Bu dosyayı her push'tan sonra GitHub yazar; elle düzenlemeyin.
 
+## 30.12.2026 18:37 · KaanKahramanGit · k7-dunya-saati
+
+**Değişen yerler:** Ortak dünya kuralları (5 dosya değişti, 7 dosya silindi, 2 dosya yeni); Ortak dünya testleri (3 dosya değişti, 7 dosya silindi, 2 dosya yeni); Kasaba (33 dosya değişti, 6 dosya yeni); Diğer dosyalar (2 dosya değişti); Yardımcı araçlar (2 dosya değişti); Unity editör araçları (1 dosya değişti); Oyun kodu (8 dosya silindi); Sahneler (2 dosya silindi, 1 dosya değişti); Ritim ve tempo kuralları (12 dosya silindi); Ritim testleri (5 dosya silindi); Ritim deneme ekranı (8 dosya silindi); README (1 dosya değişti)
+
+**3 commit** (yeniden eskiye):
+
+- [ef7391e](https://github.com/KaanKahramanGit/ritim-oyunu/commit/ef7391e3132ef1dac3096162bb7f004352640845) Kasaba düzeltmeleri: bağımsız testin bulguları · Proje muduru (Claude)
+- [67f63aa](https://github.com/KaanKahramanGit/ritim-oyunu/commit/67f63aae4a6f8957d135881b9270eb9429dd4855) Ritim kodu silindi: tempo, vuruş, gecikme, metronom, ızgara adımı ve deneme sahneleri · Proje muduru (Claude)
+- [b8da36d](https://github.com/KaanKahramanGit/ritim-oyunu/commit/b8da36d30db011e073c2a51c8bb4a281850b410b) Kasaba dünya saatine geçti: akıcı bant, anında inşa, serbest yürüyüş · Proje muduru (Claude)
+
 ## 30.12.2026 18:08 · KaanKahramanGit · k7-dunya-saati
 
 **Değişen yerler:** Diğer dosyalar (4 dosya değişti, 1 dosya yeni); README (2 dosya değişti); Yardımcı araçlar (6 dosya yeni, 1 dosya değişti); Oyun varlıkları (38 dosya yeni); Hareket deneme ekranı (18 dosya değişti, 29 dosya yeni); Sahneler (4 dosya yeni); Unity editör araçları (1 dosya değişti, 6 dosya yeni); Hareket kuralları (4 dosya değişti, 10 dosya yeni); Hareket testleri (9 dosya yeni); Ritim deneme ekranı (8 dosya yeni); Ritim testleri (5 dosya yeni); Ritim ve tempo kuralları (12 dosya yeni); Görüntü ayarları (2 dosya yeni); Unity paketleri (2 dosya yeni); Unity proje ayarları (28 dosya yeni)
