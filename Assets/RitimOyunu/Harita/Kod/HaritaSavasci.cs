@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RitimOyunu.Game.Combat.Sim;
 using UnityEngine;
 
 namespace RitimOyunu.Harita
@@ -10,8 +11,8 @@ namespace RitimOyunu.Harita
         private float _an, _yol, _faz, _siraSure;       // _an: hareket içinde geçen süre (ms)
         private int _yon = 1;                            // 0 yan, 1 ön, 2 arka
         private float _dx, _dy = 1, _ex, _ey = -1;       // yön: haritada ve ekranda
-        private bool _sol, _vurdu, _egilBas, _kosTus, _kosDugme;
-        private Vector2 _fare; private bool _fareVar; private float _fareYol;
+        private bool _sol, _egilBas, _kosTus, _kosDugme;
+        private Vector2 _fare; private bool _fareVar;
 
         private string Atak => _v.KlasAni[_secili].saldiri;
         private Hareket H(string ad) => _v.Ani[_secili][ad];
@@ -21,10 +22,12 @@ namespace RitimOyunu.Harita
         private void HareketYap(string ad)
         {
             if (_harita) return;
-            if (ad == "saldiri") ad = Atak;
+            if (ad == "saldiri") { SaldiriBas(); return; }
+            if (ad == "takla") { DodgeBas(0, 0); return; }
+            if (DovusMesgul) return;
             if (_ad == "olme") { if (_an > 1000) { _ad = "bekleme"; _an = 0; } return; }
             if (!Serbest && ad != "olme" && ad != "darbe-alma") { _sira = ad; _siraSure = 350; return; }
-            _ad = ad; _an = 0; _vurdu = false;
+            _ad = ad; _an = 0;
         }
 
         /// <summary>Çizim en yakın görünüşü seçer; vuruş ve hareket tam açıyı kullanır.</summary>
@@ -37,27 +40,24 @@ namespace RitimOyunu.Harita
             if (Mathf.Abs(sx) > .1f) _sol = sx < 0;
         }
 
-        private void FareyeBak()
+        /// <summary>Farenin karaktere göre ekrandaki yönü. Yüzü çevirmez; hamlenin yönünü seçer.</summary>
+        private bool FareYonu(out float a, out float b)
         {
-            if (!_fareVar) return;
+            a = b = 0; if (!_fareVar) return false;
             Vector3 p = kamera.WorldToScreenPoint(Dunya(_x, _y, _h + 1));
-            float a = _fare.x - p.x, b = (_fare.y - p.y) / .745f;
+            a = _fare.x - p.x; b = (_fare.y - p.y) / .745f;
             _nisan = Uz(a, b) / (Screen.height * .5f) * Mathf.Tan(YariAci) * _uz;
-            if (Uz(a, b) > 18) Bak(a, b);
+            return Uz(a, b) > 18;
         }
 
-        private float Yol(float hiz)
-        {
-            float ox = _x, oy = _y; int n = Mathf.Max(1, Mathf.CeilToInt(Mathf.Abs(hiz) * _dt / .4f));
-            for (int i = 0; i < n; i++) Yuru(_dx * hiz * _dt / n, _dy * hiz * _dt / n);
-            return Uz(_x - ox, _y - oy);
-        }
+        private float Yol(float hiz) => YolYon(new Vector2(_dx, _dy), hiz);
 
         private void AniHareket(float sx, float sy, float l)
         {
-            bool kos = _kosTus || _kosDugme, yur = l > .15f && !_harita;
-            if (yur) { _fareYol = 0; _nisan = 9; if (Serbest || _ad == "ziplama") Bak(sx, sy); }
-            else if (Serbest && _fareYol > 25 && !DenemeSuruyor) FareyeBak();
+            bool yur = l > .15f && !_harita;
+            if (DovusHareketi(sx, sy, yur)) return;
+            bool kos = (_kosTus || _kosDugme) && (!yur || Kosabilir());
+            if (yur && (Serbest || _ad == "ziplama") && !YuzKilitli) Bak(sx, sy);
             Hareket A = H(_ad); float top = A.n * A.ms, f = _an / top;
             _adim = 0; _an += _dt * 1000;
             if (_sira != null && (_siraSure -= _dt * 1000) < 0) _sira = null;
@@ -67,7 +67,7 @@ namespace RitimOyunu.Harita
                 {
                     string ad = kos || _sisYok ? "kosma" : "yurume";
                     if (_ad != ad) { _ad = ad; _an = 0; }
-                    _yol += Yol((_sisYok ? 45 : kos ? 15.5f * Mathf.Sqrt(110f / H("yurume").ms) : 8 * 110f / H("yurume").ms) * Mathf.Min(1, l)); // kareyi yürünen mesafe seçer: ayak kaymaz
+                    _yol += YolYon(YuzKilitli ? EkranHarita(sx, sy).normalized : new Vector2(_dx, _dy), (_sisYok ? 45 : kos ? KosHizi(_secili) : YuruHizi(_secili)) * Mathf.Min(1, l)); // kareyi yürünen mesafe seçer: ayak kaymaz
                     _faz = Mathf.Repeat(_yol / (ad == "kosma" ? _sisYok ? 22 : 10.5f : 5.8f), 1);
                     _adim = _faz * 6.2832f + .001f;
                 }
@@ -76,15 +76,8 @@ namespace RitimOyunu.Harita
             else switch (_ad)
             {
                 case "ziplama": if (yur) Yol(kos ? 13 : 7); break;
-                case "takla": if (f > .12f && f < .86f) Yol(16); break;
                 case "dash": if (f > .2f && f < .72f) Yol(32); break;
                 case "darbe-alma": if (f > .1f && f < .35f) Yol(-5); break;
-                case "kilic-vurusu":
-                case "oto-atak":
-                    float k = _an / A.ms, atil = Atilma[_secili];
-                    if (k > 3.2f && k < 4.6f && atil > 0) Yol(atil); else if (yur && (k < 3.2f || atil == 0)) Yol(atil == 0 ? 4 : kos ? 9 : 5);
-                    if (!_vurdu && k > (_secili == 3 ? 3 : 4)) { _vurdu = true; Vurus(); }
-                    break;
             }
             if (_ad == "egilme" && _egilBas && _an >= 6 * A.ms) _an = 3 * A.ms;
             if (!Serbest && _ad != "olme" && _an >= top)
@@ -92,7 +85,7 @@ namespace RitimOyunu.Harita
                 _ad = "bekleme"; _an = 0;
                 if (_sira == null) return;
                 string h = _sira; _sira = null;
-                if (yur) Bak(sx, sy); else if (h == Atak) { _fareYol = 0; FareyeBak(); }
+                if (yur) Bak(sx, sy);
                 HareketYap(h);
             }
         }
@@ -126,16 +119,18 @@ namespace RitimOyunu.Harita
         private void IzDiz()
         {
             _c.Iz.Basla();
-            if (_ad != "olme" && !_harita)
+            if (!_harita)
             {
+                // izi çizilen: önce sen, sonra rakip
+                float ox = _x, oy = _y, oh = _h, odx = _dx, ody = _dy, oan = _an / H(_ad).ms;
                 Vector3 P(float f, float R, float h)
                 {
-                    float c = Mathf.Cos(f), s = Mathf.Sin(f), x = _x + (_dx * c - _dy * s) * R, y = _y + (_dy * c + _dx * s) * R;
-                    return Dunya(x, y, h < 0 ? _v.Yukseklik(x, y) + .08f : _h + h);
+                    float c = Mathf.Cos(f), s = Mathf.Sin(f), x = ox + (odx * c - ody * s) * R, y = oy + (ody * c + odx * s) * R;
+                    return Dunya(x, y, h < 0 ? _v.Yukseklik(x, y) + .08f : oh + h);
                 }
                 var koyu = new Color(.09f, .07f, .055f, .75f);
                 float e = _yon == 2 ? 3.9f : 0, w = e > 0 ? .075f : .17f;
-                for (int tur = 0; tur < 2; tur++)
+                for (int tur = _ad == "olme" ? 2 : 0; tur < 2; tur++)
                 {
                     float g = tur == 0 ? .09f : 0; Color r = tur == 0 ? koyu : new Color(.914f, .851f, .682f, .8f);
                     Vector3 uc = P(0, 2.95f + e + g * 1.6f, -1), ic = P(0, 2.38f + e - g, -1);
@@ -148,7 +143,7 @@ namespace RitimOyunu.Harita
                 // yakın dövüş izi: Savaşçı ve Koruyucu tek, Suikastçı iki çapraz, Usta ağır
                 void Kavis(float gec, float R, float kal, int y, float yari, float hh)
                 {
-                    float p = (_an / H(_ad).ms - gec) / 2.6f; if (p <= 0 || p >= 1) return;
+                    float p = (oan - gec) / 2.6f; if (p <= 0 || p >= 1) return;
                     float E = 1 - Mathf.Pow(1 - Mathf.Min(1, p * 2.2f), 2), bas = yari - 2 * yari * E, son = Mathf.Min(yari, bas + 2 * yari * (1 - Mathf.Max(0, p - .5f) * .9f)), alfa = Mathf.Min(1, (1 - p) * 2) * .8f;
                     float Aci(float k) => y * (son + (bas - son) * k);
                     float En(float k) => kal * Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI * Mathf.Pow(k, 1.35f))), .8f);
@@ -156,12 +151,30 @@ namespace RitimOyunu.Harita
                     Serit(20, k => P(Aci(k), R, hh), k => P(Aci(k), R - En(k), hh), new Color(.851f, .627f, .4f, alfa));
                     Serit(20, k => P(Aci(k), R, hh), k => P(Aci(k), R - En(k) * .55f, hh), new Color(1, .945f, .812f, alfa));
                 }
-                if (_ad == Atak)
+                void Vurus(int klas)
                 {
-                    if (_secili == 0) Kavis(3.4f, 4.6f, 1.35f, 1, 1.4f, 1.3f);
-                    if (_secili == 1) Kavis(3.3f, 4.1f, 1.5f, 1, 1.0f, 1.1f);
-                    if (_secili == 2) { Kavis(3.0f, 3.5f, .7f, 1, 1.2f, 1.7f); Kavis(3.7f, 3.8f, .7f, -1, 1.2f, 1.0f); }
-                    if (_secili == 7) Kavis(3.3f, 4.2f, 1.7f, 1, .8f, 1.0f);
+                    if (klas == 0) Kavis(3.4f, 4.6f, 1.35f, 1, 1.4f, 1.3f);
+                    if (klas == 1) Kavis(3.3f, 4.1f, 1.5f, 1, 1.0f, 1.1f);
+                    if (klas == 2) { Kavis(3.0f, 3.5f, .7f, 1, 1.2f, 1.7f); Kavis(3.7f, 3.8f, .7f, -1, 1.2f, 1.0f); }
+                    if (klas == 7) Kavis(3.3f, 4.2f, 1.7f, 1, .8f, 1.0f);
+                }
+                // blok animasyonu gelene kadar kalkanın koruduğu yay; arkaya dönerken soluk, çünkü henüz korumaz
+                void Kalkan(Fighter f)
+                {
+                    if (!f.IsBlocking) return;
+                    Vector2 d = Yonu(f.ActionDirection); odx = d.x; ody = d.y;
+                    float alfa = f.IsTurningBack ? .25f : .7f, yari = (float)dovusAyari.Combat.BlockArc * Mathf.Deg2Rad / 2;
+                    Serit(14, k => P((k * 2 - 1) * yari, 2.2f, 2.7f), k => P((k * 2 - 1) * yari, 2.2f, .7f), new Color(.09f, .07f, .055f, alfa * .6f));
+                    Serit(14, k => P((k * 2 - 1) * yari * .96f, 2.2f, 2.55f), k => P((k * 2 - 1) * yari * .96f, 2.2f, .85f), new Color(.85f, .76f, .58f, alfa * .6f));
+                }
+                if (_ad == Atak) Vurus(_secili);
+                Kalkan(Benim);
+                if (RakipGorunur)
+                {
+                    Fighter f = Rakibim; ox = _rakip.GX; oy = _rakip.GY; oh = _v.Yukseklik(ox, oy); odx = _rakip.Dx; ody = _rakip.Dy;
+                    DovusKare(f, RakipKlas, false, out string ad, out float an); oan = an / _v.Ani[RakipKlas][ad].ms;
+                    if (ad == _v.KlasAni[RakipKlas].saldiri) Vurus(RakipKlas);
+                    Kalkan(f);
                 }
             }
             _c.Iz.Bitir();

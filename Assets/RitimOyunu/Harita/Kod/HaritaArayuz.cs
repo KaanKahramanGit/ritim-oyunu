@@ -69,7 +69,7 @@ namespace RitimOyunu.Harita
             if (Event.current.type == EventType.Repaint) { _alanEski.Clear(); _alanEski.AddRange(_alan); }
             _alan.Clear();
             if (Event.current.type == EventType.Repaint && _t - _sonMini > .3f) { _sonMini = _t; SisCiz(); }
-            if (_harita) BuyukHarita(); else { Isaretler(); KucukHarita(); Bilgi(); Karakterler(); }
+            if (_harita) BuyukHarita(); else { Isaretler(); DovusArayuz(); KucukHarita(); Bilgi(); Karakterler(); }
             Panel();
         }
 
@@ -223,7 +223,7 @@ namespace RitimOyunu.Harita
                 y -= 44; x = (_gen - SiraGen(yz) - 130) / 2;
                 for (int i = 0; i < ad.Length; i++) if (DugmeSira(ref x, y, yz[i])) HareketYap(ad[i]);
                 if (DugmeSira(ref x, y, "Koş (Shift)", _kosDugme)) _kosDugme = !_kosDugme;
-                y -= 28; Yazi(new Rect(0, y, _gen, 22), "Yürü WASD, topla / kullan F, karakter 1-8, yakınlaş fare tekerleği", 14, Kagit, TextAnchor.UpperCenter);
+                y -= 28; Yazi(new Rect(0, y, _gen, 22), "Yürü WASD, blok sağ tık, saldırıyı iptal hazırlıkta sağ tık, topla / kullan F, karakter 1-8, yakınlaş fare tekerleği", 14, Kagit, TextAnchor.UpperCenter);
             }
             if (ey != null && Dugme(new Rect(_gen / 2 - 120, y - (_panel ? 50 : 4), 240, 42), ey, true, 18)) EylemYap();
         }

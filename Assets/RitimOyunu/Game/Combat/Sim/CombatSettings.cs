@@ -1,0 +1,99 @@
+using System;
+
+namespace RitimOyunu.Game.Combat.Sim
+{
+    /// <summary>Dövüşün bütün sayıları. Süreler saniye, açılar derece, uzunluklar metre.</summary>
+    [Serializable]
+    public sealed class CombatSettings
+    {
+        public double MaxHealth = 100;
+        public double MaxStamina = 100;
+
+        // Saldırı
+        public double Windup = 0.5;
+        public double Strike = 0.1;
+        public double Recovery = 0.4;
+        public double AttackDamage = 12;
+        /// <summary>Kırılmış rakibe inen darbenin hasarı.</summary>
+        public double FinisherDamage = 30;
+        public double AttackRange = 2;
+        /// <summary>Darbenin önünde kapladığı toplam açı.</summary>
+        public double AttackArc = 90;
+        /// <summary>Darbe sürerken ileri atılma. Menzilde başlayan saldırıdan yürüyerek çıkılamaması için.</summary>
+        public double LungeDistance = 1.8;
+        /// <summary>Darbe yiyenin sendelediği süre. Hazırlığı da kesilir.</summary>
+        public double StaggerTime = 0.3;
+
+        // Stamina. Saldırının bedeli darbe çıkınca, iptalinki iptal anında ödenir.
+        public double AttackCost = 20;
+        /// <summary>İptalde ve hazırlık darbeyle kesilince ödenir.</summary>
+        public double CancelCost = 10;
+        /// <summary>Her blok basışında ödenir, son an olsa da olmasa da.</summary>
+        public double BlockPressCost = 10;
+        /// <summary>Normal blokta karşılanan her darbede ayrıca ödenir.</summary>
+        public double BlockedHitCost = 25;
+        /// <summary>Savuşturulan saldıranın fazladan kaybettiği.</summary>
+        public double DeflectDamage = 15;
+        public double DodgeCost = 25;
+        /// <summary>Yalnız savaş sürerken harcanır.</summary>
+        public double RunCostPerSecond = 10;
+        public double RegenDelay = 0.5;
+        public double RegenPerSecond = 30;
+        /// <summary>Blok basılıyken dolma hızının çarpanı.</summary>
+        public double BlockRegenScale = 0.2;
+        public double ExhaustedTime = 1;
+
+        // Blok ve savaş duruşu
+        public double LastMomentWindow = 0.2;
+        public double BlockArc = 90;
+        /// <summary>Bırakılan blok bu kadar süre kalkmaz; darbe karşıladıysa beklenmez.</summary>
+        public double BlockCooldown = 0.2;
+        /// <summary>Blok bırakılınca yüz bu kadar yerinde kalır; bırak-bas yaparken sırt dönülmez.</summary>
+        public double FaceHoldTime = 0.25;
+        /// <summary>Blok basılıyken gövdenin fareyi izleme hızı, derece/saniye.</summary>
+        public double StanceTurnSpeed = 180;
+
+        // Feint
+        /// <summary>İptale kanıp blok basanın açık kaldığı süre. Kesin vuruşa yetmez.</summary>
+        public double BaitedTime = 0.4;
+        /// <summary>İptal eden bu kadar süre blok yapamaz.</summary>
+        public double CancelBlockDelay = 0.2;
+
+        // Dodge
+        public double DodgeTime = 0.5;
+        public double DodgeDistance = 3;
+        /// <summary>Dodge'un başında hasar alınmayan süre.</summary>
+        public double DodgeSafeTime = 0.25;
+
+        // Yön
+        /// <summary>Sağ ve sol çaprazın yüzün baktığı yönden uzaklığı.</summary>
+        public double DiagonalAngle = 45;
+        /// <summary>Hazırlıkta ön ve çaprazlar arasında geçiş hızı, derece/saniye.</summary>
+        public double DirectionChangeSpeed = 180;
+        /// <summary>Yön tuşuyla arkaya dönme süresi. Haritadaki yürüyüş anında döndüğü için 0.</summary>
+        public double WalkTurnTime = 0;
+        /// <summary>Hızlı bir oyuncunun yön tuşu ile blok tuşu arasında geçirdiği süre. Tahmin, ölçülmedi.</summary>
+        public double TwoKeyGap = 0.1;
+        /// <summary>Tek tuşla arkaya bloğun, elle dönüp bloklamaya göre fazladan süresi.</summary>
+        public double BackBlockPenalty = 0.05;
+
+        // Hareket
+        public double SlowMoveScale = 0.4;
+        public double BlockMoveScale = 0.5;
+        /// <summary>Darbe yiyen bu kadar süre koşamaz.</summary>
+        public double RunBlockedTime = 1;
+        /// <summary>Son temastan bu kadar sonra savaş biter.</summary>
+        public double FightTime = 6;
+
+        /// <summary>Erken basılan saldırı ya da dodge'un hatırlandığı süre. Yalnız son basış hatırlanır.</summary>
+        public double InputMemory = 0.2;
+
+        /// <summary>
+        /// Arkaya bloğun korumaya başlama süresi. Karakter dönerken parmak da bloğa gittiği için
+        /// iki süre toplanmaz, uzun olanı sayılır.
+        /// </summary>
+        public double BackBlockTime => Math.Max(WalkTurnTime, TwoKeyGap) + BackBlockPenalty;
+
+        public CombatSettings Clone() => (CombatSettings)MemberwiseClone();
+    }
+}

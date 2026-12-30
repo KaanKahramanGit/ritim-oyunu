@@ -41,6 +41,7 @@ Kimsenin commit'i değiştirilmez. Bunu yapan betik: `Tools/IsGunlugu`.
 | --- | --- |
 | `Assets/RitimOyunu/Game/Sim` | Ortak kurallar: dünya saati, hücre doluluğu, yürüyüş (Unity'ye bağlı değil) |
 | `Assets/RitimOyunu/Game/Town` | Kasaba: `Sim` kurallar, `Unity` girdi ve görüntü, `Tests` testler |
+| `Assets/RitimOyunu/Game/Combat` | Dövüş: `Sim` kurallar, `Unity` ayar dosyası, `Tests` testler |
 | `Assets/RitimOyunu/Scenes` | Kasaba sahnesi ve malzemesi |
 | `Assets/RitimOyunu/Harita` | Açık dünya haritası ve sekiz karakter |
 | `Assets/RitimOyunu/Game/Tests` | Ortak kuralların otomatik testleri |

@@ -6,8 +6,6 @@ namespace RitimOyunu.Harita
     /// <summary>Her karakterin kendi saldırısı: yakın vuruşlar, ok, büyü topu, davul dalgası, zehir şişesi, çekiç darbesi.</summary>
     public sealed partial class HaritaOyun
     {
-        // Savaşçı, Koruyucu, Suikastçı, Avcı, Büyücü, Davulcu, Simyacı, Usta: vururken öne atılma hızı (0 = uzaktan)
-        private static readonly float[] Atilma = { 12, 9, 17, 0, 0, 0, 0, 8 };
         private enum MermiTur { Ok, Buyu, Sise }
         private sealed class Mermi { public MermiTur Tur; public float X, Y, H, Dx, Dy, Hiz, Yol, Menzil, H0; }
         private sealed class Halka { public float X, Y, R0, R1, T, Sure, Kal; public Color Renk; }

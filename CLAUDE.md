@@ -1,0 +1,38 @@
+# Proje kuralları
+
+Unity ile geliştirilen, gerçek zamanlı online PvPvE extraction oyunu. Ritim ve ızgara 30 Aralık 2026'da oyundan kalktı. Tasarım `TASARIM_TASLAK.md`, harita ve kararlar `Docs/Harita.md` dosyasında. Her oturumda önce bunları oku.
+
+Bizimle Türkçe konuş. Kod içindeki adlar İngilizce olsun.
+
+## Çalışma biçimi
+- Her seferinde tek kart yap (`TASARIM_TASLAK.md`, bölüm 9). Kartta olmayan özellik ekleme.
+- KARAR etiketli bir kuralı sormadan değiştirme. AÇIK konularda varsayım yapma, sor.
+- Kart bitince: derle, testleri çalıştır, konsolda hata olmadığını doğrula, ne test etmemiz gerektiğini 1-3 maddeyle yaz.
+- Oyunun hissini sen ölçemezsin. "İyi hissettiriyor" deme, bizden oynamamızı iste.
+- Yeni fikirleri koda değil, `TASARIM_TASLAK.md` dosyasına ÖNERİ olarak ekle ve bize haber ver.
+
+## Mimari
+- **Zaman:** Tek kaynak dünya saatidir (`Game/Sim/WorldClock`, saniyede 60 tik). Kurallar tikte ilerler; kare süresiyle oynanış hesaplanmaz. Müzik oynanışı yönetmez.
+- **Girdi:** Tuşlar komuta çevrilir ve sıradaki tikte işlenir (`CombatCommand`).
+- **Mantık ve görsel ayrı:** Oyun mantığı Unity'ye bağlı olmayan saf C# olsun (`Sim` klasörleri). `Update` yalnızca görseli yumuşatır.
+- **Tik sırası:** oyuncu hareketi, rakip hareketi, dövüş kuralları (komutlar, iptaller, evreler ve dönüş, darbeler, stamina), sonra görünüş. Aynı tikteki darbeler birlikte uygulanır; oyuncu numarası kimseye üstünlük vermez.
+- **Sayılar:** Hepsi ScriptableObject'te dursun, koda gömülmesin.
+- **Online'a hazırlık:** Girdiler komut olsun ve tik numarası taşısın. Rastgelelik seed'den gelsin. Hiçbir sistem tek oyuncu varsaymasın, oyuncuya singleton ile erişme. K8'e kadar ağ kodu yazma.
+- **Planlanan ağ yapısı (öneri):** ayrı sunucu ve Unity Netcode. K8'den önce tekrar değerlendirilecek.
+- Çok sayıda üretilen nesneler için havuz kullan.
+
+## Klasörler
+```
+Assets/RitimOyunu/
+  Game/Sim/     dünya saati, hücre doluluğu, yürüyüş (ortak)
+  Game/Combat/  dövüş kuralları, ayarları ve testleri (Rol 1)
+  Game/Town/    kasaba (Rol 2)
+  Harita/       açık harita ve sekiz karakter; dövüşün haritaya bağlandığı yer Kod/HaritaDovus.cs
+  Ayarlar/      sayıların durduğu ayar dosyaları
+```
+Mantık kodunun EditMode testleri olsun. Herkes kendi test sahnesinde çalışır.
+
+## Git
+- `main` dalına doğrudan commit atma. Her kart için ayrı dal aç.
+- Her `.meta` dosyasını ait olduğu dosyayla birlikte commit et. `Library/`, `Temp/`, `obj/`, `Logs/` ve `Build/` commit edilmez.
+- Sormadan push yapma, geçmişi yeniden yazma, dosya veya dal silme.

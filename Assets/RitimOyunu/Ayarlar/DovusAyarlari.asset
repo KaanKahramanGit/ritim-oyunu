@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62bfc78c83ebf33409edb915f7665f13, type: 3}
+  m_Name: DovusAyarlari
+  m_EditorClassIdentifier: RitimOyunu.Game.Combat.Unity::RitimOyunu.Game.Combat.Client.CombatTuning
+  combat:
+    MaxHealth: 100
+    MaxStamina: 100
+    Windup: 0.5
+    Strike: 0.1
+    Recovery: 0.4
+    AttackDamage: 12
+    FinisherDamage: 30
+    AttackRange: 2
+    AttackArc: 90
+    LungeDistance: 1.8
+    StaggerTime: 0.3
+    AttackCost: 20
+    CancelCost: 10
+    BlockPressCost: 10
+    BlockedHitCost: 25
+    DeflectDamage: 15
+    DodgeCost: 25
+    RunCostPerSecond: 10
+    RegenDelay: 0.5
+    RegenPerSecond: 30
+    BlockRegenScale: 0.2
+    ExhaustedTime: 1
+    LastMomentWindow: 0.2
+    BlockArc: 90
+    BlockCooldown: 0.2
+    FaceHoldTime: 0.25
+    StanceTurnSpeed: 180
+    BaitedTime: 0.4
+    CancelBlockDelay: 0.2
+    DodgeTime: 0.5
+    DodgeDistance: 3
+    DodgeSafeTime: 0.25
+    DiagonalAngle: 45
+    DirectionChangeSpeed: 180
+    WalkTurnTime: 0
+    TwoKeyGap: 0.1
+    BackBlockPenalty: 0.05
+    SlowMoveScale: 0.4
+    BlockMoveScale: 0.5
+    RunBlockedTime: 1
+    FightTime: 6
+    InputMemory: 0.2
+  dummy:
+    FeintChance: 0.35
+    MinWait: 0.8
+    MaxWait: 2
+    LatestCancel: 0.18
+    Reaction: 0.25
+    RestBelow: 30
+    AttackFrom: 2
+    NoticeFrom: 5.5
+    GiveUpFrom: 12
+    RespawnTime: 3
+    DeflectChance: 0.4
+    RiposteChance: 0.6

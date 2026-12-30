@@ -1,0 +1,14 @@
+{
+    "name": "RitimOyunu.Game.Combat.Sim",
+    "rootNamespace": "RitimOyunu.Game.Combat.Sim",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

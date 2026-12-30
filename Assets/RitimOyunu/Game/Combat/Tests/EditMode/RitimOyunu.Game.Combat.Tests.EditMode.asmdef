@@ -1,0 +1,31 @@
+{
+    "name": "RitimOyunu.Game.Combat.Tests.EditMode",
+    "rootNamespace": "RitimOyunu.Game.Combat.Tests",
+    "references": [
+        "RitimOyunu.Game.Combat.Sim",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS",
+        "RITIM_TEST_CERCEVESI"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.test-framework",
+            "expression": "1.0.0",
+            "define": "RITIM_TEST_CERCEVESI"
+        }
+    ],
+    "noEngineReferences": false
+}

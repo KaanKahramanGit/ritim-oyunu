@@ -1,0 +1,489 @@
+using System;
+using System.Collections.Generic;
+
+namespace RitimOyunu.Game.Combat.Sim
+{
+    /// <summary>
+    /// Dövüş kuralları. Dünya saatinin her tikinde bir kez Step çağrılır; aynı komutlar her zaman aynı sonucu verir.
+    /// Sıra: komutlar, iptaller, evreler ve dönüş, darbeler, stamina. Aynı tikteki darbeler birlikte
+    /// uygulanır; dövüşçünün numarası kimseye üstünlük vermez.
+    /// </summary>
+    public sealed class CombatSim
+    {
+        /// <summary>WorldClock ile aynı olmalı.</summary>
+        public const int TicksPerSecond = 60;
+
+        private enum Outcome { Hit, Blocked, Deflected }
+
+        private readonly struct Contact
+        {
+            public readonly Fighter Attacker;
+            public readonly Fighter Target;
+            public readonly Outcome Outcome;
+
+            public Contact(Fighter attacker, Fighter target, Outcome outcome)
+            {
+                Attacker = attacker;
+                Target = target;
+                Outcome = outcome;
+            }
+        }
+
+        private readonly List<Fighter> _fighters = new List<Fighter>();
+        private readonly List<CombatCommand> _commands = new List<CombatCommand>();
+        private readonly List<CombatEvent> _events = new List<CombatEvent>();
+        private readonly List<Contact> _contacts = new List<Contact>();
+        private readonly List<Fighter> _baited = new List<Fighter>();
+        private CombatSettings _settings;
+
+        public CombatSim(CombatSettings settings) { Apply(settings); }
+
+        /// <summary>Sıradaki adımın numarası.</summary>
+        public int Tick { get; private set; }
+        public int WindupTicks => ToTicks(_settings.Windup);
+        public IReadOnlyList<Fighter> Fighters => _fighters;
+        /// <summary>Son adımda olanlar.</summary>
+        public IReadOnlyList<CombatEvent> Events => _events;
+
+        /// <summary>Ayarları değiştirir. Başlamış evreler eski süresiyle biter.</summary>
+        public void Apply(CombatSettings settings)
+        {
+            if (settings == null) throw new ArgumentNullException(nameof(settings));
+            if (settings.MaxHealth <= 0 || settings.MaxStamina <= 0)
+                throw new ArgumentException("Can ve stamina sıfırdan büyük olmalı.", nameof(settings));
+            _settings = settings.Clone();
+        }
+
+        public static int ToTicks(double seconds) =>
+            Math.Max(1, (int)Math.Round(seconds * TicksPerSecond, MidpointRounding.AwayFromZero));
+
+        public Fighter Add(double x, double z, double facing, bool ranged = false)
+        {
+            var fighter = new Fighter(_fighters.Count) { X = x, Z = z, Facing = Normalize(facing), Ranged = ranged };
+            _fighters.Add(fighter);
+            Revive(fighter.Id);
+            return fighter;
+        }
+
+        public void SetRanged(int id, bool ranged) => _fighters[id].Ranged = ranged;
+
+        /// <summary>Canı ve staminayı doldurur, süren her şeyi bitirir.</summary>
+        public void Revive(int id)
+        {
+            Fighter fighter = _fighters[id];
+            fighter.Health = _settings.MaxHealth;
+            fighter.Stamina = _settings.MaxStamina;
+            fighter.ActionDirection = fighter.Aim = fighter.Facing;
+            fighter.BlockHeld = fighter.FaceHeld = fighter.InFight = false;
+            fighter.PressTick = fighter.LastFightTick = fighter.RunReadyTick = fighter.FaceHoldEnd = Fighter.Never;
+            Enter(fighter, FighterPhase.Free, 0);
+        }
+
+        /// <summary>Yürüyüş sistemi konumu buradan bildirir. Yön yalnız dövüş boştayken uygulanır.</summary>
+        public void Place(int id, double x, double z, double facing)
+        {
+            Fighter fighter = _fighters[id];
+            fighter.X = x;
+            fighter.Z = z;
+            if (!fighter.CombatOwnsFacing) fighter.Facing = fighter.ActionDirection = Normalize(facing);
+        }
+
+        /// <summary>Yürüyüş hızının çarpanı.</summary>
+        public double MoveScale(int id)
+        {
+            Fighter fighter = _fighters[id];
+            switch (fighter.Phase)
+            {
+                case FighterPhase.Free: return fighter.IsBlocking ? _settings.BlockMoveScale : 1;
+                case FighterPhase.Windup:
+                case FighterPhase.Recovery:
+                case FighterPhase.Open:
+                case FighterPhase.Exhausted: return _settings.SlowMoveScale;
+                default: return 0;
+            }
+        }
+
+        /// <summary>Hamlenin kendi hareketi, ActionDirection yönünde metre/saniye. Yürüyüşün yerine geçer.</summary>
+        public double ForcedSpeed(int id)
+        {
+            Fighter fighter = _fighters[id];
+            double distance = fighter.Phase == FighterPhase.Dodge ? _settings.DodgeDistance
+                : fighter.Phase == FighterPhase.Strike && !fighter.Ranged ? _settings.LungeDistance : 0;
+            return distance == 0 ? 0 : distance * TicksPerSecond / Math.Max(1, fighter.PhaseEnd - fighter.PhaseStart);
+        }
+
+        /// <summary>
+        /// Koşmak isteyen her tikte bir kez sorar. Savaşta stamina harcatır; bitince kırılmaz, yalnız koşu kesilir.
+        /// </summary>
+        public bool TryRun(int id)
+        {
+            Fighter fighter = _fighters[id];
+            if (fighter.Phase != FighterPhase.Free || fighter.IsBlocking || Tick < fighter.RunReadyTick) return false;
+            if (!fighter.InFight) return true;
+            double cost = _settings.RunCostPerSecond / TicksPerSecond;
+            if (fighter.Stamina <= cost)
+            {
+                fighter.RunReadyTick = Tick + ToTicks(_settings.RunBlockedTime);
+                return false;
+            }
+            Spend(fighter, cost);
+            return true;
+        }
+
+        /// <summary>Komutu sıradaki adıma ekler. Geçmiş ya da gelecek adımın komutu kabul edilmez.</summary>
+        public bool Submit(CombatCommand command)
+        {
+            if (command.Tick != Tick || command.Fighter < 0 || command.Fighter >= _fighters.Count) return false;
+            if (double.IsNaN(command.Aim) || double.IsInfinity(command.Aim)) return false;
+            _commands.Add(command);
+            return true;
+        }
+
+        public void Step()
+        {
+            _events.Clear();
+            foreach (CombatCommand command in _commands)
+                if (command.Action != CombatAction.Cancel) Read(command);
+            ResolveCancels();
+            _commands.Clear();
+            foreach (Fighter fighter in _fighters) Advance(fighter);
+            ResolveStrikes();
+            foreach (Fighter fighter in _fighters) Finish(fighter);
+            Tick++;
+        }
+
+        private void Read(CombatCommand command)
+        {
+            Fighter fighter = _fighters[command.Fighter];
+            if (!fighter.IsAlive) return;
+            double aim = Normalize(command.Aim);
+            switch (command.Action)
+            {
+                case CombatAction.Aim:
+                    fighter.Aim = aim;
+                    break;
+                case CombatAction.Attack:
+                case CombatAction.Dodge:
+                    fighter.Pressed = command.Action;
+                    fighter.PressTick = Tick;
+                    fighter.PressAim = aim;
+                    break;
+                case CombatAction.BlockDown:
+                    if (fighter.BlockHeld) break;
+                    fighter.BlockHeld = true;
+                    fighter.BlockPaid = false;
+                    fighter.BlockPressTick = Tick;
+                    fighter.Aim = aim;
+                    TryRaiseBlock(fighter);
+                    break;
+                case CombatAction.BlockUp:
+                    if (fighter.IsBlocking)
+                    {
+                        if (!fighter.BlockMet) DelayBlock(fighter, _settings.BlockCooldown);
+                        fighter.FaceHeld = true;
+                        fighter.FaceHoldEnd = Tick + ToTicks(_settings.FaceHoldTime);
+                    }
+                    fighter.BlockHeld = false;
+                    LowerBlock(fighter);
+                    break;
+            }
+        }
+
+        /// <summary>İptaller bütün basışlardan sonra çözülür ki aynı adımda basan da kanmış sayılsın.</summary>
+        private void ResolveCancels()
+        {
+            _baited.Clear();
+            foreach (CombatCommand command in _commands)
+            {
+                if (command.Action != CombatAction.Cancel) continue;
+                Fighter fighter = _fighters[command.Fighter];
+                if (fighter.Phase != FighterPhase.Windup || fighter.Stamina <= 0) continue;
+
+                Spend(fighter, _settings.CancelCost);
+                Emit(CombatEventKind.Cancelled, fighter);
+                foreach (Fighter target in _fighters)
+                {
+                    if (target == fighter || !target.IsBlocking || !Reaches(fighter, target, _settings.LungeDistance)) continue;
+                    if (target.BlockPressTick < fighter.PhaseStart || !PressedAtLastMoment(target)) continue;
+                    Emit(CombatEventKind.Baited, fighter, target);
+                    _baited.Add(target);
+                }
+                fighter.PressTick = Fighter.Never;
+                DelayBlock(fighter, _settings.CancelBlockDelay);
+                Enter(fighter, FighterPhase.Free, 0);
+            }
+            foreach (Fighter target in _baited) Enter(target, FighterPhase.Open, ToTicks(_settings.BaitedTime));
+        }
+
+        private void Advance(Fighter fighter)
+        {
+            if (!fighter.IsAlive) return;
+            if (fighter.Phase != FighterPhase.Free && Tick >= fighter.PhaseEnd)
+            {
+                switch (fighter.Phase)
+                {
+                    case FighterPhase.Windup:
+                        Spend(fighter, _settings.AttackCost);
+                        fighter.Struck.Clear();
+                        Enter(fighter, FighterPhase.Strike, ToTicks(_settings.Strike));
+                        Emit(CombatEventKind.StrikeStarted, fighter);
+                        break;
+                    case FighterPhase.Strike:
+                        Enter(fighter, FighterPhase.Recovery, ToTicks(_settings.Recovery));
+                        break;
+                    default:
+                        Enter(fighter, FighterPhase.Free, 0);
+                        break;
+                }
+            }
+
+            if (fighter.Phase == FighterPhase.Free && fighter.Stamina > 0)
+            {
+                if (Tick - fighter.PressTick <= ToTicks(_settings.InputMemory)) StartPressed(fighter);
+                else TryRaiseBlock(fighter);
+            }
+            if (Tick >= fighter.FaceHoldEnd) fighter.FaceHeld = false;
+            if (fighter.IsBlocking) HoldStance(fighter);
+            else if (fighter.Phase == FighterPhase.Windup) TrackAim(fighter);
+        }
+
+        private void StartPressed(Fighter fighter)
+        {
+            fighter.PressTick = Fighter.Never;
+            if (fighter.Pressed == CombatAction.Dodge)
+            {
+                Spend(fighter, _settings.DodgeCost);
+                fighter.ActionDirection = fighter.PressAim;
+                Enter(fighter, FighterPhase.Dodge, ToTicks(_settings.DodgeTime));
+                Emit(CombatEventKind.DodgeStarted, fighter);
+                return;
+            }
+            fighter.Aim = fighter.PressAim;
+            fighter.ActionDirection = ChooseDirection(fighter);
+            Enter(fighter, FighterPhase.Windup, ToTicks(_settings.Windup));
+            Emit(CombatEventKind.WindupStarted, fighter);
+        }
+
+        private void TryRaiseBlock(Fighter fighter)
+        {
+            if (!fighter.BlockHeld || fighter.IsBlocking || fighter.Phase != FighterPhase.Free) return;
+            if (fighter.Stamina <= 0 || Tick < fighter.BlockReadyTick) return;
+            fighter.IsBlocking = true;
+            fighter.BlockMet = false;
+            fighter.ActionDirection = ChooseDirection(fighter);
+            // Çaprazların koruyamadığı yere yeni basılan blok, gövdeyi oraya döndürür
+            double reach = _settings.DiagonalAngle + _settings.BlockArc / 2;
+            if (Math.Abs(Difference(fighter.Facing, fighter.Aim)) > reach + 1e-6)
+            {
+                fighter.IsTurningBack = true;
+                fighter.BackTurnEnd = Tick + ToTicks(_settings.BackBlockTime);
+                fighter.ActionDirection = fighter.Facing;
+            }
+            if (fighter.BlockPaid) return; // Aynı basış ikinci kez ödetmez
+            fighter.BlockPaid = true;
+            Spend(fighter, _settings.BlockPressCost);
+            Emit(CombatEventKind.BlockRaised, fighter);
+        }
+
+        private void DelayBlock(Fighter fighter, double seconds) =>
+            fighter.BlockReadyTick = Math.Max(fighter.BlockReadyTick, Tick + ToTicks(seconds));
+
+        private static void LowerBlock(Fighter fighter) => fighter.IsBlocking = fighter.IsTurningBack = false;
+
+        /// <summary>Savaş duruşu: gövde ve kalkan fareyi sınırlı hızla izler; kalkan gövdenin önünden ayrılmaz.</summary>
+        private void HoldStance(Fighter fighter)
+        {
+            double turn = Difference(fighter.Facing, fighter.Aim);
+            if (fighter.IsTurningBack)
+            {
+                // Süre açıya bağlı değildir ve kalkan ancak dönüş bitince korur; yoksa elle dönüp
+                // bloklamaktan hızlı olabilirdi. İlk adımda bile gözle görülür bir dönüş olur.
+                if (Tick >= fighter.BackTurnEnd)
+                {
+                    fighter.Facing = fighter.Aim;
+                    fighter.IsTurningBack = false;
+                }
+                else fighter.Facing = Normalize(fighter.Facing + turn / (fighter.BackTurnEnd - Tick + 1));
+                fighter.ActionDirection = fighter.Facing;
+                return;
+            }
+            double step = _settings.StanceTurnSpeed / TicksPerSecond;
+            double shield = Difference(fighter.Facing, fighter.ActionDirection);
+            double body = Clamp(turn, step);
+            fighter.Facing = Normalize(fighter.Facing + body);
+            shield -= body;
+            shield += Clamp(Clamp(turn - body, _settings.DiagonalAngle) - shield, step);
+            fighter.ActionDirection = Normalize(fighter.Facing + Clamp(shield, _settings.DiagonalAngle));
+        }
+
+        /// <summary>Hazırlıkta yön, gövde dönmeden ön ile çaprazlar arasında değişebilir.</summary>
+        private void TrackAim(Fighter fighter)
+        {
+            double now = Difference(fighter.Facing, fighter.ActionDirection);
+            double wanted = Difference(fighter.Facing, ChooseDirection(fighter));
+            double step = _settings.DirectionChangeSpeed / TicksPerSecond;
+            fighter.ActionDirection = Normalize(fighter.Facing + now + Clamp(wanted - now, step));
+        }
+
+        /// <summary>
+        /// Fareye en yakın yön: ön, sağ çapraz ya da sol çapraz. Fare arkadaysa yakın çapraz seçilir.
+        /// Uzaktan saldıran çaprazların arasında istediği yere nişan alır.
+        /// </summary>
+        private double ChooseDirection(Fighter fighter)
+        {
+            double offset = Difference(fighter.Facing, fighter.Aim);
+            if (fighter.Ranged && !fighter.IsBlocking) return Normalize(fighter.Facing + Clamp(offset, _settings.DiagonalAngle));
+            if (Math.Abs(offset) <= _settings.DiagonalAngle / 2) return fighter.Facing;
+            return Normalize(fighter.Facing + Math.Sign(offset) * _settings.DiagonalAngle);
+        }
+
+        private void ResolveStrikes()
+        {
+            _contacts.Clear();
+            foreach (Fighter attacker in _fighters)
+            {
+                if (attacker.Phase != FighterPhase.Strike || attacker.Ranged) continue;
+                foreach (Fighter target in _fighters)
+                {
+                    if (target == attacker || !target.IsAlive || attacker.Struck.Contains(target.Id)) continue;
+                    if (IsSafe(target) || !Reaches(attacker, target, 0)) continue;
+                    attacker.Struck.Add(target.Id);
+                    _contacts.Add(new Contact(attacker, target, Judge(attacker, target)));
+                }
+            }
+
+            foreach (Contact contact in _contacts)
+            {
+                contact.Attacker.LastFightTick = contact.Target.LastFightTick = Tick;
+                switch (contact.Outcome)
+                {
+                    case Outcome.Hit:
+                        Hurt(contact.Attacker, contact.Target);
+                        break;
+                    case Outcome.Blocked:
+                        contact.Target.BlockMet = true;
+                        Spend(contact.Target, _settings.BlockedHitCost);
+                        Emit(CombatEventKind.Blocked, contact.Attacker, contact.Target);
+                        break;
+                    case Outcome.Deflected:
+                        contact.Target.BlockMet = true;
+                        Spend(contact.Attacker, _settings.DeflectDamage);
+                        if (contact.Attacker.Phase == FighterPhase.Strike)
+                            Enter(contact.Attacker, FighterPhase.Recovery, ToTicks(_settings.Recovery));
+                        Emit(CombatEventKind.Deflected, contact.Attacker, contact.Target);
+                        break;
+                }
+            }
+
+            foreach (Fighter fighter in _fighters)
+            {
+                if (!fighter.IsAlive || fighter.Health > 0) continue;
+                fighter.BlockHeld = false;
+                Enter(fighter, FighterPhase.Dead, 0);
+                Emit(CombatEventKind.Died, fighter);
+            }
+        }
+
+        private void Hurt(Fighter attacker, Fighter target)
+        {
+            bool finisher = target.Phase == FighterPhase.Exhausted;
+            target.Health = Math.Max(0, target.Health - (finisher ? _settings.FinisherDamage : _settings.AttackDamage));
+            target.RunReadyTick = Tick + ToTicks(_settings.RunBlockedTime);
+            Emit(finisher ? CombatEventKind.Finisher : CombatEventKind.Hit, attacker, target);
+            switch (target.Phase)
+            {
+                case FighterPhase.Windup:
+                    Spend(target, _settings.CancelCost); // Yarıda kalan hamle de bedava değildir
+                    break;
+                case FighterPhase.Free:
+                case FighterPhase.Recovery:
+                case FighterPhase.Dodge:
+                    break;
+                default:
+                    return; // Çıkmış darbe kesilmez; sendeleyen, açık kalan ve kırılanın süresi uzamaz
+            }
+            target.PressTick = Fighter.Never;
+            Enter(target, FighterPhase.Staggered, ToTicks(_settings.StaggerTime));
+        }
+
+        private Outcome Judge(Fighter attacker, Fighter target)
+        {
+            if (!target.IsBlocking || target.IsTurningBack || !Within(target, attacker, _settings.BlockArc)) return Outcome.Hit;
+            return PressedAtLastMoment(target) ? Outcome.Deflected : Outcome.Blocked;
+        }
+
+        private bool IsSafe(Fighter fighter) =>
+            fighter.Phase == FighterPhase.Dodge && Tick - fighter.PhaseStart < ToTicks(_settings.DodgeSafeTime);
+
+        private void Finish(Fighter fighter)
+        {
+            fighter.InFight = fighter.IsAlive && Tick - fighter.LastFightTick < ToTicks(_settings.FightTime);
+            if (!fighter.IsAlive) return;
+            // Son staminayla basılan blok, son an penceresi bitene kadar korur
+            bool lastBlock = fighter.IsBlocking && PressedAtLastMoment(fighter);
+            if (fighter.Stamina <= 0 && fighter.Phase == FighterPhase.Free && !lastBlock)
+            {
+                Enter(fighter, FighterPhase.Exhausted, ToTicks(_settings.ExhaustedTime));
+                Emit(CombatEventKind.Exhausted, fighter);
+            }
+
+            bool resting = fighter.Phase == FighterPhase.Free || fighter.Phase == FighterPhase.Exhausted;
+            // Biten stamina önce kırılmayı başlatmalı; yoksa ceza hiç gelmez
+            if (!resting || lastBlock || Tick - fighter.LastSpendTick < ToTicks(_settings.RegenDelay)) return;
+            double perTick = _settings.RegenPerSecond / TicksPerSecond;
+            if (fighter.IsBlocking) perTick *= _settings.BlockRegenScale;
+            fighter.Stamina = Math.Min(_settings.MaxStamina, fighter.Stamina + perTick);
+        }
+
+        private bool PressedAtLastMoment(Fighter fighter) =>
+            Tick - fighter.BlockPressTick <= ToTicks(_settings.LastMomentWindow);
+
+        private bool Reaches(Fighter attacker, Fighter target, double extra)
+        {
+            double dx = target.X - attacker.X, dz = target.Z - attacker.Z, range = _settings.AttackRange + extra;
+            return dx * dx + dz * dz <= range * range && Within(attacker, target, _settings.AttackArc);
+        }
+
+        /// <summary>other, from'un hamle yönündeki toplam arc derecelik dilimde mi?</summary>
+        private static bool Within(Fighter from, Fighter other, double arc)
+        {
+            double dx = other.X - from.X, dz = other.Z - from.Z;
+            if (dx == 0 && dz == 0) return true;
+            double direction = Math.Atan2(dx, dz) * 180 / Math.PI;
+            return Math.Abs(Difference(from.ActionDirection, direction)) <= arc / 2 + 1e-6;
+        }
+
+        private void Enter(Fighter fighter, FighterPhase phase, int ticks)
+        {
+            fighter.Phase = phase;
+            fighter.PhaseStart = Tick;
+            fighter.PhaseEnd = Tick + ticks;
+            LowerBlock(fighter);
+        }
+
+        private void Spend(Fighter fighter, double cost)
+        {
+            fighter.Stamina = Math.Max(0, fighter.Stamina - cost);
+            fighter.LastSpendTick = Tick;
+        }
+
+        private void Emit(CombatEventKind kind, Fighter actor, Fighter target = null) =>
+            _events.Add(new CombatEvent(Tick, kind, actor.Id, target == null ? -1 : target.Id));
+
+        private static double Clamp(double value, double limit) => Math.Max(-limit, Math.Min(limit, value));
+
+        private static double Normalize(double angle)
+        {
+            angle %= 360;
+            if (angle < 0) angle += 360;
+            return angle >= 360 ? 0 : angle; // Çok küçük eksi sayılar yuvarlanınca tam 360 olur
+        }
+
+        /// <summary>from'dan to'ya en kısa dönüş, -180 ile 180 arası.</summary>
+        private static double Difference(double from, double to)
+        {
+            double difference = Normalize(to - from);
+            return difference > 180 ? difference - 360 : difference;
+        }
+    }
+}
