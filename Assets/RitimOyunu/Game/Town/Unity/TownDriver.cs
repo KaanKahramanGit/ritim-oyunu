@@ -44,6 +44,7 @@ namespace RitimOyunu.Game.Town.Client
             mouse.Pressed += OnPressed;
             mouse.Dragged += OnDragged;
             mouse.Released += OnReleased;
+            mouse.Interrupted += Interrupt;
             mouse.RightPressed += OnRightPressed;
             mouse.WheelTurned += OnWheelTurned;
         }
@@ -53,12 +54,20 @@ namespace RitimOyunu.Game.Town.Client
             mouse.Pressed -= OnPressed;
             mouse.Dragged -= OnDragged;
             mouse.Released -= OnReleased;
+            mouse.Interrupted -= Interrupt;
             mouse.RightPressed -= OnRightPressed;
             mouse.WheelTurned -= OnWheelTurned;
+            Interrupt();
         }
 
+        /// <summary>Aracı değiştirir. Karakterin çekilmesini bekleyen yol iptal olur.</summary>
         public void Select(TownTool? tool)
         {
+            if (tool != Selected)
+            {
+                Town.Clear();
+                _holding = false;
+            }
             Selected = tool;
             _rotatedCell = null;
         }
@@ -117,28 +126,24 @@ namespace RitimOyunu.Game.Town.Client
         private void OnRightPressed()
         {
             Select(null);
-            Town.Clear();
+            Town.Clear(); // Araç zaten boşken de
             _holding = false;
         }
 
         /// <summary>İmlecin altında konmuş bant varsa, araç ne olursa olsun onu; yoksa bant önizlemesini çevirir.</summary>
-        private void OnWheelTurned(int turn)
+        /// <param name="turns">İleri çevirmek saat yönünün tersidir.</param>
+        private void OnWheelTurned(int turns)
         {
             if (_holding || !TryGetPointedCell(out Cell cell)) return;
             if (Town.IsBelt(cell))
             {
-                if (AcceptsInput) Town.Rotate(cell, turn > 0 ? -1 : 1);
+                if (AcceptsInput) Town.Rotate(cell, -turns);
                 return;
             }
             if (Selected != TownTool.Belt) return;
             // Görünen yönden sürsün: otomatik yön gösteriliyorsa ilk çeviriş onu döndürür.
-            _rotation = (Direction)(((int)BeltDirectionAt(cell) + (turn > 0 ? 3 : 1)) % 4);
+            _rotation = (Direction)((((int)BeltDirectionAt(cell) - turns) % 4 + 4) % 4);
             _rotatedCell = cell;
-        }
-
-        private void OnApplicationFocus(bool hasFocus)
-        {
-            if (!hasFocus) Interrupt();
         }
 
         private void Interrupt()

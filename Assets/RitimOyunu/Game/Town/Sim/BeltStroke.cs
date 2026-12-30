@@ -8,6 +8,9 @@ namespace RitimOyunu.Game.Town.Sim
     /// Farenin çizdiği bant yolu: komşu hücreler, çapraz yok. Hücrelerin durumunu TownSim'den sorar.
     /// Yol var olan bantların üstünden geçebilir; geçilen bant yolun yönüne döner. Yolun BİTTİĞİ var olan bant dönmez
     /// (hatta katılma), yalnız kafa kafaya geliyorsa döner.
+    ///
+    /// Buradaki yönler isteneni söyler. Var olan bant, yolun sonraki bandı gerçekten konmadan çevrilmez (TownSim);
+    /// böylece altın yetmeyince ya da karakter beklenirken çalışan hat bozulmaz.
     /// </summary>
     internal sealed class BeltStroke
     {
@@ -23,6 +26,10 @@ namespace RitimOyunu.Game.Town.Sim
             public readonly bool Existing;
             /// <summary>Yol buraya uğramadan önceki yönü.</summary>
             public readonly Direction Original;
+            /// <summary>Yol bittikten sonra bekliyorsa: ait olduğu yol.</summary>
+            public BeltStroke Stroke;
+            /// <summary>Yol bittikten sonra bekliyorsa: bu bant konunca ona dönecek var olan bant; yoksa null.</summary>
+            public Node Feeder;
 
             /// <summary>Yeni bant.</summary>
             public Node(Cell cell, Direction direction)

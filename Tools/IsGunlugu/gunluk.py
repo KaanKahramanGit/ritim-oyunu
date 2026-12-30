@@ -19,9 +19,12 @@ EN_COK_COMMIT = 50
 
 # İlk eşleşen kazanır; özel klasörler genel olanlardan önce gelir.
 BOLUMLER = [
-    ("Assets/RitimOyunu/Game/Tests/", "Hareket testleri"),
-    ("Assets/RitimOyunu/Game/Sim/", "Hareket kuralları"),
-    ("Assets/RitimOyunu/Game/", "Hareket deneme ekranı"),
+    ("Assets/RitimOyunu/Game/Town/", "Kasaba"),
+    ("Assets/RitimOyunu/Game/Tests/", "Ortak dünya testleri"),
+    ("Assets/RitimOyunu/Game/Sim/", "Ortak dünya kuralları"),
+    ("Assets/RitimOyunu/Game/", "Oyun kodu"),
+    ("Assets/RitimOyunu/Harita/", "Harita ve karakterler"),
+    # Silinen ritim klasörleri; eski commit'ler için durur.
     ("Assets/RitimOyunu/Tests/", "Ritim testleri"),
     ("Assets/RitimOyunu/Sim/", "Ritim ve tempo kuralları"),
     ("Assets/RitimOyunu/Unity/", "Ritim deneme ekranı"),

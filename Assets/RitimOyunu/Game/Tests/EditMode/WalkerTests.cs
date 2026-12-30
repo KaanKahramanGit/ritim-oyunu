@@ -140,6 +140,19 @@ namespace RitimOyunu.Game.Tests
             Assert.IsTrue(walker.Position.Y > 8);
         }
 
+        [TestCase(double.PositiveInfinity, 0.0)]
+        [TestCase(double.NegativeInfinity, double.PositiveInfinity)]
+        [TestCase(double.NaN, 1.0)]
+        public void InvalidDirectionIsIgnored(double x, double y)
+        {
+            var walker = new Walker(NewWorld(), new Cell(5, 5), 4);
+            Walk(walker, x, y, 3);
+            Assert.AreEqual(5, walker.Position.X, 0);
+            Assert.AreEqual(-1, walker.Facing.Y, 0);
+            Walk(walker, 1, 0);
+            Assert.AreEqual(9, walker.Position.X, 1e-3);
+        }
+
         [Test]
         public void DrawnPositionRunsBetweenTicks()
         {

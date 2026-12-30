@@ -83,10 +83,13 @@ gibi her hareket **belli bir düzen içinde** sürer. Fark şu: düzeni müzik d
 **Kurallar**
 
 - Tek bir **dünya saati** olur. Sabit hızla akar; müziğe, şarkıya, BPM'e ya da oyuncunun bastığı tuşa bağlı değildir.
+- Saatin sınırı: tek karede en çok 0,25 saniye işlenir, fazlası atılır. Uzun takılmada dünya durmuş gibi olur, sonradan
+  yetişmeye çalışmaz; saniyede 4 karenin altında dünya yavaşlar.
 - Müzik yalnız müziktir. Çalan şarkı değişse de kapansa da dünyanın hızı aynı kalır.
 - Süreler **saniye**, hızlar **saniyede hücre / birim** ile yazılır. "Vuruş" birimi hiçbir yerde kalmaz.
 - Hareket akıcıdır: her vuruşta zıplayan, duraklayıp atan ya da nabız gibi büyüyüp küçülen hareket olmaz.
-- Oyun durunca dünya saati de durur. Bilgisayar yavaşlasa bile üretim ve taşıma aynı sonucu verir.
+- Oyun durunca dünya saati de durur. Kare hızı ne olursa olsun, işlenen süre aynıysa üretim ve taşıma
+  aynı sonucu verir.
 
 **İki tür düzen**
 

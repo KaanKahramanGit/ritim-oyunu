@@ -250,6 +250,44 @@ namespace RitimOyunu.Game.Town.Tests
         }
 
         [Test]
+        public void DemolishClickCancelsWaitingPath()
+        {
+            var rig = new TownTestRig { WalkX = 1 };
+            rig.Ticks(6); // Gövde (1, 1) ve (2, 1)'e değer
+            rig.WalkX = 0;
+            rig.DragBelts(new Cell(0, 1), new Cell(3, 1));
+            var planned = new List<PlannedBelt>();
+            rig.Town.GetPlanned(planned);
+            Assert.AreEqual(2, planned.Count);
+            int gold = rig.Town.Gold;
+            rig.Click(TownTool.Demolish, 1, 1);
+            Assert.AreEqual(0, rig.Town.Stats.Refused);
+            rig.Town.GetPlanned(planned);
+            Assert.AreEqual(0, planned.Count); // Yolun bekleyen bütün hücreleri
+            rig.WalkX = 1;
+            rig.Wait(2);
+            Assert.AreEqual(gold, rig.Town.Gold);
+            Assert.AreEqual("0,1R 3,1R", rig.Path);
+            rig.Click(TownTool.Demolish, 1, 1); // Artık gerçekten boş
+            Assert.AreEqual(1, rig.Town.Stats.Refused);
+        }
+
+        [Test]
+        public void WaitingBeltThatCannotBePaidIsReported()
+        {
+            var rig = new TownTestRig(gold: 4);
+            rig.DragBelts(new Cell(1, 0), new Cell(1, 2));
+            rig.DragBelts(new Cell(10, 2), new Cell(11, 2)); // Son altınlar başka yere gitti
+            Assert.AreEqual(0, rig.Town.Gold);
+            Assert.AreEqual(0, rig.Town.Stats.Refused);
+            rig.WalkX = 1;
+            rig.Wait(1);
+            Assert.AreEqual(1, rig.Town.Stats.Refused);
+            Assert.AreEqual(PlaceResult.NoGold, rig.Events.Last().Refusal);
+            Assert.AreEqual(new Cell(1, 1), rig.Events.Last().Cell);
+        }
+
+        [Test]
         public void NewLineTakesOverWaitingCell()
         {
             var rig = new TownTestRig();

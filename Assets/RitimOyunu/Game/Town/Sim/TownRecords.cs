@@ -14,6 +14,8 @@ namespace RitimOyunu.Game.Town.Sim
         Demolished,
         /// <summary>Konmuş bant tıkla ya da tekerlekle çevrildi.</summary>
         Rotated,
+        /// <summary>Karakterin çekilmesini bekleyen yol iptal edildi.</summary>
+        Cancelled,
         /// <summary>İstenen yapılamadı (bkz. Refusal).</summary>
         Refused
     }
@@ -38,6 +40,8 @@ namespace RitimOyunu.Game.Town.Sim
     /// <summary>Banttaki bir cevher. Bir hücreden sonrakine sabit hızla, durmadan kayar.</summary>
     public sealed class TownItem
     {
+        private Cell _before; // From'a geldiği hücre
+
         public int Id { get; }
         /// <summary>Kaymaya başladığı hücre. Bekliyorsa Cell ile aynıdır.</summary>
         public Cell From { get; private set; }
@@ -47,15 +51,23 @@ namespace RitimOyunu.Game.Town.Sim
         internal TownItem(int id, Cell mine, Cell belt)
         {
             Id = id;
-            From = mine;
+            _before = From = mine;
             Cell = belt;
         }
 
-        internal void Rest() => From = Cell;
+        /// <summary>Bandın yeni adımı başladı; önü açıksa ardından Enter çağrılır.</summary>
+        internal void Rest()
+        {
+            _before = From;
+            From = Cell;
+        }
+
         internal void Enter(Cell cell) => Cell = cell;
 
-        /// <summary>Çizileceği nokta. progress: TownSim.BeltProgress.</summary>
-        public GridPoint PositionAt(double progress) => GridPoint.Lerp(new GridPoint(From), new GridPoint(Cell), progress);
+        /// <summary>Çizileceği nokta. progress: TownSim.BeltProgress; eksiyken önceki hücre geçişinin sonundadır.</summary>
+        public GridPoint PositionAt(double progress) => progress < 0
+            ? GridPoint.Lerp(new GridPoint(_before), new GridPoint(From), 1 + progress)
+            : GridPoint.Lerp(new GridPoint(From), new GridPoint(Cell), progress);
     }
 
     public sealed class TownBuilding

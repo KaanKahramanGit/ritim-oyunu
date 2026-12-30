@@ -116,6 +116,50 @@ namespace RitimOyunu.Game.Town.Tests
             Assert.AreEqual(Direction.Right, rig.At(4, 4).Direction);
         }
 
+        /// <summary>(16, 5)'ten (12, 5)'e sola akan, altını tam bitiren hat.</summary>
+        private static TownTestRig LineAndGold(int extraGold)
+        {
+            var rig = new TownTestRig(gold: 5 + extraGold);
+            rig.DragBelts(new Cell(16, 5), new Cell(12, 5));
+            Assert.AreEqual(extraGold, rig.Town.Gold);
+            return rig;
+        }
+
+        [Test]
+        public void LineIsNotBrokenWhenBranchCannotBePaid()
+        {
+            TownTestRig rig = LineAndGold(0);
+            string before = rig.Path;
+            rig.DragBelts(new Cell(14, 5), new Cell(14, 6));
+            Assert.AreEqual(before, rig.Path);
+            Assert.AreEqual(PlaceResult.NoGold, rig.Events[rig.Events.Count - 1].Refusal);
+            Assert.AreEqual(0, rig.Town.Stats.Rotated);
+        }
+
+        [Test]
+        public void CrossedLineIsNotBrokenWhenGoldRunsOutBehindIt()
+        {
+            TownTestRig rig = LineAndGold(2);
+            string before = rig.Path;
+            rig.DragBelts(new Cell(14, 7), new Cell(14, 3));
+            Assert.AreEqual(before + " 14,7D 14,6D", rig.Path); // Yeni iki bant hatta katılır
+        }
+
+        [Test]
+        public void LineTurnsOnlyWhenWaitingBranchIsReallyLaid()
+        {
+            // Karakter (1, 1)'de; altından geçen hattan yukarı kol çekiliyor
+            var rig = new TownTestRig();
+            rig.DragBelts(new Cell(0, 0), new Cell(3, 0));
+            rig.DragBelts(new Cell(1, 0), new Cell(1, 1));
+            Assert.AreEqual("0,0R 1,0R 2,0R 3,0R", rig.Path);
+            rig.Wait(0.5);
+            Assert.AreEqual("0,0R 1,0R 2,0R 3,0R", rig.Path);
+            rig.WalkX = 1;
+            rig.Wait(0.5);
+            Assert.AreEqual("0,0R 1,0U 2,0R 3,0R 1,1U", rig.Path);
+        }
+
         [Test]
         public void TurningKeepsOreOnEveryBelt()
         {

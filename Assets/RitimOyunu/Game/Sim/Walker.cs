@@ -51,7 +51,7 @@ namespace RitimOyunu.Game.Sim
             _previous = Position;
             double x = Position.X, y = Position.Y;
             double length = Math.Sqrt(directionX * directionX + directionY * directionY);
-            if (length > 1e-6)
+            if (length > 1e-6 && !double.IsInfinity(length)) // NaN da buradan geçemez
             {
                 Facing = new GridPoint(directionX / length, directionY / length);
                 double distance = _step * Math.Min(1, length);

@@ -11,7 +11,7 @@ namespace RitimOyunu.Game.Town.Sim
     /// Doluluk World'den sorulur; burada ayrıca tutulmaz.
     ///
     /// Sürüklenen yoldaki her hücreye bant hemen konur. Karakterin durduğu hücre beklenir, o çekilince tamamlanır;
-    /// altın yetmezse o yolun kalanı iptal olur.
+    /// altın yetmezse o yolun kalanı iptal olur. Bekleyen yol sağ tıkla, Yık tıkıyla ya da araç değişince de iptal olur.
     ///
     /// Konmuş bant ücretsiz çevrilir: üstüne kısa tık, tekerlek ya da üstünden sürükleme. Üstündeki cevher kaybolmaz,
     /// yeni yöne gider.
@@ -111,10 +111,16 @@ namespace RitimOyunu.Game.Town.Sim
             return otherwise;
         }
 
-        /// <summary>Banttaki cevherler From ile Cell arasının neresinde, 0-1.</summary>
-        /// <param name="blend">WorldClock.Blend</param>
-        public double BeltProgress(double blend) =>
-            Math.Max(0, Math.Min(1, (_tick + blend) * _cellsPerTick - _cellsMoved));
+        /// <summary>
+        /// Banttaki cevherler From ile Cell arasının neresinde çizilir. Karakter gibi bir tik geriden gelir: hücre sınırı
+        /// iki tikin arasına düşse de o tikin sonucu bilinir, bu yüzden her hızda akış kesintisizdir. Sınır henüz
+        /// geçilmediyse eksidir (en çok bir tiklik yol).
+        /// </summary>
+        /// <param name="blend">WorldClock.Blend; 1 verilirse simülasyonun şu anı.</param>
+        public double BeltProgress(double blend) => (_tick - 1 + blend) * _cellsPerTick - _cellsMoved;
+
+        /// <summary>Bu hücrede karakterin çekilmesini bekleyen bant var mı?</summary>
+        public bool IsWaiting(Cell cell) => _waiting.Exists(n => n.Cell.Equals(cell));
 
         /// <summary>Sürüklenmiş ama karakter yüzünden henüz konamamış bantlar.</summary>
         public void GetPlanned(List<PlannedBelt> result)
@@ -136,7 +142,13 @@ namespace RitimOyunu.Game.Town.Sim
             TownBuilding there = BuildingAt(cell);
             if (tool == TownTool.Demolish)
             {
+                BeltStroke.Node waiting = _waiting.Find(n => n.Cell.Equals(cell));
                 if (CanDemolish(cell)) Demolish(there);
+                else if (waiting != null)
+                {
+                    CancelWaiting(waiting.Stroke);
+                    Happened?.Invoke(new TownEvent(TownEventKind.Cancelled, tool, cell));
+                }
                 else Refuse(tool, cell, PlaceResult.Occupied);
                 return;
             }
@@ -191,11 +203,8 @@ namespace RitimOyunu.Game.Town.Sim
             if (!_held.IsDragged) return;
             foreach (BeltStroke.Node node in _held.Dropped) SetDirection(node.Building, node.Original);
             _held.Dropped.Clear();
-            foreach (BeltStroke.Node node in _held.Nodes)
-            {
-                SetDirection(node.Building, node.Direction);
-                _waiting.RemoveAll(w => w.Cell.Equals(node.Cell)); // Yeni yol, eskisinin bekleyen hücresini devralır
-            }
+            // Yeni yol, eskisinin bekleyen hücresini devralır
+            foreach (BeltStroke.Node node in _held.Nodes) _waiting.RemoveAll(w => w.Cell.Equals(node.Cell));
             LayHeld();
         }
 
@@ -232,39 +241,68 @@ namespace RitimOyunu.Game.Town.Sim
         private void EndHold()
         {
             if (_held == null) return;
-            foreach (BeltStroke.Node node in _held.Nodes)
-                if (node.Building == 0) _waiting.Add(node);
+            for (int i = 0; i < _held.Nodes.Count; i++)
+            {
+                BeltStroke.Node node = _held.Nodes[i];
+                if (node.Building != 0) continue;
+                node.Stroke = _held;
+                node.Feeder = i > 0 && _held.Nodes[i - 1].Existing ? _held.Nodes[i - 1] : null;
+                _waiting.Add(node);
+            }
             _held = null;
         }
 
+        /// <summary>Yolda konabilecek her bandı koyar, sonra yoldaki bantları çevirir.</summary>
         private void LayHeld()
         {
-            if (_held == null) return;
-            foreach (BeltStroke.Node node in _held.Nodes)
+            BeltStroke stroke = _held;
+            BeltStroke.Node unpaid = null;
+            foreach (BeltStroke.Node node in stroke.Nodes)
             {
                 if (node.Building != 0) continue;
                 PlaceResult result = CanPlace(BuildingKind.Belt, node.Cell);
                 if (result == PlaceResult.Ok) node.Building = Place(BuildingKind.Belt, node.Cell, node.Direction).Id;
                 else if (result == PlaceResult.NoGold)
                 {
-                    _held = null;
-                    Refuse(TownTool.Belt, node.Cell, result);
-                    return;
+                    unpaid = node;
+                    break;
                 }
             }
+            for (int i = 0; i < stroke.Nodes.Count; i++)
+            {
+                BeltStroke.Node node = stroke.Nodes[i];
+                bool leadsNowhere = i + 1 < stroke.Nodes.Count && stroke.Nodes[i + 1].Building == 0;
+                SetDirection(node.Building, node.Existing && leadsNowhere ? node.Original : node.Direction);
+            }
+            if (unpaid == null) return;
+            _held = null;
+            Refuse(TownTool.Belt, unpaid.Cell, PlaceResult.NoGold);
         }
 
         private void LayWaiting()
         {
-            for (int i = 0; i < _waiting.Count; i++)
+            foreach (BeltStroke.Node node in _waiting.ToArray())
             {
-                BeltStroke.Node node = _waiting[i];
+                if (!_waiting.Contains(node)) continue; // Yolu bu tikte iptal oldu
                 PlaceResult result = CanPlace(BuildingKind.Belt, node.Cell);
                 if (result == PlaceResult.Occupied && _world.BuildingAt(node.Cell) == 0) continue; // Karakter hâlâ orada
-                _waiting.RemoveAt(i--);
-                if (result == PlaceResult.Ok) Place(BuildingKind.Belt, node.Cell, node.Direction);
+                _waiting.Remove(node);
+                if (result == PlaceResult.Ok)
+                {
+                    Place(BuildingKind.Belt, node.Cell, node.Direction);
+                    // Oyuncu bu arada bandı kendisi çevirdiyse ona dokunulmaz.
+                    if (node.Feeder != null && _byId.TryGetValue(node.Feeder.Building, out TownBuilding feeder) &&
+                        feeder.Direction == node.Feeder.Original) SetDirection(feeder.Id, node.Feeder.Direction);
+                }
+                else if (result == PlaceResult.NoGold)
+                {
+                    CancelWaiting(node.Stroke);
+                    Refuse(TownTool.Belt, node.Cell, result);
+                }
             }
         }
+
+        private void CancelWaiting(BeltStroke stroke) => _waiting.RemoveAll(n => n.Stroke == stroke);
 
         private void SetDirection(int id, Direction direction)
         {
@@ -324,8 +362,8 @@ namespace RitimOyunu.Game.Town.Sim
         public void Tick()
         {
             _tick++;
-            LayHeld();
-            LayWaiting();
+            if (_held != null && _held.Nodes.Exists(n => n.Building == 0)) LayHeld();
+            if (_waiting.Count > 0) LayWaiting();
             long due = (long)Math.Floor(_tick * _cellsPerTick + 1e-9);
             for (; _cellsMoved < due; _cellsMoved++) MoveOneCell();
         }
@@ -376,6 +414,7 @@ namespace RitimOyunu.Game.Town.Sim
                     AddCell(node.Cell);
                     Add((int)node.Direction);
                     Add(node.Building);
+                    Add(node.Feeder?.Building ?? 0);
                 }
                 foreach (long value in new[]
                          {

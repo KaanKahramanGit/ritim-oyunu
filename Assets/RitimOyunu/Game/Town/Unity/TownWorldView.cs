@@ -222,7 +222,7 @@ namespace RitimOyunu.Game.Town.Client
                 {
                     // Tık burada bandı çevirir; önizleme oku örtmesin
                 }
-                else if (tool == TownTool.Demolish) ShowGhost(cell, town.Town.CanDemolish(cell), null, true);
+                else if (tool == TownTool.Demolish) ShowGhost(cell, town.Town.CanDemolish(cell) || town.Town.IsWaiting(cell), null, true);
                 else
                 {
                     BuildingKind kind = tool == TownTool.Mine ? BuildingKind.Mine : BuildingKind.Belt;

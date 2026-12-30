@@ -97,6 +97,24 @@ namespace RitimOyunu.Game.Town.Tests
             Assert.AreEqual(1, hashes.Count);
         }
 
+        [TestCase(4.5)]
+        [TestCase(7.0)]
+        [TestCase(8.0)]
+        public void AnyBeltSpeedIsIndependentOfFrameRate(double speed)
+        {
+            var hashes = new HashSet<ulong>();
+            foreach (double fps in new[] { 30.0, 60, 144 })
+            {
+                var rig = new TownTestRig(settings: new TownSettings(startGold: 1000, beltSpeed: speed));
+                rig.Mine(5, 10);
+                rig.DragBelts(new Cell(5, 10), new Cell(9, 10));
+                for (int i = 0; i < fps * 60; i++) rig.Game.Advance(1 / fps, 0, 0);
+                Assert.IsTrue(rig.Town.Ledger.Delivered >= 29);
+                hashes.Add(rig.Game.StateHash());
+            }
+            Assert.AreEqual(1, hashes.Count);
+        }
+
         [Test]
         public void PausedGameChangesNothing()
         {

@@ -24,9 +24,9 @@ namespace RitimOyunu.Game.Town.Tests
             rig.Mine(5, 11);
             rig.Wait(2);
             TownItem item = rig.At(6, 11).Item;
-            Assert.AreEqual(5, item.PositionAt(rig.Town.BeltProgress(0)).X, 1e-9); // Madenden yeni çıkıyor
+            Assert.AreEqual(5, item.PositionAt(rig.Town.BeltProgress(1)).X, 1e-9); // Madenden yeni çıkıyor
             rig.Wait(3);
-            GridPoint at = item.PositionAt(rig.Town.BeltProgress(0));
+            GridPoint at = item.PositionAt(rig.Town.BeltProgress(1));
             Assert.AreEqual(14, at.X, 1e-9); // 12 hücre: madenden bir, dik üç, yatay sekiz
             Assert.AreEqual(14, at.Y, 1e-9);
         }
@@ -73,40 +73,46 @@ namespace RitimOyunu.Game.Town.Tests
             Assert.AreEqual(1000, rig.Town.Ledger.Mined, 1);
         }
 
-        [Test]
-        public void LoadGlidesAtConstantSpeedWithEqualGaps()
+        [TestCase(4.0)]
+        [TestCase(4.5)]
+        [TestCase(7.0)]
+        [TestCase(8.0)]
+        [TestCase(3.3)]
+        [TestCase(11.0)]
+        public void LoadGlidesAtConstantSpeedWithEqualGaps(double speed)
         {
             var map = new TownMap(new GridMap(60, 20), new Cell(55, 15), new Cell(1, 1));
-            map.AddOre(new Cell(2, 5));
-            var rig = new TownTestRig(map: map);
+            var mine = new Cell(2, 5);
+            map.AddOre(mine);
+            var rig = new TownTestRig(map: map, settings: new TownSettings(startGold: 1000, beltSpeed: speed));
             rig.DragBelts(new Cell(3, 5), new Cell(3, 9), new Cell(50, 9));
-            rig.Mine(2, 5);
-            rig.Wait(5);
+            rig.Click(TownTool.Mine, mine.X, mine.Y);
+            rig.Wait(2.4);
             var before = new Dictionary<int, GridPoint>();
             const double frame = 1 / 144.0;
-            for (int i = 0; i < 144 * 6; i++)
+            double gap = 2 * speed;
+            for (int i = 0; i < 144 * Math.Min(6, 40 / speed); i++)
             {
                 rig.Game.Advance(frame, 0, 0);
                 double progress = rig.Town.BeltProgress(rig.Game.Clock.Blend);
-                List<TownItem> items = rig.Town.Buildings.Where(b => b.Item != null).Select(b => b.Item).OrderBy(t => t.Id).ToList();
-                foreach (TownItem item in items)
+                List<GridPoint> moving = new List<GridPoint>();
+                foreach (TownItem item in rig.Town.Buildings.Where(b => b.Item != null).Select(b => b.Item).OrderBy(t => t.Id))
                 {
                     GridPoint now = item.PositionAt(progress);
-                    if (before.TryGetValue(item.Id, out GridPoint last))
+                    if (before.TryGetValue(item.Id, out GridPoint last) && last.DistanceTo(new GridPoint(mine)) > 1e-9)
                     {
                         // Köşede iki eksene bölünür: toplam yol sabittir. Ne duraklama ne sıçrama var.
                         double moved = Math.Abs(now.X - last.X) + Math.Abs(now.Y - last.Y);
-                        Assert.AreEqual(4 * frame, moved, 1e-6);
+                        Assert.AreEqual(speed * frame, moved, 1e-6);
+                        moving.Add(now);
                     }
                     before[item.Id] = now;
                 }
-                for (int k = 1; k < items.Count; k++) // 2 sn * 4 hücre
-                {
-                    GridPoint a = items[k - 1].PositionAt(progress), b = items[k].PositionAt(progress);
-                    Assert.AreEqual(8, Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y), 1e-6);
-                }
+                if (gap != Math.Floor(gap)) continue; // Cevher hücre hücre çıkar; ara tam sayı değilse bir hücre oynar
+                for (int k = 1; k < moving.Count; k++)
+                    Assert.AreEqual(gap, Math.Abs(moving[k - 1].X - moving[k].X) + Math.Abs(moving[k - 1].Y - moving[k].Y), 1e-6);
             }
-            Assert.IsTrue(before.Count >= 4);
+            Assert.IsTrue(before.Count >= 3);
         }
 
         [Test]
@@ -117,9 +123,9 @@ namespace RitimOyunu.Game.Town.Tests
             rig.DragBelts(new Cell(5, 10), new Cell(9, 10));
             rig.Wait(2.75);
             TownItem item = rig.Town.Arrived.Single();
-            Assert.AreEqual(8, item.PositionAt(rig.Town.BeltProgress(0)).X, 1e-9);
+            Assert.AreEqual(8, item.PositionAt(rig.Town.BeltProgress(1)).X, 1e-9);
             rig.Ticks(14);
-            Assert.AreEqual(8 + 14 / 15.0, item.PositionAt(rig.Town.BeltProgress(0)).X, 1e-9);
+            Assert.AreEqual(8 + 14 / 15.0, item.PositionAt(rig.Town.BeltProgress(1)).X, 1e-9);
             rig.Ticks(1);
             Assert.AreEqual(0, rig.Town.Arrived.Count);
         }

@@ -64,6 +64,7 @@ namespace RitimOyunu.Game.Town.Client
             {
                 case TownEventKind.Placed: _messageUntil = 0f; break; // Konduğu görülüyor; eski uyarı kalmasın
                 case TownEventKind.Rotated: Show("Bant çevrildi", Color.white); break;
+                case TownEventKind.Cancelled: Show("Bekleyen bant iptal", Color.white); break;
                 case TownEventKind.Demolished: Show("Yıkıldı", Color.white); break;
                 default: Show(RefusalText(happened), BadColor); break;
             }
