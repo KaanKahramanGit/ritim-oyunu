@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Unity olmadan Sim testlerini çalıştırır. Paket indirmez. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <UseAppHost>false</UseAppHost>
+    <RestoreSources>$(MSBuildThisFileDirectory)</RestoreSources>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/RitimOyunu/Sim/**/*.cs" LinkBase="Sim" />
+    <Compile Include="../../Assets/RitimOyunu/Tests/EditMode/**/*.cs" LinkBase="Tests" />
+    <Compile Include="../../Assets/RitimOyunu/Game/Sim/**/*.cs" LinkBase="GameSim" />
+    <Compile Include="../../Assets/RitimOyunu/Game/Tests/EditMode/**/*.cs" LinkBase="GameTests" />
+  </ItemGroup>
+</Project>
