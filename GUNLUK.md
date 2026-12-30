@@ -2,6 +2,53 @@
 
 En yeni kayıt en üsttedir. Bu dosyayı her push'tan sonra GitHub yazar; elle düzenlemeyin.
 
+## 30.12.2026 19:39 · KaanKahramanGit · b1-birlesik
+
+**Değişen yerler:** Köy (16 dosya değişti, 35 dosya yeni, 4 dosya silindi); Harita ve karakterler (29 dosya değişti, 38 dosya yeni); Diğer dosyalar (20 dosya değişti, 4 dosya yeni); README (8 dosya değişti); Kasaba (46 dosya değişti, 27 dosya yeni); Ortak dünya kuralları (13 dosya yeni, 11 dosya değişti, 7 dosya silindi); Ortak dünya testleri (4 dosya değişti, 7 dosya silindi, 11 dosya yeni); Yardımcı araçlar (6 dosya değişti, 6 dosya yeni); Görüntü ayarları (3 dosya değişti, 3 dosya yeni); Oyun kodu (21 dosya değişti, 18 dosya yeni, 8 dosya silindi); Unity editör araçları (2 dosya değişti, 6 dosya yeni); Sahneler (2 dosya silindi, 1 dosya değişti, 4 dosya yeni); Ritim ve tempo kuralları (12 dosya silindi, 12 dosya yeni); Ritim testleri (5 dosya silindi, 5 dosya yeni); Ritim deneme ekranı (8 dosya silindi, 8 dosya yeni); Oyun varlıkları (2 dosya yeni); Unity paketleri (2 dosya yeni); Unity proje ayarları (28 dosya yeni)
+
+**40 commit** (yeniden eskiye):
+
+- [b1461a4](https://github.com/KaanKahramanGit/ritim-oyunu/commit/b1461a48c663ea0558c9903aaa2b33ccaabd6180) Dövüş (y3-dovus) ile köy (k8-koy) birleşti: tek dünya saati, tek fare düzeni, bina ve rakip çarpışması · Proje muduru (Claude)
+- [0b7fabb](https://github.com/KaanKahramanGit/ritim-oyunu/commit/0b7fabbf85d3093ae530937864a9f9413804ef03) Köy: ana bina karakteri kapatamaz, yaratık üstüne maden konmaz, onay çift tıkı almaz, köy haritada görünür · Proje muduru (Claude)
+- [438a696](https://github.com/KaanKahramanGit/ritim-oyunu/commit/438a696d156b129d885a5b5f0eef77985b06d659) Köy çizimleri kameraya dönük, bantlar yere yatık · Proje muduru (Claude)
+- [129de28](https://github.com/KaanKahramanGit/ritim-oyunu/commit/129de28f8d4ecec854feba5ce8bf5209cdebe758) Ana binayı oyuncu kurar: tek hak, seçilen yer, seviye 0, 10 saniye inşaat · Proje muduru (Claude)
+- [6d38629](https://github.com/KaanKahramanGit/ritim-oyunu/commit/6d38629b2b29143df2371b7aa5e76b2a462d6619) Köy ana haritada: her base'de ana bina, inşa alanı, maden ve bant · Proje muduru (Claude)
+- [4ddb2e7](https://github.com/KaanKahramanGit/ritim-oyunu/commit/4ddb2e786b1baac80d755423c1d31f047e15697e) Karar: köy ana haritadaki ana binanın etrafında büyür, ayrı kasaba haritası yok · Proje muduru (Claude)
+- [9e2ae05](https://github.com/KaanKahramanGit/ritim-oyunu/commit/9e2ae05641275320d9701e35e4219bf2cb1aaa85) Kılıç izi darbe çıkmadan görünmüyor · Rauniee
+- [22cddbd](https://github.com/KaanKahramanGit/ritim-oyunu/commit/22cddbd8385c5f9ae68e1a9fc98e0344ae2840fd) Ağır saldırı: basılı tutunca hazırlık uzar, her karakterde farklı etki · Rauniee
+- [1afc064](https://github.com/KaanKahramanGit/ritim-oyunu/commit/1afc064d9fb946aa1a56ae687c477b256758e668) Dövüşün durum dosyası: olanlar, konuşulup eklenmeyenler ve açık sorular · Rauniee
+- [03fe9a6](https://github.com/KaanKahramanGit/ritim-oyunu/commit/03fe9a640aebcf6b3ac63c7d6bc48db068d6428d) Uzak saldırılar rakibe hasar veriyor: ok, büyü topu, zehir ve davul dalgası · Rauniee
+- [7e50f10](https://github.com/KaanKahramanGit/ritim-oyunu/commit/7e50f10f79af706ab67bc7b1e495dadae6dc2fe3) Arkaya saldırı: bloktaki gibi önce döner, dönüş süresi hazırlığa eklenir · Rauniee
+- [131b1d7](https://github.com/KaanKahramanGit/ritim-oyunu/commit/131b1d7149f820f0870dff8f9162c030002b99e9) Gerçek zamanlı dövüş haritaya bağlandı: stamina, feint, üç yönlü blok, savuşturma, dodge ve deneme rakibi · Rauniee
+- [ef7391e](https://github.com/KaanKahramanGit/ritim-oyunu/commit/ef7391e3132ef1dac3096162bb7f004352640845) Kasaba düzeltmeleri: bağımsız testin bulguları · Proje muduru (Claude)
+- [67f63aa](https://github.com/KaanKahramanGit/ritim-oyunu/commit/67f63aae4a6f8957d135881b9270eb9429dd4855) Ritim kodu silindi: tempo, vuruş, gecikme, metronom, ızgara adımı ve deneme sahneleri · Proje muduru (Claude)
+- [b8da36d](https://github.com/KaanKahramanGit/ritim-oyunu/commit/b8da36d30db011e073c2a51c8bb4a281850b410b) Kasaba dünya saatine geçti: akıcı bant, anında inşa, serbest yürüyüş · Proje muduru (Claude)
+- [1c5128f](https://github.com/KaanKahramanGit/ritim-oyunu/commit/1c5128fb27300d025560024c5a9244e076032aa1) Kararlar: kasaba 120 BPM hızını korur, bina anında biter, davulcu destek karakteri · Proje muduru (Claude)
+- [442bf47](https://github.com/KaanKahramanGit/ritim-oyunu/commit/442bf474a76e83a147a8d014b8e6da9eef1a0886) Harita belgesi: dünya sabit dünya saatiyle düzenli ve canlı kalır, müziğe bağlı değildir · Hizli isler (Claude)
+- [8fbe0ae](https://github.com/KaanKahramanGit/ritim-oyunu/commit/8fbe0aecce8c5ff65989f4b44606799b3319e5b5) Harita belgesi: ritim mekaniği tamamen kalkıyor, eski ritim kararları geçersiz · Hizli isler (Claude)
+- [a7e7f3b](https://github.com/KaanKahramanGit/ritim-oyunu/commit/a7e7f3bf220d7e8ee8264c7615815e42955c455b) Harita belgesi: ritim kalkıyor, serbest gezme kalıyor · Hizli isler (Claude)
+- [c62da52](https://github.com/KaanKahramanGit/ritim-oyunu/commit/c62da52682b15b7a8351094e50d1a7422c9ea66c) Harita belgesi: tuşlar, kod düzeni, karar bekleyenler, eksikler · Hizli isler (Claude)
+- [8181848](https://github.com/KaanKahramanGit/ritim-oyunu/commit/8181848cae0fa90249f52b77f6bd92d65c8fab5f) Karakter paketleme betiği ve haritanın tarayıcı önizlemesi · Hizli isler (Claude)
+- [d7235ad](https://github.com/KaanKahramanGit/ritim-oyunu/commit/d7235ad9d8c53ee46b6c77097b366067759230a2) Harita sahnesi, menüsü ve köprü komutları · Hizli isler (Claude)
+- [679716c](https://github.com/KaanKahramanGit/ritim-oyunu/commit/679716caf64290f4e623bb9cde30b4e354badcb5) Harita: gezme, gün döngüsü, savaş sisi, kaynak, saklanma ve sekiz saldırı · Hizli isler (Claude)
+- [a4eb242](https://github.com/KaanKahramanGit/ritim-oyunu/commit/a4eb24249b4f4275ca436e39f6b1886538cb997a) Harita: sekiz karakterin animasyonları · Hizli isler (Claude)
+- [6241da6](https://github.com/KaanKahramanGit/ritim-oyunu/commit/6241da6f145d87261fbf14b2accb7034b18550b9) Harita: arazi verisi, ağaç ve nesne çizimleri · Hizli isler (Claude)
+- [c91d485](https://github.com/KaanKahramanGit/ritim-oyunu/commit/c91d4853deca0b5d2996018c90e285a61404d203) BeltTurnTests: Unity meta dosyası · Proje muduru (Claude)
+- [eb3ad23](https://github.com/KaanKahramanGit/ritim-oyunu/commit/eb3ad237430e691d25868776d82bc64c34ae3e96) Kasaba: konmuş bantlar tık, tekerlek ve sürüklemeyle çevrilir · Proje muduru (Claude)
+- [4d2f8da](https://github.com/KaanKahramanGit/ritim-oyunu/commit/4d2f8da68b1482fd02de5d0c60ceff74b8514442) Kasaba sahnesi ve Unity'nin ürettiği dosyalar · Proje muduru (Claude)
+- [cb4ff6f](https://github.com/KaanKahramanGit/ritim-oyunu/commit/cb4ff6fa66f47830794ae70eea8b4968bbd75092) Kasaba: açılır kapanır ritim paneli, sürükleme eşiği, odak koruması · Proje muduru (Claude)
+- [d5be5a4](https://github.com/KaanKahramanGit/ritim-oyunu/commit/d5be5a4aaa7d428458f3bf29a69d70dd956c9956) Kasaba: fareyle ritme bağlı inşa, maden, bant ve altın · Proje muduru (Claude)
+- [7069d62](https://github.com/KaanKahramanGit/ritim-oyunu/commit/7069d6256426e2361cdea20d7e10269d45a334bc) Ortak dünya: tek doluluk kaynağı ve sabit sıralı vuruş hattı · Proje muduru (Claude)
+- [f66da74](https://github.com/KaanKahramanGit/ritim-oyunu/commit/f66da74252d7fef7fb4be4dbe378646ad07c6845) Unity'siz test koşucusu · Kaan Kahraman
+- [efb480d](https://github.com/KaanKahramanGit/ritim-oyunu/commit/efb480d5e72ec2075bc5c8b341fbd45e3ee94c5d) Unity editör araçları: ajan köprüsü · Kaan Kahraman
+- [0dad384](https://github.com/KaanKahramanGit/ritim-oyunu/commit/0dad3847b71eee9ada3d90d70fc1af8e280ce3f3) Hareket deneme sahnesi · Kaan Kahraman
+- [96aa23b](https://github.com/KaanKahramanGit/ritim-oyunu/commit/96aa23b0ede68e1fd49ad1a61cee37b09dd6c28b) Hareket kurallarının testleri · Kaan Kahraman
+- [87a2966](https://github.com/KaanKahramanGit/ritim-oyunu/commit/87a296620e160fd213b28d6cf87736f1b596dae0) Hareket kuralları: ızgarada ritme bağlı adım ve yürüyüş · Kaan Kahraman
+- [19b525a](https://github.com/KaanKahramanGit/ritim-oyunu/commit/19b525a902cdc60727dae0e623f24623e23885d1) Vuruş saati deneme sahnesi · Kaan Kahraman
+- [b6486d4](https://github.com/KaanKahramanGit/ritim-oyunu/commit/b6486d41906d7ec913e84c4aa9e82558f44f6740) Ritim kurallarının testleri · Kaan Kahraman
+- [7bf65d8](https://github.com/KaanKahramanGit/ritim-oyunu/commit/7bf65d878095c7b5f225bb23a8a47c4e3cc64b77) Ritim kuralları: vuruş saati, tempo haritası ve gecikme ayarı · Kaan Kahraman
+- [f55ba40](https://github.com/KaanKahramanGit/ritim-oyunu/commit/f55ba40c48209f9cd5ca765a015f019a5c2de6c2) Unity 6.7 projesi: paketler, proje ve görüntü ayarları · Kaan Kahraman
+
 ## 30.12.2026 19:33 · KaanKahramanGit · k8-koy
 
 **Değişen yerler:** Köy (5 dosya değişti, 1 dosya yeni); Harita ve karakterler (4 dosya değişti); Diğer dosyalar (1 dosya değişti)
