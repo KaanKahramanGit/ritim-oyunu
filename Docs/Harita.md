@@ -123,7 +123,13 @@ Haritada saldırı, kasabada bina kurma. İkisi arasındaki geçişe sonra bakı
 Savaş davulcusu destek karakteridir: healer / priest gibi düşünülür. İyileştirmenin nasıl çalışacağı, can ve dövüş
 konuşulurken kararlaştırılacak.
 
-### 6. Sonraya bırakılanlar
+### 6. Köy ana haritanın içinde büyür
+
+Ayrı bir kasaba haritası olmayacak. Ana haritada her oyuncunun bir **ana binası** olur; oyuncu köyünü Age of Empires'taki gibi
+bu binanın etrafında büyütür. `Kasaba` sahnesi yalnız kuralları denemek içindir. Köy alanının ne kadar ve nasıl
+genişleyeceği sonra kararlaştırılacak.
+
+### 7. Sonraya bırakılanlar
 
 Oyunun adı ve inşaat süresi, iş ilerlerken kararlaştırılacak.
 
