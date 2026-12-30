@@ -2,6 +2,14 @@
 
 En yeni kayıt en üsttedir. Bu dosyayı her push'tan sonra GitHub yazar; elle düzenlemeyin.
 
+## 30.12.2026 18:05 · KaanKahramanGit · h1-harita
+
+**Değişen yerler:** Diğer dosyalar (1 dosya değişti)
+
+**1 commit** (yeniden eskiye):
+
+- [8fbe0ae](https://github.com/KaanKahramanGit/ritim-oyunu/commit/8fbe0aecce8c5ff65989f4b44606799b3319e5b5) Harita belgesi: ritim mekaniği tamamen kalkıyor, eski ritim kararları geçersiz · Hizli isler (Claude)
+
 ## 30.12.2026 18:04 · KaanKahramanGit · h1-harita
 
 **Değişen yerler:** Diğer dosyalar (1 dosya değişti)
