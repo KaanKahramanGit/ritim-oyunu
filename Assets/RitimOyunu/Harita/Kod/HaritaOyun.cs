@@ -304,6 +304,10 @@ namespace RitimOyunu.Harita
         }
 
         // ------------------------------------------------------------------ çarpışma
+        private Vector3 KaynakEngel(Kaynak p, int i) =>
+            new Vector3(p.x + p.yer[i].a, p.y + p.yer[i].b - .1f, _v.Turler[p.tur].boy * p.yer[i].s * (p.t == "lif" || p.t == "sifali" ? .2f : .33f));
+        private static Vector2 CadirYer(Yer p, int i) { float a = i * 1.257f + .63f; return new Vector2(p.x + Mathf.Cos(a) * 8.6f, p.y + Mathf.Sin(a) * 8.2f + .2f); }
+
         private void YakinEngel()
         {
             _yakinEngel.Clear();
@@ -311,15 +315,15 @@ namespace RitimOyunu.Harita
             {
                 if (Mathf.Abs(p.x - _x) >= 8 || Mathf.Abs(p.y - _y) >= 8) continue;
                 for (int i = 0; i < p.mik && i < p.yer.Length; i++)
-                    _yakinEngel.Add(new Vector3(p.x + p.yer[i].a, p.y + p.yer[i].b - .1f, _v.Turler[p.tur].boy * p.yer[i].s * (p.t == "lif" || p.t == "sifali" ? .2f : .33f)));
+                    _yakinEngel.Add(KaynakEngel(p, i));
             }
             foreach (Yaratik m in _v.Yaratiklar) if (Mathf.Abs(m.x - _x) < 8 && Mathf.Abs(m.y - _y) < 8) _yakinEngel.Add(new Vector3(m.x, m.y, m.b * .17f));
             foreach (Yer p in _v.Bazlar)
                 if (Uz(p.x - _x, p.y - _y) < 24)
                     for (int i = 0; i < Mathf.Min(5, p.sev); i++)
                     {
-                        float a = i * 1.257f + .63f, X = p.x + Mathf.Cos(a) * 8.6f, Y = p.y + Mathf.Sin(a) * 8.2f + .2f;
-                        _yakinEngel.Add(new Vector3(X - .9f, Y, 1.6f)); _yakinEngel.Add(new Vector3(X + .9f, Y, 1.6f));
+                        Vector2 c = CadirYer(p, i);
+                        _yakinEngel.Add(new Vector3(c.x - .9f, c.y, 1.6f)); _yakinEngel.Add(new Vector3(c.x + .9f, c.y, 1.6f));
                     }
             if (_dizili) for (int i = 0; i < 8; i++) { Vector2 d = DizYer(i); _yakinEngel.Add(new Vector3(d.x, d.y, .6f)); }
         }

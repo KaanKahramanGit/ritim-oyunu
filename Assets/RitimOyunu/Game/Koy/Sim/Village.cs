@@ -73,6 +73,13 @@ namespace RitimOyunu.Game.Koy.Sim
             return CellBody.FindDeepest(point.X, point.Y, radius / Grid.CellSize, _isSolid, out _, out _) > 0;
         }
 
+        /// <summary>Bu gövde bu hücreye değiyor mu?</summary>
+        public bool Touches(Cell cell, double x, double y, double radius)
+        {
+            GridPoint point = Grid.ToGrid(x, y);
+            return CellBody.FindDeepest(point.X, point.Y, radius / Grid.CellSize, c => c.Equals(cell), out _, out _) > 0;
+        }
+
         private static bool Same(List<Cell> a, List<Cell> b)
         {
             if (a.Count != b.Count) return false;
@@ -88,19 +95,31 @@ namespace RitimOyunu.Game.Koy.Sim
     /// </summary>
     public sealed class VillageWorld
     {
+        /// <summary>Çıkış yolu, karakter bundan az oynadıysa yeniden aranmaz; kurarken her zaman aranır.</summary>
+        private const double SameSpot = 0.5;
+
         private readonly GroundMap _ground;
+        private readonly WalkMap _walk;
         private readonly IOreSource _ore;
         private readonly TownSettings _town;
         private readonly Action _onTick;
+        // Son bakılan yer ve son aranan çıkış; önizleme her karede aynı şeyi sorar
+        private VillageGrid _site;
+        private SiteVerdict _siteVerdict;
+        private TownMap _siteMap;
+        private VillageGrid _exitSite;
+        private double _exitX, _exitY;
+        private bool _canLeave;
 
         public WorldClock Clock { get; } = new WorldClock();
         public VillageSettings Settings { get; }
         /// <summary>Kurulmadıysa null.</summary>
         public Village Village { get; private set; }
 
-        public VillageWorld(GroundMap ground, VillageSettings settings, TownSettings town, IOreSource ore)
+        public VillageWorld(GroundMap ground, WalkMap walk, VillageSettings settings, TownSettings town, IOreSource ore)
         {
             _ground = ground ?? throw new ArgumentNullException(nameof(ground));
+            _walk = walk ?? throw new ArgumentNullException(nameof(walk));
             Settings = settings ?? throw new ArgumentNullException(nameof(settings));
             _town = town ?? throw new ArgumentNullException(nameof(town));
             _ore = ore ?? throw new ArgumentNullException(nameof(ore));
@@ -115,8 +134,16 @@ namespace RitimOyunu.Game.Koy.Sim
 
         /// <summary>Yalnız yer uygun mu; kimin nereden kurduğuna bakmaz. x ve y en yakın tam sayıya oturtulur.</summary>
         /// <param name="map">Uygunsa kurulacak köyün haritası; değilse null.</param>
-        public SiteVerdict CheckSite(double x, double y, out TownMap map) =>
-            VillageSite.Check(new VillageGrid(Snap(x), Snap(y), Settings), Settings, _ground, _ore, out map);
+        public SiteVerdict CheckSite(double x, double y, out TownMap map)
+        {
+            if (_site == null || _site.CentreX != Snap(x) || _site.CentreY != Snap(y))
+            {
+                _site = new VillageGrid(Snap(x), Snap(y), Settings);
+                _siteVerdict = VillageSite.Check(_site, Settings, _ground, _ore, out _siteMap);
+            }
+            map = _siteMap;
+            return _siteVerdict;
+        }
 
         /// <summary>Bu karakter ana binayı şu an buraya kurabilir mi?</summary>
         public SiteVerdict Check(double x, double y, double playerX, double playerY, double playerRadius, out TownMap map)
@@ -128,16 +155,32 @@ namespace RitimOyunu.Game.Koy.Sim
             double half = TownSettings.CentreSize * Settings.CellSize / 2;
             double outX = Math.Max(0, Math.Abs(dx) - half), outY = Math.Max(0, Math.Abs(dy) - half);
             if (Math.Sqrt(outX * outX + outY * outY) < playerRadius - 1e-6) return SiteVerdict.PlayerInWay;
-            return CheckSite(x, y, out map);
+            SiteVerdict verdict = CheckSite(x, y, out map);
+            if (verdict != SiteVerdict.Ok || CanLeave(playerX, playerY, half)) return verdict;
+            map = null;
+            return SiteVerdict.BlocksExit;
+        }
+
+        private bool CanLeave(double playerX, double playerY, double half)
+        {
+            if (_exitSite == _site && Math.Abs(playerX - _exitX) < SameSpot && Math.Abs(playerY - _exitY) < SameSpot) return _canLeave;
+            _exitSite = _site;
+            _exitX = playerX;
+            _exitY = playerY;
+            _canLeave = _walk.CanLeave(playerX, playerY, _site.CentreX - half, _site.CentreY - half, _site.CentreX + half, _site.CentreY + half);
+            return _canLeave;
         }
 
         /// <summary>Uygunsa inşaatı başlatır; değilse hiçbir şey değişmez, hak durur.</summary>
         public SiteVerdict TryFound(double x, double y, double playerX, double playerY, double playerRadius)
         {
+            _exitSite = null;
             SiteVerdict verdict = Check(x, y, playerX, playerY, playerRadius, out TownMap map);
             if (verdict != SiteVerdict.Ok) return verdict;
             Village = new Village(new VillageGrid(Snap(x), Snap(y), Settings), map, _town);
             Village.SetVisitor(playerX, playerY, playerRadius);
+            _site = _exitSite = null; // Harita artık köyündür
+            _siteMap = null;
             return verdict;
         }
 

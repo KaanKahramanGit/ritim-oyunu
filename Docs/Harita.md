@@ -66,9 +66,14 @@ onaydan sonra kurulur. Hak tektir: ana bina taşınmaz, yıkılmaz, ikinci kez k
 gezilebilir. Bitince çevresinde iki cevher yatağı ortaya çıkar ve maden, bant, yık açılır (köyün yakınındayken).
 
 Yer seçerken 3x3'lük yer, köy alanının sınırı ve cevherin çıkacağı yerler görünür; yeşil uygun, kırmızı değil, nedeni menüde yazar.
-Uygun yer: su, dağ, ağaç, kaya, kaynak, kamp, çıkış, mağara, harabe gibi yerlerin dışında, düz, karaktere en çok 12 birim uzakta
-ve çevresinde iki cevher yatağıyla bant yoluna yer olan yerdir. Haritanın %13'ü, yürünür karanın %17'si uygundur; asıl engel
+Uygun yer: su, dağ, ağaç, kaya, saklanma çalısı, kaynak, kamp, çıkış, mağara, harabe gibi yerlerin dışında, düz, karaktere en çok 12 birim uzakta
+ve çevresinde iki cevher yatağıyla bant yoluna yer olan yerdir. Bina konunca karakter ağaç, su ve bina arasında kapalı kalacaksa kurulmaz ("Çıkışını kapatır"; hesap
+`Game/Koy/Sim/WalkMap.cs`). Haritanın %12'si, yürünür karanın %17'si uygundur; asıl engel
 ağaçlardır. Yine de yürünen noktaların %97'sinde 12 birim içinde uygun bir yer vardır.
+
+Yaratığın değdiği hücreye maden konmaz, bant konur. Maden ve bantlar karakteri kapatabilir ama her zaman içeriden yıkılabilir.
+Binaların altında kalan ot, saz ve çiçek çizilmez, yıkınca geri gelir. Ölü karakter kuramaz ve inşa edemez. Köyün iki haritada da
+çerçeveli kamp simgesiyle görünür.
 
 Kurallar kasabanınkilerin aynısıdır; altın, F ile toplanan kaynaklardan ve çantadan ayrıdır. Köy dünya saatiyle işler: oyuncu
 uzaktayken, çıkış yapınca ya da başlangıç kampı değişince de yerinde kalır ve üretir. Sayılar `Game/Koy/Sim/VillageSettings.cs`

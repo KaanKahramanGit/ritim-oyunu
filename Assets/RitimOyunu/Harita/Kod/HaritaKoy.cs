@@ -16,15 +16,20 @@ namespace RitimOyunu.Harita
         private const float Govde = .6f;        // Karakterin yarıçapı; Ittir de bunu kullanır
         private const float KoyMenuUzak = 30;   // Köyüne bu kadar yakınken maden, bant ve yık menüsü görünür
         private const float KoySurukleEsik = 8; // Ekran noktası; bundan az oynayan fare tıktır
+        private const float YaratikPay = .7f;   // Yaratığın yürürken binaya bıraktığı pay; bundan yakını onu kilitler
+        private const float OnayBekle = .3f;    // Onay kutusu açılınca bu kadar saniye tık almaz: çift tık yanlışlıkla kurmasın
 
         private VillageWorld _koyler; private VillageView _koyCiz; private SitePreview _yerCiz;
-        private bool _kurSec; private Vector2? _kurYer; // Ana bina aracı ve onay bekleyen yer
+        private bool _kurSec; private Vector2? _kurYer; private float _kurAn; // Ana bina aracı, onay bekleyen yer ve onayın açıldığı an
         private TownTool? _arac;
         private bool _koyBasili, _koySurukle; private Vector2 _koyBasis; private Cell _koySon;
         private readonly WheelCounter _koyTeker = new WheelCounter();
+        private System.Func<double, double, double> _yukseklik; private System.Func<float, float, bool> _gorur, _binali;
+        private double _yerX, _yerY; private TownMap _yerHarita; private bool _yerCizili, _susDegisti; // Çizilmiş önizleme; gizlenecek süs
 
         /// <summary>Kurulmadıysa null.</summary>
         private Village Koyum => _koyler.Village;
+        private bool Olu => _ad == "olme";
         private bool KoyYakin => Koyum != null && KoyUzak(_x, _y) < KoyMenuUzak;
         private float KoyUzak(float x, float y) => Uz((float)Koyum.Grid.CentreX - x, (float)Koyum.Grid.CentreY - y);
 
@@ -32,12 +37,22 @@ namespace RitimOyunu.Harita
         private void KoyKur()
         {
             var zemin = new GroundMap(N, _v.Yuk, (x, y) => _v.ZeminUygun(x + .5f, y + .5f));
-            for (int i = 0; i < _v.EngelSayisi; i++) { Vector4 e = _v.Engel(i); zemin.AddObstacle(e.x, e.y, e.z); }
-            foreach (Kaynak p in _v.Kaynaklar) zemin.AddObstacle(p.x, p.y, p.r);
+            var yol = new WalkMap(N, (x, y) => _v.ZeminUygun(x + .5f, y + .5f), Govde); // Yuru'nun çarptığı her şey, yaratıklar dışında
+            for (int i = 0; i < _v.EngelSayisi; i++) { Vector4 e = _v.Engel(i); zemin.AddObstacle(e.x, e.y, e.z); yol.AddObstacle(e.x, e.y, e.z); }
+            foreach (Kaynak p in _v.Kaynaklar)
+            {
+                zemin.AddObstacle(p.x, p.y, p.r);
+                for (int i = 0; i < p.yer.Length; i++) { Vector3 e = KaynakEngel(p, i); yol.AddObstacle(e.x, e.y, e.z); } // Toplanan geri gelir
+            }
+            foreach (Nokta p in _v.Calilar) zemin.AddObstacle(p.x, p.y, 2); // Saklanma çalısı binanın altında kalmasın
             foreach (Yer p in _v.Yerler) if (p.t == "baz") zemin.AddCamp(p.x, p.y, p.r); else zemin.AddReserved(p.x, p.y, p.r);
+            foreach (Yer p in _v.Bazlar)
+                for (int i = 0; i < 5; i++) { Vector2 c = CadirYer(p, i); yol.AddObstacle(c.x - .9f, c.y, 1.6f); yol.AddObstacle(c.x + .9f, c.y, 1.6f); }
             var ayar = new VillageSettings();
-            _koyler = new VillageWorld(zemin, ayar, new TownSettings(), new TemporaryOre(ayar.OrePatches));
+            _koyler = new VillageWorld(zemin, yol, ayar, new TownSettings(), new TemporaryOre(ayar.OrePatches));
             _yerCiz = new SitePreview(transform, _v.Yukseklik);
+            _yukseklik = (a, b) => _v.Yukseklik((float)a, (float)b); _gorur = (x, y) => Gorur(x, y);
+            _binali = (x, y) => Koyum.Town.BuildingAt(Koyum.Grid.CellAt(x, y)) != null; _yerCizili = _susDegisti = false;
             _v.Dolu = KoyDolu; _arac = null; _koyBasili = _kurSec = false; _kurYer = null;
         }
 
@@ -48,8 +63,9 @@ namespace RitimOyunu.Harita
             SiteVerdict s = _koyler.Check(x, y, _x, _y, Govde, out harita);
             if (s != SiteVerdict.Ok) return s;
             float X = (float)VillageWorld.Snap(x), Y = (float)VillageWorld.Snap(y);
-            // Duran yaratığın üstüne bina gelirse içinde kalırdı
-            if (Gorur(X, Y) && !System.Array.Exists(_v.Yaratiklar, m => Mathf.Abs(m.x - X) < 4 && Mathf.Abs(m.y - Y) < 4)) return s;
+            bool bos = Gorur(X, Y);
+            foreach (Yaratik m in _v.Yaratiklar) if (Mathf.Abs(m.x - X) < 4 && Mathf.Abs(m.y - Y) < 4) bos = false; // Binanın içinde kalırdı
+            if (bos) return s;
             harita = null; return SiteVerdict.Reserved;
         }
 
@@ -64,24 +80,30 @@ namespace RitimOyunu.Harita
                 case SiteVerdict.Closed: return "Su, dağ ya da harita kenarı";
                 case SiteVerdict.Reserved: return "Burası dolu: kamp, çıkış, yaratık ya da özel yer";
                 case SiteVerdict.Obstacle: return "Ağaç, kaya ya da kaynak var";
+                case SiteVerdict.BlocksExit: return "Çıkışını kapatır";
                 case SiteVerdict.Steep: return "Zemin düz değil";
                 default: return "Çevrede cevhere ve banda yer yok";
             }
         }
 
-        private SiteVerdict Kur(float x, float y)
+        /// <returns>Kurulduysa "Uygun", kurulmadıysa nedeni.</returns>
+        private string Kur(float x, float y)
         {
+            if (Olu) { AracBirak(); return OluNeden; }
             SiteVerdict s = KurUygun(x, y, out _);
             if (s == SiteVerdict.Ok) s = _koyler.TryFound(x, y, _x, _y, Govde);
-            if (s != SiteVerdict.Ok) { Mesaj(Neden(s), 3); return s; }
+            if (s != SiteVerdict.Ok) { Mesaj(Neden(s), 3); return Neden(s); }
             Koyum.Town.Happened += KoyOldu;
-            _koyCiz = new VillageView(Koyum, transform, _v.Yukseklik);
+            _koyCiz = new VillageView(Koyum, transform, _v.Yukseklik); _susDegisti = true;
             AracBirak(); Mesaj("Ana bina kuruluyor", 3);
-            return s;
+            return Neden(s);
         }
+
+        private const string OluNeden = "Karakter ölü";
 
         private void KoyOldu(TownEvent o)
         {
+            if (o.Kind == TownEventKind.Placed || o.Kind == TownEventKind.Demolished) _susDegisti = true;
             if (o.Kind != TownEventKind.Refused) return;
             Mesaj(o.Refusal == PlaceResult.NotOpen ? "Önce ana bina bitmeli" : o.Tool == TownTool.Demolish ? "Burada yıkılacak bir şey yok"
                 : o.Refusal == PlaceResult.NotOre ? "Maden yalnız cevhere kurulur" : o.Refusal == PlaceResult.NoGold ? "Altın yetmiyor"
@@ -93,6 +115,7 @@ namespace RitimOyunu.Harita
         {
             bool bitti = Koyum != null && Koyum.Main.IsDone;
             _koyler.Advance(Time.deltaTime);
+            if (Olu && (_kurSec || _arac != null)) AracBirak();
             if (Koyum == null) return;
             if (!bitti && Koyum.Main.IsDone) Mesaj("Ana bina bitti, köyün açıldı", 5);
             KoyOyuncu();
@@ -120,7 +143,7 @@ namespace RitimOyunu.Harita
         private bool ZeminNoktasi(Vector2 ekran, out float x, out float y)
         {
             Ray r = kamera.ScreenPointToRay(ekran); Vector3 o = r.origin, d = r.direction;
-            bool var_ = TerrainPick.TryHit(o.x, -o.z, o.y, d.x, -d.z, d.y, 260, (a, b) => _v.Yukseklik((float)a, (float)b), out double X, out double Y);
+            bool var_ = TerrainPick.TryHit(o.x, -o.z, o.y, d.x, -d.z, d.y, 260, _yukseklik, out double X, out double Y);
             x = (float)X; y = (float)Y; return var_;
         }
 
@@ -134,12 +157,13 @@ namespace RitimOyunu.Harita
         private bool KoyTik(Vector2 p)
         {
             if (!_kurSec && _arac == null) return false;
+            if (Olu) { AracBirak(); return false; }
             if (!Application.isFocused || Time.timeScale <= 0) return true;
             if (_kurSec)
             {
                 if (!ZeminNoktasi(p, out float x, out float y)) return true;
                 SiteVerdict s = KurUygun(x, y, out _);
-                if (s == SiteVerdict.Ok) _kurYer = new Vector2(x, y); else { _kurYer = null; Mesaj(Neden(s), 3); }
+                if (s == SiteVerdict.Ok) { _kurYer = new Vector2(x, y); _kurAn = Time.unscaledTime; } else { _kurYer = null; Mesaj(Neden(s), 3); }
                 return true;
             }
             if (!KoyHucre(p, out Cell h)) { Mesaj("Burası köy alanının dışında", 2); return true; }
@@ -147,7 +171,21 @@ namespace RitimOyunu.Harita
             return true;
         }
 
-        private void KoyBas(Cell h) { KoyOyuncu(); Koyum.Town.Press(_arac.Value, h, KoyYon(h)); _koyBasili = true; _koySon = h; }
+        private void KoyBas(Cell h)
+        {
+            KoyOyuncu();
+            if (MadenKilitler(_arac.Value, h)) { Mesaj("Burada yaratık var", 2); return; }
+            Koyum.Town.Press(_arac.Value, h, KoyYon(h)); _koyBasili = true; _koySon = h;
+        }
+
+        /// <summary>Yaratığın değdiği hücreye konan maden onu içinde kilitlerdi. Banttan geçilir.</summary>
+        private bool MadenKilitler(TownTool a, Cell h)
+        {
+            if (a != TownTool.Mine || Koyum.Town.CanPlace(BuildingKind.Mine, h) != PlaceResult.Ok) return false;
+            foreach (Yaratik m in _v.Yaratiklar) if (KoyUzak(m.x, m.y) < 30 && Koyum.Touches(h, m.x, m.y, YaratikPay)) return true;
+            return false;
+        }
+
         private Direction KoyYon(Cell h) => Koyum.Town.SuggestDirection(h, Direction.Up);
 
         private void KoyFare(Mouse f, Vector2 p)
@@ -178,11 +216,16 @@ namespace RitimOyunu.Harita
         {
             YerSecimiDiz();
             if (Koyum == null) return;
+            if (_susDegisti)
+            {
+                float X = (float)Koyum.Grid.CentreX, Y = (float)Koyum.Grid.CentreY, r = (float)_koyler.Settings.BuildRadius;
+                _c.SusGizle(X - r, Y - r, X + r, Y + r, _binali); _susDegisti = false;
+            }
             if (KoyUzak(_x, _y) > 140) { _koyCiz.Hide(); return; }
-            _koyCiz.Draw((x, y) => Gorur(x, y), _koyler.Clock.Blend, _t);
+            _koyCiz.Draw(_gorur, _koyler.Clock.Blend, _t);
             if (_arac == null || _harita) { _koyCiz.HideMarks(); return; }
             Cell? imlec = _fareVar && !_koyBasili && !ArayuzdeMi(_fare) && KoyHucre(_fare, out Cell h) ? h : (Cell?)null;
-            _koyCiz.DrawMarks(_arac.Value, imlec, imlec.HasValue ? KoyYon(imlec.Value) : default);
+            _koyCiz.DrawMarks(_arac.Value, imlec, imlec.HasValue ? KoyYon(imlec.Value) : default, imlec.HasValue && MadenKilitler(_arac.Value, imlec.Value));
         }
 
         private string _yerNeden = "";
@@ -191,9 +234,11 @@ namespace RitimOyunu.Harita
             float x = 0, y = 0; bool goster = _kurSec && !_harita;
             if (goster && _kurYer.HasValue) { x = _kurYer.Value.x; y = _kurYer.Value.y; }
             else if (goster) goster = _fareVar && !ArayuzdeMi(_fare) && ZeminNoktasi(_fare, out x, out y);
-            if (!goster) { _yerNeden = ""; _yerCiz.Hide(); return; }
+            if (!goster) { _yerNeden = ""; _yerCiz.Hide(); _yerCizili = false; return; }
             _yerNeden = Neden(KurUygun(x, y, out TownMap harita));
-            _yerCiz.Draw(x, y, _koyler.Settings, harita);
+            double X = VillageWorld.Snap(x), Y = VillageWorld.Snap(y);
+            if (_yerCizili && X == _yerX && Y == _yerY && harita == _yerHarita) return; // Çizim zaten bu
+            _yerCiz.Draw(x, y, _koyler.Settings, harita); _yerX = X; _yerY = Y; _yerHarita = harita; _yerCizili = true;
         }
 
         /// <summary>Binanın üstünde inşaat çubuğu.</summary>
@@ -210,12 +255,12 @@ namespace RitimOyunu.Harita
         private void KoyMenu()
         {
             if (Koyum != null && !KoyYakin) return;
-            bool kurulu = Koyum != null, acik = kurulu && Koyum.Main.IsDone; TownSim s = Koyum?.Town;
+            bool kurulu = Koyum != null, acik = kurulu && Koyum.Main.IsDone && !Olu; TownSim s = Koyum?.Town;
             const float w = 84, ara = 6; int n = kurulu ? 5 : 4;
             float en = n * w + (n - 1) * ara + 20, x = _gen - en - 12, y = _yuk - 92 - (_panel ? 172 : 0);
             var r = new Rect(x, y, en, 80); _alan.Add(r); Kutu(r, new Color(.08f, .067f, .055f, .82f)); Cerceve(r, Kagit);
-            string ipucu = !kurulu ? _kurSec ? _yerNeden.Length > 0 ? _yerNeden : "Yer seç. Sağ tık: bırak" : "Ana binanı istediğin yere kur (tek hak)"
-                : !acik ? "Ana bina kuruluyor, " + Mathf.CeilToInt((float)Koyum.Main.SecondsLeft) + " sn"
+            string ipucu = Olu ? OluNeden : !kurulu ? _kurSec ? _yerNeden.Length > 0 ? _yerNeden : "Yer seç. Sağ tık: bırak" : "Ana binanı istediğin yere kur (tek hak)"
+                : !Koyum.Main.IsDone ? "Ana bina kuruluyor, " + Mathf.CeilToInt((float)Koyum.Main.SecondsLeft) + " sn"
                 : _arac == null ? "Köyün: bina seç" : _arac == TownTool.Mine ? "Cevhere tıkla. Sağ tık: bırak"
                 : _arac == TownTool.Belt ? "Sürükle. Banda tık / tekerlek: çevir. Sağ tık: bırak" : "Binaya tıkla, tam iade. Sağ tık: bırak";
             if (kurulu) Yazi(new Rect(x + 10, y + 5, 200, 20), "Altın " + s.Gold, 15, Altin, TextAnchor.UpperLeft, true);
@@ -228,7 +273,7 @@ namespace RitimOyunu.Harita
                 Kutu(k, new Color(.25f, .23f, .2f, .8f)); Yazi(k, m, 13, new Color(.6f, .57f, .5f), TextAnchor.MiddleCenter); return false;
             }
             int maden = acik ? s.CostOf(BuildingKind.Mine) : 0, bant = acik ? s.CostOf(BuildingKind.Belt) : 0;
-            if (!kurulu && Dug("Ana bina\nücretsiz", _kurSec, true)) { bool ac = !_kurSec; AracBirak(); _kurSec = ac; }
+            if (!kurulu && Dug("Ana bina\nücretsiz", _kurSec, !Olu)) { bool ac = !_kurSec; AracBirak(); _kurSec = ac; }
             if (Dug(acik ? "Maden\n" + maden + " altın" : "Maden", _arac == TownTool.Mine, acik && s.Gold >= maden)) AracSec(TownTool.Mine);
             if (Dug(acik ? "Bant\n" + bant + " altın" : "Bant", _arac == TownTool.Belt, acik && s.Gold >= bant)) AracSec(TownTool.Belt);
             if (Dug("Yık", _arac == TownTool.Demolish, acik)) AracSec(TownTool.Demolish);
@@ -240,9 +285,10 @@ namespace RitimOyunu.Harita
         {
             var r = new Rect(_gen - 330 - 12, altY - 92, 330, 84); _alan.Add(r); Kutu(r, new Color(.08f, .067f, .055f, .92f)); Cerceve(r, Turuncu);
             Yazi(new Rect(r.x, r.y + 8, r.width, 20), "Ana bina buraya kurulsun mu? Sonra taşınamaz.", 14, Kagit, TextAnchor.UpperCenter);
-            Vector2 yer = _kurYer.Value;
+            Vector2 yer = _kurYer.Value; GUI.enabled = Time.unscaledTime - _kurAn >= OnayBekle; // Kapalıyken basış da sayılmaz
             if (Dugme(new Rect(r.x + 12, r.y + 36, 148, 38), "Kur", true, 16)) { _kurYer = null; Kur(yer.x, yer.y); }
             if (Dugme(new Rect(r.x + 170, r.y + 36, 148, 38), "Vazgeç", false, 16)) _kurYer = null;
+            GUI.enabled = true;
         }
 
         // ------------------------------------------------------------------ editör denemesi
@@ -259,7 +305,8 @@ namespace RitimOyunu.Harita
                 SiteVerdict yer = _koyler.CheckSite(S(2), S(3), out _), simdi = KurUygun(S(2), S(3), out _);
                 return $"yer: {Neden(yer)}; şimdi buradan: {Neden(simdi)}";
             }
-            if (is_ == "kur") return Neden(Kur(S(2), S(3))) + "; " + KoyDurum();
+            if (is_ == "kur") return Kur(S(2), S(3)) + "; " + KoyDurum();
+            if (Olu && is_ != "durum" && !(is_ == "arac" && p[2] == "yok")) return OluNeden;
             if (is_ == "arac" && p[2] == "ana") { AracBirak(); _kurSec = Koyum == null; return KoyDurum(); }
             if (is_ == "arac" && p[2] == "yok") { AracBirak(); return KoyDurum(); }
             if (is_ == "durum") return KoyDurum();

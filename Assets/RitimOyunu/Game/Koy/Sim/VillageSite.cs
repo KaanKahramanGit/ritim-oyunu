@@ -21,7 +21,9 @@ namespace RitimOyunu.Game.Koy.Sim
         Obstacle,
         Steep,
         /// <summary>Çevrede cevhere ve bant yoluna yer yok.</summary>
-        NoRoom
+        NoRoom,
+        /// <summary>Bina konunca karakter ağaç, su ve binanın arasında kapalı kalır.</summary>
+        BlocksExit
     }
 
     /// <summary>Haritadaki bir noktanın çevresinden kasaba haritası çıkarır. Rastgelelik yoktur.</summary>

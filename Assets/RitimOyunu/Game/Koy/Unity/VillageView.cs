@@ -198,7 +198,7 @@ namespace RitimOyunu.Game.Koy.Client
 
         /// <param name="pointed">İmlecin hücresi; yoksa null.</param>
         /// <param name="direction">Bant aracında konacak yön.</param>
-        public void DrawMarks(TownTool tool, Cell? pointed, Direction direction)
+        public void DrawMarks(TownTool tool, Cell? pointed, Direction direction, bool blocked = false)
         {
             TownSim town = _village.Town;
             _marksObject.SetActive(true);
@@ -221,7 +221,7 @@ namespace RitimOyunu.Game.Koy.Client
                 else
                 {
                     BuildingKind kind = tool == TownTool.Mine ? BuildingKind.Mine : BuildingKind.Belt;
-                    DrawGhost(cell, town.CanPlace(kind, cell) == PlaceResult.Ok, kind == BuildingKind.Belt ? direction : (Direction?)null);
+                    DrawGhost(cell, !blocked && town.CanPlace(kind, cell) == PlaceResult.Ok, kind == BuildingKind.Belt ? direction : (Direction?)null);
                 }
             }
             _marks.Write();

@@ -15,16 +15,19 @@ namespace RitimOyunu.Game.Koy.Tests
     {
         private const double Body = 0.6; // Haritadaki karakterin yarıçapı
 
-        private static VillageWorld New(int gold = 60, GroundMap ground = null)
+        private static VillageWorld New(int gold = 60, GroundMap ground = null, WalkMap walk = null)
         {
             var settings = new VillageSettings();
-            return new VillageWorld(ground ?? MapFile.Load().Ground, settings, new TownSettings(startGold: gold), new TemporaryOre(settings.OrePatches));
+            return new VillageWorld(ground ?? MapFile.Load().Ground, walk ?? (ground == null ? MapFile.Load().Walk : new WalkMap(FieldSize, (x, y) => true, Body)),
+                settings, new TownSettings(startGold: gold), new TemporaryOre(settings.OrePatches));
         }
+
+        private const int FieldSize = 200;
 
         /// <summary>Düz ve boş deneme zemini.</summary>
         private static GroundMap Field(Func<int, int, bool> isOpen = null, Func<int, int, float> height = null)
         {
-            const int size = 200;
+            const int size = FieldSize;
             var heights = new float[size * size];
             if (height != null)
                 for (int i = 0; i < heights.Length; i++) heights[i] = height(i % size, i / size);
@@ -45,11 +48,34 @@ namespace RitimOyunu.Game.Koy.Tests
             return sites;
         }
 
-        /// <summary>Karakter güneyinde dururken kurar.</summary>
+        /// <summary>Karakter haritada burada durabilir mi (ağaç, kaya, kaynak ve su dışında)?</summary>
+        private static bool CanStand(double x, double y)
+        {
+            MapFile map = MapFile.Load();
+            return x > 0 && y > 0 && x < MapFile.Size && y < MapFile.Size && map.IsOpen((int)x, (int)y) &&
+                   !map.Solids.Any(s => Math.Pow(s.X - x, 2) + Math.Pow(s.Y - y, 2) < Math.Pow(s.R + Body, 2));
+        }
+
+        /// <summary>Ana binanın çevresinde, durulabilen ve çıkışı olan ilk yer. Varsa güneyi.</summary>
+        private static (double x, double y) Stand(VillageWorld world, int x, int y, double distance = 5)
+        {
+            for (int i = 0; i < 72; i++)
+            {
+                double angle = Math.PI / 2 + i * Math.PI / 36, px = Math.Cos(angle), py = Math.Sin(angle);
+                double scale = distance / Math.Max(Math.Abs(px), Math.Abs(py)); // Kare çevre: binaya hep aynı uzaklık
+                px = x + px * scale;
+                py = y + py * scale;
+                if (CanStand(px, py) && world.Check(x, y, px, py, Body, out _) == SiteVerdict.Ok) return (px, py);
+            }
+            throw new AssertionException($"({x}, {y}) çevresinde duracak yer yok");
+        }
+
+        /// <summary>Karakter yanında dururken kurar.</summary>
         private static VillageWorld Found(int x, int y, int gold = 60, bool finish = true)
         {
             VillageWorld world = New(gold);
-            Assert.AreEqual(SiteVerdict.Ok, world.TryFound(x, y, x, y + 5, Body));
+            (double px, double py) = Stand(world, x, y);
+            Assert.AreEqual(SiteVerdict.Ok, world.TryFound(x, y, px, py, Body));
             for (int i = 0; finish && i < 100; i++) world.Advance(0.1);
             Assert.AreEqual(finish, world.Village.Main.IsDone);
             return world;
@@ -84,7 +110,7 @@ namespace RitimOyunu.Game.Koy.Tests
                 double dx = x - Math.Max(minX, Math.Min(maxX, x)), dy = y - Math.Max(minY, Math.Min(maxY, y));
                 return dx * dx + dy * dy < r * r;
             }
-            if (map.Obstacles.Any(o => Touches(o.X, o.Y, o.R)) || map.Places.Any(p => Touches(p.area.X, p.area.Y, p.area.R))) return false;
+            if (map.Bushes.Any(o => Touches(o.X, o.Y, o.R)) || map.Obstacles.Any(o => Touches(o.X, o.Y, o.R)) || map.Places.Any(p => Touches(p.area.X, p.area.Y, p.area.R))) return false;
             // Kampın kuzeyindeki kapı yolu
             return !map.Places.Any(p => p.kind == "baz" && maxX > p.area.X - 2 && minX < p.area.X + 2 && maxY > p.area.Y - 20 && minY < p.area.Y);
         }
@@ -105,8 +131,11 @@ namespace RitimOyunu.Game.Koy.Tests
                 Assert.AreEqual(verdict == SiteVerdict.Ok, map != null);
 
                 // Kurma aynı kararı verir; reddedilirse hiçbir şey değişmez
-                Assert.AreEqual(verdict, world.TryFound(x, y, cx, cy + 5, Body));
-                Assert.AreEqual(verdict == SiteVerdict.Ok, world.Village != null);
+                SiteVerdict founded = world.TryFound(x, y, cx, cy + 5, Body);
+                Assert.AreEqual(founded == SiteVerdict.Ok, world.Village != null);
+                if (founded == SiteVerdict.BlocksExit)
+                    Assert.IsTrue(verdict == SiteVerdict.Ok && (!CanStand(cx, cy + 5) || !ReachesFarAway(cx, cy + 5, (int)cx, (int)cy)));
+                else Assert.AreEqual(verdict, founded);
                 if (world.Village == null) continue;
                 foreach (Cell cell in Cells(map))
                 {
@@ -183,6 +212,189 @@ namespace RitimOyunu.Game.Koy.Tests
             double each = watch.Elapsed.TotalMilliseconds / (5 * sites.Count);
             TestContext.WriteLine($"Uygunluk hesabı: {each:F3} ms");
             Assert.LessOrEqual(each, 2);
+        }
+
+        [Test]
+        public void AskingAgainDoesNotSearchAgain()
+        {
+            VillageWorld world = New();
+            (int x, int y) = GoodSites(1)[0];
+            world.Check(x, y, x, y + 5, Body, out TownMap first);
+            world.Check(x + 0.3, y - 0.3, x, y + 5.2, Body, out TownMap second);
+            Assert.IsTrue(first != null && first == second);
+        }
+
+        // ---- Çıkış yolu ----
+
+        /// <summary>Karakter ve ana bina: bina konunca ağaç, su ve binanın arasında kapalı kalır.</summary>
+        private static readonly (double px, double py, int x, int y)[] Traps =
+            { (385.9, 935.9, 387, 924), (364.1, 648.4, 366, 652), (365.9, 634.9, 358, 627), (489.9, 920.9, 488, 916) };
+
+        [Test]
+        public void MainBuildingNeverLocksThePlayerIn()
+        {
+            VillageWorld world = New();
+            foreach ((double px, double py, int x, int y) in Traps)
+            {
+                TestContext.WriteLine($"karakter ({px}, {py}) bina ({x}, {y}): {world.Check(x, y, px, py, Body, out TownMap map)}");
+                Assert.AreEqual(SiteVerdict.BlocksExit, world.TryFound(x, y, px, py, Body));
+                Assert.IsTrue(map == null && world.Village == null); // Hak durur
+            }
+        }
+
+        /// <summary>Dairelere doğrudan bakan, beşte bir birimlik ayrı bir arama: 70x70'lik pencerenin kenarına varılır mı?</summary>
+        private static bool ReachesFarAway(double px, double py, int x, int y)
+        {
+            const double step = 0.2;
+            const int side = 351, middle = side / 2;
+            MapFile map = MapFile.Load();
+            var near = map.Solids.Where(s => Math.Abs(s.X - px) < 40 && Math.Abs(s.Y - py) < 40).ToList();
+            var closed = new bool[side, side];
+            for (int j = 0; j < side; j++)
+            for (int i = 0; i < side; i++)
+            {
+                double ax = px + (i - middle) * step, ay = py + (j - middle) * step;
+                double dx = Math.Max(0, Math.Abs(ax - x) - 3), dy = Math.Max(0, Math.Abs(ay - y) - 3);
+                closed[i, j] = ax < 0 || ay < 0 || ax >= MapFile.Size || ay >= MapFile.Size || !map.IsOpen((int)ax, (int)ay) || dx * dx + dy * dy < 0.59 * 0.59;
+            }
+            foreach (MapFile.Circle s in near)
+            {
+                double r = s.R + 0.59;
+                for (int j = Math.Max(0, (int)((s.Y - r - py) / step) + middle - 1); j <= Math.Min(side - 1, (s.Y + r - py) / step + middle + 1); j++)
+                for (int i = Math.Max(0, (int)((s.X - r - px) / step) + middle - 1); i <= Math.Min(side - 1, (s.X + r - px) / step + middle + 1); i++)
+                    if (Math.Pow(px + (i - middle) * step - s.X, 2) + Math.Pow(py + (j - middle) * step - s.Y, 2) < r * r) closed[i, j] = true;
+            }
+            var queue = new Queue<(int i, int j)>();
+            queue.Enqueue((middle, middle));
+            closed[middle, middle] = true;
+            while (queue.Count > 0)
+            {
+                (int i, int j) = queue.Dequeue();
+                if (i == 0 || j == 0 || i == side - 1 || j == side - 1) return true;
+                foreach ((int a, int b) in new[] { (i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1), (i + 1, j + 1), (i - 1, j - 1), (i + 1, j - 1), (i - 1, j + 1) })
+                    if (!closed[a, b])
+                    {
+                        closed[a, b] = true;
+                        queue.Enqueue((a, b));
+                    }
+            }
+            return false;
+        }
+
+        [Test]
+        public void ExitVerdictAgreesWithAnIndependentSearch()
+        {
+            MapFile map = MapFile.Load();
+            var random = new Random(4);
+            int free = 0, locked = 0, tooStrict = 0;
+            VillageWorld world = New();
+            void Try(int x, int y, double px, double py, bool checkFree)
+            {
+                if (!CanStand(px, py) || Math.Abs(px - x) < 3 + Body && Math.Abs(py - y) < 3 + Body) return;
+                bool canLeave = map.Walk.CanLeave(px, py, x - 3, y - 3, x + 3, y + 3);
+                if (canLeave) free++;
+                if (canLeave && !checkFree) return;
+                bool really = ReachesFarAway(px, py, x, y);
+                Assert.IsTrue(really || !canLeave); // Asla yanlış yere izin vermez
+                if (!canLeave && really) tooStrict++;
+                else if (!canLeave) locked++;
+            }
+
+            foreach ((int x, int y) in GoodSites(3000, 8))
+                Try(x, y, x + random.NextDouble() * 18 - 9, y + random.NextDouble() * 18 - 9, random.Next(20) == 0);
+            TestContext.WriteLine($"Rastgele kurma: {free} serbest, {locked} kapanıyor, {tooStrict} gereksiz ret");
+            Assert.IsTrue(free > 1500);
+            Assert.LessOrEqual(tooStrict, free / 100);
+
+            // Kapandığı bilinen yerlerin çevresi: sınırdaki durumlar buradadır
+            foreach ((double px, double py, int x, int y) in Traps)
+                for (int i = 0; i < 100; i++)
+                    Try(x + random.Next(-1, 2), y + random.Next(-1, 2), px + random.NextDouble() * 6 - 3, py + random.NextDouble() * 6 - 3, true);
+            TestContext.WriteLine($"Zor yerlerle: {free} serbest, {locked} kapanıyor, {tooStrict} gereksiz ret");
+            Assert.IsTrue(locked > 25);
+        }
+
+        [Test]
+        public void EveryCampCanStillBeLeft()
+        {
+            MapFile map = MapFile.Load();
+            foreach ((string kind, MapFile.Circle area) in map.Places)
+                if (kind == "baz") Assert.IsTrue(map.Walk.CanLeave(area.X + 1, area.Y + 5, -100, -100, -99, -99));
+        }
+
+        [Test]
+        public void ExitSearchIsCheap()
+        {
+            MapFile map = MapFile.Load();
+            List<(int x, int y)> sites = GoodSites(50);
+            foreach ((int x, int y) in sites) map.Walk.CanLeave(x, y + 5, x - 3, y - 3, x + 3, y + 3);
+            var watch = Stopwatch.StartNew();
+            foreach ((int x, int y) in sites) map.Walk.CanLeave(x, y + 5, x - 3, y - 3, x + 3, y + 3);
+            double each = watch.Elapsed.TotalMilliseconds / sites.Count;
+            TestContext.WriteLine($"Çıkış araması: {each:F2} ms");
+            Assert.LessOrEqual(each, 15);
+        }
+
+        [Test]
+        public void PlayerWalledInByMinesAndBeltsCanAlwaysDemolishFromInside()
+        {
+            foreach ((int x, int y) in GoodSites(40, 3))
+            {
+                VillageWorld world = Found(x, y, 100000);
+                Village village = world.Village;
+                GridPoint corner = village.Grid.ToMap(OreCells(village.Town.Map)[0]);
+                village.SetVisitor(corner.X, corner.Y, Body);
+                foreach (Cell cell in Cells(village.Town.Map))
+                {
+                    village.Town.Press(village.Town.Map.IsOre(cell) ? TownTool.Mine : TownTool.Belt, cell, default);
+                    village.Town.Release();
+                }
+                village.Town.Clear();
+                foreach (TownBuilding building in village.Town.Buildings.ToList())
+                {
+                    if (building.Kind == BuildingKind.Centre) continue;
+                    Assert.IsTrue(village.Town.CanDemolish(building.Cell));
+                    village.Town.Press(TownTool.Demolish, building.Cell, default);
+                }
+                Assert.AreEqual(1, village.Town.Buildings.Count);
+                Assert.AreEqual(100000, village.Town.Gold);
+            }
+        }
+
+        [Test]
+        public void BodyTouchesExactlyTheCellsThatWouldCatchIt()
+        {
+            Village village = Found(GoodSites(1)[0].x, GoodSites(1)[0].y).Village;
+            Cell ore = OreCells(village.Town.Map)[0];
+            GridPoint at = village.Grid.ToMap(ore);
+            foreach ((double dx, double dy, bool touches) in new[]
+                { (0.0, 0.0, true), (1.6, 0, true), (0, -1.69, true), (1.71, 0, false), (1.6, 1.6, false), (1.4, 1.4, true), (30, 0, false) })
+            {
+                Assert.AreEqual(touches, village.Touches(ore, at.X + dx, at.Y + dy, 0.7));
+                Assert.IsFalse(village.Hits(at.X + dx, at.Y + dy, 0.7) && Math.Abs(dx) < 2 && !touches);
+            }
+            village.Town.Press(TownTool.Mine, ore, default);
+            Assert.IsTrue(village.Hits(at.X + 1.6, at.Y, 0.7));
+            Assert.IsTrue(village.Hits(at.X, at.Y, 0.7));
+        }
+
+        [Test]
+        public void NothingIsBuiltOverHidingBushes()
+        {
+            MapFile map = MapFile.Load();
+            Assert.AreEqual(150, map.Bushes.Count);
+            VillageWorld world = New();
+            foreach (MapFile.Circle bush in map.Bushes) Assert.IsTrue(world.CheckSite(bush.X, bush.Y, out _) != SiteVerdict.Ok);
+            foreach ((int x, int y) in GoodSites(300))
+            {
+                world.CheckSite(x, y, out TownMap site);
+                var grid = new VillageGrid(x, y, world.Settings);
+                foreach (Cell cell in OreCells(site))
+                {
+                    GridPoint p = grid.ToMap(cell);
+                    Assert.IsFalse(map.Bushes.Any(b => Math.Abs(b.X - p.X) < 1 && Math.Abs(b.Y - p.Y) < 1));
+                }
+            }
         }
 
         // ---- Kurma hakkı ve inşaat ----
@@ -343,6 +555,7 @@ namespace RitimOyunu.Game.Koy.Tests
                 foreach (List<Cell> patch in new[] { first, second })
                 {
                     VillageWorld world = Found(x, y, 5000);
+                    world.Village.SetVisitor(-500, 2000, Body); // Karakter yolda durmasın
                     // Öteki yatak tamamen madenle doluyken bile
                     foreach (Cell cell in patch == first ? second : first) world.Village.Town.Press(TownTool.Mine, cell, default);
                     Connect(world.Village, patch);
@@ -374,8 +587,8 @@ namespace RitimOyunu.Game.Koy.Tests
             {
                 var random = new Random(seed);
                 // Kurarken binaya yapışık dursun
-                double x = sites[seed].x + 3 + Body, y = sites[seed].y + random.Next(-3, 4);
                 VillageWorld world = New(100000);
+                (double x, double y) = Stand(world, sites[seed].x, sites[seed].y, 3 + Body);
                 Assert.AreEqual(SiteVerdict.Ok, world.TryFound(sites[seed].x, sites[seed].y, x, y, Body));
                 Village village = world.Village;
                 Assert.IsFalse(village.Hits(x, y, Body - 1e-6));

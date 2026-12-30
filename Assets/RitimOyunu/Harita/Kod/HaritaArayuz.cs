@@ -148,6 +148,9 @@ namespace RitimOyunu.Harita
                 int no = p.t == "baz" ? 16 + p.no : p.t == "cikis" && !(_sisYok ? Acik(p) : p.gAcik) ? 10 : System.Array.IndexOf(SimgeSira, p.t);
                 Simge(no, x + p.x / N * s, y + p.y / N * s, q * (p.t == "baz" ? 1.9f : 1.5f), Gorur(p.x, p.y, p.r) ? 1 : .62f);
             }
+            if (Koyum == null) return;
+            float kx = x + (float)Koyum.Grid.CentreX / N * s, ky = y + (float)Koyum.Grid.CentreY / N * s, kq = q * 1.9f;
+            Simge(16 + _ben, kx, ky, kq, 1); Cerceve(new Rect(kx - kq, ky - kq, kq * 2, kq * 2), Turuncu, 1.5f); // Köyün: çerçeveli kamp simgesi
         }
 
         private void KucukHarita()
