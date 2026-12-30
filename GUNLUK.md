@@ -2,6 +2,15 @@
 
 En yeni kayıt en üsttedir. Bu dosyayı her push'tan sonra GitHub yazar; elle düzenlemeyin.
 
+## 30.12.2026 19:12 · KaanKahramanGit · k8-koy
+
+**Değişen yerler:** Köy (21 dosya yeni, 8 dosya değişti); Kasaba (2 dosya değişti); Harita ve karakterler (8 dosya değişti, 1 dosya yeni); Diğer dosyalar (2 dosya değişti); README (2 dosya değişti); Ortak dünya kuralları (1 dosya yeni, 2 dosya değişti); Ortak dünya testleri (1 dosya değişti); Yardımcı araçlar (2 dosya değişti)
+
+**2 commit** (yeniden eskiye):
+
+- [129de28](https://github.com/KaanKahramanGit/ritim-oyunu/commit/129de28f8d4ecec854feba5ce8bf5209cdebe758) Ana binayı oyuncu kurar: tek hak, seçilen yer, seviye 0, 10 saniye inşaat · Proje muduru (Claude)
+- [6d38629](https://github.com/KaanKahramanGit/ritim-oyunu/commit/6d38629b2b29143df2371b7aa5e76b2a462d6619) Köy ana haritada: her base'de ana bina, inşa alanı, maden ve bant · Proje muduru (Claude)
+
 ## 30.12.2026 18:49 · KaanKahramanGit · k8-koy
 
 **Değişen yerler:** Diğer dosyalar (7 dosya değişti, 1 dosya yeni); Ortak dünya kuralları (9 dosya değişti, 7 dosya silindi, 12 dosya yeni); Ortak dünya testleri (3 dosya değişti, 7 dosya silindi, 11 dosya yeni); Kasaba (44 dosya değişti, 27 dosya yeni); Yardımcı araçlar (3 dosya değişti, 6 dosya yeni); Unity editör araçları (2 dosya değişti, 6 dosya yeni); Oyun kodu (8 dosya silindi, 7 dosya değişti, 8 dosya yeni); Sahneler (2 dosya silindi, 1 dosya değişti, 4 dosya yeni); Ritim ve tempo kuralları (12 dosya silindi, 12 dosya yeni); Ritim testleri (5 dosya silindi, 5 dosya yeni); Ritim deneme ekranı (8 dosya silindi, 8 dosya yeni); README (3 dosya değişti); Harita ve karakterler (36 dosya yeni); Oyun varlıkları (2 dosya yeni); Görüntü ayarları (2 dosya yeni); Unity paketleri (2 dosya yeni); Unity proje ayarları (28 dosya yeni)
