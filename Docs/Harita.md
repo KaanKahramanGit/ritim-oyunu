@@ -58,19 +58,45 @@ Yeni karakter paketi: `Tools/Harita/karakter_paketle.py`. Haritanın tarayıcıd
 
 ## Kararlar (30 Aralık 2026, Kaan)
 
-1. **Ritim oyundan kalkıyor.** Haritadaki serbest gezme kalıyor; ızgarada vuruşa bağlı hareket kullanılmayacak.
-2. **Sol tık:** haritada saldırı, kasabada bina kurma. İkisi arasında nasıl geçileceğine sonra bakılacak.
+### 1. Ritim mekaniği oyundan tamamen kalkıyor
 
-### Ritim kalkınca elden geçecekler
+Yalnız yürüme değil, **ritme bağlı olan her şey** kalkıyor. Bugüne kadar ritim üzerine alınmış bütün kararlar geçersizdir;
+eski plan ve görevlerde ritimle ilgili bir madde görülürse uygulanmaz.
 
-Bu dalda ritim kodu silinmedi; ne zaman ve nasıl kaldırılacağı ana sohbette planlanmalı.
+| Alan | Geçersiz olan |
+| --- | --- |
+| Hareket | ızgarada, vuruşa bağlı adım; vuruş penceresi, basılı tutma ve seri basma kuralları |
+| Dövüş | ritim dövüşü; saldırı ve skill'lerin vuruşta basılması ya da ritme göre güçlenmesi |
+| Tempo | şarkıya göre hızlanıp yavaşlayan oyun, varsayılan BPM seçimi |
+| Kasaba | vuruşa bağlı inşa; vuruşla ilerleyen maden, bant ve ekonomi |
+| Ayar ve ekran | metronom, gecikme ayarı, basış testi, ritim paneli |
+| Tanım | oyunun "ritim oyunu" diye anlatılması ve çalışma adı |
 
-- `Sim`, `Unity` ve `Game` klasörlerindeki vuruş saati, tempo, gecikme ayarı ve ritimli hareket; `VurusSaati` ve `Hareket` sahneleri.
-- Kasaba: inşa ve bantlar şu an vuruşla ilerliyor (`BeatPipeline`), yerine normal zaman gerekir.
-- README'deki oyun tanımı ve çalışma adı.
-- Haritadaki "Ritim taşları" noktaları ve Savaş davulcusunun rolü: isim ve anlam olarak ritme dayanıyor, kod olarak bağlı değiller.
+Ritmin yerine ne geleceği **şimdi kararlaştırılmadı**. Kalan planlar (dövüş, kasaba, ekonomi, extraction, skill'ler)
+zamanı gelince Kaan ve ekiple tek tek konuşulup ayrıntılandırılacak. O konuşma olmadan yerine yeni bir mekanik uydurulmaz.
 
-### Hâlâ açık
+### 2. Haritada serbest gezme kalıyor
+
+Bu daldaki hareket geçerlidir: 360 derece, ızgarasız.
+
+### 3. Sol tık
+
+Haritada saldırı, kasabada bina kurma. İkisi arasındaki geçişe sonra bakılacak.
+
+## Ritmi kaldırırken elden geçecekler
+
+Bu dalda ritim kodu **silinmedi**. Kasaba ona bağlı olduğu için silme işi ana sohbette sırayla planlanmalı.
+
+1. **Kasaba** (`Game/Town`): vuruşla ilerleyen akış (`BeatPipeline`, `BeatConductor`) normal zamana geçmeli. Önce bu yapılmalı.
+2. **Ortak dünya** (`Game/Sim/World.cs`, `BeatPipeline.cs`): doluluk bilgisi kasabada kullanılıyor, vuruş hattı kısmı kalkmalı.
+3. **Ritimli hareket** (`Game/Sim`, `Game/Unity`): `GridMoveSim`, `MoveSession`, `MoveTest...` dosyaları ve `Hareket` sahnesi.
+4. **Vuruş saati** (`Sim`, `Unity`): tempo, vuruş, gecikme, metronom ve `VurusSaati` sahnesi.
+5. **Testler:** ritim kurallarını sınayan testler ilgili kodla birlikte kalkar, kasaba testleri normal zamana uyarlanır.
+6. **README:** oyun tanımı, sahne listesi ve klasör tablosu.
+7. **İsim ve anlam:** haritadaki "Ritim taşları" noktaları ve Savaş davulcusu ritim fikrinden geliyor. Kodları ritme bağlı değil,
+   çalışmaya devam ederler; kalıp kalmayacakları ya da ne olacakları Kaan'a sorulacak.
+
+## Hâlâ açık
 
 - Can ve hasar yok: vurulan yaratık yalnız geri itilir.
 
