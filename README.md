@@ -23,10 +23,11 @@ Herkesin işi bu dalda birleşti. **Yeni işlere buradan dal açın.** Eski dall
 | Ana bina çizimleri | 8 karakter için 4'er seviye. Şimdilik yalnız sergide (B tuşu); köydeki bina yer tutucudur |
 | Henüz yok | Seviye yükseltme, kule, duvar, yaratıkların canı, extraction kuralları, çok oyunculu |
 
-## Son değişiklikler (30 Aralık 2026)
+## Son değişiklikler (31 Aralık 2026)
 
 En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/GUNLUK.md).
 
+- **Saldıran yerinde durur.** Vururken ya da ağır saldırıyı basılı tutarken WASD karakteri kaydırmaz.
 - **Ana bina çizimleri** eklendi: 32 bina, haritada B tuşuyla gezilir.
 - **Dövüş ile köy birleşti.** Tek dünya saati var. İnşa aracı seçiliyken sol tık inşa eder, sağ tık aracı bırakır; araç
   yokken sol tık saldırı, sağ tık bloktur.

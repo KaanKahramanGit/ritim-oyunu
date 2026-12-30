@@ -22,7 +22,7 @@ MonoBehaviour:
     FinisherDamage: 30
     AttackRange: 2
     AttackArc: 90
-    LungeDistance: 1.8
+    LungeDistance: 0
     StaggerTime: 0.3
     HeavyCharge: 0.4
     HeavyRecovery: 0.6
@@ -30,7 +30,7 @@ MonoBehaviour:
     HeavyCost: 35
     HeavyBlockedCost: 50
     HeavyStagger: 0.5
-    HeavyLunge: 2.2
+    HeavyLunge: 0
     AttackCost: 20
     CancelCost: 10
     BlockPressCost: 10

@@ -17,7 +17,7 @@ Bir şey eklenince ya da karar değişince bu dosya da aynı commit'te güncelle
 | --- | --- |
 | Can ve stamina | İkisi de 100. Her hamle stamina harcar, hiçbiri geri verilmez; yürümek bedava. Dolu stamina yaklaşık 5-6 hamle. |
 | Kırılma | Staminası biten 1 sn hiçbir şey yapamaz. O anda yediği darbe bitiricidir (30 hasar). |
-| Hafif saldırı | 0,5 sn hazırlık, 0,1 sn darbe, 0,4 sn toparlanma. 12 hasar, 20 stamina. Darbede 1,8 m ileri atılır; menzilde başlayan saldırıdan yürüyerek çıkılamaz. |
+| Hafif saldırı | 0,5 sn hazırlık, 0,1 sn darbe, 0,4 sn toparlanma. 12 hasar, 20 stamina. Saldıran baştan sona yerinde durur: WASD ile kaymaz, darbede ileri atılmaz. Bu yüzden yürüyerek uzaklaşan rakip çoğu zaman vuruştan çıkar (0,4 m'den yakında değilse). |
 | Yön | Yüzün baktığı yön ve iki 45 derecelik çapraz. Yüz, yürünen yöndür; durunca son yön kalır. |
 | Arkaya saldırı ve blok | Olur ama yavaştır: önce gövde döner (0,15 sn). Dönüş tuşa basıldığı anda başlar. WASD ile dönüp basmak her zaman daha hızlıdır. |
 | İptal (feint) | Darbe çıkana kadar sağ tıkla iptal. 10 stamina. Kanıp son anda blok basan 0,4 sn açık kalır; iptal eden 0,2 sn blok yapamaz. Üstünlük verir, kesin vuruş vermez. |
@@ -93,6 +93,7 @@ Bloklanan ağır ok itmez. Deneme rakibi saldırılarının bir kısmını ağı
 - Bir oyuncuda kaç yetenek olsun?
 - Class sistemi, "Avcı bir sınıf değil, seçilen bir yoldur" kararıyla nasıl bir arada durur?
 - Davulcu destek karakteri: iyileştirme nasıl çalışacak, şimdiki dalga hasarı kalsın mı?
+- Saldıran artık yerinde durduğu için yürüyen hedefe yakın dövüşle vurmak zorlaştı: menzil (2 m) uzasın mı, hazırlık (0,5 sn) kısalsın mı?
 - Oklar, büyüler ve gaz binadan geçsin mi, binaların canı olsun mu? (Şimdi geçiyor, can yok.)
 - İnternet gecikmesinde son an süresi savunanın ekranına göre mi ölçülsün?
 
@@ -100,6 +101,7 @@ Bloklanan ağır ok itmez. Deneme rakibi saldırılarının bir kısmını ağı
 
 Yeni fikir ve tartışmalar önce buraya tarihle yazılır, netleşince yukarıdaki bölümlere taşınır. En yenisi üstte.
 
+- **31 Aralık 2026** Kaan: saldırırken WASD karakteri kaydırmasın, vururken yerinde dursun; basılı tutunca da. Hazırlık, basılı tutma ve toparlanmada yürüme kapandı (önceden %40 hız). Darbedeki ileri atılma da 0 yapıldı (`LungeDistance` 1,8 ve `HeavyLunge` 2,2 idi; ayar dosyasında duruyor).
 - **30 Aralık 2026** Köy ile dövüş birleşti (`b1-birlesik`). İnşa aracı seçiliyken sol tık inşa eder, sağ tık aracı bırakır; araç yokken sol tık saldırı, sağ tık bloktur. Dövüş ve köy aynı dünya saatinin tikinde ilerler. Binalar dövüşçüleri durdurur; bina, deneme rakibinin üstüne kurulamaz.
 - **30 Aralık 2026** Ağır saldırı istendi: basılı tutarak. Okçuda itme ve stamina hasarı, büyücüde daha geniş alan, simyacıda yakına gaz. Eklendi. Yakın dövüşçüler ve davulcu için ne olacağı söylenmedi; bölüm 2'deki ÖNERİ kondu, onay bekliyor.
 - **30 Aralık 2026** Karakterlerin ok, büyü topu, zehir ve dalga çizimleri vardı ama rakibe işlemiyordu; hasar eklendi.

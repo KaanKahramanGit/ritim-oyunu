@@ -90,15 +90,13 @@ namespace RitimOyunu.Game.Combat.Sim
             if (!fighter.CombatOwnsFacing) fighter.Facing = fighter.ActionDirection = Normalize(facing);
         }
 
-        /// <summary>Yürüyüş hızının çarpanı.</summary>
+        /// <summary>Yürüyüş hızının çarpanı. Saldırırken (hazırlık, basılı tutma, toparlanma) tuşla yürünmez: 0.</summary>
         public double MoveScale(int id)
         {
             Fighter fighter = _fighters[id];
             switch (fighter.Phase)
             {
                 case FighterPhase.Free: return fighter.IsBlocking ? _settings.BlockMoveScale : 1;
-                case FighterPhase.Windup:
-                case FighterPhase.Recovery:
                 case FighterPhase.Open:
                 case FighterPhase.Exhausted: return _settings.SlowMoveScale;
                 default: return 0;

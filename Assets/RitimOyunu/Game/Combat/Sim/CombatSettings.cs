@@ -41,8 +41,8 @@ namespace RitimOyunu.Game.Combat.Sim
         public double AttackRange = 2;
         /// <summary>Darbenin önünde kapladığı toplam açı.</summary>
         public double AttackArc = 90;
-        /// <summary>Darbe sürerken ileri atılma. Menzilde başlayan saldırıdan yürüyerek çıkılamaması için.</summary>
-        public double LungeDistance = 1.8;
+        /// <summary>Darbe sürerken ileri atılma, metre. 0: saldıran yerinde durur (Kaan, 31 Aralık 2026). Önceden 1,8.</summary>
+        public double LungeDistance = 0;
         /// <summary>Darbe yiyenin sendelediği süre. Hazırlığı da kesilir.</summary>
         public double StaggerTime = 0.3;
 
@@ -53,7 +53,8 @@ namespace RitimOyunu.Game.Combat.Sim
         public double HeavyCost = 35;
         public double HeavyBlockedCost = 50;
         public double HeavyStagger = 0.5;
-        public double HeavyLunge = 2.2;
+        /// <summary>Ağır saldırının ileri atılması. Önceden 2,2.</summary>
+        public double HeavyLunge = 0;
 
         // Stamina. Saldırının bedeli darbe çıkınca, iptalinki iptal anında ödenir.
         public double AttackCost = 20;

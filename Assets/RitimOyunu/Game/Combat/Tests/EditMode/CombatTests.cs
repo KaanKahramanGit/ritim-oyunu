@@ -687,7 +687,7 @@ namespace RitimOyunu.Game.Combat.Tests
         [Test]
         public void DodgeAndLungeCoverTheirDistance()
         {
-            var rig = new Rig();
+            var rig = new Rig(new CombatSettings { LungeDistance = 1.8 });
             rig.Sim.Place(1, 0, 50, 180);
             foreach ((CombatAction action, double metres) in new[] { (CombatAction.Dodge, 3.0), (CombatAction.Attack, 1.8) })
             {
@@ -698,9 +698,32 @@ namespace RitimOyunu.Game.Combat.Tests
             }
         }
 
-        /// <summary>Menzilde başlayan saldırıdan yürüyerek çıkılamaz, koşarak çıkılabilir.</summary>
-        [TestCase(1.5, 3.1, true)]
-        [TestCase(2.0, 3.1, true)]
+        /// <summary>Hafif ya da basılı tutulan saldırı baştan sona yerinde yapılır: ne tuşla yürünür ne ileri atılınır.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AttackerStandsStillForTheWholeAttack(bool heavy)
+        {
+            var rig = new Rig();
+            rig.Do(rig.A, CombatAction.Attack);
+            if (heavy) rig.Do(rig.A, CombatAction.AttackHold);
+            bool struck = false;
+            for (int i = 0; i < 200; i++)
+            {
+                rig.Step();
+                if (rig.A.Phase == FighterPhase.Free) break;
+                struck |= rig.A.Phase == FighterPhase.Strike;
+                Assert.AreEqual(0, rig.Sim.MoveScale(0), 0);
+                Assert.AreEqual(0, rig.Sim.ForcedSpeed(0), 0);
+            }
+            Assert.IsTrue(struck);
+            Assert.AreEqual(FighterPhase.Free, rig.A.Phase);
+            Assert.AreEqual(1, rig.Sim.MoveScale(0), 0);
+        }
+
+        /// <summary>Saldıran yerinde durduğu için yalnız çok yakındaki yürüyerek kaçamaz.</summary>
+        [TestCase(0.4, 3.1, true)]
+        [TestCase(1.5, 3.1, false)]
+        [TestCase(1.5, 0, true)]
         [TestCase(2.0, 5.9, false)]
         public void WalkingAwayDoesNotEscapeAnAttack(double distance, double speed, bool caught)
         {
