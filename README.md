@@ -19,6 +19,7 @@ Dövüş ve extraction henüz yok.
    - `VurusSaati`: metronom, basış testi, gecikme ayarı ve kayma testi
    - `Hareket`: ızgarada ritme bağlı hareket (WASD ya da ok tuşları)
    - `Kasaba`: fareyle inşa, maden ve bant. Sahne ilk kez menüden kurulur: **Ritim Oyunu > Kasaba sahnesini oluştur**
+   - Harita: dalı `h1-harita`, menüden **Ritim Oyunu > Harita sahnesini aç**. Ayrıntılar: [Docs/Harita.md](Docs/Harita.md)
 
 ## Çalışma düzeni
 
@@ -43,9 +44,11 @@ Kimsenin commit'i değiştirilmez. Bunu yapan betik: `Tools/IsGunlugu`.
 | `Assets/RitimOyunu/Game/Sim` | Izgara hareketinin kuralları (Unity'ye bağlı değil) |
 | `Assets/RitimOyunu/Game/Unity` | Tuşlar ve hareket deneme ekranı |
 | `Assets/RitimOyunu/Game/Town` | Kasaba: `Sim` kurallar, `Unity` fare ve görüntü, `Tests` testler |
+| `Assets/RitimOyunu/Harita` | Açık dünya haritası ve sekiz karakter |
 | `Assets/RitimOyunu/Tests`, `Game/Tests` | Otomatik testler |
 | `Assets/RitimOyunu/Araclar` | Unity editöründe komut çalıştıran yardımcılar |
 | `Tools/TestKosucu` | Testleri Unity'siz çalıştırır |
+| `Tools/Harita` | Karakter animasyonlarını dokuya çeviren betik, haritanın tarayıcı önizlemesi |
 | `Tools/IsGunlugu` | İş günlüğünü yazar |
 
 Oyun klasörleri görev dalındadır; onaylandıkça `main`'e gelir.
