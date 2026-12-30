@@ -1,7 +1,7 @@
 {
     "name": "RitimOyunu.Game.Town.Editor",
     "rootNamespace": "RitimOyunu.Game.Town.EditorTools",
-    "references": ["RitimOyunu.Sim", "RitimOyunu.Unity", "RitimOyunu.Game.Sim", "RitimOyunu.Game.Unity", "RitimOyunu.Game.Editor", "RitimOyunu.Game.Town.Sim", "RitimOyunu.Game.Town.Unity"],
+    "references": ["RitimOyunu.Game.Sim", "RitimOyunu.Game.Town.Sim", "RitimOyunu.Game.Town.Unity"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

@@ -2,10 +2,7 @@
     "name": "RitimOyunu.Game.Town.Unity",
     "rootNamespace": "RitimOyunu.Game.Town.Client",
     "references": [
-        "RitimOyunu.Sim",
-        "RitimOyunu.Unity",
         "RitimOyunu.Game.Sim",
-        "RitimOyunu.Game.Unity",
         "RitimOyunu.Game.Town.Sim",
         "Unity.InputSystem"
     ],

@@ -1,7 +1,4 @@
-using System;
 using System.Collections.Generic;
-using RitimOyunu.Client;
-using RitimOyunu.Game.Client;
 using RitimOyunu.Game.Sim;
 using RitimOyunu.Game.Town.Sim;
 using UnityEngine;
@@ -9,55 +6,38 @@ using UnityEngine;
 namespace RitimOyunu.Game.Town.Client
 {
     /// <summary>
-    /// Haritayı hareket sürücüsüne verir, fareyi kasaba simülasyonuna taşır. Kural içermez. İnşada klavye kullanılmaz.
+    /// Kasabayı kurar, dünya saatini ilerletir, tuşları ve fareyi simülasyona taşır. Kural içermez.
+    /// İnşada klavye kullanılmaz.
     /// </summary>
-    [DefaultExecutionOrder(10)] // MoveTestDriver'dan (0) sonra: dünya hazır, simülasyon o karede ilerlemiş olur
-    public sealed class TownDriver : MapSource
+    public sealed class TownDriver : MonoBehaviour
     {
-        [SerializeField] private BeatConductor conductor;
-        [SerializeField] private MoveTestDriver driver;
         [SerializeField] private MouseInput mouse;
         [SerializeField] private Camera viewCamera;
 
-        private readonly List<PlannedBuilding> _planned = new List<PlannedBuilding>();
-        private readonly Dictionary<int, Direction> _turned = new Dictionary<int, Direction>();
-        private TownMap _map;
+        private readonly List<PlannedBelt> _planned = new List<PlannedBelt>();
         private Direction _rotation = Direction.Right;
         private Cell? _rotatedCell; // Tekerlek bu hücrede çevrildi; otomatik yön burada kullanılmaz
         private bool _holding;
         private Cell _lastDragCell;
 
-        public TownSim Town { get; private set; }
+        public TownGame Game { get; private set; }
+        public TownSim Town => Game.Town;
         /// <summary>Menüden seçili araç; yoksa null.</summary>
         public TownTool? Selected { get; private set; }
-        /// <summary>İstenmiş ama henüz konmamış binalar; her karede yenilenir.</summary>
-        public IReadOnlyList<PlannedBuilding> Planned => _planned;
+        /// <summary>Karakterin çekilmesini bekleyen bantlar; her karede yenilenir.</summary>
+        public IReadOnlyList<PlannedBelt> Planned => _planned;
         public bool IsHolding => _holding;
+        /// <summary>Oyun durmuşken (Time.timeScale 0) dünya saati de durur, inşa edilmez.</summary>
+        public bool AcceptsInput => Time.timeScale > 0f;
 
-        /// <summary>Bandın gösterilecek yönü: çevirme istendiyse kararı beklemeden yeni yön.</summary>
-        public Direction ShownDirection(TownBuilding belt) =>
-            _turned.TryGetValue(belt.Id, out Direction direction) ? direction : belt.Direction;
-
-        /// <summary>Sol tık simülasyona verildi: araç, hücre, yargı zamanı. Kararı beklemeyen tepki (ses) içindir.</summary>
-        public event Action<TownTool, Cell, double> Clicked;
-
-        public void SetReferences(BeatConductor beatConductor, MoveTestDriver moveDriver, MouseInput mouseInput, Camera camera)
+        public void SetReferences(MouseInput mouseInput, Camera camera)
         {
-            conductor = beatConductor;
-            driver = moveDriver;
             mouse = mouseInput;
             viewCamera = camera;
         }
 
-        public override GridMap CreateMap(out Cell start)
-        {
-            _map = TownMap.CreateDefault();
-            start = _map.Start;
-            return _map.Grid;
-        }
-
-        private void Start() =>
-            Town = new TownSim(conductor.Clock, driver.World, driver.Pipeline, _map, new TownSettings());
+        // Awake: öteki bileşenler Start'larında hazır bulur.
+        private void Awake() => Game = new TownGame(TownMap.CreateDefault(), new TownSettings());
 
         private void OnEnable()
         {
@@ -93,63 +73,61 @@ namespace RitimOyunu.Game.Town.Client
         private bool TryGetCell(Vector2 screen, out Cell cell)
         {
             cell = default;
-            if (Town == null || TownPanel.IsOverUi(screen)) return false;
+            if (TownPanel.IsOverUi(screen)) return false;
             Ray ray = viewCamera.ScreenPointToRay(screen);
             if (!new Plane(Vector3.up, Vector3.zero).Raycast(ray, out float distance)) return false;
             Vector3 point = ray.GetPoint(distance);
             cell = new Cell(Mathf.RoundToInt(point.x), Mathf.RoundToInt(point.z));
-            return driver.World.Contains(cell);
+            return Game.World.Contains(cell);
         }
 
         private const float DragPixels = 8f;
         private Vector2 _pressScreen;
         private bool _dragging;
 
-        private void OnPressed(Vector2 screen, double realTime)
+        private void OnPressed(Vector2 screen)
         {
-            if (Selected == null || !driver.AcceptsInput || !Application.isFocused || !TryGetCell(screen, out Cell cell)) return;
-            double time = driver.JudgeTimeAt(realTime);
-            Town.Press(Selected.Value, cell, BeltDirectionAt(cell), time);
+            if (Selected == null || !AcceptsInput || !Application.isFocused || !TryGetCell(screen, out Cell cell)) return;
+            Town.Press(Selected.Value, cell, BeltDirectionAt(cell));
             _holding = true;
             _lastDragCell = cell;
             _pressScreen = screen;
             _dragging = false;
-            Clicked?.Invoke(Selected.Value, cell, time);
         }
 
-        private void OnDragged(Vector2 screen, double realTime)
+        private void OnDragged(Vector2 screen)
         {
+            if (!_holding || !AcceptsInput) return;
             // Kamera kayınca fare kıpırdamadan da hücre değişir; yalnız farenin kendisi oynarsa sürüklemedir.
-            if (!_dragging && (screen - _pressScreen).magnitude < DragPixels * MoveTestPanel.Scale) return;
+            if (!_dragging && (screen - _pressScreen).magnitude < DragPixels * TownPanel.Scale) return;
             _dragging = true;
-            if (!_holding || !driver.AcceptsInput || !TryGetCell(screen, out Cell cell) || cell.Equals(_lastDragCell)) return;
+            if (!TryGetCell(screen, out Cell cell) || cell.Equals(_lastDragCell)) return;
             _lastDragCell = cell;
-            Town.DragTo(cell, driver.JudgeTimeAt(realTime));
+            Town.DragTo(cell);
         }
 
-        private void OnReleased(Vector2 screen, double realTime)
+        private void OnReleased(Vector2 screen)
         {
-            if (!_holding || !driver.AcceptsInput) return; // Girdi kapandıysa Update keser
-            OnDragged(screen, realTime);
-            Town.Release(driver.JudgeTimeAt(realTime));
+            if (!_holding || !AcceptsInput) return; // Girdi kapandıysa Update keser
+            OnDragged(screen);
+            Town.Release();
             _holding = false;
         }
 
-        private void OnRightPressed(double realTime)
+        private void OnRightPressed()
         {
             Select(null);
-            if (Town == null) return;
-            Town.Clear(driver.JudgeTimeAt(realTime));
+            Town.Clear();
             _holding = false;
         }
 
         /// <summary>İmlecin altında konmuş bant varsa, araç ne olursa olsun onu; yoksa bant önizlemesini çevirir.</summary>
-        private void OnWheelTurned(int turn, double realTime)
+        private void OnWheelTurned(int turn)
         {
             if (_holding || !TryGetPointedCell(out Cell cell)) return;
             if (Town.IsBelt(cell))
             {
-                if (driver.AcceptsInput) Town.Rotate(cell, turn > 0 ? -1 : 1, driver.JudgeTimeAt(realTime));
+                if (AcceptsInput) Town.Rotate(cell, turn > 0 ? -1 : 1);
                 return;
             }
             if (Selected != TownTool.Belt) return;
@@ -167,13 +145,15 @@ namespace RitimOyunu.Game.Town.Client
         {
             if (!_holding) return;
             _holding = false;
-            Town.Interrupt(driver.Now);
+            Town.Interrupt();
         }
 
         private void Update()
         {
-            if (!driver.AcceptsInput) Interrupt();
-            Town.GetPlanned(_planned, _turned);
+            if (!AcceptsInput) Interrupt();
+            Vector2 walk = WalkInput.Read();
+            Game.Advance(Time.deltaTime, walk.x, walk.y);
+            Town.GetPlanned(_planned);
         }
     }
 }

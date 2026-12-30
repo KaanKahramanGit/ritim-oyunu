@@ -33,6 +33,27 @@ namespace RitimOyunu.Game.Sim
         public override string ToString() => $"({X}, {Y})";
     }
 
+    /// <summary>Hücreler arasındaki her nokta. Hücrenin ortası tam sayıdır, kenarı yarım.</summary>
+    public readonly struct GridPoint
+    {
+        public readonly double X;
+        public readonly double Y;
+
+        public GridPoint(double x, double y)
+        {
+            X = x;
+            Y = y;
+        }
+
+        public GridPoint(Cell cell) : this(cell.X, cell.Y) { }
+
+        public double DistanceTo(GridPoint other) =>
+            Math.Sqrt((X - other.X) * (X - other.X) + (Y - other.Y) * (Y - other.Y));
+
+        public static GridPoint Lerp(GridPoint a, GridPoint b, double t) =>
+            new GridPoint(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t);
+    }
+
     /// <summary>Hangi hücrelere girilemeyeceğini bilir. Haritanın dışı kapalıdır.</summary>
     public sealed class GridMap
     {

@@ -2,7 +2,6 @@
     "name": "RitimOyunu.Game.Town.Tests.EditMode",
     "rootNamespace": "RitimOyunu.Game.Town.Tests",
     "references": [
-        "RitimOyunu.Sim",
         "RitimOyunu.Game.Sim",
         "RitimOyunu.Game.Town.Sim",
         "UnityEngine.TestRunner",

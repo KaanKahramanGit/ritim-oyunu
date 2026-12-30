@@ -4,11 +4,10 @@ using System.Linq;
 using NUnit.Framework;
 using RitimOyunu.Game.Sim;
 using RitimOyunu.Game.Town.Sim;
-using RitimOyunu.Sim;
 
 namespace RitimOyunu.Game.Town.Tests
 {
-    /// <summary>Gerçek haritada, 120 BPM'de, aklı başında bir oyuncu: hep en ucuz yeni madeni kurar.</summary>
+    /// <summary>Gerçek haritada, aklı başında bir oyuncu: hep en ucuz yeni madeni kurar.</summary>
     [TestFixture]
     public class EconomyTests
     {
@@ -57,21 +56,22 @@ namespace RitimOyunu.Game.Town.Tests
             return best;
         }
 
-        /// <returns>Madenlerin kurulup bağlandığı vuruşlar.</returns>
-        private static List<long> Play(TownTestRig rig, TownMap map, long beats, int maxMines = int.MaxValue)
+        /// <returns>Madenlerin kurulup bağlandığı anlar, saniye.</returns>
+        private static List<double> Play(TownTestRig rig, TownMap map, double seconds, int maxMines = int.MaxValue)
         {
-            var built = new List<long>();
-            while (rig.Beat < beats)
+            var built = new List<double>();
+            while (rig.Now < seconds)
             {
                 Plan plan = built.Count < maxMines ? Cheapest(rig, map) : null;
                 if (plan == null || rig.Town.Gold < rig.Town.CostOf(BuildingKind.Mine) + plan.Belts)
                 {
-                    rig.Wait(1);
+                    rig.Wait(0.5);
                     continue;
                 }
-                Assert.IsTrue(rig.Build(TownTool.Mine, plan.Mine.X, plan.Mine.Y) != null);
+                Assert.IsTrue(rig.Mine(plan.Mine.X, plan.Mine.Y) != null);
                 if (plan.Belts > 0) rig.DragBelts(new[] { plan.Mine }.Concat(plan.Path).ToArray());
-                built.Add(rig.Beat);
+                built.Add(rig.Now);
+                rig.Wait(2); // Eli en az bu kadar sürer
             }
             return built;
         }
@@ -81,8 +81,7 @@ namespace RitimOyunu.Game.Town.Tests
         {
             TownMap map = TownMap.CreateDefault();
             var rig = new TownTestRig(map: map, settings: new TownSettings());
-            List<long> built = Play(rig, map, 1200); // 10 dakika
-            double[] seconds = built.Select(b => rig.At(b)).ToArray();
+            List<double> seconds = Play(rig, map, 600);
             TestContext.WriteLine("Madenler bağlandı (sn): " + string.Join(", ", seconds.Select(s => s.ToString("F0"))));
             TestContext.WriteLine($"10 dk: {rig.Town.MineCount} maden, {rig.Town.Ledger.Delivered} cevher geldi, {rig.Town.Gold} altın");
 
@@ -92,18 +91,18 @@ namespace RitimOyunu.Game.Town.Tests
             Assert.GreaterOrEqual(rig.Town.MineCount, 6);
             Assert.LessOrEqual(rig.Town.MineCount, 16);
             // Kartopu yok: yeni maden arası, sonlara doğru da yarım dakikadan belirgin kısa olmaz
-            Assert.GreaterOrEqual(seconds[seconds.Length - 1] - seconds[seconds.Length - 2], 20);
+            Assert.GreaterOrEqual(seconds[seconds.Count - 1] - seconds[seconds.Count - 2], 20);
         }
 
         [Test]
-        public void OneMineEarnsHalfGoldPerSecondAt120()
+        public void OneMineEarnsHalfGoldPerSecond()
         {
             TownMap map = TownMap.CreateDefault();
             var rig = new TownTestRig(map: map, settings: new TownSettings());
-            Play(rig, map, 40, 1);
+            Play(rig, map, 20, 1);
             int before = rig.Town.Ledger.Delivered;
-            rig.RunThrough(280); // 120 sn sonra
-            Assert.AreEqual(60, rig.Town.Ledger.Delivered - before, 1);
+            rig.Wait(120);
+            Assert.AreEqual(60, rig.Town.Ledger.Delivered - before);
         }
 
         [Test]

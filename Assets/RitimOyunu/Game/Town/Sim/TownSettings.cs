@@ -1,10 +1,11 @@
 using System;
+using RitimOyunu.Game.Sim;
 
 namespace RitimOyunu.Game.Town.Sim
 {
     /// <summary>
-    /// Kasabanın bütün sayıları. GEÇİCİDİR: ekip henüz onaylamadı. Oyunun başka hiçbir yerinde tekrar yazılmaz.
-    /// Vuruş penceresi burada yoktur: hareketinkiyle aynıdır (MoveSettings.Window) ve vuruş hattından gelir.
+    /// Kasabanın bütün sayıları. Başlangıç değerleridir, oynanarak seçilecek. Başka hiçbir yerde tekrar yazılmaz.
+    /// Süreler saniye, hızlar saniyede hücredir ve dünya saatiyle işler.
     /// </summary>
     public sealed class TownSettings
     {
@@ -18,29 +19,29 @@ namespace RitimOyunu.Game.Town.Sim
         public int MineCost { get; }
         public int MineCostStep { get; }
         public int BeltCost { get; }
-        /// <summary>Ritim dışı konan bina bu kadar vuruş iskele kalır.</summary>
-        public int ScaffoldBeats { get; }
-        /// <summary>Maden bu kadar vuruşta bir cevher çıkarır.</summary>
-        public int MineBeats { get; }
-        /// <summary>Bandın hızı, hücre/vuruş.</summary>
-        public int BeltCellsPerBeat { get; }
+        /// <summary>Maden bu kadar saniyede bir cevher çıkarır.</summary>
+        public double MineSeconds { get; }
+        /// <summary>Bandın hızı, saniyede hücre.</summary>
+        public double BeltSpeed { get; }
+        /// <summary>Karakterin yürüme hızı, saniyede hücre.</summary>
+        public double WalkSpeed { get; }
 
         public TownSettings(int startGold = 60, int mineCost = 40, int mineCostStep = 10, int beltCost = 1,
-            int scaffoldBeats = 4, int mineBeats = 4, int beltCellsPerBeat = 2)
+            double mineSeconds = 2, double beltSpeed = 4, double walkSpeed = 4)
         {
             StartGold = NotNegative(startGold, nameof(startGold));
             MineCost = NotNegative(mineCost, nameof(mineCost));
             MineCostStep = NotNegative(mineCostStep, nameof(mineCostStep));
             BeltCost = NotNegative(beltCost, nameof(beltCost));
-            ScaffoldBeats = Positive(scaffoldBeats, nameof(scaffoldBeats));
-            MineBeats = Positive(mineBeats, nameof(mineBeats));
-            BeltCellsPerBeat = Positive(beltCellsPerBeat, nameof(beltCellsPerBeat));
+            if (!(mineSeconds * WorldClock.TicksPerSecond >= 1)) throw new ArgumentOutOfRangeException(nameof(mineSeconds));
+            if (!(beltSpeed > 0 && beltSpeed <= WorldClock.TicksPerSecond)) throw new ArgumentOutOfRangeException(nameof(beltSpeed));
+            if (!(walkSpeed > 0)) throw new ArgumentOutOfRangeException(nameof(walkSpeed));
+            MineSeconds = mineSeconds;
+            BeltSpeed = beltSpeed;
+            WalkSpeed = walkSpeed;
         }
 
         private static int NotNegative(int value, string name) =>
             value >= 0 ? value : throw new ArgumentOutOfRangeException(name);
-
-        private static int Positive(int value, string name) =>
-            value > 0 ? value : throw new ArgumentOutOfRangeException(name);
     }
 }

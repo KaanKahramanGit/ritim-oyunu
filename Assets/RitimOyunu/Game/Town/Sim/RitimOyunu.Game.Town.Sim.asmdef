@@ -1,7 +1,7 @@
 {
     "name": "RitimOyunu.Game.Town.Sim",
     "rootNamespace": "RitimOyunu.Game.Town.Sim",
-    "references": ["RitimOyunu.Sim", "RitimOyunu.Game.Sim"],
+    "references": ["RitimOyunu.Game.Sim"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

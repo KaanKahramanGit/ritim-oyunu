@@ -1,119 +1,60 @@
 using System;
-using RitimOyunu.Client;
-using RitimOyunu.Game.Client;
-using RitimOyunu.Game.Sim;
 using RitimOyunu.Game.Town.Sim;
-using RitimOyunu.Sim;
 using UnityEngine;
 
 namespace RitimOyunu.Game.Town.Client
 {
-    /// <summary>
-    /// İnşa sesleri; koddan üretilir. Karar vuruştan 80 ms sonra geldiği için ses onu beklemez: vuruşta tık tam
-    /// vuruş anına kurulur (geç kaldıysa hemen çalar), vuruş dışı tık hemen boğuk çalar.
-    /// </summary>
+    /// <summary>İnşa ve yıkım sesi; koddan üretilir, bina konduğu anda çalar.</summary>
     [DefaultExecutionOrder(60)]
     public sealed class TownFeedback : MonoBehaviour
     {
-        private const int SourceCount = 3;
-        private const double ScheduleAhead = 0.06;
+        private const float MinGap = 0.06f; // Hızlı sürüklemede sesler üst üste yığılmasın
 
-        [SerializeField] private BeatConductor conductor;
-        [SerializeField] private MoveTestDriver driver;
         [SerializeField] private TownDriver town;
         [SerializeField, Range(0f, 1f)] private float volume = 0.5f;
 
-        private readonly AudioSource[] _sources = new AudioSource[SourceCount];
-        private int _nextSource;
-        private AudioClip _placed, _dull;
-        private long _lastBeat = long.MinValue; // Vuruş başına bir ses
+        private AudioSource _source;
+        private AudioClip _clip;
+        private float _readyAt;
 
-        public void SetReferences(BeatConductor beatConductor, MoveTestDriver moveDriver, TownDriver townDriver)
-        {
-            conductor = beatConductor;
-            driver = moveDriver;
-            town = townDriver;
-        }
+        public void SetReferences(TownDriver townDriver) => town = townDriver;
 
         private void Awake()
         {
-            var holder = new GameObject("InsaSesleri"); // Metronomun kaynaklarına karışmasın
+            var holder = new GameObject("InsaSesi");
             holder.transform.SetParent(transform, false);
-            for (int i = 0; i < SourceCount; i++)
-            {
-                _sources[i] = holder.AddComponent<AudioSource>();
-                _sources[i].playOnAwake = false;
-                _sources[i].spatialBlend = 0f;
-            }
-            CreateClips();
+            _source = holder.AddComponent<AudioSource>();
+            _source.playOnAwake = false;
+            _source.spatialBlend = 0f;
+            CreateClip();
         }
 
-        private void OnEnable()
+        private void Start() => town.Town.Happened += OnHappened;
+
+        private void OnEnable() => AudioSettings.OnAudioConfigurationChanged += OnAudioChanged;
+        private void OnDisable() => AudioSettings.OnAudioConfigurationChanged -= OnAudioChanged;
+
+        private void OnDestroy()
         {
-            conductor.AudioDeviceChanged += CreateClips;
-            town.Clicked += OnClicked;
+            if (town != null && town.Game != null) town.Town.Happened -= OnHappened;
+            if (_clip != null) Destroy(_clip);
         }
 
-        private void OnDisable()
+        private void OnHappened(TownEvent happened)
         {
-            conductor.AudioDeviceChanged -= CreateClips;
-            town.Clicked -= OnClicked;
+            bool heard = happened.Kind == TownEventKind.Placed || happened.Kind == TownEventKind.Demolished;
+            if (!heard || Time.unscaledTime < _readyAt) return;
+            _readyAt = Time.unscaledTime + MinGap;
+            _source.PlayOneShot(_clip, volume);
         }
 
-        private void OnDestroy() => DestroyClips();
+        // Aygıt değişince koddan üretilmiş ses kaybolabilir.
+        private void OnAudioChanged(bool deviceWasChanged) => CreateClip();
 
-        private void OnClicked(TownTool tool, Cell cell, double time)
+        private void CreateClip()
         {
-            bool works = tool == TownTool.Demolish ? town.Town.CanDemolish(cell)
-                : town.Town.CanPlace(tool == TownTool.Mine ? BuildingKind.Mine : BuildingKind.Belt, cell) == PlaceResult.Ok;
-            BeatJudgement judgement = new BeatJudge(conductor.Clock, driver.Sim.Settings.Window).Judge(time);
-            if (!works || judgement.Cycle == _lastBeat) return;
-            _lastBeat = judgement.Cycle;
-            if (judgement.IsOnBeat) PlayOnBeat(judgement.NearestBeat);
-            else Next(_dull).Play();
-        }
-
-        /// <summary>Sürüklenen bantlar: o vuruşta döşenecek hücre varsa ses önceden kurulur.</summary>
-        private void Update()
-        {
-            if (conductor.IsPaused) return;
-            double now = conductor.DspSongTime;
-            long beat = conductor.Clock.BeatAt(now) + 1;
-            if (beat <= _lastBeat || conductor.Clock.TimeOfBeat(beat) - now > ScheduleAhead) return;
-            foreach (PlannedBuilding planned in town.Planned)
-            {
-                if (!planned.FromDrag) continue;
-                if (town.Town.CanPlace(BuildingKind.Belt, planned.Cell) != PlaceResult.Ok) return; // Sıra bekliyor
-                _lastBeat = beat;
-                PlayOnBeat(beat);
-                return;
-            }
-        }
-
-        private void PlayOnBeat(long beat) =>
-            Next(_placed).PlayScheduled(AudioSettings.dspTime + conductor.Clock.TimeOfBeat(beat) - conductor.DspSongTime);
-
-        private AudioSource Next(AudioClip clip)
-        {
-            AudioSource source = _sources[_nextSource];
-            _nextSource = (_nextSource + 1) % SourceCount;
-            source.clip = clip;
-            source.volume = volume;
-            return source;
-        }
-
-        private void CreateClips()
-        {
-            foreach (AudioSource source in _sources) source.Stop();
-            DestroyClips();
-            _placed = Thud("InsaTok", 0.12f, 170f, 70f, 0.5f);
-            _dull = Thud("InsaBoguk", 0.16f, 95f, 55f, 0.12f);
-        }
-
-        private void DestroyClips()
-        {
-            if (_placed != null) Destroy(_placed);
-            if (_dull != null) Destroy(_dull);
+            if (_clip != null) Destroy(_clip);
+            _clip = Thud("InsaTok", 0.12f, 170f, 70f, 0.5f);
         }
 
         /// <summary>Kalından inen kısa sinüs ve başında tok bir tıkırtı.</summary>

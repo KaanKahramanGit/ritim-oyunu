@@ -3,26 +3,6 @@ using System.Collections.Generic;
 
 namespace RitimOyunu.Game.Sim
 {
-    public readonly struct GridPoint
-    {
-        public readonly double X;
-        public readonly double Y;
-
-        public GridPoint(double x, double y)
-        {
-            X = x;
-            Y = y;
-        }
-
-        public GridPoint(Cell cell) : this(cell.X, cell.Y) { }
-
-        public double DistanceTo(GridPoint other) =>
-            Math.Sqrt((X - other.X) * (X - other.X) + (Y - other.Y) * (Y - other.Y));
-
-        public static GridPoint Lerp(GridPoint a, GridPoint b, double t) =>
-            new GridPoint(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t);
-    }
-
     /// <summary>
     /// Karakterin ekrandaki konumu. Kuralları etkilemez; hareket basışla hemen başlar, kesinleşmeyi beklemez.
     ///

@@ -1,12 +1,11 @@
 using System;
-using RitimOyunu.Game.Client;
 using RitimOyunu.Game.Sim;
 using RitimOyunu.Game.Town.Sim;
 using UnityEngine;
 
 namespace RitimOyunu.Game.Town.Client
 {
-    /// <summary>Alttaki inşa menüsü: binalar, fiyatlar, altın ve son tıkın sonucu. Sol paneli örtmez.</summary>
+    /// <summary>Alttaki inşa menüsü: binalar, fiyatlar, altın ve son tıkın sonucu.</summary>
     [DefaultExecutionOrder(60)] // Simülasyon kurulduktan sonra
     public sealed class TownPanel : MonoBehaviour
     {
@@ -15,10 +14,8 @@ namespace RitimOyunu.Game.Town.Client
 
         private static readonly Color BackColor = new Color(0.11f, 0.12f, 0.12f, 0.92f);
         private static readonly Color SelectedColor = new Color(1f, 0.66f, 0.25f);
-        private static readonly Color GoodColor = new Color(0.60f, 0.85f, 0.50f);
         private static readonly Color BadColor = new Color(1f, 0.52f, 0.36f);
 
-        [SerializeField] private MoveTestDriver driver;
         [SerializeField] private TownDriver town;
 
         private GUIStyle _button, _title, _line;
@@ -27,40 +24,31 @@ namespace RitimOyunu.Game.Town.Client
         private Color _messageColor;
         private float _messageUntil;
 
-        public void SetReferences(MoveTestDriver moveDriver, TownDriver townDriver)
-        {
-            driver = moveDriver;
-            town = townDriver;
-        }
+        public void SetReferences(TownDriver townDriver) => town = townDriver;
+
+        /// <summary>Arayüzün büyütmesi: 720 satırdan yüksek ekranlarda yazılar küçülmez.</summary>
+        public static float Scale => Mathf.Max(1f, Screen.height / 720f);
 
         /// <summary>Menünün yeri, ölçeklenmiş GUI biriminde.</summary>
         private static Rect Bar
         {
             get
             {
-                float scale = MoveTestPanel.Scale;
-                float screen = Screen.width / scale, left = MoveTestPanel.Area.xMax + 8f;
-                float width = Mathf.Min(560f, screen - left - 8f);
-                return new Rect(Mathf.Max(left, (screen - width) / 2f), Screen.height / scale - BarHeight - 8f, width, BarHeight);
+                float scale = Scale;
+                float screen = Screen.width / scale;
+                float width = Mathf.Min(560f, screen - 16f);
+                return new Rect((screen - width) / 2f, Screen.height / scale - BarHeight - 8f, width, BarHeight);
             }
         }
 
         /// <param name="screen">Ekran pikseli, sol alt köşe (0, 0).</param>
-        public static bool IsOverUi(Vector2 screen)
-        {
-            Vector2 point = new Vector2(screen.x, Screen.height - screen.y) / MoveTestPanel.Scale;
-            return MoveTestPanel.Area.Contains(point) || Bar.Contains(point);
-        }
+        public static bool IsOverUi(Vector2 screen) => Bar.Contains(new Vector2(screen.x, Screen.height - screen.y) / Scale);
 
-        private void Start()
-        {
-            MoveTestPanel.IsOpen = false; // Kasabada harita önemli; panel düğmeyle açılır
-            town.Town.ClickResolved += OnClickResolved;
-        }
+        private void Start() => town.Town.Happened += OnHappened;
 
         private void OnDestroy()
         {
-            if (town != null && town.Town != null) town.Town.ClickResolved -= OnClickResolved;
+            if (town != null && town.Game != null) town.Town.Happened -= OnHappened;
         }
 
         private void Update()
@@ -70,18 +58,14 @@ namespace RitimOyunu.Game.Town.Client
             action?.Invoke();
         }
 
-        private void OnClickResolved(BuildClick click)
+        private void OnHappened(TownEvent happened)
         {
-            double ms = click.Judgement.Offset * 1000;
-            string offset = $"{Math.Abs(ms):F0} ms {(ms < 0 ? "erken" : "geç")}";
-            switch (click.Class)
+            switch (happened.Kind)
             {
-                case ClickClass.Correct: Show("DOĞRU  " + offset, GoodColor); break;
-                case ClickClass.Wrong: Show($"YANLIŞ  {offset}: iskele, {town.Town.Settings.ScaffoldBeats} vuruş", BadColor); break;
-                case ClickClass.Rotated: Show("Bant çevrildi", Color.white); break;
-                case ClickClass.Demolished: Show("Yıkıldı", Color.white); break;
-                case ClickClass.Ignored: Show("Vuruş başına bir bina", Color.white); break;
-                case ClickClass.Refused: Show(RefusalText(click), BadColor); break;
+                case TownEventKind.Placed: _messageUntil = 0f; break; // Konduğu görülüyor; eski uyarı kalmasın
+                case TownEventKind.Rotated: Show("Bant çevrildi", Color.white); break;
+                case TownEventKind.Demolished: Show("Yıkıldı", Color.white); break;
+                default: Show(RefusalText(happened), BadColor); break;
             }
         }
 
@@ -92,10 +76,10 @@ namespace RitimOyunu.Game.Town.Client
             _messageUntil = Time.unscaledTime + MessageSeconds;
         }
 
-        private static string RefusalText(BuildClick click)
+        private static string RefusalText(TownEvent refused)
         {
-            if (click.Tool == TownTool.Demolish) return "Burada yıkılacak bir şey yok";
-            switch (click.Refusal)
+            if (refused.Tool == TownTool.Demolish) return "Burada yıkılacak bir şey yok";
+            switch (refused.Refusal)
             {
                 case PlaceResult.NotOre: return "Maden yalnız cevhere kurulur";
                 case PlaceResult.NoGold: return "Altın yetmiyor";
@@ -111,7 +95,7 @@ namespace RitimOyunu.Game.Town.Client
                 _title = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, wordWrap = false };
                 _line = new GUIStyle(GUI.skin.label) { fontSize = 13, wordWrap = false };
             }
-            float scale = MoveTestPanel.Scale;
+            float scale = Scale;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
 
             Rect bar = Bar;
@@ -123,7 +107,7 @@ namespace RitimOyunu.Game.Town.Client
             float x = bar.x + 8f, width = bar.width - 16f;
             GUI.Label(new Rect(x, bar.y + 3f, 120f, 24f), $"Altın: {sim.Gold}", _title);
             GUI.Label(new Rect(x + 120f, bar.y + 5f, width - 120f, 22f),
-                $"İnşa: doğru {sim.Stats.Correct}, yanlış {sim.Stats.Wrong}    Maden: {sim.MineCount}", _line);
+                $"Maden: {sim.MineCount}    Gelen cevher: {sim.Ledger.Delivered}", _line);
 
             const int count = 5;
             const float gap = 4f;
@@ -156,12 +140,12 @@ namespace RitimOyunu.Game.Town.Client
 
         private string Hint()
         {
-            if (!driver.AcceptsInput) return "İnşa kapalı: soldaki paneli yanıtla ya da devam et";
+            if (!town.AcceptsInput) return "Oyun durdu";
             if (town.TryGetPointedCell(out Cell cell) && town.Town.IsBelt(cell))
                 return town.Selected == TownTool.Belt ? "Tıkla veya tekerlek: çevir. Sürükle: yönlendir" : "Tekerlek: çevir";
             switch (town.Selected)
             {
-                case TownTool.Mine: return "Turuncu cevhere vuruşta tıkla. Sağ tık: vazgeç";
+                case TownTool.Mine: return "Turuncu cevhere tıkla. Sağ tık: vazgeç";
                 case TownTool.Belt: return "Tıkla ya da sürükle. Tekerlek: çevir. Sağ tık: vazgeç";
                 case TownTool.Demolish: return "Yıkılacak binaya tıkla. Sağ tık: vazgeç";
                 default: return "Bir bina seç";

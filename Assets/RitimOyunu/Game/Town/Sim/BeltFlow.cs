@@ -30,9 +30,8 @@ namespace RitimOyunu.Game.Town.Sim
 
         public BeltFlow(Func<Cell, TownBuilding> buildingAt) => _buildingAt = buildingAt;
 
-        /// <param name="step">Bu vuruştaki kaçıncı hücre (1'den başlar).</param>
         /// <param name="delivered">Merkeze varan her cevher için çağrılır.</param>
-        public void Advance(List<TownBuilding> buildings, int step, Action<TownItem> delivered)
+        public void Advance(List<TownBuilding> buildings, Action<TownItem> delivered)
         {
             _slots.Clear();
             _winners.Clear();
@@ -50,13 +49,13 @@ namespace RitimOyunu.Game.Town.Sim
             FindFullLoops();
             ChooseWinners();
             foreach (Slot slot in _loaded) Decide(slot);
-            Apply(step, delivered);
+            Apply(delivered);
         }
 
         private TownBuilding TargetOf(TownBuilding belt)
         {
             TownBuilding next = _buildingAt(belt.Cell.Neighbour(belt.Direction));
-            if (next == null || !next.IsDone) return null;
+            if (next == null) return null;
             if (next.Kind == BuildingKind.Centre) return next;
             return next.Kind == BuildingKind.Belt && !next.Cell.Neighbour(next.Direction).Equals(belt.Cell) ? next : null;
         }
@@ -138,7 +137,7 @@ namespace RitimOyunu.Game.Town.Sim
             foreach (Slot passed in _chain) passed.Moves = moves;
         }
 
-        private void Apply(int step, Action<TownItem> delivered)
+        private void Apply(Action<TownItem> delivered)
         {
             _chain.Clear();
             foreach (Slot slot in _loaded)
@@ -152,7 +151,7 @@ namespace RitimOyunu.Game.Town.Sim
             for (int i = 0; i < items.Length; i++)
             {
                 Slot slot = _chain[i];
-                items[i].Enter(slot.Belt.Cell.Neighbour(slot.Belt.Direction), step);
+                items[i].Enter(slot.Belt.Cell.Neighbour(slot.Belt.Direction));
                 if (slot.Next.Kind == BuildingKind.Centre) delivered(items[i]);
                 else
                 {
