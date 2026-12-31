@@ -51,6 +51,7 @@ oyun.StartCoroutine(Calistir(oyun, File.ReadAllLines(yol)));
         private static IEnumerator Calistir(HaritaOyun oyun, string[] satirlar)
         {
             oyun.DenemeSuruyor = true;
+            while (!oyun.Hazir) yield return null; // yükleme ekranı sürüyor
             foreach (string ham in satirlar)
             {
                 string s = ham.Trim(); if (s.Length == 0) continue;

@@ -73,9 +73,8 @@ namespace RitimOyunu.Harita
         {
             _kurBas = Time.realtimeSinceStartup;
             if (!kamera) kamera = Camera.main;
-            _isik = (Isiklama)Mathf.Clamp(PlayerPrefs.GetInt(IsikKaydi, 0), 0, 2);
-            _v = HaritaVeri.Yukle(); KoyKur();
-            _c = new HaritaCizim(_v, transform);
+            _hazir = false; _ekran = Ekranlar.Yukleme; _secili = Mathf.Clamp(PlayerPrefs.GetInt(KarakterKaydi, 0), 0, 7);
+            kamera.cullingMask = 0; // dünya kurulana ve oyuna girilene kadar yalnız menü çizilir
             kamera.nearClipPlane = 2; kamera.farClipPlane = 200; kamera.fieldOfView = YariAci * 2 * Mathf.Rad2Deg;
             kamera.clearFlags = CameraClearFlags.SolidColor; kamera.backgroundColor = new Color(.010f, .012f, .016f);
             kamera.allowMSAA = true; kamera.allowHDR = false;
@@ -84,15 +83,18 @@ namespace RitimOyunu.Harita
             if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset u)
             {
                 _eskiHat = QualitySettings.renderPipeline;
-                _hat = Instantiate(u); _hat.hideFlags = HideFlags.DontSave; _hat.msaaSampleCount = 4;
+                _hat = Instantiate(u); _hat.hideFlags = HideFlags.DontSave;
                 QualitySettings.renderPipeline = _hat;
             }
-            Basla(); SisIsle(); GorGuncelle(); DovusKur(); YaratikKur(); KampKur(); AgacKur(); YetenekKur();
-            Mesaj(_sisYok ? "Test modu: bütün harita açık. M: haritadan ışınlan, T: farenin olduğu yere ışınlan" : "Turuncu base ile başladın. Etrafı gez, sis açılsın.", 8);
+            AyarOku();
+            _acilis = StartCoroutine(Acilis());
         }
 
         private void OnDisable()
         {
+            _hazir = false; _acilis = null; StopAllCoroutines();
+            foreach (HaritaBinaEk e in GetComponents<HaritaBinaEk>()) Destroy(e);
+            foreach (HaritaBolgeEk e in GetComponents<HaritaBolgeEk>()) Destroy(e);
             if (_hat) { QualitySettings.renderPipeline = _eskiHat; Destroy(_hat); }
             _c?.Sil(); ArayuzSil(); KoySil(); DovusSil(); AgacSil(); YetenekSil();
             for (int i = transform.childCount - 1; i >= 0; i--)
@@ -124,7 +126,12 @@ namespace RitimOyunu.Harita
         private void Girdi(out float sx, out float sy)
         {
             sx = sy = 0;
+            if (_ekran == Ekranlar.EscMenu) { MenuGirdi(); return; }
             Keyboard k = Keyboard.current; Mouse f = Mouse.current;
+            if (k != null && k.escapeKey.wasPressedThisFrame) // açık olan en üstteki şeyi kapatır, hiçbiri yoksa menüyü açar
+            {
+                if (_agac) AgacAcKapa(); else if (_harita) _harita = false; else if (AracVar) AracBirak(); else { EscMenuAc(); return; }
+            }
             if (k != null)
             {
                 sx = (k.dKey.isPressed || k.rightArrowKey.isPressed ? 1 : 0) - (k.aKey.isPressed || k.leftArrowKey.isPressed ? 1 : 0);
@@ -132,7 +139,7 @@ namespace RitimOyunu.Harita
                 if (k.qKey.wasPressedThisFrame) _hAci -= Mathf.PI / 4;
                 if (k.eKey.wasPressedThisFrame) _hAci += Mathf.PI / 4;
                 if (k.mKey.wasPressedThisFrame) { if (_agac) AgacAcKapa(); _harita = !_harita; }
-                if (k.pKey.wasPressedThisFrame || _agac && k.escapeKey.wasPressedThisFrame) AgacAcKapa();
+                if (k.pKey.wasPressedThisFrame) AgacAcKapa();
                 if (k.tKey.wasPressedThisFrame && !SayfaAcik && Mouse.current != null && ZeminNoktasi(Mouse.current.position.ReadValue(), out float tx, out float ty)) Isinlan(tx, ty);
                 if (k.iKey.wasPressedThisFrame && !SayfaAcik) _panel = !_panel;
                 _fTus = k.fKey.isPressed; if (k.fKey.wasPressedThisFrame && !SayfaAcik) EylemYap(true);
@@ -167,6 +174,7 @@ namespace RitimOyunu.Harita
         // ------------------------------------------------------------------ kare
         private void Update()
         {
+            if (!DunyaAcik) { if (_ekran == Ekranlar.AnaMenu) MenuGirdi(); return; }
             _dt = Mathf.Min(.05f, Time.deltaTime); _t = Time.time;
             Girdi(out float sx, out float sy);
             if (DenemeYon.sqrMagnitude > 0) { sx = DenemeYon.x; sy = DenemeYon.y; }
@@ -186,6 +194,7 @@ namespace RitimOyunu.Harita
 
         private void LateUpdate()
         {
+            if (!DunyaAcik) return;
             var yon = Quaternion.Euler(Pitch * Mathf.Rad2Deg, _aci * Mathf.Rad2Deg, 0);
             kamera.transform.SetPositionAndRotation(Dunya(_x, _y, _h + 1) - yon * Vector3.forward * _uz, yon);
             Shader.SetGlobalVector("_HCam", new Vector4(_x, _y)); Shader.SetGlobalFloat("_HYaw", _aci);
@@ -483,6 +492,9 @@ namespace RitimOyunu.Harita
         public string Dene(string satir)
         {
             string[] p = satir.Split(' ');
+            if (!_hazir) return "henüz yükleniyor";
+            if (p[0] == "menu") return MenuDene(p);
+            if (_ekran == Ekranlar.AnaMenu) OyunaGir(false); // denemeler menüyü atlar
             if (p[0] == "koy") return KoyDene(p);
             if (p[0] == "yaratik") return YaratikDene(p);
             float S(int i) => float.Parse(p[i], System.Globalization.CultureInfo.InvariantCulture);

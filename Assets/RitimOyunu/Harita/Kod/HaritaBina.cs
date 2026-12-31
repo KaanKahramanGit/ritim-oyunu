@@ -25,7 +25,7 @@ namespace RitimOyunu.Harita
         private static bool SergiIci(float x, float y, float pay = 0) => Icinde(BinaSergi, x, y, pay);
         private bool BinaSergide => _bina != null && SergiIci(_x, _y, 25);
 
-        private void Start()
+        private void SergiVeBolgeKur()
         {
             var ek = gameObject.AddComponent<HaritaBinaEk>(); ek.hideFlags = HideFlags.DontSave; ek.Ciz = SergiArayuz;
             StartCoroutine(SergiAksin()); BolgeKur();
@@ -36,6 +36,7 @@ namespace RitimOyunu.Harita
             while (true)
             {
                 yield return null; // Update'ten sonra, LateUpdate'ten önce çalışır
+                if (!DunyaAcik) continue;
                 Keyboard k = Keyboard.current;
                 if (k != null && !SayfaAcik)
                 {
@@ -56,7 +57,7 @@ namespace RitimOyunu.Harita
         }
 
         /// <summary>Sergiyi açar; zaten oradaysa yerinde kalır.</summary>
-        public void SergiAc() { if (_bina == null || !SergiIci(_x, _y, 25)) SergiGit(); }
+        public void SergiAc() { if (!_hazir) { _sergiIste = true; return; } if (_ekran == Ekranlar.AnaMenu) OyunaGir(false); if (_bina == null || !SergiIci(_x, _y, 25)) SergiGit(); }
 
         private void SergiGit()
         {

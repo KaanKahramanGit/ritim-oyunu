@@ -86,7 +86,7 @@ namespace RitimOyunu.Harita
         public void KampGit()
         {
             if (!KampVar) return;
-            Git(_kampYeri.center.x, _kampYeri.yMax - 1); Bak(0, 1); GorGuncelle(); Mesaj("Deneme kampı: istediğin gibi vur, R ile yenile", 6);
+            Git(_kampYeri.center.x, _kampYeri.yMax - 1); _hUz = Mathf.Max(_hUz, 130); Bak(0, 1); GorGuncelle(); Mesaj("Deneme kampı: istediğin gibi vur, R ile yenile", 6);
         }
 
         // ------------------------------------------------------------------ yaratığa vurma

@@ -196,7 +196,7 @@ namespace RitimOyunu.Harita
         {
             while (true)
             {
-                yield return null;
+                yield return null; if (!DunyaAcik) continue;
                 int e = _elementler[_v.Bolge(_x, _y)];
                 if (e != _element) { bool ilk = _element < 0; _element = e; if (!ilk && !BinaSergide && !YaratikSergide) Mesaj(ElementYazi[e], 3); }
                 _pay = Vector4.MoveTowards(_pay, ElementPay[e], _dt * .55f);
@@ -239,7 +239,7 @@ namespace RitimOyunu.Harita
 
         private void HavaDiz()
         {
-            if (_hava == null || _c == null) return;
+            if (_hava == null || _c == null || !DunyaAcik) return;
             IzAgi H = _hava; H.Basla(); Vector3 sag = kamera.transform.right, ust = kamera.transform.up; const float L = 62;
             Vector3 am = Shader.GetGlobalVector("_HAmb"); float isik = Mathf.Clamp(.22f + (am.x + am.y + am.z) * .62f, .25f, 1);
             float G = Mathf.Min(_gorus * .95f, 34);

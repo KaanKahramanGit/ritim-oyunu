@@ -45,6 +45,7 @@ namespace RitimOyunu.Harita.EditorTools
         private static IEnumerator Calistir(HaritaOyun o, string[] satirlar)
         {
             o.DenemeSuruyor = true;
+            while (!o.Hazir) yield return null; // yükleme ekranı sürüyor
             foreach (string ham in satirlar)
             {
                 string s = ham.Trim(); if (s.Length == 0) continue;

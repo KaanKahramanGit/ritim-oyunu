@@ -9,14 +9,14 @@ namespace RitimOyunu.Harita
     public sealed partial class HaritaOyun
     {
         private bool _panel;
-        private Font _yazi; private Texture2D _sisDoku, _zeminRenk; private Color32[] _sisRenk; private float _sonMini = -1;
+        private Font _yazi; private Texture2D _sisDoku, _zeminRenk, _eriyen; private Color32[] _sisRenk; private float _sonMini = -1;
         private GUIStyle _st, _dg; private float _ol = 1, _gen, _yuk;
         private readonly List<Rect> _alan = new List<Rect>(), _alanEski = new List<Rect>();
 
         private static readonly Color Kagit = new Color32(217, 201, 163, 255), Altin = new Color32(243, 196, 138, 255), Murekkep = new Color32(29, 23, 18, 255), Turuncu = new Color32(224, 120, 58, 255);
         private static readonly string[] SimgeSira = { "baz", "cikis", "kaynak", "magara", "kamp", "boss", "cember", "harabe", "kule", "agac" };
 
-        private void ArayuzSil() { if (_sisDoku) Destroy(_sisDoku); if (_zeminRenk) Destroy(_zeminRenk); if (_yazi) Destroy(_yazi); _st = null; }
+        private void ArayuzSil() { if (_sisDoku) Destroy(_sisDoku); if (_zeminRenk) Destroy(_zeminRenk); if (_eriyen) Destroy(_eriyen); if (_yazi) Destroy(_yazi); _st = null; }
 
         private bool ArayuzdeMi(Vector2 ekran)
         {
@@ -57,19 +57,23 @@ namespace RitimOyunu.Harita
 
         private void OnGUI()
         {
-            if (_v == null || _c == null) return;
             if (_st == null || !_sisDoku || !_zeminRenk) // oynarken kod yenilenirse dokular gider
             {
                 _yazi = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Times New Roman" }, 16);
                 _st = new GUIStyle { font = _yazi, wordWrap = false, clipping = TextClipping.Overflow };
                 _dg = new GUIStyle { font = _yazi, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter }; _dg.normal.textColor = Murekkep;
                 _zeminRenk = new Texture2D(1, 1) { hideFlags = HideFlags.DontSave }; _zeminRenk.SetPixel(0, 0, Color.white); _zeminRenk.Apply();
+                _eriyen = new Texture2D(64, 1, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
+                for (int i = 0; i < 64; i++) _eriyen.SetPixel(i, 0, new Color(1, 1, 1, 1 - Yum(i / 63f))); _eriyen.Apply();
                 _sisDoku = new Texture2D(SisN / 2, SisN / 2, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp }; _sisRenk = new Color32[SisN * SisN / 4];
             }
-            _ol = Mathf.Max(.6f, Screen.height / 800f); _gen = Screen.width / _ol; _yuk = Screen.height / _ol;
+            bool oyunda = _ekran == Ekranlar.Oyun;
+            _ol = oyunda ? Mathf.Max(.6f, Screen.height / 800f) * _arayuzBoy / 100f : Screen.height / 800f; _gen = Screen.width / _ol; _yuk = Screen.height / _ol;
             GUI.matrix = Matrix4x4.Scale(new Vector3(_ol, _ol, 1));
             if (Event.current.type == EventType.Repaint) { _alanEski.Clear(); _alanEski.AddRange(_alan); }
             _alan.Clear();
+            if (_ekran == Ekranlar.Yukleme) { YuklemeEkrani(); return; }
+            if (!oyunda) { if (_hazir) MenuEkrani(); return; }
             if (Event.current.type == EventType.Repaint && _t - _sonMini > .3f) { _sonMini = _t; SisCiz(); }
             if (_agac) { AgacEkrani(); return; }
             if (_harita) BuyukHarita(); else { Isaretler(); KoyInsaat(); DovusArayuz(); KampArayuz(); AgacArayuz(); KucukHarita(); Bilgi(); Karakterler(); KoyMenu(); BeceriArayuz(); }
@@ -211,7 +215,7 @@ namespace RitimOyunu.Harita
             {
                 _dizili = !_dizili; if (_dizili) { Yer b = _v.Bazlar[_ben]; Git(b.x - 1.6f, b.y - .2f); Mesaj("Sekiz karakter base’inde dizildi"); }
             }
-            if (Dugme(new Rect(20, 323, 152, 32), "Gece kenar ışığı", _kenar, 13)) _kenar = !_kenar;
+            if (Dugme(new Rect(20, 323, 152, 32), "Gece kenar ışığı", _kenar, 13)) { _kenar = !_kenar; AyarYaz(); }
             if (Dugme(new Rect(20, 361, 152, 32), Agacim.Free > 0 ? "Yetenekler (P): " + Agacim.Free : "Yetenekler (P)", Agacim.Free > 0, 13)) AgacAcKapa();
             if (Dugme(new Rect(20, 399, 74, 32), "+1 seviye", false, 13)) SeviyeKomut(HeroAction.GainLevels, 1); // deneme: seviyenin nasıl kazanılacağı kararlaştırılmadı
             if (Dugme(new Rect(98, 399, 74, 32), "+10 seviye", false, 13)) SeviyeKomut(HeroAction.GainLevels, 10);

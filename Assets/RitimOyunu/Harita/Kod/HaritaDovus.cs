@@ -59,7 +59,7 @@ namespace RitimOyunu.Harita
 
         private void DovusSil()
         {
-            foreach (AudioClip s in new[] { _sesAgir, _sesBlok, _sesSavustur, _sesDarbe, _sesKirik, _sesKukre }) if (s) Destroy(s);
+            foreach (AudioClip s in new[] { _sesAgir, _sesBlok, _sesSavustur, _sesDarbe, _sesKirik, _sesKukre, _sesTik }) if (s) Destroy(s);
         }
 
         private void DovusKarakterSec() { _sim?.SetRanged(Ben, Uzakci); AgacKomut(SkillAction.SelectClass, _secili); SeviyeKomut(HeroAction.SelectClass, _secili); }
@@ -362,7 +362,7 @@ namespace RitimOyunu.Harita
         }
 
         // ------------------------------------------------------------------ ses (koddan üretilir)
-        private AudioSource _kaynak; private AudioClip _sesAgir, _sesBlok, _sesSavustur, _sesDarbe, _sesKirik;
+        private AudioSource _kaynak; private AudioClip _sesAgir, _sesBlok, _sesSavustur, _sesDarbe, _sesKirik, _sesTik;
         private void Cal(AudioClip s, float siddet) { if (_kaynak && s) _kaynak.PlayOneShot(s, siddet); }
 
         private void SesKur()
@@ -374,6 +374,7 @@ namespace RitimOyunu.Harita
             _sesSavustur = SesUret("Savusturma", .5f, 7, .25f, 1240, 1870, 2930);
             _sesDarbe = SesUret("Darbe", .18f, 16, .9f, 95, 140);
             _sesKirik = SesUret("Kirilma", .45f, 6, .35f, 70, 104);
+            _sesTik = SesUret("Tik", .05f, 70, .15f, 420, 640);
             _sesKukre = SesUret("Kukreme", 1.5f, 2.2f, .4f, 58, 61, 87, 116, 123);
         }
 

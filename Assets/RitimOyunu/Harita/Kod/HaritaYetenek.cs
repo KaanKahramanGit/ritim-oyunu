@@ -22,7 +22,7 @@ namespace RitimOyunu.Harita
 
         private SkillBuild Agacim => _yetenek.Build(Ben);
         /// <summary>Bütün ekranı kaplayan bir sayfa açık; karakter yürümez, saldırmaz, inşa etmez.</summary>
-        private bool SayfaAcik => _harita || _agac;
+        private bool SayfaAcik => _harita || _agac || _ekran != Ekranlar.Oyun;
         private float AgacEnAz => (_yuk - 70) / (2 * (float)SkillTree.Radius + 1);
         /// <summary>Atanın patlama, dalga ve gaz yarıçapının çarpanı.</summary>
         private float Alan(int kim) => (float)_sim.Fighters[kim].Stats.AreaSize;

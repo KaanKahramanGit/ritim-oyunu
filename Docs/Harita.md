@@ -6,6 +6,7 @@ klasöründe ve kendi sahnesindedir. Köyün kuralları `Game/Town` ve `Game/Koy
 ## Açmak
 
 Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play'deyken kurulur, öncesinde sahne boştur.
+Önce yükleme ekranı, sonra ana menü gelir; **Oyna** base'de, **Deneme kampında başla** kampta başlatır.
 
 | Tuş | İş |
 | --- | --- |
@@ -24,6 +25,7 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 | M, I | büyük harita (tıklayınca ışınlanır, yanında bölge ve boss listesi), düğme paneli |
 | T | farenin olduğu yere ışınlan (test) |
 | P | pasif yetenek ağacı ([Yetenek.md](Yetenek.md)) |
+| Esc | açık sayfayı kapatır, inşa aracını bırakır; hiçbiri yoksa menüyü açar |
 | N, R | deneme kampına git, kampı yenile |
 | B, Y | ana bina sergisi (32 çizim), yaratık sergisi (12 tür); tekrar basınca kampa dönülür |
 
@@ -102,13 +104,15 @@ Yaratıklar henüz oyuncunun canını azaltmaz; Dikenli dışındakiler ölmez.
 | `Kod/HaritaBina.cs` | ana bina sergisi (yalnız ön izleme, kural içermez) |
 | `Kod/HaritaArayuz.cs` | deneme arayüzü (IMGUI) |
 | `Kod/HaritaKoy.cs` | köyü haritaya bağlar: fare, inşa menüsü, çarpışma, sis |
+| `Kod/HaritaAnaMenu.cs` | yükleme ekranı, ana menü, karakter seçme, Esc menüsü |
+| `Kod/HaritaAyar.cs` | oyuncunun ayarları ve sayfası |
 | `Kod/HaritaKamp.cs` | deneme kampı, can çubukları, hasar sayıları |
 | `Kod/HaritaYetenek.cs` | pasif yetenek ağacının ekranı ve oyuna bağlantısı |
 | `Editor/HaritaMenu.cs` | sahne menüsü, doku ayarları, köprü komutları `sahne-harita` ve `harita-dene` |
 | `Resources/Harita` | dokular, harita verisi, gölgelendiriciler |
 
 Eksen: haritada `(x, y, yükseklik)`, Unity'de `(x, yükseklik, -y)`. Projenin görüntü ayarları değişmedi;
-4x kenar yumuşatma yalnız sahne oynarken, ayarın bir kopyasıyla açılır.
+kenar yumuşatma (ayarlardan, başta 4x) yalnız sahne oynarken, ayarın bir kopyasıyla açılır.
 
 Haritayı `Tools/Harita/uret.py` üretir, `orman.py` ağaç ekler (`uret.py` yeniden çalışırsa o da bir kez daha çalıştırılır).
 `parca.py` ve `isle.py` bölge objelerini çizimlerden keser; kullandıkları ham çizimler depoda değildir.
@@ -274,6 +278,17 @@ Base'in yakınındaki en düz, en boş yere kurulur: bir ailenin bossu ve beş s
 katılmazlar. Can çubuğu, uçan hasar sayıları ve saniyedeki hasar görünür. Canları: `YaratikAyarlari` > Trial Health.
 Kurallar `Game/Yaratik/Sim/CreatureSim.Trial.cs`, ekran `Harita/Kod/HaritaKamp.cs`.
 
+## Menüler ve ayarlar
+
+- Yükleme aşama aşama yapılır, çubuk gerçek ilerlemeyi gösterir. Bir aşama hata verirse ekranda hangisi olduğu yazar.
+- Ana menüde dünya henüz başlamamıştır. **Esc menüsünde dünya durmaz**, çünkü oyun çevrim içi olacak.
+- Ana menüye dönünce sahne baştan kurulur, koşudan hiçbir şey kalmaz. İlerleme henüz kaydedilmiyor.
+- Ayarlar bilgisayarda saklanır: ekran, çözünürlük, VSync, kare sınırı, kenar yumuşatma, oyun içi yazı boyu, ses, ışık, kenar ışığı, hasar sayıları.
+  Ekran ve çözünürlük yalnız derlenmiş oyunda değişir.
+- Oyunun adı seçilince `HaritaAnaMenu.cs` başındaki `OyunAdi` değişecek. Şimdiki "Adsız Oyun" yer tutucudur.
+- `Harita.unity` derleme listesine eklendi.
+- `harita-dene` komutları: `menu oyna|kamp|esc|ana|durum`, `menu sayfa Karakter|Ayarlar|Nasil|Kok`. Öteki komutlar menüyü kendiliğinden geçer.
+
 ## Hâlâ açık
 
 - Yalnız Dikenli'nin canı var (36); öteki yaratıklar vurulunca itilir ve ailesine göre tepki verir. Yaratıklar oyuncuya hasar vermez.
@@ -291,4 +306,4 @@ Kurallar `Game/Yaratik/Sim/CreatureSim.Trial.cs`, ekran `Harita/Kod/HaritaKamp.c
 - Köy çizimleri yer tutucudur; ana bina, maden, bant ve cevher çizimleri üretilecek (liste yukarıda). Ok ve büyü binaların içinden geçer.
 - Haritanın otomatik testi yok (köyün var); sahne Unity içinde `harita-dene` ile gezilerek denendi.
 
-Karakter animasyonları, karakterler, kule, çadır ve boynuzlu yaratık AI ile üretildi (ElevenLabs, gpt-image-2.6-sunburst). Steam beyanına yazılmalı.
+Karakter animasyonları, karakterler, kule, çadır ve boynuzlu yaratık AI ile üretildi (ElevenLabs, gpt-image-2.6-sunburst); yetenek ve ağaç görselleri, portreler, menü ve yükleme resimleri Higgsfield ile. Steam beyanına yazılmalı.

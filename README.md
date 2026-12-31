@@ -24,6 +24,7 @@ Herkesin işi bu dalda birleşti; `s1-skill-tree` de içindedir. **Yeni işlere 
 | Karakterler | Sekiz karakter, her birinin kendi saldırısı |
 | Dövüş | Can, stamina, hafif ve ağır saldırı, atılarak saldırı, saldırıyı iptal, blok, savuşturma, dash. Şimdilik bir deneme rakibine karşı |
 | Yetenek ağacı | P ile açılan ortak pasif ağaç: her karakter başka yerden başlar, 10 puandan sonra komşu karaktere geçilir. STR, DEX, INT. Ekip onayı bekliyor; puan şimdilik deneme düğmesinden |
+| Menü | Yükleme ekranı, ana menü, karakter seçme, ayarlar, tuş listesi, Esc menüsü |
 | Yetenekler | Her karaktere seviyeyle açılan bir pasif, üç yetenek ve ulti; mana harcar. 50. seviyede bir yetenek iki halden birine dönüşür. Ekip onayı bekliyor; seviye şimdilik deneme düğmesinden |
 | Köy | Haritaya binasız girilir. Oyuncu seçtiği yere **bir kez** ana bina kurar (seviye 0, 10 saniye). Çevresine maden ve bant kurar, cevher ana binaya akıp altın olur |
 | Ana bina çizimleri | 8 karakter için 4'er seviye. Şimdilik yalnız sergide (B tuşu); köydeki bina yer tutucudur |
@@ -33,6 +34,8 @@ Herkesin işi bu dalda birleşti; `s1-skill-tree` de içindedir. **Yeni işlere 
 
 En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/GUNLUK.md).
 
+- **Ana menü, ayarlar ve yükleme ekranı** geldi. Oyun artık menüyle açılır; Esc oyunun içinde menüyü açar. Karakter menüden seçilir ve
+  hatırlanır. Ses, görüntü ve yazı boyu ayarlanır. Oyunun adı seçilmediği için menüde "Adsız Oyun" yazar.
 - **Deneme kampı:** base'in yakınında bir boss ve beş yaratık durur. N götürür, R yeniler; hasar sayıları ve saniyedeki hasar görünür.
 - **Yetenekler ayrıştı:** her karakterin izi ve efekti kendine özgü. Suikastçının ultisi artık Gölge İnfazı, Duman onu görünmez yapar;
   Koruyucu yeri yarar. Yetenek adları ve sayıları `Docs/Beceri.md` dosyasında.
@@ -69,7 +72,7 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
    git switch b1-birlesik
    ```
 3. Klasörü Unity Hub'da **Add project from disk** ile açın. İlk açılış birkaç dakika sürebilir.
-4. Menüden **Ritim Oyunu > Harita sahnesini aç** deyip Play'e basın. Oyun budur.
+4. Menüden **Ritim Oyunu > Harita sahnesini aç** deyip Play'e basın. Oyun budur; ana menüden **Oyna** ya da **Deneme kampında başla**.
 
 `Assets/RitimOyunu/Scenes/Kasaba.unity` yalnız maden ve bant kurallarını denemek içindir.
 
@@ -87,6 +90,8 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 | Q, E, tekerlek | kamerayı döndür, yakınlaş |
 | P | yetenek ağacı |
 | 1, 2, 3, 4 | yetenekler; 4 ulti |
+| N, R | deneme kampına git, kampı yenile |
+| Esc | geri, menü |
 | F1-F8 | karakter seç (deneme) |
 
 ## Belgeler

@@ -4,5 +4,8 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/RitimOyunu/Harita/Harita.unity
+    guid: aed2d6025b07b1a43bb81efc97b71509
   m_configObjects: {}
