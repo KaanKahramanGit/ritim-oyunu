@@ -24,6 +24,8 @@ namespace RitimOyunu.Game.Koy.Sim
         private const double GatePathHalfWidth = 3, GatePathLength = 6;
 
         private readonly byte[] _flags;
+        /// <summary>Her kareye kaç engel değiyor: biri kalkınca ötekiler kareyi kapalı tutar.</summary>
+        private readonly byte[] _obstacles;
         private readonly float[] _heights;
 
         public int Size { get; }
@@ -36,13 +38,25 @@ namespace RitimOyunu.Game.Koy.Sim
             Size = size;
             _heights = heights;
             _flags = new byte[size * size];
+            _obstacles = new byte[size * size];
             for (int y = 0; y < size; y++)
             for (int x = 0; x < size; x++)
                 if (!isOpen(x, y)) _flags[y * size + x] = (byte)GroundFlag.Closed;
         }
 
-        public void AddObstacle(double x, double y, double radius) => Mark(x, y, radius, GroundFlag.Obstacle);
-        public void AddReserved(double x, double y, double radius) => Mark(x, y, radius, GroundFlag.Reserved);
+        public void AddObstacle(double x, double y, double radius) => ForEach(x, y, radius, i =>
+        {
+            _obstacles[i] = checked((byte)(_obstacles[i] + 1));
+            _flags[i] |= (byte)GroundFlag.Obstacle;
+        });
+
+        /// <summary>AddObstacle ile aynı değerlerle eklenmiş bir engeli kaldırır.</summary>
+        public void RemoveObstacle(double x, double y, double radius) => ForEach(x, y, radius, i =>
+        {
+            if (_obstacles[i] > 0 && --_obstacles[i] == 0) _flags[i] &= unchecked((byte)~GroundFlag.Obstacle);
+        });
+
+        public void AddReserved(double x, double y, double radius) => ForEach(x, y, radius, i => _flags[i] |= (byte)GroundFlag.Reserved);
 
         /// <summary>Başlangıç kampı ve kuzeydeki kapısının önündeki yol.</summary>
         public void AddCamp(double x, double y, double radius)
@@ -51,13 +65,14 @@ namespace RitimOyunu.Game.Koy.Sim
             for (double d = 0; d <= GatePathLength; d++) AddReserved(x, y - radius - d, GatePathHalfWidth);
         }
 
-        private void Mark(double x, double y, double radius, GroundFlag flag)
+        /// <summary>Dairenin değdiği karelerin sırası.</summary>
+        private void ForEach(double x, double y, double radius, Action<int> visit)
         {
             for (int j = Math.Max(0, (int)Math.Floor(y - radius)); j <= Math.Min(Size - 1, (int)Math.Floor(y + radius)); j++)
             for (int i = Math.Max(0, (int)Math.Floor(x - radius)); i <= Math.Min(Size - 1, (int)Math.Floor(x + radius)); i++)
             {
                 double dx = x - Math.Max(i, Math.Min(i + 1, x)), dy = y - Math.Max(j, Math.Min(j + 1, y));
-                if (dx * dx + dy * dy < radius * radius) _flags[j * Size + i] |= (byte)flag;
+                if (dx * dx + dy * dy < radius * radius) visit(j * Size + i);
             }
         }
 

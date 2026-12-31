@@ -44,6 +44,12 @@ namespace RitimOyunu.Game.Koy.Sim
         /// </summary>
         public static StandingArt MainBuilding(int level) => new StandingArt("ana-bina-" + level, 8.5, 2.4);
 
+        /// <summary>
+        /// Karakterin kendi ana binası. Çizimi haritanın atlasındadır (BinaVeri.json), eni oradan gelir. Taşlar resmin en
+        /// altındadır, boşluk yoktur.
+        /// </summary>
+        public static StandingArt CharacterBuilding(double width) => new StandingArt("", width, 2.4, footY: 0.02);
+
         public static readonly StandingArt Construction = new StandingArt("ana-bina-insaat", 8.5, 2.4);
         public static readonly StandingArt Mine = new StandingArt("maden", 2.6, 0.8);
         public static readonly StandingArt Ore = new StandingArt("cevher", 0.9, 0.25, footY: 0.1);

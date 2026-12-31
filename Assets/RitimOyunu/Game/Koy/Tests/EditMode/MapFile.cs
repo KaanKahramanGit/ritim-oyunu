@@ -13,7 +13,7 @@ namespace RitimOyunu.Game.Koy.Tests
     /// </summary>
     internal sealed class MapFile
     {
-        public const int Size = 960;
+        public const int Size = 2400;
         private static MapFile _loaded;
 
         public readonly struct Circle

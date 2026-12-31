@@ -19,6 +19,8 @@ namespace RitimOyunu.Game.Koy.Sim
         public World World { get; }
         public TownSim Town { get; }
         public MainBuilding Main { get; } = new MainBuilding(0);
+        /// <summary>Çevresini yaratık sürüsü sardı: maden ve bantlar durur, inşaat sürer. Haritanın kuralları her tik söyler.</summary>
+        public bool IsBesieged { get; set; }
 
         internal Village(VillageGrid grid, TownMap map, TownSettings town)
         {
@@ -38,7 +40,7 @@ namespace RitimOyunu.Game.Koy.Sim
         {
             Main.Tick();
             Town.IsOpen = Main.IsDone;
-            Town.Tick();
+            if (!IsBesieged) Town.Tick();
         }
 
         /// <summary>Karakter burada: gövdesinin değdiği hücrelere bina konamaz. Uzaktaysa hiçbir hücreyi tutmaz.</summary>
@@ -183,6 +185,23 @@ namespace RitimOyunu.Game.Koy.Sim
             _site = _exitSite = null; // Harita artık köyündür
             _siteMap = null;
             return verdict;
+        }
+
+        /// <summary>
+        /// Kesilen ağacın engeli haritadan kalkar; değerler haritaya eklenirkenkilerle aynı olmalıdır. Köy kurulduysa
+        /// boşalan hücrelere de artık bina konabilir.
+        /// </summary>
+        public void RemoveObstacle(double x, double y, double radius)
+        {
+            _ground.RemoveObstacle(x, y, radius);
+            _walk.RemoveObstacle(x, y, radius);
+            _site = _exitSite = null;
+            if (Village == null) return;
+            VillageGrid grid = Village.Grid;
+            Cell low = grid.CellAt(x - radius - 1, y + radius + 1), high = grid.CellAt(x + radius + 1, y - radius - 1);
+            for (int j = Math.Max(0, low.Y); j <= Math.Min(grid.Size - 1, high.Y); j++)
+            for (int i = Math.Max(0, low.X); i <= Math.Min(grid.Size - 1, high.X); i++)
+                if (VillageSite.IsBuildable(grid, Settings, _ground, new Cell(i, j))) Village.World.ClearObstacle(new Cell(i, j));
         }
 
         public void Advance(double seconds) => Clock.Advance(seconds, _onTick);

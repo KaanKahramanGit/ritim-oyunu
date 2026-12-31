@@ -35,6 +35,9 @@ namespace RitimOyunu.Game.Koy.Client
         // Kameraya dönenler
         private readonly SpriteMesh _main = new SpriteMesh(), _mines = new SpriteMesh(), _items = new SpriteMesh(), _smoke = new SpriteMesh();
         private readonly MeshObject _mainObject, _marksObject;
+        private Texture2D _ownTexture; // Karakterin kendi ana binası; yoksa ArtTable'daki dosya ya da yer tutucu çizilir
+        private Rect _ownArea;
+        private float _ownWidth, _ownAspect;
         private long _drawnState;
         private bool _hasDrawn;
 
@@ -77,6 +80,23 @@ namespace RitimOyunu.Game.Koy.Client
                 return added;
             }
         }
+
+        /// <summary>Ana bina olarak karakterin kendi çizimini gösterir. İnşaat sürerken aynı bina soluk görünür, bitince tamamlanır.</summary>
+        /// <param name="area">Çizimin dokudaki yeri, 0-1.</param>
+        /// <param name="width">Çizimin eninin haritadaki karşılığı.</param>
+        /// <param name="aspect">Çizimin boyu / eni.</param>
+        public void SetMain(Texture2D texture, Rect area, float width, float aspect)
+        {
+            _ownTexture = texture;
+            _ownArea = area;
+            _ownWidth = width;
+            _ownAspect = aspect;
+            _mainObject.SetFloat("_Bina", 1f);
+            _hasDrawn = false;
+        }
+
+        /// <summary>Kendi çizimi olan bina, inşaat ilerledikçe belirginleşir.</summary>
+        private float MainAlpha => _ownTexture == null || _village.Main.IsDone ? 1f : 0.3f + 0.4f * (float)_village.Main.Progress;
 
         public void Dispose()
         {
@@ -141,9 +161,18 @@ namespace RitimOyunu.Game.Koy.Client
             for (int x = 0; x < map.Grid.Width; x++)
                 if (map.IsOre(new Cell(x, y))) _beds.Add(MapPoint(new Cell(x, y)), North, 1f, 1f, 0.02f, Color.white);
 
-            StandingArt main = _village.Main.IsDone ? ArtTable.MainBuilding(_village.Main.Level) : ArtTable.Construction;
-            _mainObject.With(_art.Get(main.File));
-            _main.Add(new Vector2((float)_village.Grid.CentreX, (float)_village.Grid.CentreY), main, _art.Aspect(main.File));
+            var centre = new Vector2((float)_village.Grid.CentreX, (float)_village.Grid.CentreY);
+            if (_ownTexture != null)
+            {
+                _mainObject.With(_ownTexture);
+                _main.Add(centre, ArtTable.CharacterBuilding(_ownWidth), _ownAspect, area: _ownArea);
+            }
+            else
+            {
+                StandingArt main = _village.Main.IsDone ? ArtTable.MainBuilding(_village.Main.Level) : ArtTable.Construction;
+                _mainObject.With(_art.Get(main.File));
+                _main.Add(centre, main, _art.Aspect(main.File));
+            }
             foreach (TownBuilding building in town.Buildings)
                 if (building.Kind == BuildingKind.Mine) _mines.Add(MapPoint(building.Cell), ArtTable.Mine, _art.Aspect(ArtTable.Mine.File));
                 else if (building.Kind == BuildingKind.Belt) DrawBelt(building);
@@ -193,7 +222,7 @@ namespace RitimOyunu.Game.Koy.Client
         public void HideMarks()
         {
             _marksObject.SetActive(false);
-            _mainObject.SetFloat("_Gorun", 1f);
+            _mainObject.SetFloat("_Gorun", MainAlpha);
         }
 
         /// <param name="pointed">İmlecin hücresi; yoksa null.</param>

@@ -40,6 +40,9 @@ namespace RitimOyunu.Game.Koy.Tests
             Assert.AreEqual(0.8, ArtTable.Mine.Toward, 0);
             Assert.IsTrue(ArtTable.MainBuilding(0).Width > 1.6 * 4.71);
             Assert.AreEqual(ArtTable.MainBuilding(0).Width, ArtTable.Construction.Width, 0); // Bitince boyu sıçramaz
+            StandingArt camp = ArtTable.CharacterBuilding(9.5);
+            Assert.AreEqual(9.5, camp.Width, 0);
+            Assert.AreEqual(ArtTable.MainBuilding(0).Toward, camp.Toward, 0);
             Assert.AreEqual("ana-bina-0", ArtTable.MainBuilding(0).File);
             Assert.AreEqual("ana-bina-3", ArtTable.MainBuilding(3).File);
         }

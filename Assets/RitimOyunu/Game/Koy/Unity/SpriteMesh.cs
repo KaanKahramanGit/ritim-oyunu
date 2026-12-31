@@ -33,18 +33,20 @@ namespace RitimOyunu.Game.Koy.Client
         /// <param name="at">Kapladığı alanın ortası, haritada.</param>
         /// <param name="aspect">Resmin boyu / eni.</param>
         /// <param name="lift">Ayağının yerden yüksekliği.</param>
-        public void Add(Vector2 at, StandingArt art, float aspect, float lift = 0f, float scale = 1f, float alpha = 1f)
+        /// <param name="area">Resmin dokudaki yeri, 0-1. Verilmezse bütün doku.</param>
+        public void Add(Vector2 at, StandingArt art, float aspect, float lift = 0f, float scale = 1f, float alpha = 1f, Rect? area = null)
         {
             float width = (float)art.Width * scale, footX = (float)art.FootX, footY = (float)art.FootY;
             var tall = (float)(aspect * ArtTable.UprightStretch / MapStretch);
             var extra = new Vector4((float)art.Toward, lift, alpha, (1f - footY) * aspect * width);
+            Rect uv = area ?? new Rect(0f, 0f, 1f, 1f);
             int first = _positions.Count;
             for (int i = 0; i < 4; i++)
             {
                 float u = i == 1 || i == 2 ? 1f : 0f, v = i >= 2 ? 1f : 0f;
                 _positions.Add(new Vector3(at.x, 0f, -at.y));
                 _corners.Add(new Vector3(u - footX, (v - footY) * tall, -width)); // Eksi: rüzgârda sallanmaz
-                _uvs.Add(new Vector2(u, v));
+                _uvs.Add(new Vector2(uv.x + u * uv.width, uv.y + v * uv.height));
                 _extras.Add(extra);
             }
             _triangles.Add(first);

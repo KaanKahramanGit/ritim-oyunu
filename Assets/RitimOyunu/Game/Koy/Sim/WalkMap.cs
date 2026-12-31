@@ -17,7 +17,8 @@ namespace RitimOyunu.Game.Koy.Sim
         private const double Skin = 0.05;      // İki komşu noktanın arası da açık kalsın
         private const double FirstStep = 1;    // Karakterden ilk noktaya
         private const double Slack = 0.03;     // Oyunun itmesi bu kadar girinti bırakabilir
-        private const byte Blocked = 1, Visited = 2;
+        // Noktanın baytı: iki bayrak, üstünde de noktaya kaç engelin değdiği
+        private const byte Blocked = 1, Visited = 2, OneObstacle = 4;
 
         private readonly int _size, _side;
         private readonly double _body;
@@ -45,12 +46,23 @@ namespace RitimOyunu.Game.Koy.Sim
         public void AddObstacle(double x, double y, double radius)
         {
             _circles.Add((x, y, radius));
+            ForEach(x, y, radius, node => _nodes[node] = checked((byte)(_nodes[node] + OneObstacle)));
+        }
+
+        /// <summary>AddObstacle ile aynı değerlerle eklenmiş bir daireyi kaldırır.</summary>
+        public void RemoveObstacle(double x, double y, double radius)
+        {
+            if (_circles.Remove((x, y, radius))) ForEach(x, y, radius, node => _nodes[node] -= OneObstacle);
+        }
+
+        private void ForEach(double x, double y, double radius, Action<int> visit)
+        {
             double r = radius + _body + Skin;
             for (int j = FirstNode(y - r); j <= LastNode(y + r); j++)
             for (int i = FirstNode(x - r); i <= LastNode(x + r); i++)
             {
                 double dx = At(i) - x, dy = At(j) - y;
-                if (dx * dx + dy * dy < r * r) _nodes[j * _side + i] |= Blocked;
+                if (dx * dx + dy * dy < r * r) visit(j * _side + i);
             }
         }
 

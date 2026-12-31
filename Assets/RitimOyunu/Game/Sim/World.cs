@@ -70,6 +70,14 @@ namespace RitimOyunu.Game.Sim
         public bool Contains(Cell cell) => cell.X >= 0 && cell.Y >= 0 && cell.X < Width && cell.Y < Height;
         /// <summary>Haritanın dışı da engeldir.</summary>
         public bool IsObstacle(Cell cell) => !Contains(cell) || At(cell).Obstacle;
+        /// <summary>Hücredeki engel kalktı (kesilen ağaç gibi).</summary>
+        public void ClearObstacle(Cell cell)
+        {
+            if (!Contains(cell) || !At(cell).Obstacle) return;
+            At(cell).Obstacle = false;
+            Version++;
+        }
+
         public int BuildingAt(Cell cell) => Contains(cell) ? At(cell).Building : 0;
         public int UnitAt(Cell cell) => Contains(cell) ? At(cell).Unit : 0;
         public int ReservedBy(Cell cell) => Contains(cell) ? At(cell).ReservedBy : 0;

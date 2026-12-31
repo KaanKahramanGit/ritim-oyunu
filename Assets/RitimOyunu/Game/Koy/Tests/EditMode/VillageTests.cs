@@ -228,18 +228,18 @@ namespace RitimOyunu.Game.Koy.Tests
 
         /// <summary>Karakter ve ana bina: bina konunca ağaç, su ve binanın arasında kapalı kalır.</summary>
         private static readonly (double px, double py, int x, int y)[] Traps =
-            { (385.9, 935.9, 387, 924), (364.1, 648.4, 366, 652), (365.9, 634.9, 358, 627), (489.9, 920.9, 488, 916) };
+            { (609.25, 1235.75, 618, 1238), (646.25, 1406.75, 655, 1406), (1630.25, 1318.75, 1636, 1320) };
 
         [Test]
         public void MainBuildingNeverLocksThePlayerIn()
         {
-            VillageWorld world = New();
-            foreach ((double px, double py, int x, int y) in Traps)
-            {
-                TestContext.WriteLine($"karakter ({px}, {py}) bina ({x}, {y}): {world.Check(x, y, px, py, Body, out TownMap map)}");
-                Assert.AreEqual(SiteVerdict.BlocksExit, world.TryFound(x, y, px, py, Body));
-                Assert.IsTrue(map == null && world.Village == null); // Hak durur
-            }
+            // Karakterin çevresinde ağaçtan halka; tek açıklığı doğuda, binanın geleceği yerde
+            var walk = new WalkMap(FieldSize, (x, y) => true, Body);
+            for (int i = 2; i <= 30; i++) walk.AddObstacle(100 + 6 * Math.Cos(i * Math.PI / 16), 100 + 6 * Math.Sin(i * Math.PI / 16), 0.8);
+            VillageWorld world = New(ground: Field(), walk: walk);
+            Assert.IsTrue(walk.CanLeave(100, 100, 10, 10, 12, 12)); // Bina yokken çıkılır
+            Assert.AreEqual(SiteVerdict.BlocksExit, world.TryFound(107, 100, 100, 100, Body));
+            Assert.IsTrue(world.Village == null); // Hak durur
         }
 
         /// <summary>Dairelere doğrudan bakan, beşte bir birimlik ayrı bir arama: 70x70'lik pencerenin kenarına varılır mı?</summary>
@@ -382,7 +382,7 @@ namespace RitimOyunu.Game.Koy.Tests
         public void NothingIsBuiltOverHidingBushes()
         {
             MapFile map = MapFile.Load();
-            Assert.AreEqual(150, map.Bushes.Count);
+            Assert.AreEqual(549, map.Bushes.Count);
             VillageWorld world = New();
             foreach (MapFile.Circle bush in map.Bushes) Assert.IsTrue(world.CheckSite(bush.X, bush.Y, out _) != SiteVerdict.Ok);
             foreach ((int x, int y) in GoodSites(300))
@@ -577,6 +577,22 @@ namespace RitimOyunu.Game.Koy.Tests
             Assert.IsTrue(world.Village.Town.Ledger.Delivered >= 26);
         }
 
+        [Test]
+        public void SiegeStopsProductionAndItResumesWhereItStopped()
+        {
+            (int x, int y) = GoodSites(1)[0];
+            VillageWorld world = Found(x, y);
+            Connect(world.Village, Patches(world.Village.Town.Map).first);
+            for (int i = 0; i < 300; i++) world.Advance(0.1);
+            int mined = world.Village.Town.Ledger.Mined;
+            world.Village.IsBesieged = true;
+            for (int i = 0; i < 300; i++) world.Advance(0.1);
+            Assert.AreEqual(mined, world.Village.Town.Ledger.Mined);
+            world.Village.IsBesieged = false;
+            for (int i = 0; i < 300; i++) world.Advance(0.1);
+            Assert.AreEqual(mined + 15, world.Village.Town.Ledger.Mined, 1);
+        }
+
         // ---- Karakter ----
 
         [Test]
@@ -674,6 +690,56 @@ namespace RitimOyunu.Game.Koy.Tests
                 Assert.AreEqual(y, hitY, 0.01);
             }
             Assert.IsFalse(TerrainPick.TryHit(0, 0, 50, 1, 0, 0, 260, Height, out _, out _)); // Ufka bakan ışın
+        }
+
+        [Test]
+        public void CutTreeOpensTheGroundOnlyWhereNothingElseStands()
+        {
+            GroundMap ground = Field();
+            ground.AddObstacle(60.5, 100.5, 1.2);
+            ground.AddObstacle(61.5, 100.5, 1.2);
+            VillageWorld world = New(ground: ground);
+            Assert.AreEqual(SiteVerdict.Obstacle, world.CheckSite(60, 100, out _));
+            world.RemoveObstacle(60.5, 100.5, 1.2);
+            Assert.AreEqual(SiteVerdict.Obstacle, world.CheckSite(60, 100, out _)); // Öteki ağaç duruyor
+            world.RemoveObstacle(61.5, 100.5, 1.2);
+            Assert.AreEqual(SiteVerdict.Ok, world.CheckSite(60, 100, out _));
+        }
+
+        [Test]
+        public void CutTreeOpensCellsOfAFoundedVillage()
+        {
+            GroundMap ground = Field();
+            const double treeX = 100, treeY = 90, r = 0.5;
+            ground.AddObstacle(treeX, treeY, r);
+            VillageWorld world = New(ground: ground);
+            Assert.AreEqual(SiteVerdict.Ok, world.TryFound(100, 100, 95, 100, Body));
+            Village village = world.Village;
+            Cell cell = village.Grid.CellAt(treeX, treeY);
+            Assert.IsTrue(village.World.IsObstacle(cell));
+            int Blocked() => Enumerable.Range(0, village.Grid.Size * village.Grid.Size)
+                .Count(i => village.World.IsObstacle(new Cell(i % village.Grid.Size, i / village.Grid.Size)));
+            int before = Blocked();
+            world.RemoveObstacle(treeX, treeY, r);
+            Assert.IsFalse(village.World.IsObstacle(cell));
+            Assert.IsTrue(village.World.CanBuild(cell));
+            Assert.IsTrue(Blocked() < before);
+            VillageWorld empty = New(ground: Field()); // Ağaç hiç olmasaydı aynı hücreler açık olurdu
+            empty.TryFound(100, 100, 95, 100, Body);
+            Assert.AreEqual(Enumerable.Range(0, village.Grid.Size * village.Grid.Size)
+                .Count(i => empty.Village.World.IsObstacle(new Cell(i % village.Grid.Size, i / village.Grid.Size))), Blocked());
+        }
+
+        [Test]
+        public void CutTreeOpensAWayOut()
+        {
+            var walk = new WalkMap(FieldSize, (x, y) => true, Body);
+            for (int i = 0; i < 16; i++) // Karakterin çevresinde ağaçtan halka
+                walk.AddObstacle(100 + 4 * Math.Cos(i * Math.PI / 8), 100 + 4 * Math.Sin(i * Math.PI / 8), 0.6);
+            Assert.IsFalse(walk.CanLeave(100, 100, 10, 10, 12, 12));
+            walk.RemoveObstacle(104, 100, 0.6);
+            walk.RemoveObstacle(100 + 4 * Math.Cos(Math.PI / 8), 100 + 4 * Math.Sin(Math.PI / 8), 0.6);
+            Assert.IsTrue(walk.CanLeave(100, 100, 10, 10, 12, 12));
         }
     }
 }

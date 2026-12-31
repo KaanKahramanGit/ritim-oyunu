@@ -58,7 +58,7 @@ namespace RitimOyunu.Game.Koy.Sim
             cell.X >= corner.X && cell.Y >= corner.Y &&
             cell.X < corner.X + TownSettings.CentreSize && cell.Y < corner.Y + TownSettings.CentreSize;
 
-        private static bool IsBuildable(VillageGrid grid, VillageSettings settings, GroundMap ground, Cell cell)
+        internal static bool IsBuildable(VillageGrid grid, VillageSettings settings, GroundMap ground, Cell cell)
         {
             GridPoint middle = grid.ToMap(cell);
             double half = grid.CellSize / 2;
