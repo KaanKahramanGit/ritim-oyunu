@@ -5,10 +5,10 @@ namespace RitimOyunu.Game.Combat.Sim
 {
     /// <summary>
     /// Dövüş kuralları. Dünya saatinin her tikinde bir kez Step çağrılır; aynı komutlar her zaman aynı sonucu verir.
-    /// Sıra: komutlar, iptaller, evreler ve dönüş, darbeler, stamina. Aynı tikteki darbeler birlikte
+    /// Sıra: komutlar, iptaller, süren etkiler, evreler ve dönüş, darbeler, stamina, dinlenme. Aynı tikteki darbeler birlikte
     /// uygulanır; dövüşçünün numarası kimseye üstünlük vermez.
     /// </summary>
-    public sealed class CombatSim
+    public sealed partial class CombatSim
     {
         /// <summary>WorldClock ile aynı olmalı.</summary>
         public const int TicksPerSecond = 60;
@@ -73,27 +73,33 @@ namespace RitimOyunu.Game.Combat.Sim
 
         public double MaxHealth(int id) => Math.Max(1, _settings.MaxHealth + _fighters[id].Stats.ExtraHealth);
         public double MaxStamina(int id) => Math.Max(1, _settings.MaxStamina + _fighters[id].Stats.ExtraStamina);
+        public double MaxMana(int id) => Math.Max(1, _settings.MaxMana + _fighters[id].Stats.ExtraMana);
 
-        /// <summary>Dövüşçünün güçlendirmelerini değiştirir. Can ve staminanın doluluk oranı aynı kalır; tak çıkar yaparak can dolmaz.</summary>
+        /// <summary>Dövüşçünün güçlendirmelerini değiştirir. Can, stamina ve mananın doluluk oranı aynı kalır; tak çıkar yaparak can dolmaz.</summary>
         public void SetStats(int id, FighterStats stats)
         {
             if (stats == null) throw new ArgumentNullException(nameof(stats));
             Fighter fighter = _fighters[id];
-            double health = fighter.Health / MaxHealth(id), stamina = fighter.Stamina / MaxStamina(id);
-            fighter.Stats = stats.Clone();
+            double health = fighter.Health / MaxHealth(id), stamina = fighter.Stamina / MaxStamina(id), mana = fighter.Mana / MaxMana(id);
+            fighter.BaseStats = stats.Clone();
+            Combine(fighter);
             fighter.Health = health * MaxHealth(id);
             fighter.Stamina = stamina * MaxStamina(id);
+            fighter.Mana = mana * MaxMana(id);
         }
 
-        /// <summary>Canı ve staminayı doldurur, süren her şeyi bitirir.</summary>
+        /// <summary>Canı, staminayı ve manayı doldurur, süren her şeyi bitirir.</summary>
         public void Revive(int id)
         {
             Fighter fighter = _fighters[id];
+            fighter.EffectList.Clear();
+            Combine(fighter);
             fighter.Health = MaxHealth(id);
             fighter.Stamina = MaxStamina(id);
+            fighter.Mana = MaxMana(id);
             fighter.ActionDirection = fighter.Aim = fighter.Facing;
             fighter.AttackHeld = fighter.BlockHeld = fighter.FaceHeld = fighter.InFight = false;
-            fighter.PressTick = fighter.LastFightTick = fighter.RunReadyTick = fighter.FaceHoldEnd = Fighter.Never;
+            fighter.PressTick = fighter.LastFightTick = fighter.LastHarmTick = fighter.RunReadyTick = fighter.FaceHoldEnd = Fighter.Never;
             Enter(fighter, FighterPhase.Free, 0);
         }
 
@@ -115,6 +121,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 case FighterPhase.Free: return (fighter.IsBlocking ? _settings.BlockMoveScale : 1) * fighter.Stats.MoveSpeed;
                 case FighterPhase.Open:
                 case FighterPhase.Exhausted: return _settings.SlowMoveScale * fighter.Stats.MoveSpeed;
+                case FighterPhase.Strike: return fighter.Casting == null ? 0 : fighter.Casting.MoveScale * fighter.Stats.MoveSpeed;
                 default: return 0;
             }
         }
@@ -125,22 +132,31 @@ namespace RitimOyunu.Game.Combat.Sim
             Fighter fighter = _fighters[id];
             double distance = fighter.Phase == FighterPhase.Dodge ? _settings.DodgeDistance * fighter.Stats.DodgeDistance
                 : fighter.Phase == FighterPhase.Staggered ? fighter.PushDistance
-                : fighter.Phase == FighterPhase.Strike && !fighter.Ranged ? Lunge(fighter) : 0;
+                : fighter.Phase != FighterPhase.Strike ? 0
+                : fighter.Casting != null ? Math.Abs(fighter.Casting.Dash)
+                : fighter.Ranged ? 0 : Lunge(fighter);
             return distance == 0 ? 0 : distance * TicksPerSecond / Math.Max(1, fighter.PhaseEnd - fighter.PhaseStart);
         }
 
-        public double ForcedDirection(int id) =>
-            _fighters[id].Phase == FighterPhase.Staggered ? _fighters[id].PushDirection : _fighters[id].ActionDirection;
+        public double ForcedDirection(int id)
+        {
+            Fighter fighter = _fighters[id];
+            if (fighter.Phase == FighterPhase.Staggered) return fighter.PushDirection;
+            bool back = fighter.Phase == FighterPhase.Strike && fighter.Casting != null && fighter.Casting.Dash < 0;
+            return back ? Normalize(fighter.ActionDirection + 180) : fighter.ActionDirection;
+        }
 
         private double Lunge(Fighter fighter) => fighter.IsHeavy ? _settings.HeavyLunge : _settings.LungeDistance;
 
         /// <summary>Saldırı hızı bütün saldırının süresini değiştirir ama farkı yalnız toparlanma öder.</summary>
         private int RecoveryTicks(Fighter fighter)
         {
-            double recovery = fighter.IsHeavy ? _settings.HeavyRecovery : _settings.Recovery;
+            AbilitySettings ability = fighter.Casting;
+            double recovery = ability != null ? ability.Recovery : fighter.IsHeavy ? _settings.HeavyRecovery : _settings.Recovery;
             double rate = fighter.Stats.AttackRate;
             if (rate == 1 || rate <= 0) return ToTicks(recovery);
-            double whole = _settings.Windup + (fighter.IsHeavy ? _settings.HeavyCharge : 0) + _settings.Strike + recovery;
+            double whole = recovery + (ability != null ? ability.Windup + ability.Strike
+                : _settings.Windup + (fighter.IsHeavy ? _settings.HeavyCharge : 0) + _settings.Strike);
             return ToTicks(Math.Max(Math.Min(MinRecovery, recovery), recovery + whole / rate - whole));
         }
 
@@ -167,6 +183,7 @@ namespace RitimOyunu.Game.Combat.Sim
         {
             if (command.Tick != Tick || command.Fighter < 0 || command.Fighter >= _fighters.Count) return false;
             if (double.IsNaN(command.Aim) || double.IsInfinity(command.Aim)) return false;
+            if (double.IsNaN(command.Distance) || double.IsInfinity(command.Distance)) return false;
             _commands.Add(command);
             return true;
         }
@@ -184,6 +201,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 if (command.Action != CombatAction.Cancel) Read(command);
             ResolveCancels();
             _commands.Clear();
+            foreach (Fighter fighter in _fighters) AdvanceEffects(fighter);
             foreach (Fighter fighter in _fighters) Advance(fighter);
             ResolveStrikes();
             foreach (Fighter fighter in _fighters) Finish(fighter);
@@ -199,10 +217,22 @@ namespace RitimOyunu.Game.Combat.Sim
             {
                 case CombatAction.Aim:
                     fighter.Aim = aim;
+                    fighter.AimDistance = Math.Max(0, command.Distance);
                     break;
                 case CombatAction.Attack:
                 case CombatAction.AttackHold:
+                case CombatAction.Ability:
                 case CombatAction.Dodge:
+                    if (command.Action == CombatAction.Ability)
+                    {
+                        if (fighter.IsChannelling)
+                        {
+                            if (command.Slot == fighter.CastingSlot) fighter.IsChannelling = false;
+                            break;
+                        }
+                        fighter.PressSlot = command.Slot;
+                        fighter.AimDistance = Math.Max(0, command.Distance);
+                    }
                     if (command.Action != CombatAction.Dodge) fighter.AttackHeld = command.Action == CombatAction.AttackHold;
                     fighter.Pressed = command.Action;
                     fighter.PressTick = Tick;
@@ -261,11 +291,17 @@ namespace RitimOyunu.Game.Combat.Sim
         private void Advance(Fighter fighter)
         {
             if (!fighter.IsAlive) return;
+            AdvanceChannel(fighter);
             if (fighter.Phase != FighterPhase.Free && Tick >= fighter.PhaseEnd)
             {
                 switch (fighter.Phase)
                 {
                     case FighterPhase.Windup:
+                        if (fighter.Casting != null)
+                        {
+                            Cast(fighter);
+                            break;
+                        }
                         if (fighter.AttackHeld && !fighter.IsHeavy)
                         {
                             // Artık bırakmak ağır saldırıyı hafifletmez; yalnız iptal edilebilir
@@ -280,6 +316,7 @@ namespace RitimOyunu.Game.Combat.Sim
                         Emit(CombatEventKind.StrikeStarted, fighter);
                         break;
                     case FighterPhase.Strike:
+                        if (fighter.Casting != null && fighter.Casting.Channel) StartCooldown(fighter);
                         Enter(fighter, FighterPhase.Recovery, RecoveryTicks(fighter));
                         break;
                     default:
@@ -295,7 +332,7 @@ namespace RitimOyunu.Game.Combat.Sim
             }
             if (Tick >= fighter.FaceHoldEnd) fighter.FaceHeld = false;
             if (fighter.IsBlocking) HoldStance(fighter);
-            else if (fighter.Phase == FighterPhase.Windup) TrackAim(fighter);
+            else if (fighter.Phase == FighterPhase.Windup && (fighter.Casting == null || fighter.Casting.IsAimed)) TrackAim(fighter);
         }
 
         private void StartPressed(Fighter fighter)
@@ -307,6 +344,11 @@ namespace RitimOyunu.Game.Combat.Sim
                 fighter.ActionDirection = fighter.PressAim;
                 Enter(fighter, FighterPhase.Dodge, ToTicks(_settings.DodgeTime));
                 Emit(CombatEventKind.DodgeStarted, fighter);
+                return;
+            }
+            if (fighter.Pressed == CombatAction.Ability)
+            {
+                StartAbility(fighter);
                 return;
             }
             fighter.Aim = fighter.PressAim;
@@ -400,7 +442,7 @@ namespace RitimOyunu.Game.Combat.Sim
         private double ChooseDirection(Fighter fighter)
         {
             double offset = Difference(fighter.Facing, fighter.Aim);
-            if (fighter.Ranged && !fighter.IsBlocking) return Normalize(fighter.Facing + Clamp(offset, _settings.DiagonalAngle));
+            if ((fighter.Ranged || fighter.Casting != null) && !fighter.IsBlocking) return Normalize(fighter.Facing + Clamp(offset, _settings.DiagonalAngle));
             if (Math.Abs(offset) <= _settings.DiagonalAngle / 2) return fighter.Facing;
             return Normalize(fighter.Facing + Math.Sign(offset) * _settings.DiagonalAngle);
         }
@@ -410,7 +452,13 @@ namespace RitimOyunu.Game.Combat.Sim
             _contacts.Clear();
             foreach (Fighter attacker in _fighters)
             {
-                if (attacker.Phase != FighterPhase.Strike || attacker.Ranged) continue;
+                if (attacker.Phase != FighterPhase.Strike) continue;
+                if (attacker.Casting != null)
+                {
+                    StrikeAbility(attacker);
+                    continue;
+                }
+                if (attacker.Ranged) continue;
                 foreach (Fighter target in _fighters)
                 {
                     if (target == attacker || !target.IsAlive || attacker.Struck.Contains(target.Id)) continue;
@@ -422,11 +470,12 @@ namespace RitimOyunu.Game.Combat.Sim
 
             _rangedOutcomes.Clear();
             foreach (RangedHit hit in _ranged)
-                _rangedOutcomes.Add(Settings(hit.Kind).CanBeBlocked ? Judge(_fighters[hit.Target], hit.FromX, hit.FromZ) : Outcome.Hit);
+                _rangedOutcomes.Add((hit.Ability != null ? hit.Ability.CanBeBlocked : Settings(hit.Kind).CanBeBlocked) ? Judge(_fighters[hit.Target], hit.FromX, hit.FromZ) : Outcome.Hit);
 
             foreach (Contact contact in _contacts)
             {
                 contact.Attacker.LastFightTick = contact.Target.LastFightTick = Tick;
+                contact.Attacker.LastHarmTick = contact.Target.LastHarmTick = Tick;
                 switch (contact.Outcome)
                 {
                     case Outcome.Hit:
@@ -466,6 +515,12 @@ namespace RitimOyunu.Game.Combat.Sim
                 RangedHit hit = _ranged[i];
                 Fighter attacker = _fighters[hit.Attacker], target = _fighters[hit.Target];
                 if (!CanBeHit(target.Id)) continue;
+                attacker.LastHarmTick = target.LastHarmTick = Tick;
+                if (hit.Ability != null)
+                {
+                    ResolveAbility(hit, _rangedOutcomes[i]);
+                    continue;
+                }
                 RangedSettings settings = Settings(hit.Kind);
                 if (settings.StartsFight) attacker.LastFightTick = target.LastFightTick = Tick;
                 if (_rangedOutcomes[i] != Outcome.Hit)
@@ -480,9 +535,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 Emit(hit.Kind == RangedKind.Poison || hit.Kind == RangedKind.HeavyPoison ? CombatEventKind.Poisoned : CombatEventKind.Hit, attacker, target);
                 if (settings.Stagger <= 0) continue;
                 Stagger(target, settings.Stagger);
-                if (target.Phase != FighterPhase.Staggered || target.PhaseStart != Tick) continue;
-                target.PushDistance = settings.Push;
-                target.PushDirection = Normalize(Math.Atan2(target.X - hit.FromX, target.Z - hit.FromZ) * 180 / Math.PI);
+                PushAway(target, settings.Push, hit);
             }
             _ranged.Clear();
         }
@@ -527,6 +580,7 @@ namespace RitimOyunu.Game.Combat.Sim
 
         private void Stagger(Fighter target, double seconds)
         {
+            if (IsUnstoppable(target)) return;
             switch (target.Phase)
             {
                 case FighterPhase.Windup:
@@ -551,12 +605,14 @@ namespace RitimOyunu.Game.Combat.Sim
         }
 
         private bool IsSafe(Fighter fighter) =>
-            fighter.Phase == FighterPhase.Dodge && Tick - fighter.PhaseStart < ToTicks(_settings.DodgeSafeTime);
+            fighter.Phase == FighterPhase.Dodge && Tick - fighter.PhaseStart < ToTicks(_settings.DodgeSafeTime) ||
+            fighter.Phase == FighterPhase.Strike && fighter.Casting != null && fighter.Casting.Safe;
 
         private void Finish(Fighter fighter)
         {
             fighter.InFight = fighter.IsAlive && Tick - fighter.LastFightTick < ToTicks(_settings.FightTime);
             if (!fighter.IsAlive) return;
+            Rest(fighter);
             // Son staminayla basılan blok, son an penceresi bitene kadar korur
             bool lastBlock = fighter.IsBlocking && PressedAtLastMoment(fighter);
             if (fighter.Stamina <= 0 && fighter.Phase == FighterPhase.Free && !lastBlock)
@@ -594,7 +650,12 @@ namespace RitimOyunu.Game.Combat.Sim
         private void Enter(Fighter fighter, FighterPhase phase, int ticks)
         {
             fighter.Phase = phase;
-            if (phase != FighterPhase.Strike && phase != FighterPhase.Recovery) fighter.IsHeavy = false;
+            if (phase != FighterPhase.Strike && phase != FighterPhase.Recovery)
+            {
+                fighter.IsHeavy = false;
+                fighter.Casting = null;
+                fighter.IsChannelling = false;
+            }
             fighter.PhaseStart = Tick;
             fighter.PhaseEnd = Tick + ticks;
             LowerBlock(fighter);

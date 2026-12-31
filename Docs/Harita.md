@@ -15,7 +15,8 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 | Sağ tık | blok (basılı tut); saldırı hazırlığındayken saldırıyı iptal eder |
 | İnşa aracı seçiliyken | sol tık yer seçer ve inşa eder, sağ tık aracı bırakır; saldırı ve blok araç bırakılınca döner |
 | Boşluk, R, X, C, H, K | zıpla, takla, dash, eğil, darbe al, öl / kalk |
-| 1-8 | karakter seç |
+| 1, 2, 3 / 4 | yetenekler / ulti ([Beceri.md](Beceri.md)) |
+| F1-F8 | karakter seç (deneme) |
 | F | topla, çıkış yap |
 | Q, E, tekerlek | kamerayı döndür, yakınlaş; araç seçili ve imleç banttaysa tekerlek bandı çevirir |
 | M, I | büyük harita, düğme paneli |

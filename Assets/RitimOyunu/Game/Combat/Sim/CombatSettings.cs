@@ -30,6 +30,10 @@ namespace RitimOyunu.Game.Combat.Sim
     {
         public double MaxHealth = 100;
         public double MaxStamina = 100;
+        public double MaxMana = 100;
+        /// <summary>Yalnız savaş dışında dolar: son hasar alışverişinden FightTime sonra.</summary>
+        public double HealthRegenPerSecond = 1;
+        public double ManaRegenPerSecond = 1;
 
         // Saldırı
         public double Windup = 0.5;

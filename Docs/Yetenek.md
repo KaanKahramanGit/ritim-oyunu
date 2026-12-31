@@ -1,8 +1,8 @@
 # Pasif yetenek ağacı
 
 **Durum:** kodda var (`s1-skill-tree` dalı), testleri geçiyor. **Ekip onayı bekliyor:** Rol 1'in "ayrı yetenek ağacı yok" ve
-"class güç değil çeşitlilik verir" istekleriyle konuşulmalı. Orta yol olarak ağaç yalnız **pasif** güçlendirme verir; aktif
-yetenekler yine eşyadan gelir. Bütün sayılar başlangıç değeridir.
+"class güç değil çeşitlilik verir" istekleriyle konuşulmalı. Ağaç yalnız **pasif** güçlendirme verir; aktif yetenekler
+seviyeyle gelir ([Beceri.md](Beceri.md)), ağaç onları da güçlendirir. Bütün sayılar başlangıç değeridir.
 
 ## Kurallar
 
@@ -41,7 +41,7 @@ Kendiliğinden verdikleri azdır: 1 STR = 0,2 can, 1 INT = 1 mana, 1 DEX = %0,1 
 
 | Çalışıyor | Ağaçta var ama henüz etkisiz |
 | --- | --- |
-| can, stamina, stamina dolma hızı, saldırı ve büyü hızı, hareket hızı, bütün hasarlar, bitirici, rakibin stamina kaybı, etki alanı, zırh, zehir direnci, blok tasarrufu, kaçınma mesafesi, çıkış ve toplama hızı | mana, ateş / soğuk / yıldırım direnci, can basma, dostlara güçlendirme, craft hızı, eşya gereksinimi |
+| can, stamina, stamina dolma hızı, saldırı ve büyü hızı, hareket hızı, bütün hasarlar, bitirici, rakibin stamina kaybı, etki alanı, zırh, zehir direnci, blok tasarrufu, kaçınma mesafesi, çıkış ve toplama hızı, mana, can basma, yetenek gücü ve bekleme hızı, ulti gücü, dostlara güçlendirme (şimdilik yalnız kendine) | ateş / soğuk / yıldırım direnci, craft hızı, eşya gereksinimi |
 
 Etkisiz olanların ipucunda "henüz etkisiz" yazar. Sistemi gelince `SkillRules.Use` içindeki satır kaldırılır ve `SkillTotals` değeri bağlanır.
 

@@ -7,8 +7,8 @@ namespace RitimOyunu.Harita
     /// <summary>Her karakterin kendi saldırısı: yakın vuruşlar, ok, büyü topu, davul dalgası, zehir şişesi, çekiç darbesi.</summary>
     public sealed partial class HaritaOyun
     {
-        private enum MermiTur { Ok, Buyu, Sise }
-        private sealed class Mermi { public MermiTur Tur; public int Sahip; public bool Agir; public float X, Y, H, Dx, Dy, Hiz, Yol, Menzil, H0; }
+        private enum MermiTur { Ok, Buyu, Sise, Bicak }
+        private sealed class Mermi { public MermiTur Tur; public int Sahip; public bool Agir; public float X, Y, H, Dx, Dy, Hiz, Yol, Menzil, H0; public AbilitySettings Beceri; public double Guc; public Color Renk; public HashSet<int> Vurulan; }
         private sealed class Halka { public float X, Y, R0, R1, T, Sure, Kal; public Color Renk; }
         private sealed class Bulut { public int Sahip; public bool Agir; public float X, Y, T, Sonraki, Yaricap, Sure; }
 
@@ -95,13 +95,15 @@ namespace RitimOyunu.Harita
                     bitti = m.Yol >= m.Menzil || zemin > m.H0 + 2.5f;
                     if (m.Yol > 1) foreach (int e in _v.Engeller(m.X, m.Y)) { Vector4 q = _v.Engel(e); if (q.w > .5f && Uz(m.X - q.x, m.Y - q.y) < q.z) { bitti = true; break; } }
                     int kim = MermiDegdi(m);
+                    if (kim >= 0 && m.Beceri != null) { bitti = BeceriDegdi(m, kim); continue; }
                     if (kim >= 0) { if (m.Tur == MermiTur.Ok) UzakVur(m.Agir ? RangedKind.HeavyArrow : RangedKind.Arrow, m.Sahip, kim, m.X - m.Dx * 3, m.Y - m.Dy * 3); bitti = true; }
                     foreach (Yaratik y in _v.Yaratiklar)
-                        if (Uz(m.X - y.x, m.Y - y.y) < y.b * .24f + .3f) { if (m.Tur == MermiTur.Ok) It(y, m.Dx, m.Dy, .2f); bitti = true; break; }
+                        if (Uz(m.X - y.x, m.Y - y.y) < y.b * .24f + .3f) { if (m.Tur == MermiTur.Ok) It(y, m.Dx, m.Dy, .2f); bitti = m.Beceri == null || !m.Beceri.Pierce; break; }
                 }
                 if (!bitti) continue;
                 _mermi.RemoveAt(i);
-                if (m.Tur == MermiTur.Ok) _toz.Add(new Vector3(m.X, m.Y, 0));
+                if (m.Beceri != null && m.Beceri.Radius > 0) { BeceriPatladi(m); continue; }
+                if (m.Tur == MermiTur.Ok || m.Tur == MermiTur.Bicak) _toz.Add(new Vector3(m.X, m.Y, 0));
                 else if (m.Tur == MermiTur.Buyu) 
                 {
                     float R = (float)(m.Agir ? dovusAyari.Combat.HeavyMagic : dovusAyari.Combat.Magic).Radius * Olcek * Alan(m.Sahip);
@@ -117,13 +119,14 @@ namespace RitimOyunu.Harita
                 if (b.T >= b.Sonraki) { b.Sonraki += (float)dovusAyari.Combat.PoisonInterval; Patlat(b.X, b.Y, b.Yaricap, .08f); AlanVur(b.Agir ? RangedKind.HeavyPoison : RangedKind.Poison, b.Sahip, b.X, b.Y, b.Yaricap / Olcek); }
                 if (b.T > b.Sure) _bulut.RemoveAt(i);
             }
+            BeceriIlerle();
         }
 
         // ---- çizim ----
         private readonly List<Vector3> _ha = new List<Vector3>(), _hb = new List<Vector3>();
         private void EfektDiz()
         {
-            IzAgi E = _c.Efekt; E.Basla(); Transform k = kamera.transform; Vector3 sag = k.right, ust = k.up;
+            IzAgi E = _c.Efekt; E.Basla(); _c.Resimli.Basla(); Transform k = kamera.transform; Vector3 sag = k.right, ust = k.up;
             float isik = Mathf.Lerp(1, .38f, Mathf.Clamp01((_gece - .3f) / .7f)); // ok ve şişe geceye uyar, büyü parlar
             Color L(Color c, float a = 1) => new Color(c.r * isik, c.g * isik, c.b * isik, a);
 
@@ -158,7 +161,8 @@ namespace RitimOyunu.Harita
             {
                 float geri = m.Hiz * (1 - (float)_dunyaSaati.Blend) / RitimOyunu.Game.Sim.WorldClock.TicksPerSecond; // mermi tikte ilerler, arası yumuşatılır
                 Vector3 o = Dunya(m.X - m.Dx * geri, m.Y - m.Dy * geri, m.H), d = Dunya(m.Dx, m.Dy, 0), y = Vector3.Cross(d, k.forward).normalized;
-                if (m.Tur == MermiTur.Ok)
+                if (m.Beceri != null) BeceriMermi(m, o, d, isik);
+                else if (m.Tur == MermiTur.Ok)
                 {
                     Vector3 on = o + d * .7f, ark = o - d * 1.1f;
                     void Cubuk(Vector3 a, Vector3 b, float w, Color c) => E.Dortgen(a + y * w, b + y * w, b - y * w, a - y * w, c);
@@ -181,7 +185,8 @@ namespace RitimOyunu.Harita
                     E.Daire(o, sag, ust, .34f, L(Zehir)); E.Daire(o + ust * .08f - sag * .1f, sag, ust, .11f, L(new Color(.95f, .97f, .7f)));
                 }
             }
-            E.Bitir();
+            BeceriDiz(E, sag, ust, isik);
+            E.Bitir(); _c.Resimli.Bitir();
         }
     }
 }

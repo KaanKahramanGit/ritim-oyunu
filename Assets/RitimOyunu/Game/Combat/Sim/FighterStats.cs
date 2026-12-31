@@ -10,6 +10,8 @@ namespace RitimOyunu.Game.Combat.Sim
         public double ExtraHealth;
         /// <summary>Ayardaki staminaya eklenir.</summary>
         public double ExtraStamina;
+        /// <summary>Mana havuzuna eklenen, puan.</summary>
+        public double ExtraMana;
         public double StaminaRegen = 1;
         /// <summary>Saniyedeki saldırı sayısının çarpanı. Yalnız toparlanmayı kısaltır ya da uzatır.</summary>
         public double AttackRate = 1;
@@ -31,6 +33,10 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Normal blokta karşıladığı darbenin kendisine harcattığı stamina.</summary>
         public double BlockedCost = 1;
         public double DodgeDistance = 1;
+        /// <summary>Yeteneklerin verdiği can.</summary>
+        public double HealPower = 1;
+        /// <summary>Yeteneklerin verdiği güçlendirmenin etkisi: +%20 veren, 1,5 ile +%30 verir.</summary>
+        public double BuffPower = 1;
 
         public FighterStats Clone() => (FighterStats)MemberwiseClone();
     }

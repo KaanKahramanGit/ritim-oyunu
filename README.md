@@ -20,6 +20,7 @@ Herkesin işi bu dalda birleşti. **Yeni işlere buradan dal açın.** Eski dall
 | Karakterler | Sekiz karakter, her birinin kendi saldırısı |
 | Dövüş | Can, stamina, hafif ve ağır saldırı, saldırıyı iptal, blok, savuşturma, kaçınma. Şimdilik bir deneme rakibine karşı |
 | Yetenek ağacı | P ile açılan ortak pasif ağaç: her karakter başka yerden başlar, 10 puandan sonra komşu karaktere geçilir. STR, DEX, INT. Ekip onayı bekliyor; puan şimdilik deneme düğmesinden |
+| Yetenekler | Her karaktere seviyeyle açılan bir pasif, üç yetenek ve ulti; mana harcar. 50. seviyede bir yetenek iki halden birine dönüşür. Ekip onayı bekliyor; seviye şimdilik deneme düğmesinden |
 | Köy | Haritaya binasız girilir. Oyuncu seçtiği yere **bir kez** ana bina kurar (seviye 0, 10 saniye). Çevresine maden ve bant kurar, cevher ana binaya akıp altın olur |
 | Ana bina çizimleri | 8 karakter için 4'er seviye. Şimdilik yalnız sergide (B tuşu); köydeki bina yer tutucudur |
 | Henüz yok | Seviye yükseltme, kule, duvar, yaratıkların canı, extraction kuralları, çok oyunculu |
@@ -28,6 +29,7 @@ Herkesin işi bu dalda birleşti. **Yeni işlere buradan dal açın.** Eski dall
 
 En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/GUNLUK.md).
 
+- **Karakter yetenekleri** eklendi: 1-3 yetenek, 4 ulti, mana çubuğu ve ekranın altında yetenek çubuğu. Karakter seçimi F1-F8 oldu. Savaş dışında can ve mana yavaşça dolar. Her yeteneğin kendi hareket kareleri, efekti ve simgesi var. Ayrıntı `Docs/Beceri.md`.
 - **Pasif yetenek ağacı** eklendi (P): 544 node, 24 büyük ve bedelli node, serbest geri alma. Ayrıntı `Docs/Yetenek.md`.
 - **Saldıran yerinde durur.** Vururken ya da ağır saldırıyı basılı tutarken WASD karakteri kaydırmaz.
 - **Ana bina çizimleri** eklendi: 32 bina, haritada B tuşuyla gezilir.
@@ -63,7 +65,8 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 | F, M, B | kaynak topla, büyük harita, ana bina sergisi |
 | Q, E, tekerlek | kamerayı döndür, yakınlaş |
 | P | yetenek ağacı |
-| 1-8 | karakter seç |
+| 1, 2, 3, 4 | yetenekler; 4 ulti |
+| F1-F8 | karakter seç (deneme) |
 
 ## Belgeler
 
@@ -71,6 +74,7 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 | --- | --- |
 | `Docs/Harita.md` | Harita, karakter ve köyün kuralları; Kaan'ın kararları |
 | `Docs/Dovus.md` | Dövüşte olanlar, konuşulup eklenmeyenler, açık sorular |
+| `Docs/Beceri.md` | Karakter yetenekleri, seviye, mana, ustalık |
 | `Docs/Yetenek.md` | Pasif yetenek ağacı: kurallar, sayılar, açık sorular |
 | `TASARIM_TASLAK.md` | Oyunun bütün tasarımı (taslak) |
 | `CLAUDE.md` | Projede çalışan Claude oturumlarının kuralları |

@@ -27,7 +27,7 @@ namespace RitimOyunu.Harita
 
         [SerializeField] private CombatTuning dovusAyari;
 
-        public void SetReferences(Camera c, CombatTuning ayar, SkillTuning yetenek) { kamera = c; dovusAyari = ayar; yetenekAyari = yetenek; }
+        public void SetReferences(Camera c, CombatTuning ayar, SkillTuning yetenek, HeroTuning karakter) { kamera = c; dovusAyari = ayar; yetenekAyari = yetenek; karakterAyari = karakter; }
 
         private HaritaVeri _v;
         private HaritaCizim _c;
@@ -121,7 +121,9 @@ namespace RitimOyunu.Harita
                 if (k.pKey.wasPressedThisFrame || _agac && k.escapeKey.wasPressedThisFrame) AgacAcKapa();
                 if (k.iKey.wasPressedThisFrame && !SayfaAcik) _panel = !_panel;
                 if (k.fKey.wasPressedThisFrame && !SayfaAcik) EylemYap();
-                KeyControl[] sayi = { k.digit1Key, k.digit2Key, k.digit3Key, k.digit4Key, k.digit5Key, k.digit6Key, k.digit7Key, k.digit8Key };
+                KeyControl[] beceri = { k.digit1Key, k.digit2Key, k.digit3Key, k.digit4Key };
+                for (int i = 0; i < beceri.Length; i++) if (beceri[i].wasPressedThisFrame) BeceriBas(i);
+                KeyControl[] sayi = { k.f1Key, k.f2Key, k.f3Key, k.f4Key, k.f5Key, k.f6Key, k.f7Key, k.f8Key }; // yalnız denemede: oyunda karakter baştan seçilir
                 for (int i = 0; i < 8; i++) if (sayi[i].wasPressedThisFrame) KarakterSec(i);
                 _egilBas = k.cKey.isPressed; _kosTus = k.leftShiftKey.isPressed || k.rightShiftKey.isPressed;
                 if (k.spaceKey.wasPressedThisFrame) HareketYap("ziplama");
@@ -281,7 +283,7 @@ namespace RitimOyunu.Harita
             if (Eylem(out Kaynak k, out Vector3 yer, out float sn) == null) return;
             if (k != null)
             {
-                if (_t - _toplaAn < .35f / (float)Agacim.Totals.Scale(SkillStat.GatherSpeed)) return;
+                if (_t - _toplaAn < .35f / (float)Gucum.Scale(SkillStat.GatherSpeed)) return;
                 _toplaAn = _t; k.mik--; _canta[k.tur]++;
                 Mesaj("+1 " + _v.Turler[k.tur].ad + (k.mik > 0 ? "" : ". Bu nokta bitti, zamanla yenilenir"), 2.5f);
             }
@@ -292,11 +294,11 @@ namespace RitimOyunu.Harita
         {
             if (!_sayacVar) return;
             if (Uz(_x - _sayacYer.x, _y - _sayacYer.y) > _sayacYer.z) { _sayacVar = false; Mesaj("Alandan ayrıldın, çıkış iptal"); return; }
-            _sayac -= _dt * (float)Agacim.Totals.Scale(SkillStat.ExtractionSpeed); Mesaj("Çıkışa " + Mathf.CeilToInt(_sayac), 1);
+            _sayac -= _dt * (float)Gucum.Scale(SkillStat.ExtractionSpeed); Mesaj("Çıkışa " + Mathf.CeilToInt(_sayac), 1);
             if (_sayac > 0) return;
             _sayacVar = false; int n = 0;
             for (int i = 0; i < _canta.Length; i++) { n += _canta[i]; _depo[i] += _canta[i]; _canta[i] = 0; }
-            Basla(); Mesaj(n > 0 ? "Çıkış başarılı, " + n + " kaynak base deposuna girdi" : "Çıkış başarılı, çantan boştu", 6);
+            Basla(); YeniKosu(); Mesaj(n > 0 ? "Çıkış başarılı, " + n + " kaynak base deposuna girdi" : "Çıkış başarılı, çantan boştu", 6);
         }
 
         private void BaskaBase()
@@ -305,7 +307,7 @@ namespace RitimOyunu.Harita
             foreach (Yer p in _v.Yerler) { p.kesif = p.acildi = false; p.gSev = 0; }
             foreach (Kaynak p in _v.Kaynaklar) { p.kesif = false; p.gMik = -1; }
             Array.Clear(_canta, 0, _canta.Length); Array.Clear(_depo, 0, _depo.Length);
-            _sayacVar = false; Basla(); Mesaj(_v.Bazlar[_ben].ad + " ile başladın, sis sıfırlandı");
+            _sayacVar = false; Basla(); YeniKosu(); Mesaj(_v.Bazlar[_ben].ad + " ile başladın, sis sıfırlandı");
         }
 
         private void SisAcKapa()
@@ -454,7 +456,7 @@ namespace RitimOyunu.Harita
 
         private void KarakterDiz()
         {
-            _c.KenarIsigi(_kenar && _gece > .62f);
+            _c.KenarIsigi(_kenar && _gece > .62f); foreach (DizAgi a in _c.Yetenek) a.Temizle();
             for (int i = 0; i < 8; i++)
             {
                 DizAgi d = _c.Dizili[i]; d.Temizle(); Vector2 y = DizYer(i); if (i == RakipKlas) RakipDiz(d);
@@ -468,8 +470,10 @@ namespace RitimOyunu.Harita
                 d.Yaz();
             }
             _c.Oyuncu.Temizle();
-            _c.Oyuncu.Ekle(_x, _y, AyakYuk(_x, _y, _h), -KarakterBoy, KareNo(), 16, .0605f, _yon == 0 && _sol, Egim());
-            _c.Oyuncu.Yaz(); _c.MatOyuncu.SetFloat("_GizU", _gizG);
+            int yetenek = YetenekKaresi(Benim);
+            if (yetenek >= 0) YetenekKareDiz(_secili, yetenek, _x, _y, AyakYuk(_x, _y, _h), _yon, _yon == 0 && _sol);
+            else _c.Oyuncu.Ekle(_x, _y, AyakYuk(_x, _y, _h), -KarakterBoy, KareNo(), 16, .0605f, _yon == 0 && _sol, Egim());
+            _c.Oyuncu.Yaz(); _c.Gizlilik(_secili, _gizG); foreach (DizAgi a in _c.Yetenek) a.Yaz();
         }
 
         /// <summary>Ayak altındaki temas gölgesi.</summary>
@@ -512,6 +516,7 @@ namespace RitimOyunu.Harita
                 case "eylem": EylemYap(); break;
                 case "dovus": return DovusDene(p);
                 case "yetenek": return YetenekDene(p);
+                case "beceri": return BeceriDene(p);
             }
             return $"konum {_x:0.0} {_y:0.0} yuk {_h:0.0} hareket {_ad} yon {_yon} sol {_sol} gorus {_gorus:0.0} fps {1 / Mathf.Max(.0001f, Time.smoothDeltaTime):0} mesaj {_mesaj} gizli {_gizli} bakan {_bakan.Count}";
         }

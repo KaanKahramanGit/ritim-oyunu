@@ -12,7 +12,7 @@ namespace RitimOyunu.Game.Skill.Sim
         MaxHealth,
         /// <summary>Stamina, puan.</summary>
         MaxStamina,
-        /// <summary>Mana, puan. Oyunda mana henüz yok.</summary>
+        /// <summary>Mana, puan. Yetenekler harcar.</summary>
         MaxMana,
         StaminaRegen,
         AttackSpeed,
@@ -38,7 +38,13 @@ namespace RitimOyunu.Game.Skill.Sim
         AllyBuff,
         ExtractionSpeed,
         CraftSpeed,
-        GatherSpeed
+        GatherSpeed,
+        /// <summary>Tuşlardaki yeteneklerin hasarı ve can basması, ulti dahil.</summary>
+        SkillPower,
+        /// <summary>Yeteneklerin bekleme süresini kısaltır: %20 ise 10 saniye 8,3 olur.</summary>
+        SkillRecharge,
+        /// <summary>Yalnız ultinin gücü.</summary>
+        UltimatePower
     }
 
     /// <summary>Karakterin temel saldırısının türü. Hangi hasar ve hız güçlendirmesinin işlediğini belirler.</summary>
@@ -83,16 +89,12 @@ namespace RitimOyunu.Game.Skill.Sim
             bool works;
             switch (stat)
             {
-                case SkillStat.MaxMana:
                 case SkillStat.FireResist:
                 case SkillStat.ColdResist:
                 case SkillStat.LightningResist:
-                case SkillStat.HealPower:
-                case SkillStat.AllyBuff:
                 case SkillStat.CraftSpeed: return SkillUse.NotYet;
                 case SkillStat.AttackSpeed: works = !IsCaster(style); break;
-                case SkillStat.CastSpeed:
-                case SkillStat.AreaSize: works = IsCaster(style); break;
+                case SkillStat.CastSpeed: works = IsCaster(style); break;
                 case SkillStat.MeleeDamage:
                 case SkillStat.FinisherDamage: works = style == AttackStyle.Melee; break;
                 case SkillStat.ProjectileDamage: works = style == AttackStyle.Projectile; break;

@@ -15,6 +15,9 @@ MonoBehaviour:
   combat:
     MaxHealth: 100
     MaxStamina: 100
+    MaxMana: 100
+    HealthRegenPerSecond: 1
+    ManaRegenPerSecond: 1
     Windup: 0.5
     Strike: 0.1
     Recovery: 0.4

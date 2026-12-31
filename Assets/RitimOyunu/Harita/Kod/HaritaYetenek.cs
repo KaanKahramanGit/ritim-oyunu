@@ -33,7 +33,7 @@ namespace RitimOyunu.Harita
         {
             if (!yetenekAyari) { Debug.LogError("Harita: yetenek ayar dosyası bağlı değil, başlangıç değerleri kullanılıyor"); yetenekAyari = ScriptableObject.CreateInstance<SkillTuning>(); }
             _yetenek = new SkillSim(yetenekAyari.Skills); _yetenek.AddPlayer(_secili);
-            _sim.SetStats(Ben, Agacim.Totals.ForFighter());
+            BeceriKur();
         }
 
         private void YetenekSil() { if (_agMat) Destroy(_agMat); }
@@ -44,7 +44,9 @@ namespace RitimOyunu.Harita
         private void YetenekAdim()
         {
             _yetenek.Step();
-            foreach (int kim in _yetenek.Changed) _sim.SetStats(kim, _yetenek.Build(kim).Totals.ForFighter());
+            _kahraman.Step();
+            foreach (int kim in _yetenek.Changed) GucUygula(kim);
+            foreach (int kim in _kahraman.Changed) GucUygula(kim);
         }
 
         private void AgacAcKapa()
@@ -62,7 +64,8 @@ namespace RitimOyunu.Harita
             "Güç (STR)", "Çeviklik (DEX)", "Zekâ (INT)", "Can", "Stamina", "Mana", "Stamina dolma hızı", "Saldırı hızı", "Büyü hızı",
             "Hareket hızı", "Yakın dövüş hasarı", "Ok hasarı", "Büyü ve davul hasarı", "Zehir hasarı", "Bitirici vuruş hasarı",
             "Rakibin stamina kaybı", "Etki alanı", "Zırh (hasar azaltma)", "Zehir direnci", "Ateş direnci", "Soğuk direnci", "Yıldırım direnci",
-            "Blokta stamina tasarrufu", "Kaçınma mesafesi", "Can basma gücü", "Dostlara güçlendirme", "Çıkış (extraction) hızı", "Craft hızı", "Kaynak toplama hızı"
+            "Blokta stamina tasarrufu", "Kaçınma mesafesi", "Can basma gücü", "Dostlara güçlendirme", "Çıkış (extraction) hızı", "Craft hızı", "Kaynak toplama hızı",
+            "Yetenek gücü (1-4)", "Yetenek bekleme hızı", "Ulti gücü"
         };
 
         private static string Miktar(SkillStat s, double v, bool isaret = true)
@@ -85,7 +88,7 @@ namespace RitimOyunu.Harita
         }
 
         // ------------------------------------------------------------------ renk ve simge
-        private static readonly Color AgZemin = new Color32(8, 11, 14, 255), AgHat = new Color32(58, 62, 62, 255), AgAltin = new Color32(255, 214, 132, 255), AgYetmez = new Color32(214, 84, 62, 255);
+        private static readonly Color AgZemin = new Color32(8, 11, 14, 255), AgPano = new Color32(8, 11, 14, 225), AgHat = new Color32(58, 62, 62, 255), AgAltin = new Color32(255, 214, 132, 255), AgYetmez = new Color32(214, 84, 62, 255);
 
         private static Color OzellikRenk(SkillStat s)
         {
@@ -101,6 +104,8 @@ namespace RitimOyunu.Harita
                 case SkillStat.Armour: case SkillStat.BlockCost: return new Color(.62f, .69f, .76f);
                 case SkillStat.HealPower: case SkillStat.AllyBuff: return new Color(.93f, .53f, .72f);
                 case SkillStat.CraftSpeed: return new Color(.76f, .56f, .36f);
+                case SkillStat.SkillPower: case SkillStat.SkillRecharge: return new Color(.72f, .5f, 1);
+                case SkillStat.UltimatePower: return new Color(1, .78f, .3f);
                 default: return new Color(.66f, .49f, .88f);
             }
         }
@@ -127,6 +132,7 @@ namespace RitimOyunu.Harita
                 case SkillStat.Armour: case SkillStat.BlockCost: return Kalkan2;
                 case SkillStat.HealPower: case SkillStat.AllyBuff: return Arti;
                 case SkillStat.CraftSpeed: return Cekic;
+                case SkillStat.SkillRecharge: return Hiz;
                 case SkillStat.ExtractionSpeed: return Kapi;
                 case SkillStat.GatherSpeed: return Yaprak;
                 default: return Yildiz;
@@ -157,7 +163,8 @@ namespace RitimOyunu.Harita
         private Vector2 AgacEkran(double x, double y) => new Vector2(_gen / 2 + _agKay.x + (float)x * _agOlcek, _yuk / 2 + 14 + _agKay.y - (float)y * _agOlcek);
         private Vector2 AgacEkran(SkillNode n) => AgacEkran(n.X, n.Y);
 
-        private void AgacCiz(SkillBuild b)
+        /// <summary>Piksel çizimini açar; GL.End ve GL.PopMatrix ile kapanır.</summary>
+        private void CizimAc()
         {
             if (!_agMat)
             {
@@ -165,8 +172,13 @@ namespace RitimOyunu.Harita
                 _agMat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha); _agMat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
                 _agMat.SetInt("_Cull", 0); _agMat.SetInt("_ZWrite", 0); _agMat.SetInt("_ZTest", (int)UnityEngine.Rendering.CompareFunction.Always);
             }
-            IReadOnlyList<SkillNode> dugum = _yetenek.Tree.Nodes; bool yeter = _agYol.Count <= b.Free;
             _agMat.SetPass(0); GL.PushMatrix(); GL.LoadPixelMatrix(0, Screen.width, Screen.height, 0); GL.Begin(GL.TRIANGLES);
+        }
+
+        private void AgacCiz(SkillBuild b)
+        {
+            IReadOnlyList<SkillNode> dugum = _yetenek.Tree.Nodes; bool yeter = _agYol.Count <= b.Free;
+            CizimAc();
             Vector2 orta = AgacEkran(0, 0) * _ol; float birim = _agOlcek * _ol;
 
             // seçili karakterin dilimi hafifçe aydınlık
@@ -227,7 +239,9 @@ namespace RitimOyunu.Harita
                 GUI.DrawTextureWithTexCoords(new Rect(o.x - q, o.y - q, q * 2, q * 2), _c.Yuzler, new Rect(_secili / 8f, 0, 1 / 8f, 1));
             }
 
-            SkillTotals t = b.Totals;
+            // yazıların altı koyu: node'ların üstüne binince de okunsun
+            Kutu(new Rect(8, 6, 220, 158), AgPano); Kutu(new Rect(8, _yuk - 82, 492, 76), AgPano);
+            SkillTotals t = Gucum;
             Yazi(new Rect(16, 10, 500, 34), _v.Klaslar[_secili].ad, 28, Kagit, TextAnchor.UpperLeft, true);
             Yazi(new Rect(16, 46, 400, 22), "Boş puan: " + b.Free, 18, b.Free > 0 ? AgAltin : Kagit, TextAnchor.UpperLeft, true);
             Yazi(new Rect(16, 70, 400, 20), "Harcanan: " + b.Spent, 14, Kagit);
@@ -237,7 +251,7 @@ namespace RitimOyunu.Harita
             if (Dugme(new Rect(16, _yuk - 48, 130, 36), "Kapat (P)")) AgacAcKapa();
             if (Dugme(new Rect(154, _yuk - 48, 150, 36), "Hepsini geri al")) AgacKomut(SkillAction.RefundAll);
             if (Dugme(new Rect(312, _yuk - 48, 180, 36), "+" + yetenekAyari.Skills.TrialPoints + " puan (deneme)")) AgacKomut(SkillAction.GrantTrialPoints);
-            Yazi(new Rect(16, _yuk - 76, 700, 20), "Sol tık: al (yolu da alır)   Sağ tık: geri al   Sürükle: gez   Tekerlek: yakınlaş   1-8: karakter", 13, Kagit);
+            Yazi(new Rect(16, _yuk - 76, 700, 20), "Sol tık: al (yolu da alır)   Sağ tık: geri al   Sürükle: gez   Tekerlek: yakınlaş   F1-F8: karakter", 13, Kagit);
             if (_agUst >= 0 && !_agSurukle && e.type == EventType.Repaint) AgacIpucu(b, e.mousePosition);
             AgacFare(e, b);
         }
@@ -284,7 +298,8 @@ namespace RitimOyunu.Harita
 
         private void ToplamYaz(SkillTotals t)
         {
-            float x = _gen - 316, y = 10; Yazi(new Rect(x, y, 300, 22), "Toplam güçlendirme", 17, Altin, TextAnchor.UpperLeft, true); y += 26;
+            int satir = 0; for (int i = 3; i < SkillRules.StatCount; i++) if (Math.Abs(t[(SkillStat)i]) >= .05) satir++;
+            float x = _gen - 316, y = 10; Kutu(new Rect(x - 8, 6, 316, 56 + satir * 18), AgPano); Yazi(new Rect(x, y, 300, 22), "Toplam (seviye pasifi dahil)", 17, Altin, TextAnchor.UpperLeft, true); y += 26;
             for (int i = 3; i < SkillRules.StatCount; i++)
             {
                 var s = (SkillStat)i; double v = t[s]; if (Math.Abs(v) < .05) continue;
@@ -334,7 +349,7 @@ namespace RitimOyunu.Harita
                     foreach (SkillNode n in _yetenek.Tree.Nodes) if (n.Name == ad) return $"{ad}: {n.Id}, yer {n.X:0.0} {n.Y:0.0}, bedel {Agacim.PathTo(n.Id).Count}";
                     return ad + " yok";
             }
-            SkillTotals t = Agacim.Totals; var s = new List<string>();
+            SkillTotals t = Gucum; var s = new List<string>();
             for (int i = 0; i < SkillRules.StatCount; i++) if (t[(SkillStat)i] != 0) s.Add((SkillStat)i + " " + t[(SkillStat)i].ToString("0.#", CultureInfo.InvariantCulture));
             return $"{_v.Klaslar[Agacim.Class].ad} puan {Agacim.Free}/{Agacim.Points}, can {Benim.Health:0.#}/{_sim.MaxHealth(Ben):0.#}, hız {_sim.MoveScale(Ben):0.###}: {string.Join(", ", s)}";
         }

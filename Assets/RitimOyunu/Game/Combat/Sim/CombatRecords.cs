@@ -11,7 +11,9 @@ namespace RitimOyunu.Game.Combat.Sim
         Aim,
         /// <summary>Tuş basıldı ve tutuluyor. Hazırlık bitene kadar bırakılmazsa saldırı ağırlaşır.</summary>
         AttackHold,
-        AttackRelease
+        AttackRelease,
+        /// <summary>Slot: yetenek tuşu, 0'dan. Distance: yere nişanın uzaklığı.</summary>
+        Ability
     }
 
     /// <summary>Bir oyuncunun bir adımdaki girdisi. Ağdan da aynı biçimde gelecek.</summary>
@@ -22,13 +24,18 @@ namespace RitimOyunu.Game.Combat.Sim
         public readonly CombatAction Action;
         /// <summary>Farenin yönü; Dodge'da kaçış yönü. Derece. İptal ve blok bırakmada kullanılmaz.</summary>
         public readonly double Aim;
+        public readonly int Slot;
+        /// <summary>Farenin uzaklığı, metre. Yalnız yere nişan alan yetenekler kullanır.</summary>
+        public readonly double Distance;
 
-        public CombatCommand(int tick, int fighter, CombatAction action, double aim = 0)
+        public CombatCommand(int tick, int fighter, CombatAction action, double aim = 0, int slot = 0, double distance = 0)
         {
             Tick = tick;
             Fighter = fighter;
             Action = action;
             Aim = aim;
+            Slot = slot;
+            Distance = distance;
         }
     }
 
@@ -43,6 +50,9 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Etkinin geldiği yer; blok buraya bakıyorsa korur.</summary>
         public readonly double FromX;
         public readonly double FromZ;
+        /// <summary>Doluysa Kind yerine bu yeteneğin sayıları geçerlidir.</summary>
+        public readonly AbilitySettings Ability;
+        public readonly double Power;
 
         public RangedHit(RangedKind kind, int attacker, int target, double fromX, double fromZ)
         {
@@ -51,6 +61,15 @@ namespace RitimOyunu.Game.Combat.Sim
             Target = target;
             FromX = fromX;
             FromZ = fromZ;
+            Ability = null;
+            Power = 1;
+        }
+
+        public RangedHit(AbilitySettings ability, double power, int attacker, int target, double fromX, double fromZ)
+            : this(RangedKind.Arrow, attacker, target, fromX, fromZ)
+        {
+            Ability = ability;
+            Power = power;
         }
     }
 
@@ -74,6 +93,10 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Actor iptal etti, Target blok basıp açık kaldı.</summary>
         Baited,
         Exhausted,
+        /// <summary>Yeteneğin hazırlığı başladı.</summary>
+        AbilityStarted,
+        /// <summary>Yetenek çıktı. Fighter.Casting hangisi olduğunu söyler.</summary>
+        AbilityCast,
         Died
     }
 

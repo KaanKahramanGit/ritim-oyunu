@@ -72,7 +72,8 @@ oyun.StartCoroutine(Calistir(oyun, File.ReadAllLines(yol)));
             kamera.AddComponent<AudioListener>();
             var c = kamera.AddComponent<Camera>(); c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = Color.black;
             new GameObject("Harita").AddComponent<HaritaOyun>().SetReferences(c, AssetDatabase.LoadAssetAtPath<CombatTuning>("Assets/RitimOyunu/Ayarlar/DovusAyarlari.asset"),
-                AssetDatabase.LoadAssetAtPath<SkillTuning>("Assets/RitimOyunu/Ayarlar/YetenekAyarlari.asset"));
+                AssetDatabase.LoadAssetAtPath<SkillTuning>("Assets/RitimOyunu/Ayarlar/YetenekAyarlari.asset"),
+                AssetDatabase.LoadAssetAtPath<HeroTuning>("Assets/RitimOyunu/Ayarlar/KarakterYetenekleri.asset"));
             EditorSceneManager.SaveScene(sahne, SahneYolu);
         }
     }

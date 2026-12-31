@@ -166,6 +166,21 @@ MonoBehaviour:
       Notable: 10
       Min: -50
       Max: 100
+    - Stat: 29
+      Small: 2
+      Notable: 6
+      Min: -50
+      Max: 60
+    - Stat: 30
+      Small: 2
+      Notable: 5
+      Min: -40
+      Max: 40
+    - Stat: 31
+      Small: 4
+      Notable: 10
+      Min: -50
+      Max: 80
     Classes:
     - Class: 1
       Style: 0
@@ -181,7 +196,7 @@ MonoBehaviour:
       SecondNotable:
         Name: "Kale Duvar\u0131"
         Main: 22
-        Side: 17
+        Side: 31
       InnerLeft:
         Name: "Kal\u0131n Deri"
         Main: 3
@@ -195,9 +210,9 @@ MonoBehaviour:
         Main: 17
         Side: 27
       MiddleRight:
-        Name: "A\u011F\u0131r El"
-        Main: 10
-        Side: 15
+        Name: "Savunma Sanat\u0131"
+        Main: 29
+        Side: 30
       OuterLeft:
         Name: Element Siperi
         Main: 19
@@ -233,6 +248,8 @@ MonoBehaviour:
           Value: 30
         - Stat: 4
           Value: 30
+        - Stat: 31
+          Value: 25
         - Stat: 9
           Value: -12
     - Class: 0
@@ -249,7 +266,7 @@ MonoBehaviour:
       SecondNotable:
         Name: "Sava\u015F Nefesi"
         Main: 6
-        Side: 4
+        Side: 31
       InnerLeft:
         Name: "Sava\u015F\xE7\u0131 Bedeni"
         Main: 3
@@ -259,9 +276,9 @@ MonoBehaviour:
         Main: 7
         Side: 10
       MiddleLeft:
-        Name: "Plaka Al\u0131\u015Fkanl\u0131\u011F\u0131"
-        Main: 17
-        Side: 3
+        Name: "Silah Ustas\u0131"
+        Main: 29
+        Side: 30
       MiddleRight:
         Name: "F\u0131rsat\xE7\u0131"
         Main: 14
@@ -290,6 +307,8 @@ MonoBehaviour:
           Value: 30
         - Stat: 7
           Value: 15
+        - Stat: 29
+          Value: 15
         - Stat: 17
           Value: -25
       SharedKeystone:
@@ -315,7 +334,7 @@ MonoBehaviour:
       SecondNotable:
         Name: "Can Al\u0131c\u0131"
         Main: 14
-        Side: 10
+        Side: 31
       InnerLeft:
         Name: "Keskin U\xE7"
         Main: 10
@@ -325,9 +344,9 @@ MonoBehaviour:
         Main: 9
         Side: 23
       MiddleLeft:
-        Name: Kan Kokusu
-        Main: 14
-        Side: 3
+        Name: "G\xF6lge Sanat\u0131"
+        Main: 30
+        Side: 29
       MiddleRight:
         Name: "Takla Ustas\u0131"
         Main: 23
@@ -356,6 +375,8 @@ MonoBehaviour:
           Value: 15
         - Stat: 23
           Value: 25
+        - Stat: 30
+          Value: 20
         - Stat: 17
           Value: -25
       SharedKeystone:
@@ -381,7 +402,7 @@ MonoBehaviour:
       SecondNotable:
         Name: "\xC7evik Eller"
         Main: 7
-        Side: 11
+        Side: 31
       InnerLeft:
         Name: "Orman Ko\u015Fusu"
         Main: 9
@@ -391,9 +412,9 @@ MonoBehaviour:
         Main: 11
         Side: 15
       MiddleLeft:
-        Name: "Ka\xE7ak Avc\u0131"
-        Main: 23
-        Side: 9
+        Name: Keskin Sezgi
+        Main: 30
+        Side: 29
       MiddleRight:
         Name: "Otac\u0131"
         Main: 28
@@ -420,6 +441,8 @@ MonoBehaviour:
         Effects:
         - Stat: 11
           Value: 40
+        - Stat: 29
+          Value: 15
         - Stat: 7
           Value: -20
       SharedKeystone:
@@ -445,7 +468,7 @@ MonoBehaviour:
       SecondNotable:
         Name: "Geni\u015F Bulut"
         Main: 16
-        Side: 13
+        Side: 31
       InnerLeft:
         Name: "Ba\u011F\u0131\u015F\u0131kl\u0131k"
         Main: 18
@@ -460,8 +483,8 @@ MonoBehaviour:
         Side: 18
       MiddleRight:
         Name: "Dam\u0131tma"
-        Main: 5
-        Side: 8
+        Main: 29
+        Side: 5
       OuterLeft:
         Name: "Tezg\xE2h Bilgisi"
         Main: 27
@@ -486,6 +509,8 @@ MonoBehaviour:
           Value: 60
         - Stat: 16
           Value: 15
+        - Stat: 31
+          Value: 25
         - Stat: 3
           Value: -30
       SharedKeystone:
@@ -511,7 +536,7 @@ MonoBehaviour:
       SecondNotable:
         Name: "B\xFCy\xFC Seli"
         Main: 8
-        Side: 5
+        Side: 31
       InnerLeft:
         Name: Mana Kuyusu
         Main: 5
@@ -521,9 +546,9 @@ MonoBehaviour:
         Main: 12
         Side: 16
       MiddleLeft:
-        Name: "U\xE7ucu B\xFCy\xFC"
-        Main: 16
-        Side: 8
+        Name: "B\xFCy\xFC Bilgisi"
+        Main: 29
+        Side: 30
       MiddleRight:
         Name: "Element Kalkan\u0131"
         Main: 21
@@ -550,6 +575,8 @@ MonoBehaviour:
         Effects:
         - Stat: 8
           Value: 30
+        - Stat: 30
+          Value: 25
         - Stat: 12
           Value: -20
       SharedKeystone:
@@ -575,7 +602,7 @@ MonoBehaviour:
       SecondNotable:
         Name: "\u015Eifa Dalgas\u0131"
         Main: 24
-        Side: 25
+        Side: 31
       InnerLeft:
         Name: "G\xFCr Ses"
         Main: 16
@@ -585,9 +612,9 @@ MonoBehaviour:
         Main: 4
         Side: 6
       MiddleLeft:
-        Name: "G\xFC\xE7l\xFC Dalga"
-        Main: 12
-        Side: 8
+        Name: "Davul Ustas\u0131"
+        Main: 30
+        Side: 29
       MiddleRight:
         Name: "Yol Arkada\u015F\u0131"
         Main: 26
@@ -607,6 +634,8 @@ MonoBehaviour:
           Value: 40
         - Stat: 16
           Value: 20
+        - Stat: 30
+          Value: 15
         - Stat: 12
           Value: -30
       RightKeystone:
@@ -645,7 +674,7 @@ MonoBehaviour:
       SecondNotable:
         Name: "Usta \u0130\u015Fi"
         Main: 27
-        Side: 28
+        Side: 31
       InnerLeft:
         Name: "Tezg\xE2h D\xFCzeni"
         Main: 27
@@ -659,9 +688,9 @@ MonoBehaviour:
         Main: 28
         Side: 9
       MiddleRight:
-        Name: "\xD6rs Gibi"
-        Main: 3
-        Side: 17
+        Name: "Alet Ustas\u0131"
+        Main: 29
+        Side: 30
       OuterLeft:
         Name: "Haz\u0131r \xC7anta"
         Main: 26
@@ -686,6 +715,8 @@ MonoBehaviour:
           Value: 15
         - Stat: 3
           Value: 35
+        - Stat: 29
+          Value: 20
         - Stat: 9
           Value: -15
       SharedKeystone:

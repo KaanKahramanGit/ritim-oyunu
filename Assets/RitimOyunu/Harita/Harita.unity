@@ -153,6 +153,7 @@ MonoBehaviour:
   saatAksin: 1
   dovusAyari: {fileID: 11400000, guid: 30904acc809819941aacfdbef48d6ac5, type: 2}
   yetenekAyari: {fileID: 11400000, guid: 6afe2fe1317f5d8f59009d0b835c8fd6, type: 2}
+  karakterAyari: {fileID: 11400000, guid: 70186153760b8869b74093afdc3f9df6, type: 2}
 --- !u!4 &375440095
 Transform:
   m_ObjectHideFlags: 0

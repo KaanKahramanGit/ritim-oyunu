@@ -24,6 +24,7 @@ namespace RitimOyunu.Harita
             if (SayfaAcik) return;
             if (ad == "saldiri") { SaldiriBas(); return; }
             if (ad == "takla") { DodgeBas(0, 0); return; }
+            if (ad.StartsWith("beceri")) { BeceriBas(ad[6] - '0'); return; }
             if (DovusMesgul) return;
             if (_ad == "olme") { if (_an > 1000) { _ad = "bekleme"; _an = 0; } return; }
             if (!Serbest && ad != "olme" && ad != "darbe-alma") { _sira = ad; _siraSure = 350; return; }
@@ -167,7 +168,7 @@ namespace RitimOyunu.Harita
                     Serit(14, k => P((k * 2 - 1) * yari, 2.2f, 2.7f), k => P((k * 2 - 1) * yari, 2.2f, .7f), new Color(.09f, .07f, .055f, alfa * .6f));
                     Serit(14, k => P((k * 2 - 1) * yari * .96f, 2.2f, 2.55f), k => P((k * 2 - 1) * yari * .96f, 2.2f, .85f), new Color(.85f, .76f, .58f, alfa * .6f));
                 }
-                if (_ad == Atak && Benim.Phase != FighterPhase.Windup) Vurus(_secili); // iz, darbe çıkmadan görünmez
+                if (_ad == Atak && Benim.Phase != FighterPhase.Windup && Benim.Casting == null) Vurus(_secili); // iz, darbe çıkmadan görünmez; yeteneklerin izi HaritaBeceri.cs dosyasında
                 Kalkan(Benim);
                 if (RakipGorunur)
                 {

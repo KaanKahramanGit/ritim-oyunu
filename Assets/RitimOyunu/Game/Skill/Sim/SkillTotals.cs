@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using RitimOyunu.Game.Combat.Sim;
 
 namespace RitimOyunu.Game.Skill.Sim
@@ -8,9 +9,10 @@ namespace RitimOyunu.Game.Skill.Sim
     {
         private readonly double[] _values = new double[SkillRules.StatCount];
 
-        internal SkillTotals(ClassSkills start)
+        private SkillTotals(AttackStyle style) => Style = style;
+
+        internal SkillTotals(ClassSkills start) : this(start.Style)
         {
-            Style = start.Style;
             this[SkillStat.Strength] = start.Strength;
             this[SkillStat.Dexterity] = start.Dexterity;
             this[SkillStat.Intelligence] = start.Intelligence;
@@ -29,11 +31,26 @@ namespace RitimOyunu.Game.Skill.Sim
             foreach (SkillAmount effect in node.Effects) this[effect.Stat] += effect.Value;
         }
 
+        /// <summary>Ağacın toplamına başka bir kaynağı (seviye pasifi) ekler; sınırlar ikisinin toplamına uygulanır.</summary>
+        public SkillTotals With(IEnumerable<SkillAmount> extra, SkillSettings settings)
+        {
+            var sum = new SkillTotals(Style);
+            Array.Copy(_values, sum._values, _values.Length);
+            foreach (SkillAmount amount in extra) sum[amount.Stat] += amount.Value;
+            sum.Limit(settings);
+            return sum;
+        }
+
         internal void Finish(SkillSettings settings)
         {
             this[SkillStat.MaxHealth] += this[SkillStat.Strength] * settings.HealthPerStrength;
             this[SkillStat.MaxMana] += this[SkillStat.Intelligence] * settings.ManaPerIntelligence;
             this[SkillStat.AttackSpeed] += this[SkillStat.Dexterity] * settings.AttackSpeedPerDexterity;
+            Limit(settings);
+        }
+
+        private void Limit(SkillSettings settings)
+        {
             foreach (StatRule rule in settings.Stats) this[rule.Stat] = Math.Max(rule.Min, Math.Min(rule.Max, this[rule.Stat]));
         }
 
@@ -45,6 +62,7 @@ namespace RitimOyunu.Game.Skill.Sim
         {
             ExtraHealth = this[SkillStat.MaxHealth],
             ExtraStamina = this[SkillStat.MaxStamina],
+            ExtraMana = this[SkillStat.MaxMana],
             StaminaRegen = Scale(SkillStat.StaminaRegen),
             AttackRate = Scale(SkillRules.IsCaster(Style) ? SkillStat.CastSpeed : SkillStat.AttackSpeed),
             MoveSpeed = Scale(SkillStat.MoveSpeed),
@@ -58,7 +76,9 @@ namespace RitimOyunu.Game.Skill.Sim
             DamageTaken = 1 - this[SkillStat.Armour] / 100,
             PoisonTaken = 1 - this[SkillStat.PoisonResist] / 100,
             BlockedCost = 1 - this[SkillStat.BlockCost] / 100,
-            DodgeDistance = Scale(SkillStat.DodgeDistance)
+            DodgeDistance = Scale(SkillStat.DodgeDistance),
+            HealPower = Scale(SkillStat.HealPower),
+            BuffPower = Scale(SkillStat.AllyBuff)
         };
     }
 }

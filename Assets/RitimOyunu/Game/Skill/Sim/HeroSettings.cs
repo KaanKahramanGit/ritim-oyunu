@@ -1,0 +1,281 @@
+using System;
+using RitimOyunu.Game.Combat.Sim;
+
+namespace RitimOyunu.Game.Skill.Sim
+{
+    /// <summary>Bir karakterin seviyeyle gelen gücü: bir pasif, üç yetenek ve ulti.</summary>
+    [Serializable]
+    public sealed class HeroKit
+    {
+        /// <summary>Karakterin haritadaki sıra numarası.</summary>
+        public int Class;
+        public string PassiveName = "";
+        /// <summary>Her seviyenin verdiği. 1. seviyede de işler.</summary>
+        public SkillAmount[] PassivePerLevel;
+        /// <summary>Tuş sırasıyla; sonuncusu ulti.</summary>
+        public AbilitySettings[] Abilities;
+        /// <summary>Son seviyede ustalaşan yeteneğin tuşu ve seçilebilecek iki hali.</summary>
+        public int MasterySlot;
+        public AbilitySettings[] Masteries;
+    }
+
+    /// <summary>Seviyelerin ve karakter yeteneklerinin bütün sayıları. Hepsi başlangıç değeridir.</summary>
+    [Serializable]
+    public sealed class HeroSettings
+    {
+        public const int AbilityCount = 4;
+        public const int Ultimate = AbilityCount - 1;
+
+        public int MaxLevel = 50;
+        /// <summary>Tuş sırasıyla, yeteneğin açıldığı seviye.</summary>
+        public int[] UnlockLevels = { 2, 4, 6, 10 };
+        /// <summary>Ulti ilk derecesiyle açılır; sonraki her bu kadar seviyede bir puan daha verir.</summary>
+        public int LevelsPerUltimatePoint = 10;
+        /// <summary>Yetenek açıldıktan sonra her seviyenin eklediği güç, yüzde.</summary>
+        public double PowerPerLevel = 0.5;
+        /// <summary>Ustalık seçiminin açıldığı seviye.</summary>
+        public int MasteryLevel = 50;
+        /// <summary>Ultinin her ek derecesinin eklediği güç, yüzde.</summary>
+        public double PowerPerRank = 15;
+
+        public HeroKit[] Kits =
+        {
+            new HeroKit // Savaşçı
+            {
+                Class = 0, PassiveName = "Savaş Tecrübesi", PassivePerLevel = Per(SkillStat.MeleeDamage, 0.5),
+                Abilities = new[]
+                {
+                    new AbilitySettings { Name = "Yarma", Description = "Önündekileri geniş bir kılıç darbesiyle biçer.",
+                        Shape = AbilityShape.Cone, ManaCost = 20, Cooldown = 6, Damage = 22, Stagger = 0.4, Range = 2.6, Arc = 120 },
+                    new AbilitySettings { Name = "Atılma", Description = "İleri atılır, yolundakilere vurur.",
+                        Shape = AbilityShape.Dash, ManaCost = 20, Cooldown = 9, Strike = 0.25, Damage = 15, Stagger = 0.3, Radius = 1.3, Dash = 5 },
+                    new AbilitySettings { Name = "Kasırga", Description = "Kılıcını açıp döner; dönerken yürür ve çevresindekilere art arda vurur.",
+                        Shape = AbilityShape.Circle, ManaCost = 30, Cooldown = 12, Strike = 2.5, Damage = 6, Hits = 6,
+                        BlockedCost = 8, Radius = 2.4, MoveScale = 1.2 },
+                    new AbilitySettings { Name = "Ezici Sıçrayış", Description = "Sıçrayıp yolundakileri ezer, ardından bir süre daha sert ve hızlı vurur.",
+                        Shape = AbilityShape.Dash, ManaCost = 50, Cooldown = 60, Windup = 0.7, Strike = 0.4, Recovery = 0.5, Damage = 35,
+                        Stagger = 0.8, Push = 2, BlockedCost = 50, Radius = 2.4, Dash = 5, Unstoppable = true,
+                        SelfEffect = new AbilityEffect { Duration = 8, Damage = 1.25, AttackRate = 1.2 } }
+                },
+                MasterySlot = 2,
+                Masteries = new[]
+                {
+                    new AbilitySettings { Name = "Kan Kasırgası", Description = "Sen durdurana kadar döner. Dönerken canını yer.",
+                        Shape = AbilityShape.Circle, ManaCost = 15, Cooldown = 12, Strike = 2.5, Damage = 7, Hits = 6, BlockedCost = 8, Radius = 2.6, MoveScale = 1.3,
+                        Channel = true, HealthPerSecond = 4 },
+                    new AbilitySettings { Name = "Bitmeyen Kasırga", Description = "Sen durdurana kadar döner. Dönerken mananı yer.",
+                        Shape = AbilityShape.Circle, ManaCost = 15, Cooldown = 12, Strike = 2.5, Damage = 6, Hits = 6, BlockedCost = 8, Radius = 2.4, MoveScale = 1.2,
+                        Channel = true, ManaPerSecond = 8 }
+                }
+            },
+            new HeroKit // Koruyucu
+            {
+                Class = 1, PassiveName = "Çelik İrade", PassivePerLevel = Per(SkillStat.Armour, 0.3),
+                Abilities = new[]
+                {
+                    new AbilitySettings { Name = "Kalkan Darbesi", Description = "Kalkanıyla iter ve uzun süre sendeletir. Bloklayanın staminasını çok yer.",
+                        Shape = AbilityShape.Cone, ManaCost = 20, Cooldown = 8, Damage = 10, Stagger = 0.8, Push = 2, BlockedCost = 45, Range = 2.1, Arc = 90 },
+                    new AbilitySettings { Name = "Siper", Description = "Bir süre çok daha az hasar alır ama yavaşlar.",
+                        Shape = AbilityShape.Self, ManaCost = 25, Cooldown = 16, StartsFight = false,
+                        SelfEffect = new AbilityEffect { Duration = 5, DamageTaken = 0.6, MoveSpeed = 0.85 } },
+                    new AbilitySettings { Name = "Yer Sarsıntısı", Description = "Yere vurur, çevresindekileri yavaşlatır.",
+                        Shape = AbilityShape.Circle, ManaCost = 25, Cooldown = 12, Windup = 0.7, Damage = 15, Stagger = 0.3, Radius = 3.5,
+                        TargetEffect = new AbilityEffect { Duration = 3, MoveSpeed = 0.6 } },
+                    new AbilitySettings { Name = "Yıkılmaz Kale", Description = "Can kazanır, bir süre yarı hasar alır ve sendelemez.",
+                        Shape = AbilityShape.Self, ManaCost = 50, Cooldown = 70, Windup = 0.6, StartsFight = false, Heal = 25,
+                        SelfEffect = new AbilityEffect { Duration = 8, DamageTaken = 0.5, Damage = 1.15, Unstoppable = true } }
+                },
+                MasterySlot = 1,
+                Masteries = new[]
+                {
+                    new AbilitySettings { Name = "Kale Siperi", Description = "Daha uzun ve daha sağlam bir siper, ama ağır yürürsün.",
+                        Shape = AbilityShape.Self, ManaCost = 25, Cooldown = 16, StartsFight = false,
+                        SelfEffect = new AbilityEffect { Duration = 7, DamageTaken = 0.4, MoveSpeed = 0.6 } },
+                    new AbilitySettings { Name = "Yürüyen Siper", Description = "Yavaşlatmayan siper: hızlanır ve sendelemezsin.",
+                        Shape = AbilityShape.Self, ManaCost = 25, Cooldown = 16, StartsFight = false,
+                        SelfEffect = new AbilityEffect { Duration = 5, DamageTaken = 0.65, MoveSpeed = 1.15, Unstoppable = true } }
+                }
+            },
+            new HeroKit // Suikastçı
+            {
+                Class = 2, PassiveName = "Gölge Ustalığı", PassivePerLevel = Per(SkillStat.FinisherDamage, 0.8, SkillStat.MoveSpeed, 0.15),
+                Abilities = new[]
+                {
+                    new AbilitySettings { Name = "Gölge Hamlesi", Description = "Rakibin içinden geçerek keser. Geçerken hasar almaz.",
+                        Shape = AbilityShape.Dash, ManaCost = 20, Cooldown = 7, Strike = 0.2, Damage = 14, Stagger = 0.3, Radius = 1.2, Dash = 5, Safe = true },
+                    new AbilitySettings { Name = "Zehirli Bıçak", Description = "Bıçak fırlatır; değdiğini bir süre zehirler.",
+                        Shape = AbilityShape.Projectile, ManaCost = 15, Cooldown = 8, StartsFight = false, Damage = 8, Stagger = 0.15, BlockedCost = 10, Range = 10, Speed = 20,
+                        TargetEffect = new AbilityEffect { Duration = 4, DamagePerSecond = 4 } },
+                    new AbilitySettings { Name = "Duman", Description = "Bir süre hızlanır ve daha az hasar alır.",
+                        Shape = AbilityShape.Self, ManaCost = 25, Cooldown = 16, StartsFight = false,
+                        SelfEffect = new AbilityEffect { Duration = 4, MoveSpeed = 1.35, DamageTaken = 0.75 } },
+                    new AbilitySettings { Name = "Ölüm Dansı", Description = "Çevresindekilerin arasında dans eder, dört kez keser. Sürerken hasar almaz.",
+                        Shape = AbilityShape.Circle, ManaCost = 50, Cooldown = 60, Windup = 0.6, Strike = 1.2, Recovery = 0.6, Damage = 14, Hits = 4,
+                        Stagger = 0.2, BlockedCost = 12, Radius = 2.5, MoveScale = 0.8, Safe = true, Unstoppable = true }
+                },
+                MasterySlot = 0,
+                Masteries = new[]
+                {
+                    new AbilitySettings { Name = "Kan Hamlesi", Description = "Mana yerine canla ödenir ve çok daha sert keser.",
+                        Shape = AbilityShape.Dash, ManaCost = 0, HealthCost = 12, Cooldown = 7, Strike = 0.2, Damage = 26, Stagger = 0.4, Radius = 1.4, Dash = 5, Safe = true },
+                    new AbilitySettings { Name = "Seri Hamle", Description = "Neredeyse beklemeden yeniden atılırsın, ama çok mana yer.",
+                        Shape = AbilityShape.Dash, ManaCost = 25, Cooldown = 1.5, Strike = 0.2, Damage = 14, Stagger = 0.3, Radius = 1.2, Dash = 5, Safe = true }
+                }
+            },
+            new HeroKit // Avcı
+            {
+                Class = 3, PassiveName = "Seri Atış", PassivePerLevel = Per(SkillStat.AttackSpeed, 0.5),
+                Abilities = new[]
+                {
+                    new AbilitySettings { Name = "Üçlü Ok", Description = "Yelpaze gibi üç ok atar.",
+                        Shape = AbilityShape.Projectile, Type = DamageType.Projectile, ManaCost = 20, Cooldown = 7, StartsFight = false,
+                        Damage = 10, Stagger = 0.15, BlockedCost = 10, Range = 14, Arc = 24, Count = 3, Speed = 20 },
+                    new AbilitySettings { Name = "Geri Sıçrama", Description = "Fareye bakarak geri sıçrar ve kısa süre hızlanır.",
+                        Shape = AbilityShape.Dash, Type = DamageType.Projectile, ManaCost = 15, Cooldown = 9, Windup = 0.15, Strike = 0.25, Recovery = 0.2,
+                        StartsFight = false, Dash = -5, SelfEffect = new AbilityEffect { Duration = 3, MoveSpeed = 1.2 } },
+                    new AbilitySettings { Name = "Delici Ok", Description = "Uzun gerilen ok herkesin içinden geçer.",
+                        Shape = AbilityShape.Projectile, Type = DamageType.Projectile, ManaCost = 25, Cooldown = 11, Windup = 0.8, StartsFight = false,
+                        Damage = 26, Stagger = 0.3, BlockedCost = 40, Range = 20, Speed = 26, Pierce = true },
+                    new AbilitySettings { Name = "Ok Yağmuru", Description = "Seçtiği yere üç saniye ok yağdırır, altındakiler yavaşlar.",
+                        Shape = AbilityShape.Ground, Type = DamageType.Projectile, ManaCost = 50, Cooldown = 60, Windup = 0.7, StartsFight = false,
+                        Damage = 9, Hits = 6, Interval = 0.5, CanBeBlocked = false, Range = 14, Radius = 4, Delay = 0.7,
+                        TargetEffect = new AbilityEffect { Duration = 0.8, MoveSpeed = 0.7 } }
+                },
+                MasterySlot = 0,
+                Masteries = new[]
+                {
+                    new AbilitySettings { Name = "Beşli Ok", Description = "Daha geniş yelpazeyle beş ok atar.",
+                        Shape = AbilityShape.Projectile, Type = DamageType.Projectile, ManaCost = 25, Cooldown = 7, StartsFight = false,
+                        Damage = 10, Stagger = 0.15, BlockedCost = 10, Range = 14, Arc = 44, Count = 5, Speed = 20 },
+                    new AbilitySettings { Name = "Delici Üçlü", Description = "Dar açılı üç ok, değdiğinin içinden geçip uzağa gider.",
+                        Shape = AbilityShape.Projectile, Type = DamageType.Projectile, ManaCost = 25, Cooldown = 7, StartsFight = false,
+                        Damage = 12, Stagger = 0.15, BlockedCost = 12, Range = 20, Arc = 10, Count = 3, Speed = 24, Pierce = true }
+                }
+            },
+            new HeroKit // Büyücü
+            {
+                Class = 4, PassiveName = "Büyülü Zihin", PassivePerLevel = Per(SkillStat.SpellDamage, 0.4, SkillStat.MaxMana, 1),
+                Abilities = new[]
+                {
+                    new AbilitySettings { Name = "Alev Topu", Description = "Değdiği yerde patlayan ateş topu.",
+                        Shape = AbilityShape.Projectile, Type = DamageType.Spell, ManaCost = 20, Cooldown = 6, StartsFight = false,
+                        Damage = 20, Stagger = 0.3, Range = 13, Radius = 2, Speed = 13 },
+                    new AbilitySettings { Name = "Buz Halkası", Description = "Çevresindekileri dondurup yarı hıza düşürür.",
+                        Shape = AbilityShape.Circle, Type = DamageType.Spell, ManaCost = 25, Cooldown = 12, StartsFight = false,
+                        Damage = 10, Stagger = 0.2, Radius = 3.5, TargetEffect = new AbilityEffect { Duration = 3, MoveSpeed = 0.5 } },
+                    new AbilitySettings { Name = "Işınlanma", Description = "Farenin yönüne bir anda geçer.",
+                        Shape = AbilityShape.Dash, Type = DamageType.Spell, ManaCost = 25, Cooldown = 14, Windup = 0.25, Strike = 0.1, Recovery = 0.2,
+                        StartsFight = false, Dash = 6, Safe = true },
+                    new AbilitySettings { Name = "Meteor", Description = "Seçtiği yere gökten kaya düşer. Bloklanamaz ama düşeceği yer görünür.",
+                        Shape = AbilityShape.Ground, Type = DamageType.Spell, ManaCost = 60, Cooldown = 70, Windup = 0.8, StartsFight = false,
+                        Damage = 50, Stagger = 0.8, Push = 2, CanBeBlocked = false, Range = 14, Radius = 4, Delay = 1.2 }
+                },
+                MasterySlot = 1,
+                Masteries = new[]
+                {
+                    new AbilitySettings { Name = "Kar Fırtınası", Description = "Sen durdurana kadar çevrende fırtına kopar, seninle yürür. Mananı yer.",
+                        Shape = AbilityShape.Circle, Type = DamageType.Spell, ManaCost = 15, Cooldown = 12, StartsFight = false, Strike = 2, Damage = 5, Hits = 4,
+                        BlockedCost = 5, Radius = 4, MoveScale = 0.7, Channel = true, ManaPerSecond = 9, TargetEffect = new AbilityEffect { Duration = 1, MoveSpeed = 0.6 } },
+                    new AbilitySettings { Name = "Buz Hapsi", Description = "Çevrendekileri neredeyse yerine çiviler.",
+                        Shape = AbilityShape.Circle, Type = DamageType.Spell, ManaCost = 30, Cooldown = 12, StartsFight = false,
+                        Damage = 16, Stagger = 0.2, Radius = 3.5, TargetEffect = new AbilityEffect { Duration = 2.5, MoveSpeed = 0.2 } }
+                }
+            },
+            new HeroKit // Savaş davulcusu
+            {
+                Class = 5, PassiveName = "Yorulmaz Kollar", PassivePerLevel = Per(SkillStat.StaminaRegen, 0.5, SkillStat.AllyBuff, 0.4),
+                Abilities = new[]
+                {
+                    new AbilitySettings { Name = "Şok Vuruşu", Description = "Davulun sesi çevresindekileri geri iter.",
+                        Shape = AbilityShape.Circle, Type = DamageType.Spell, ManaCost = 20, Cooldown = 8, Damage = 12, Stagger = 0.4, Push = 2.5, Radius = 3.2 },
+                    new AbilitySettings { Name = "Şifa Vuruşu", Description = "Altı saniye boyunca can doldurur.",
+                        Shape = AbilityShape.Self, ManaCost = 30, Cooldown = 18, StartsFight = false,
+                        SelfEffect = new AbilityEffect { Duration = 6, HealPerSecond = 4 } },
+                    new AbilitySettings { Name = "Hızlı Tempo", Description = "Bir süre daha hızlı yürür, vurur ve soluklanır.",
+                        Shape = AbilityShape.Self, ManaCost = 25, Cooldown = 18, StartsFight = false,
+                        SelfEffect = new AbilityEffect { Duration = 8, MoveSpeed = 1.15, AttackRate = 1.2, StaminaRegen = 1.3 } },
+                    new AbilitySettings { Name = "Savaş Marşı", Description = "Çevresindekileri sarsar; bir süre güçlenir, korunur ve can doldurur.",
+                        Shape = AbilityShape.Circle, Type = DamageType.Spell, ManaCost = 55, Cooldown = 70, Windup = 0.8, Damage = 20, Stagger = 0.6, Radius = 5,
+                        SelfEffect = new AbilityEffect { Duration = 10, Damage = 1.25, DamageTaken = 0.75, HealPerSecond = 2 } }
+                },
+                MasterySlot = 1,
+                Masteries = new[]
+                {
+                    new AbilitySettings { Name = "Sonsuz Ezgi", Description = "Sen durdurana kadar çalar ve can doldurur. Mananı yer, ağır yürürsün.",
+                        Shape = AbilityShape.Self, ManaCost = 15, Cooldown = 15, StartsFight = false, Strike = 1, MoveScale = 0.7, Channel = true, ManaPerSecond = 9,
+                        SelfEffect = new AbilityEffect { Duration = 1.2, HealPerSecond = 6 } },
+                    new AbilitySettings { Name = "Büyük Şifa", Description = "Canı zamana yaymadan, tek vuruşta verir.",
+                        Shape = AbilityShape.Self, ManaCost = 35, Cooldown = 18, StartsFight = false, Heal = 32 }
+                }
+            },
+            new HeroKit // Simyacı
+            {
+                Class = 6, PassiveName = "Kıvamlı Zehir", PassivePerLevel = Per(SkillStat.PoisonDamage, 0.6),
+                Abilities = new[]
+                {
+                    new AbilitySettings { Name = "Asit Şişesi", Description = "Seçtiği yerde patlar ve değdiğini bir süre yakar.",
+                        Shape = AbilityShape.Ground, Type = DamageType.Poison, ManaCost = 20, Cooldown = 8, StartsFight = false,
+                        Damage = 10, CanBeBlocked = false, Range = 10, Radius = 2.2, Delay = 0.6, TargetEffect = new AbilityEffect { Duration = 4, DamagePerSecond = 3 } },
+                    new AbilitySettings { Name = "Şifa İksiri", Description = "İksirini içer, can kazanır.",
+                        Shape = AbilityShape.Self, Type = DamageType.Poison, ManaCost = 30, Cooldown = 18, Windup = 0.7, StartsFight = false, Heal = 22 },
+                    new AbilitySettings { Name = "Yapışkan Karışım", Description = "Yeri üç saniye yapışkan yapar, üstündekiler yarı hızda yürür.",
+                        Shape = AbilityShape.Ground, Type = DamageType.Poison, ManaCost = 25, Cooldown = 14, StartsFight = false,
+                        Damage = 1.5, Hits = 6, Interval = 0.5, CanBeBlocked = false, Range = 10, Radius = 3, Delay = 0.6,
+                        TargetEffect = new AbilityEffect { Duration = 0.8, MoveSpeed = 0.5 } },
+                    new AbilitySettings { Name = "Veba Bulutu", Description = "Seçtiği yeri beş saniye boyunca zehirli buluta boğar.",
+                        Shape = AbilityShape.Ground, Type = DamageType.Poison, ManaCost = 50, Cooldown = 65, Windup = 0.7, StartsFight = false,
+                        Damage = 6, Hits = 10, Interval = 0.5, CanBeBlocked = false, Range = 11, Radius = 4.5, Delay = 0.6,
+                        TargetEffect = new AbilityEffect { Duration = 0.8, MoveSpeed = 0.8 } }
+                },
+                MasterySlot = 0,
+                Masteries = new[]
+                {
+                    new AbilitySettings { Name = "Asit Gölü", Description = "Şişe patladığı yerde dört saniye asit bırakır.",
+                        Shape = AbilityShape.Ground, Type = DamageType.Poison, ManaCost = 25, Cooldown = 9, StartsFight = false,
+                        Damage = 5, Hits = 8, Interval = 0.5, CanBeBlocked = false, Range = 10, Radius = 2.4, Delay = 0.6 },
+                    new AbilitySettings { Name = "Patlayıcı Asit", Description = "Tek ve büyük bir patlama; sendeletir ve iter.",
+                        Shape = AbilityShape.Ground, Type = DamageType.Poison, ManaCost = 25, Cooldown = 9, StartsFight = false,
+                        Damage = 26, Stagger = 0.4, Push = 1.5, CanBeBlocked = false, Range = 10, Radius = 3, Delay = 0.7 }
+                }
+            },
+            new HeroKit // Usta
+            {
+                Class = 7, PassiveName = "Örs Gibi", PassivePerLevel = Per(SkillStat.MaxHealth, 0.6, SkillStat.GatherSpeed, 1),
+                Abilities = new[]
+                {
+                    new AbilitySettings { Name = "Çekiç Savurma", Description = "Çekicini geniş savurur, değdiğini iter.",
+                        Shape = AbilityShape.Cone, ManaCost = 20, Cooldown = 7, Windup = 0.6, Damage = 18, Stagger = 0.5, Push = 2, Range = 2.6, Arc = 120 },
+                    new AbilitySettings { Name = "Acil Tamir", Description = "Zırhını onarır: daha az hasar alır ve can doldurur.",
+                        Shape = AbilityShape.Self, ManaCost = 25, Cooldown = 18, StartsFight = false,
+                        SelfEffect = new AbilityEffect { Duration = 6, DamageTaken = 0.7, HealPerSecond = 2 } },
+                    new AbilitySettings { Name = "Kıvılcım Bombası", Description = "Seçtiği yere bomba atar.",
+                        Shape = AbilityShape.Ground, ManaCost = 25, Cooldown = 11, StartsFight = false,
+                        Damage = 20, Stagger = 0.4, Range = 10, Radius = 2.5, Delay = 0.8 },
+                    new AbilitySettings { Name = "Örs Darbesi", Description = "Bütün gücüyle yere vurur; çevresindekileri devirir ve yorar.",
+                        Shape = AbilityShape.Circle, ManaCost = 50, Cooldown = 65, Windup = 0.9, Recovery = 0.7, Damage = 40, Stagger = 1, Push = 3,
+                        StaminaDamage = 40, BlockedCost = 60, Radius = 4 }
+                },
+                MasterySlot = 2,
+                Masteries = new[]
+                {
+                    new AbilitySettings { Name = "Küme Bombası", Description = "Aynı yerde art arda dört kez patlar.",
+                        Shape = AbilityShape.Ground, ManaCost = 30, Cooldown = 11, StartsFight = false,
+                        Damage = 10, Hits = 4, Interval = 0.35, Stagger = 0.15, BlockedCost = 12, Range = 10, Radius = 3, Delay = 0.8 },
+                    new AbilitySettings { Name = "Ağır Bomba", Description = "Geç patlar ama devirir ve uzağa savurur.",
+                        Shape = AbilityShape.Ground, ManaCost = 30, Cooldown = 11, StartsFight = false,
+                        Damage = 36, Stagger = 0.8, Push = 3, BlockedCost = 45, Range = 10, Radius = 3, Delay = 1.2 }
+                }
+            }
+        };
+
+        public HeroKit KitOf(int classIndex)
+        {
+            foreach (HeroKit kit in Kits) if (kit.Class == classIndex) return kit;
+            throw new ArgumentOutOfRangeException(nameof(classIndex), "Bu karakterin yetenekleri yok: " + classIndex);
+        }
+
+        private static SkillAmount[] Per(SkillStat stat, double value) => new[] { new SkillAmount(stat, value) };
+        private static SkillAmount[] Per(SkillStat stat, double value, SkillStat second, double secondValue) =>
+            new[] { new SkillAmount(stat, value), new SkillAmount(second, secondValue) };
+    }
+}

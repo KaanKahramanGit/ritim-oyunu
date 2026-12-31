@@ -220,7 +220,7 @@ namespace RitimOyunu.Game.Skill.Tests
             Assert.AreEqual(mage.Totals.Scale(SkillStat.CastSpeed), mage.Totals.ForFighter().AttackRate, 0);
             Assert.AreEqual(warrior.Totals.Scale(SkillStat.AttackSpeed), warrior.Totals.ForFighter().AttackRate, 0);
             Assert.AreEqual(SkillUse.OtherStyle, SkillRules.Use(SkillStat.MeleeDamage, AttackStyle.Projectile));
-            Assert.AreEqual(SkillUse.NotYet, SkillRules.Use(SkillStat.MaxMana, AttackStyle.Spell));
+            Assert.AreEqual(SkillUse.NotYet, SkillRules.Use(SkillStat.FireResist, AttackStyle.Spell));
             Assert.AreEqual(SkillUse.Active, SkillRules.Use(SkillStat.PoisonDamage, AttackStyle.Poison));
         }
 
