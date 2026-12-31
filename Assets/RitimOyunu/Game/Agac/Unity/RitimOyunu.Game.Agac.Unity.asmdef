@@ -1,0 +1,14 @@
+{
+    "name": "RitimOyunu.Game.Agac.Unity",
+    "rootNamespace": "RitimOyunu.Game.Agac.Client",
+    "references": ["RitimOyunu.Game.Agac.Sim"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

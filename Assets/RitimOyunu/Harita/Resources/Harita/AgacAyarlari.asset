@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bdc5f931d7de681b097c3705a25b858, type: 3}
+  m_Name: AgacAyarlari
+  m_EditorClassIdentifier: RitimOyunu.Game.Agac.Unity::RitimOyunu.Game.Agac.Client.ForestTuning
+  forest:
+    Dead:
+      Wood: 3
+      Seconds: 1
+      FullHeight: 14
+    Birch:
+      Wood: 6
+      Seconds: 2
+      FullHeight: 17.5
+    Pine:
+      Wood: 10
+      Seconds: 3
+      FullHeight: 22
+    SnowyPine:
+      Wood: 12
+      Seconds: 4
+      FullHeight: 17.5
+    Red:
+      Wood: 14
+      Seconds: 4
+      FullHeight: 19
+    Oak:
+      Wood: 18
+      Seconds: 6
+      FullHeight: 19
+    Elder:
+      Wood: 80
+      Seconds: 25
+      FullHeight: 50
+    YoungBelow: 0.37
+    BigFrom: 0.7
+    YoungScale: 0.5
+    BigScale: 2
+    BlowTime: 0.6
+    HitAt: 0.5
+    BlowStamina: 4
+    RestUntil: 40
+    Reach: 2.4
+    FallTime: 0.5
+    FallTimePerHeight: 0.03
+    DamagePerHeight: 2
+    MinDamage: 8
+    MaxDamage: 60
+    FallenLength: 0.8
+    FallenWidth: 0.7
+    FallenWidthPerHeight: 0.06
