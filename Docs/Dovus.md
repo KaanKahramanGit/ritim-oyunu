@@ -15,7 +15,7 @@ Bir şey eklenince ya da karar değişince bu dosya da aynı commit'te güncelle
 
 | Konu | Kural |
 | --- | --- |
-| Can ve stamina | İkisi de 100. Her hamle stamina harcar, hiçbiri geri verilmez; yürümek bedava. Dolu stamina yaklaşık 5-6 hamle. |
+| Can ve stamina | İkisi de 100. Atlanan her seviye en çok cana 10 ekler (50. seviyede +490). Her hamle stamina harcar, hiçbiri geri verilmez; yürümek bedava. Dolu stamina yaklaşık 5-6 hamle. |
 | Kırılma | Staminası biten 1 sn hiçbir şey yapamaz. O anda yediği darbe bitiricidir (30 hasar). |
 | Hafif saldırı | 0,5 sn hazırlık, 0,1 sn darbe, 0,4 sn toparlanma. 12 hasar, 20 stamina. Saldıran baştan sona yerinde durur: WASD ile kaymaz, darbede ileri atılmaz. Bu yüzden yürüyerek uzaklaşan rakip çoğu zaman vuruştan çıkar (0,4 m'den yakında değilse). |
 | Yön | Yüzün baktığı yön ve iki 45 derecelik çapraz. Yüz, yürünen yöndür; durunca son yön kalır. |
@@ -29,7 +29,7 @@ Bir şey eklenince ya da karar değişince bu dosya da aynı commit'te güncelle
 | Çalıda saklanma | Savaşta değilken çalıya giren görünmez olur ve eğilir. Saldırınca, vurulunca ya da ağaç kesince 3 sn görünür; savaş sürerken hep görünür. Deneme rakibi ve yaratıklar gizliyi görmez. |
 | Devrilen ağaç | Altındakine boyuna göre 8-60 hasar verir. Bloklanmaz, dash ile kaçılır. |
 | Savaş hâli | Yakın temasla başlar, 6 sn temassız kalınca biter. Savaşta koşmak stamina harcar; darbe yiyen 1 sn koşamaz. |
-| Uzak saldırılar | Ok, büyü topu, davul dalgası ve yerdeki zehir hasar verir. Süren zehir oyuncuya saniyede bir işler. Ok, büyü ve zehir kimseyi savaşa sokmaz, kaçanın koşusunu kesmez. Zehri kalkan durdurmaz. |
+| Uzak saldırılar | Ok, büyü topu, davul dalgası ve yerdeki zehir hasar verir. Süren zehir oyuncuya saniyede bir işler. Ok, büyü ve zehir kimseyi savaşa sokmaz, kaçanın koşusunu kesmez. Zehri kalkan durdurmaz. Düz giden oklar ve Zehirli Bıçak gövdeye 0,6 m'den değer (`Arrow` ve `HeavyArrow` Radius); büyü topu ve Alev Topu gibi patlayanlar 0,4 m'den (`Blast Touch`). |
 | Pasif ağaç | P ile açılır. Kişiye özel can, hasar, hız, zırh gibi farklar verir (`FighterStats`). Saldırı hızı hazırlığı kısaltmaz, yalnız toparlanmayı. Ayrıntı: [Yetenek.md](Yetenek.md). |
 | Yetenekler ve mana | 1-3 yetenek, 4 ulti. Mana harcar (100), seviyeyle açılır. Hasar verenin en az 0,5 sn hazırlığı vardır, iptal edilir ve darbeyle kesilir. Yavaşlatma, zehir, can doldurma gibi süreli etkiler taşır. Ayrıntı: [Beceri.md](Beceri.md). |
 | Dinlenme | Savaş dışında saniyede 1 can ve 1 mana dolar. 6 sn hasar alıp vermemek gerekir; ok ve zehir de sayılır. |
@@ -110,6 +110,7 @@ Bloklanan ağır ok itmez. Deneme rakibi saldırılarının bir kısmını ağı
 
 Yeni fikir ve tartışmalar önce buraya tarihle yazılır, netleşince yukarıdaki bölümlere taşınır. En yenisi üstte.
 
+- **31 Aralık 2026** İstendi ve eklendi: tutturması zor olan düz mermiler (okçunun vuruşları, Üçlü Ok, Delici Ok ve ustalıkları, Zehirli Bıçak) %50 daha geniş isabet eder (0,4 m yerine 0,6 m), hasarları aynı. Büyük ağaç node'larının bedeli artık can değil. Her seviye +10 en çok can verir. **Bakılacak:** can 50. seviyede altı katına çıkarken hasar bu kadar büyümüyor; yüksek seviyede dövüş uzar, sabit miktarlı iyileştirme ve dinlenme zayıf kalır. **Ekip onayı bekliyor.**
 - **31 Aralık 2026** Online denemesinden sonra istendi ve eklendi: zehir oyunculara çok seri ve çok sert vuruyordu; artık saniyede bir, tek sayı olarak ve %70 payla işler, aynı oyuncunun üst üste binen bulutları birikmez. Savaşçı Kasırga'da çok hızlıydı, artık normalin %90'ıyla yürür. Koruyucunun ultisi değişti: Meydan Okuma çevresindekileri üstüne çeker. Simyacının ve Ustanın can dolduran yetenekleri kalktı (Uyku Gazı, Çark Tuzağı geldi), çünkü **iksir (pot) oyuna eşya olarak gelecek**; henüz kodda yok. Üç yeni yeteneğin ne olacağı söylenmedi, bunlar denenecek seçimlerdir. **Açık:** iksirin sayısı, içme süresi, savaşta içilip içilmeyeceği; Davulcunun iyileştirmesi kalsın mı? Ekip onayı bekliyor.
 - **31 Aralık 2026** Online istendi ve eklendi: en çok 4 kişi, oda koduyla ya da aynı ağda; herkes deneme kampında başlar, sağ üstte PvP aç / kapa düğmesi var. PvP kapalıyken darbeler dostun içinden geçer, devrilen ağaç yine herkese vurur. Ayrıntı ve sınırlar [Online.md](Online.md). Y7'nin gecikmeli düello denemesi artık yapılabilir. Ekip onayı bekliyor.
 - **31 Aralık 2026** Başka karakterin dalından alınan node boşa gitmesin istendi ve eklendi: zehir node'u herkesin vuruşunu zehirler (hasarın yüzdesi kadar, 4 sn, en çok 5 darbe birikir), öteki hasar ve hız türleri yarı payla geçer. Element dirençleri artık işliyor (buz, yıldırım, ateş). Ayrıntı [Yetenek.md](Yetenek.md). Ekip onayı bekliyor.

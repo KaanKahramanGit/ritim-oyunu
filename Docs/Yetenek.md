@@ -18,7 +18,7 @@ seviyeyle gelir ([Beceri.md](Beceri.md)), ağaç onları da güçlendirir. Büt�
 | --- | --- |
 | Küçük | tek özellikten az (örneğin +%2 saldırı hızı, +3 can, +3 STR) |
 | Orta | adı vardır; bir özellikten çok, bir özellikten az |
-| Büyük (32 tane) | çok verir, **bedeli vardır**. Başlangıçtan en az 13 puan uzakta; her dilimin en ucunda bir tane daha var. Örnek: Cam Hançer +%40 yakın dövüş, +%40 bitirici, -35 can |
+| Büyük (32 tane) | çok verir, **bedeli vardır**; bedel can olmaz. Başlangıçtan en az 13 puan uzakta; her dilimin en ucunda bir tane daha var. Örnek: Cam Hançer +%40 yakın dövüş, +%40 bitirici, -%35 blok tasarrufu (bloklamak daha çok stamina yer) |
 
 ## STR, DEX, INT
 

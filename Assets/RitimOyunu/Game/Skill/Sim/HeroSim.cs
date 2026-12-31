@@ -127,6 +127,9 @@ namespace RitimOyunu.Game.Skill.Sim
             return sum;
         }
 
+        /// <summary>Atlanan seviyelerin verdiği en çok can; 1. seviyede 0.</summary>
+        public double LevelHealth(int player) => (Level(player) - 1) * _settings.HealthPerLevel;
+
         /// <summary>Yeteneklerin tuşlara oturmuş hali. totals: ağaç ve pasif birlikte.</summary>
         public AbilitySlot[] Slots(int player, SkillTotals totals)
         {

@@ -113,12 +113,14 @@ namespace RitimOyunu.Game.Combat.Sim
         public double DodgeSafeTime = 0.25;
 
         // Uzak saldırılar
-        public RangedSettings Arrow = new RangedSettings { Damage = 10, Stagger = 0.15, CanBeBlocked = true, BlockedCost = 10, Radius = 0.4 };
+        /// <summary>Patlayan merminin gövdeye değme payı. Düz gidenlerinki Arrow ve HeavyArrow yarıçapıdır: tutturması zor olduğu için geniştir.</summary>
+        public double BlastTouch = 0.4;
+        public RangedSettings Arrow = new RangedSettings { Damage = 10, Stagger = 0.15, CanBeBlocked = true, BlockedCost = 10, Radius = 0.6 };
         public RangedSettings Magic = new RangedSettings { Element = DamageElement.Cold, Damage = 10, Stagger = 0.15, CanBeBlocked = true, BlockedCost = 15, Radius = 1.2 };
         public RangedSettings Drum = new RangedSettings { Element = DamageElement.Lightning, Damage = 8, Stagger = 0.15, CanBeBlocked = true, BlockedCost = 15, StartsFight = true, Radius = 2.5 };
         /// <summary>Yerdeki zehrin tek dokunuşu.</summary>
         public RangedSettings Poison = new RangedSettings { Damage = 4, Radius = 1 };
-        public RangedSettings HeavyArrow = new RangedSettings { Damage = 14, Stagger = 0.3, CanBeBlocked = true, BlockedCost = 30, Radius = 0.4, StaminaDamage = 30, Push = 2.5 };
+        public RangedSettings HeavyArrow = new RangedSettings { Damage = 14, Stagger = 0.3, CanBeBlocked = true, BlockedCost = 30, Radius = 0.6, StaminaDamage = 30, Push = 2.5 };
         public RangedSettings HeavyMagic = new RangedSettings { Element = DamageElement.Cold, Damage = 16, Stagger = 0.3, CanBeBlocked = true, BlockedCost = 30, Radius = 2.2 };
         public RangedSettings HeavyDrum = new RangedSettings { Element = DamageElement.Lightning, Damage = 10, Stagger = 0.3, CanBeBlocked = true, BlockedCost = 25, StartsFight = true, Radius = 3.5, Push = 1.5 };
         /// <summary>Öne boşaltılan gazın tek dokunuşu.</summary>

@@ -37,6 +37,8 @@ namespace RitimOyunu.Game.Skill.Sim
         public int MasteryLevel = 50;
         /// <summary>Ultinin her ek derecesinin eklediği güç, yüzde.</summary>
         public double PowerPerRank = 15;
+        /// <summary>Atlanan her seviyenin eklediği en çok can. Ağacın can sınırına sayılmaz.</summary>
+        public double HealthPerLevel = 10;
 
         public HeroKit[] Kits =
         {

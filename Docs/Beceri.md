@@ -10,6 +10,7 @@ Bütün sayılar başlangıç değeridir; yetenekler ve ultiler deneme için se�
 - Bir koşuda en çok **50 seviye**. Seviye oyuncunundur; ulti derecesi ve ustalık seçimi karaktere özeldir.
 - **Pasif** 1. seviyede açıktır ve her seviyede büyür. Yetenekler 2, 4 ve 6. seviyede, ulti 10. seviyede açılır.
 - Ulti 1. dereceyle gelir. 20, 30, 40 ve 50. seviyeler birer **ulti puanı** verir; her derece ultiyi %15 güçlendirir.
+- Atlanan her seviye en çok cana **+10** ekler (`Health Per Level`); 50. seviyede toplam +490. Canın doluluk oranı korunur. Ağacın can sınırına sayılmaz.
 - Açılan yetenek her seviyede %0,5 güçlenir. Pasif ağaçtaki "yetenek gücü", "yetenek bekleme hızı" ve "ulti gücü" node'ları ile karaktere uygun hasar node'ları da işler.
 - **Ustalık:** 50. seviyede her karakterin bir yeteneği iki yeni halden birine dönüşür. Seçim istenince değiştirilir.
 - Çıkış yapınca ya da başka base'e geçince koşu yenilenir, seviye 1'e döner.

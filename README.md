@@ -35,6 +35,8 @@ Herkesin işi bu dalda birleşti; `s1-skill-tree` de içindedir. **Yeni işlere 
 
 En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/GUNLUK.md).
 
+- **İsabet, ağaç ve seviye canı:** düz giden oklar ve Zehirli Bıçak daha kolay isabet eder. Büyük ağaç node'ları artık can götürmez.
+  Her seviye en çok cana 10 ekler.
 - **Yetenek dengesi:** zehir oyunculara saniyede bir ve daha zayıf işler, üst üste binen bulutlar birikmez. Kasırga'da yürüme yavaşladı.
   Koruyucunun ultisi Meydan Okuma (çevresindekileri üstüne çeker), Simyacının 2. yeteneği Uyku Gazı, Ustanınki Çark Tuzağı oldu.
   İksirler sonra eşya olarak gelecek. Odadaki herkeste aynı sürüm olmalı.

@@ -19,6 +19,7 @@ MonoBehaviour:
     PowerPerLevel: 0.5
     MasteryLevel: 50
     PowerPerRank: 15
+    HealthPerLevel: 10
     Kits:
     - Class: 0
       PassiveName: "Sava\u015F Tecr\xFCbesi"

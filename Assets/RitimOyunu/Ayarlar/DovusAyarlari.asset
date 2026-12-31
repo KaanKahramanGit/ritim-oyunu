@@ -60,13 +60,14 @@ MonoBehaviour:
     DodgeDistance: 3
     DodgeMoveTime: 0.25
     DodgeSafeTime: 0.25
+    BlastTouch: 0.4
     Arrow:
       Damage: 10
       Stagger: 0.15
       CanBeBlocked: 1
       BlockedCost: 10
       StartsFight: 0
-      Radius: 0.4
+      Radius: 0.6
       StaminaDamage: 0
       Push: 0
       Element: 0
@@ -106,7 +107,7 @@ MonoBehaviour:
       CanBeBlocked: 1
       BlockedCost: 30
       StartsFight: 0
-      Radius: 0.4
+      Radius: 0.6
       StaminaDamage: 30
       Push: 2.5
       Element: 0

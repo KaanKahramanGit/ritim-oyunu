@@ -299,10 +299,17 @@ namespace RitimOyunu.Harita
         /// <summary>Ekranda gösterildiği yer: iki tikin arası.</summary>
         private Vector2 Cizilen(int kim) => kim == Ben ? new Vector2(_x, _y) : new Vector2(_otekiler[kim - 1].GX, _otekiler[kim - 1].GY);
 
+        /// <summary>Merminin gövdeye değme payı, metre: düz gidenlerde geniş, değince patlayanlarda dar.</summary>
+        private float DegmePayi(Mermi m)
+        {
+            CombatSettings a = dovusAyari.Combat; bool patlar = m.Beceri != null ? m.Beceri.Radius > 0 : m.Tur == MermiTur.Buyu;
+            return (float)(patlar ? a.BlastTouch : (m.Agir ? a.HeavyArrow : a.Arrow).Radius);
+        }
+
         /// <summary>Merminin değdiği dövüşçü, yoksa -1. Dodge atanın içinden geçer.</summary>
         private int MermiDegdi(Mermi m)
         {
-            float r = (float)dovusAyari.Combat.Arrow.Radius * Olcek;
+            float r = DegmePayi(m) * Olcek;
             for (int i = 0; i < _sim.Fighters.Count; i++)
             {
                 Vector2 y = Yeri(i);

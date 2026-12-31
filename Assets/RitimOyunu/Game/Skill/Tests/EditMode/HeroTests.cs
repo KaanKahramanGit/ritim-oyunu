@@ -200,6 +200,22 @@ namespace RitimOyunu.Game.Skill.Tests
         }
 
         [Test]
+        public void EveryLevelAddsHealth()
+        {
+            foreach (HeroKit kit in Settings.Kits)
+            {
+                Assert.AreEqual(0, Hero(kit.Class, 1).LevelHealth(0), 0);
+                Assert.AreEqual(10, Hero(kit.Class, 2).LevelHealth(0), 1e-9);
+                Assert.AreEqual(490, Hero(kit.Class, 50).LevelHealth(0), 1e-9);
+            }
+            HeroSim sim = Hero(Warrior, 6);
+            Do(sim, HeroAction.SelectClass, Mage); // seviye oyuncunundur
+            Assert.AreEqual(50, sim.LevelHealth(0), 1e-9);
+            Do(sim, HeroAction.NewRun);
+            Assert.AreEqual(0, sim.LevelHealth(0), 0);
+        }
+
+        [Test]
         public void EveryAbilityRunsInCombat()
         {
             foreach (HeroKit kit in Settings.Kits)

@@ -414,7 +414,7 @@ MonoBehaviour:
           Value: 40
         - Stat: 14
           Value: 40
-        - Stat: 3
+        - Stat: 22
           Value: -35
       RightKeystone:
         Name: "G\xF6lge Ad\u0131m"
@@ -457,7 +457,7 @@ MonoBehaviour:
           Value: 12
         - Stat: 29
           Value: 10
-        - Stat: 3
+        - Stat: 6
           Value: -25
     - Class: 3
       Style: 1
@@ -505,8 +505,8 @@ MonoBehaviour:
           Value: 15
         - Stat: 7
           Value: 15
-        - Stat: 3
-          Value: -30
+        - Stat: 11
+          Value: -20
       RightKeystone:
         Name: "Kartal G\xF6z\xFC"
         Effects:
@@ -605,8 +605,8 @@ MonoBehaviour:
           Value: 15
         - Stat: 31
           Value: 25
-        - Stat: 3
-          Value: -30
+        - Stat: 23
+          Value: -25
       SharedKeystone:
         Name: Yasak Bilgi
         Effects:
@@ -614,8 +614,8 @@ MonoBehaviour:
           Value: 30
         - Stat: 13
           Value: 30
-        - Stat: 3
-          Value: -40
+        - Stat: 30
+          Value: -20
       Crown:
         Name: Kimyager
         Main: 29
@@ -685,8 +685,8 @@ MonoBehaviour:
           Value: 45
         - Stat: 5
           Value: 50
-        - Stat: 3
-          Value: -35
+        - Stat: 8
+          Value: -20
       RightKeystone:
         Name: "Zaman B\xFCk\xFCm\xFC"
         Effects:

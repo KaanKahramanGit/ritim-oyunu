@@ -38,7 +38,7 @@ namespace RitimOyunu.Game.Online.Sim
                 foreach (AbilitySettings a in kit.Abilities) Add(a, ref key);
                 foreach (AbilitySettings a in kit.Masteries) Add(a, ref key);
             }
-            SettingsKey = key;
+            unchecked { SettingsKey = key * 31 + (int)Math.Round(heroes.HealthPerLevel * 1000); }
         }
 
         private void Add(AbilitySettings a, ref int key)

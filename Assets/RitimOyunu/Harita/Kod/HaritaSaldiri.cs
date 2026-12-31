@@ -101,8 +101,9 @@ namespace RitimOyunu.Harita
                     int kim = MermiDegdi(m);
                     if (kim >= 0 && m.Beceri != null) { bitti = BeceriDegdi(m, kim); continue; }
                     if (kim >= 0) { if (m.Tur == MermiTur.Ok) UzakVur(m.Agir ? RangedKind.HeavyArrow : RangedKind.Arrow, m.Sahip, kim, m.X - m.Dx * 3, m.Y - m.Dy * 3); bitti = true; }
+                    float pay = .3f + (DegmePayi(m) - (float)dovusAyari.Combat.BlastTouch) * Olcek;
                     foreach (Yaratik y in _v.Yaratiklar)
-                        if (y.Var && Uz(m.X - y.x, m.Y - y.y) < y.Govde * 1.2f + .3f)
+                        if (y.Var && Uz(m.X - y.x, m.Y - y.y) < y.Govde * 1.2f + pay)
                         {
                             if (m.Beceri != null) { if (m.Vurulan.Contains(~y.C.Id)) continue; bitti = BeceriYaratigaDegdi(m, y); break; }
                             if (m.Tur == MermiTur.Ok) Vur(y, m.Dx, m.Dy, .2f, (m.Agir ? dovusAyari.Combat.HeavyArrow : dovusAyari.Combat.Arrow).Damage * Guc(m.Sahip).ProjectileDamage, m.Sahip, DamageType.Projectile);

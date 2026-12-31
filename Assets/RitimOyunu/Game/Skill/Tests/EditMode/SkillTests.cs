@@ -72,6 +72,7 @@ namespace RitimOyunu.Game.Skill.Tests
             foreach (SkillNode node in big)
             {
                 Assert.IsTrue(node.Effects.Any(e => e.Value < 0));
+                Assert.IsFalse(node.Effects.Any(e => e.Stat == SkillStat.MaxHealth && e.Value < 0)); // bedel can olmaz
                 SkillAmount first = node.Effects[0];
                 Assert.GreaterOrEqual(first.Value, Settings.Rule(first.Stat).Notable * 2.5, node.Name);
                 Assert.GreaterOrEqual(Settings.Classes.Min(c => Cost(Build(c.Class, 0), node.Id)), 13, node.Name);

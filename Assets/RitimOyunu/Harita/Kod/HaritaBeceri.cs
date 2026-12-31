@@ -46,7 +46,8 @@ namespace RitimOyunu.Harita
         {
             if (kim != Ben && !Online) return; // deneme rakibi hep aynı güçtedir
             SkillTotals t = _yetenek.Build(kim).Totals.With(_kahraman.Passive(kim), yetenekAyari.Skills);
-            _sim.SetStats(kim, t.ForFighter()); _sim.SetAbilities(kim, _kahraman.Slots(kim, t));
+            FighterStats g = t.ForFighter(); g.ExtraHealth += _kahraman.LevelHealth(kim);
+            _sim.SetStats(kim, g); _sim.SetAbilities(kim, _kahraman.Slots(kim, t));
             if (kim != Ben) return;
             _gucum = t; int sv = _kahraman.Level(Ben);
             if (sv > _sonSeviye)
@@ -54,7 +55,7 @@ namespace RitimOyunu.Harita
                 string yeni = "";
                 for (int i = 0; i < HeroSettings.AbilityCount; i++)
                     if (Kahramanlar.UnlockLevels[i] > _sonSeviye && Kahramanlar.UnlockLevels[i] <= sv) yeni += (yeni.Length > 0 ? ", " : "") + _kahraman.Ability(Ben, i).Name + " (" + (i + 1) + ")";
-                Mesaj("Seviye " + sv + (yeni.Length > 0 ? ": " + yeni + " açıldı" : _kahraman.UltimatePoints(Ben) > 0 ? ": ulti puanın var" : ""));
+                Mesaj("Seviye " + sv + ", +" + Say((sv - _sonSeviye) * Kahramanlar.HealthPerLevel) + " can" + (yeni.Length > 0 ? ": " + yeni + " açıldı" : _kahraman.UltimatePoints(Ben) > 0 ? ": ulti puanın var" : ""));
             }
             _sonSeviye = sv;
         }
@@ -481,6 +482,7 @@ namespace RitimOyunu.Harita
         {
             HeroKit k = _kahraman.Kit(Ben); var s = new List<(string, int, Color)> { (k.PassiveName, 18, AgAltin), ("Pasif, her seviyede güçlenir", 13, new Color(.72f, .68f, .6f)) }; SkillAmount[] t = _kahraman.Passive(Ben);
             for (int i = 0; i < t.Length; i++) s.Add((Miktar(t[i].Stat, t[i].Value) + "  " + OzellikAd[(int)t[i].Stat] + "   (seviye başına " + Miktar(t[i].Stat, k.PassivePerLevel[i].Value) + ")", 14, Kagit));
+            s.Add(("+" + Say(_kahraman.LevelHealth(Ben)) + " can   (her seviyede +" + Say(Kahramanlar.HealthPerLevel) + ")", 14, Kagit));
             IpucuKutu(s, alt);
         }
 
