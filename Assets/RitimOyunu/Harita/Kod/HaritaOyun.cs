@@ -96,7 +96,7 @@ namespace RitimOyunu.Harita
             foreach (HaritaBinaEk e in GetComponents<HaritaBinaEk>()) Destroy(e);
             foreach (HaritaBolgeEk e in GetComponents<HaritaBolgeEk>()) Destroy(e);
             if (_hat) { QualitySettings.renderPipeline = _eskiHat; Destroy(_hat); }
-            _c?.Sil(); ArayuzSil(); KoySil(); DovusSil(); AgacSil(); YetenekSil();
+            _c?.Sil(); ArayuzSil(); KoySil(); OnlineSil(); DovusSil(); AgacSil(); YetenekSil();
             for (int i = transform.childCount - 1; i >= 0; i--)
                 if (!transform.GetChild(i).GetComponent<Camera>()) Destroy(transform.GetChild(i).gameObject);
         }
@@ -174,19 +174,20 @@ namespace RitimOyunu.Harita
         // ------------------------------------------------------------------ kare
         private void Update()
         {
+            OnlineAl();
             if (!DunyaAcik) { if (_ekran == Ekranlar.AnaMenu) MenuGirdi(); return; }
             _dt = Mathf.Min(.05f, Time.deltaTime); _t = Time.time;
             Girdi(out float sx, out float sy);
             if (DenemeYon.sqrMagnitude > 0) { sx = DenemeYon.x; sy = DenemeYon.y; }
             _aci += (_hAci - _aci) * Mathf.Min(1, _dt * 9); _uz += (_hUz - _uz) * Mathf.Min(1, _dt * 7);
-            DovusIlerle(sx, sy, Uz(sx, sy)); KoyAksin();
+            DovusIlerle(sx, sy, Uz(sx, sy)); _baglanti?.Flush(); KoyAksin();
 
-            if (saatAksin) { saat += _dt / 12; if (saat >= 24) { saat -= 24; _gunNo++; } }
+            if (saatAksin && !Misafir) { saat += _dt / 12; if (saat >= 24) { saat -= 24; _gunNo++; } }
             _h += (_v.Yukseklik(_x, _y) - _h) * Mathf.Min(1, _dt * 14);
             Isik();
             float hg = _sisYok ? 5000 : 26 - 11 * Yum((_gece - .4f) / .6f) + Mathf.Min(9, Mathf.Max(0, _h - 2) * 1.3f);
             _gorus += (hg - _gorus) * (_sisYok ? 1 : Mathf.Min(1, _dt * 3));
-            DunyaAksin();
+            if (!Online) DunyaAksin(); // odada kaynaklar henüz paylaşılmıyor
             if (_t - _sonAn > .13f) { _sonAn = _t; if (!_sisYok) GorGuncelle(); }
             Cikis();
             if (_mesaj.Length > 0 && Time.unscaledTime > _mesajBitis) _mesaj = "";
@@ -296,6 +297,7 @@ namespace RitimOyunu.Harita
         private string Eylem(out Kaynak kaynak, out Vector3 yer, out float sn)
         {
             kaynak = null; yer = default; sn = 0; float m = 5.2f;
+            if (Online) return null; // toplama, ağaç ve çıkış odada henüz paylaşılmıyor
             foreach (Kaynak p in _v.Kaynaklar) { float d = Uz(p.x - _x, p.y - _y); if (d < m && p.mik > 0) { m = d; kaynak = p; } }
             if (kaynak != null) return _v.Turler[kaynak.tur].ad + " topla (F)";
             foreach (Yer p in _v.Yerler)
@@ -453,7 +455,7 @@ namespace RitimOyunu.Harita
             _c.KenarIsigi(_kenar && _gece > .62f); foreach (DizAgi a in _c.Yetenek) a.Temizle(); _c.Kopya.Temizle();
             for (int i = 0; i < 8; i++)
             {
-                DizAgi d = _c.Dizili[i]; d.Temizle(); Vector2 y = DizYer(i); if (i == RakipKlas) RakipDiz(d);
+                DizAgi d = _c.Dizili[i]; d.Temizle(); Vector2 y = DizYer(i); foreach (Rakip r in _otekiler) if (r.Klas == i) RakipDiz(d, r);
                 if (_dizili && Gorur(y.x, y.y))
                 {
                     // dizilenler nefes alır; sen saldırınca, zıplayınca, yuvarlanınca hepsi aynısını kendi çizimiyle yapar
@@ -479,7 +481,7 @@ namespace RitimOyunu.Harita
                 float X = x - Mathf.Sin(_aci) * .21f * b, Y = y + Mathf.Cos(_aci) * .21f * b;
                 Ekle(_c.Leke, "leke", X, Y, _v.Yukseklik(X, Y), -b, false);
             }
-            if (RakipGorunur) K(_rakip.GX, _rakip.GY, Rakibim.IsAlive ? 3.6f : 4.4f);
+            foreach (Rakip r in _otekiler) if (Gorunur(r.Id)) K(r.GX, r.GY, _sim.Fighters[r.Id].IsAlive ? 3.6f : 4.4f);
             K(_x, _y, _ad == "olme" ? 4.4f : 3.6f);
             if (_dizili) for (int i = 0; i < 8; i++) { Vector2 d = DizYer(i); if (Gorur(d.x, d.y)) K(d.x, d.y, 3.6f); }
             foreach (Yaratik m in _v.Yaratiklar) if (m.Var && Uz(m.gx - _x, m.gy - _y) < Mathf.Min(80, _gorus * .93f)) K(m.gx, m.gy, m.b * m.Tur.golge * (1 - m.C.Sink * .6f));
@@ -494,6 +496,7 @@ namespace RitimOyunu.Harita
             string[] p = satir.Split(' ');
             if (!_hazir) return "henüz yükleniyor";
             if (p[0] == "menu") return MenuDene(p);
+            if (p[0] == "online") return OnlineDene(p);
             if (_ekran == Ekranlar.AnaMenu) OyunaGir(false); // denemeler menüyü atlar
             if (p[0] == "koy") return KoyDene(p);
             if (p[0] == "yaratik") return YaratikDene(p);

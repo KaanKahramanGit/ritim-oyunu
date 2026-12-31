@@ -56,7 +56,7 @@ namespace RitimOyunu.Harita
             bool yur = l > .15f && !SayfaAcik;
             if (DovusHareketi(sx, sy, yur)) return;
             if (KesiyorMu) { _adim = 0; return; } // ağaç keserken yerinde durur, animasyonu KesAdim verir
-            bool kos = (_kosTus || _kosDugme) && (!yur || Kosabilir());
+            bool kos = (_kosTus || _kosDugme) && (!yur || Kosabilir()); if (_kare != null && yur && (_kosTus || _kosDugme)) _kare.Ran = true;
             if (yur && Serbest && !YuzKilitli) Bak(sx, sy);
             Hareket A = H(_ad); float top = A.n * A.ms, f = _an / top;
             _adim = 0; _an += _dt * 1000;
@@ -112,7 +112,7 @@ namespace RitimOyunu.Harita
             _c.Iz.Basla();
             if (!_harita)
             {
-                // izi çizilen: önce sen, sonra rakip
+                // izi çizilen: önce sen, sonra ötekiler
                 float ox = _x, oy = _y, oh = _h, odx = _dx, ody = _dy, oan = _an / H(_ad).ms, agirlik = Benim.IsHeavy ? 1.6f : 1; // ağır saldırının izi kalındır
                 Vector3 P(float f, float R, float h)
                 {
@@ -160,11 +160,12 @@ namespace RitimOyunu.Harita
                 }
                 if (_ad == Atak && Benim.Phase != FighterPhase.Windup && Benim.Casting == null) Vurus(_secili); // iz, darbe çıkmadan görünmez; yeteneklerin izi HaritaBeceri.cs dosyasında
                 Kalkan(Benim);
-                if (RakipGorunur)
+                foreach (Rakip r in _otekiler)
                 {
-                    Fighter f = Rakibim; ox = _rakip.GX; oy = _rakip.GY; oh = _v.Yukseklik(ox, oy); odx = _rakip.Dx; ody = _rakip.Dy;
-                    DovusKare(f, RakipKlas, false, out string ad, out float an); oan = an / _v.Ani[RakipKlas][ad].ms; agirlik = f.IsHeavy ? 1.6f : 1;
-                    if (ad == _v.KlasAni[RakipKlas].saldiri && f.Phase != FighterPhase.Windup) Vurus(RakipKlas);
+                    if (!Gorunur(r.Id)) continue;
+                    Fighter f = _sim.Fighters[r.Id]; ox = r.GX; oy = r.GY; oh = _v.Yukseklik(ox, oy); odx = r.Dx; ody = r.Dy;
+                    DovusKare(f, r.Klas, false, out string ad, out float an); oan = an / _v.Ani[r.Klas][ad].ms; agirlik = f.IsHeavy ? 1.6f : 1;
+                    if (ad == _v.KlasAni[r.Klas].saldiri && f.Phase != FighterPhase.Windup && f.Casting == null) Vurus(r.Klas);
                     Kalkan(f);
                 }
             }

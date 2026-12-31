@@ -1,0 +1,275 @@
+using System;
+using System.Collections.Generic;
+using RitimOyunu.Game.Combat.Sim;
+using RitimOyunu.Game.Skill.Sim;
+using RitimOyunu.Game.Yaratik.Sim;
+
+namespace RitimOyunu.Game.Online.Sim
+{
+    public enum PacketKind { Hello, Refused, Input, Snapshot, Bye }
+    public enum RefuseReason { Full, OtherVersion }
+
+    /// <summary>
+    /// Kayıtları bayta çevirir. Yetenekler sıra numarasıyla gider; bu yüzden iki tarafın ayar dosyaları aynı olmalıdır,
+    /// SettingsKey bunu bağlanırken karşılaştırır.
+    /// </summary>
+    public sealed class Codec
+    {
+        private const int MaxCreatures = 400, MaxNotes = 64, MaxCommands = 64, MaxFrames = 64, MaxEffects = 64;
+        /// <summary>Bundan eski tikler "hiç olmadı" diye gider; hiçbir kural bu kadar geriye bakmaz.</summary>
+        private const int OldestTick = 60 * 60 * 5;
+        private const int Never = int.MinValue / 2;
+
+        private readonly List<AbilitySettings> _abilities = new List<AbilitySettings>();
+        private readonly Dictionary<AbilitySettings, int> _numbers = new Dictionary<AbilitySettings, int>();
+        private readonly Dictionary<AbilityEffect, int> _effects = new Dictionary<AbilityEffect, int>();
+        private readonly Func<AbilityEffect> _venom;
+
+        public int SettingsKey { get; }
+
+        /// <param name="world">Haritanın iki tarafta da aynı olması gereken sayıları.</param>
+        /// <param name="venom">Darbelerin bıraktığı zehir; ayar oynarken değişebildiği için her seferinde sorulur.</param>
+        public Codec(HeroSettings heroes, Func<AbilityEffect> venom, int world = 0)
+        {
+            _venom = venom ?? throw new ArgumentNullException(nameof(venom));
+            int key = 17 + world;
+            foreach (HeroKit kit in heroes.Kits)
+            {
+                foreach (AbilitySettings a in kit.Abilities) Add(a, ref key);
+                foreach (AbilitySettings a in kit.Masteries) Add(a, ref key);
+            }
+            SettingsKey = key;
+        }
+
+        private void Add(AbilitySettings a, ref int key)
+        {
+            _numbers[a] = _abilities.Count;
+            _effects[a.SelfEffect] = _abilities.Count * 2;
+            _effects[a.TargetEffect] = _abilities.Count * 2 + 1;
+            _abilities.Add(a);
+            foreach (double v in new[] { (double)a.Shape, (double)a.Type, a.Windup, a.Strike, a.Recovery, a.Damage, a.Hits, a.Range, a.Radius, a.Cooldown, a.Dash, a.Speed, a.SelfEffect.Duration, a.TargetEffect.Duration })
+                unchecked { key = key * 31 + (int)Math.Round(v * 1000); }
+        }
+
+        // ---- bağlanma
+
+        public void WriteHello(PacketWriter w, int classIndex) { w.Clear(); w.Byte((int)PacketKind.Hello); w.Int(OnlineRules.Version); w.Int(SettingsKey); w.Byte(classIndex); }
+
+        /// <summary>Sürüm ya da ayarlar farklıysa false.</summary>
+        public bool ReadHello(PacketReader r, out int classIndex)
+        {
+            classIndex = 0;
+            if (r.Int() != OnlineRules.Version || r.Int() != SettingsKey) return false;
+            classIndex = r.Byte();
+            if (classIndex > 7) throw new PacketException("Böyle bir karakter yok.");
+            return true;
+        }
+
+        public static void WriteRefused(PacketWriter w, RefuseReason reason) { w.Clear(); w.Byte((int)PacketKind.Refused); w.Byte((int)reason); }
+        public static void WriteBye(PacketWriter w) { w.Clear(); w.Byte((int)PacketKind.Bye); }
+
+        // ---- misafirden oda sahibine
+
+        /// <param name="lastNote">Aldığı son olayın numarası; oda sahibi onları bir daha yollamaz.</param>
+        public static void WriteInput(PacketWriter w, int lastNote, IReadOnlyList<InputFrame> frames, int count)
+        {
+            w.Clear();
+            w.Byte((int)PacketKind.Input);
+            w.Int(lastNote);
+            count = Math.Min(Math.Min(count, frames.Count), MaxFrames);
+            w.Int(count);
+            for (int i = 0; i < count; i++)
+            {
+                InputFrame f = frames[i];
+                int commands = Math.Min(f.Commands.Count, MaxCommands);
+                if (i == 0) w.Int(f.Tick); // ötekiler ardışıktır
+                w.Flags(f.Ran, f.IsMoving, f.IsRunning, f.IsCrouching, commands > 0);
+                w.Float(f.X); w.Float(f.Y); w.Angle(f.Facing);
+                if (commands == 0) continue;
+                w.Int(commands);
+                for (int k = 0; k < commands; k++)
+                {
+                    InputCommand c = f.Commands[k];
+                    w.Byte((int)c.Kind); w.Byte(c.Action); w.Int(c.Value);
+                    if (c.Kind == InputKind.Combat) { w.Angle(c.Aim); w.Float(c.Distance); }
+                }
+            }
+        }
+
+        public static void ReadInput(PacketReader r, out int lastNote, List<InputFrame> frames)
+        {
+            frames.Clear();
+            lastNote = r.Int();
+            int count = r.Count(MaxFrames), first = 0;
+            for (int i = 0; i < count; i++)
+            {
+                if (i == 0) first = r.Int();
+                int flags = r.Byte();
+                var f = new InputFrame
+                {
+                    Tick = first + i, Ran = (flags & 1) != 0, IsMoving = (flags & 2) != 0, IsRunning = (flags & 4) != 0, IsCrouching = (flags & 8) != 0,
+                    X = r.Float(), Y = r.Float(), Facing = r.Angle()
+                };
+                frames.Add(f);
+                if ((flags & 16) == 0) continue;
+                int commands = r.Count(MaxCommands);
+                for (int k = 0; k < commands; k++)
+                {
+                    int kind = r.Byte(), action = r.Byte(), value = r.Int();
+                    if (kind > (int)InputKind.Room) throw new PacketException("Bilinmeyen komut.");
+                    f.Commands.Add(kind == (int)InputKind.Combat ? new InputCommand(InputKind.Combat, action, value, r.Angle(), r.Float()) : new InputCommand((InputKind)kind, action, value));
+                }
+            }
+        }
+
+        // ---- oda sahibinden misafire
+
+        public void WriteSnapshot(PacketWriter w, Snapshot s)
+        {
+            w.Clear();
+            w.Byte((int)PacketKind.Snapshot);
+            w.Int(s.Tick); w.Int(s.Ack); w.Byte(s.You); w.Bool(s.Pvp); w.Byte(s.Family); w.Int(s.Day); w.Float(s.Hour);
+            for (int i = 0; i < s.Players.Length; i++)
+            {
+                PlayerState p = s.Players[i];
+                w.Flags(p.IsPresent, p.IsMoving, p.IsRunning, p.IsCrouching);
+                if (!p.IsPresent) continue;
+                w.Byte(p.Class); w.Int(p.Level); w.Float(p.X); w.Float(p.Y); w.Angle(p.Facing);
+                WriteFighter(w, s.Fighters[i], s.Tick, i == s.You);
+            }
+            int creatures = Math.Min(s.Creatures.Count, MaxCreatures), notes = Math.Min(s.Notes.Count, MaxNotes);
+            w.Int(creatures);
+            for (int i = 0; i < creatures; i++) WriteCreature(w, s.Creatures[i]);
+            w.Int(notes);
+            for (int i = 0; i < notes; i++)
+            {
+                Note n = s.Notes[i];
+                w.Int(n.Number); w.Int(s.Tick - n.Tick); w.Byte((int)n.Kind); w.Byte(n.What); w.Int(n.A); w.Int(n.B);
+                if (n.Kind == NoteKind.Creature) { w.Float(n.X); w.Float(n.Y); }
+            }
+        }
+
+        public Snapshot ReadSnapshot(PacketReader r)
+        {
+            var s = new Snapshot { Tick = r.Int(), Ack = r.Int(), You = r.Byte(), Pvp = r.Bool(), Family = r.Byte(), Day = r.Int(), Hour = r.Float() };
+            if (s.You >= OnlineRules.MaxPlayers || s.Family > 2) throw new PacketException("Bozuk durum.");
+            for (int i = 0; i < s.Players.Length; i++)
+            {
+                int flags = r.Byte();
+                s.Fighters[i].IsPresent = (flags & 1) != 0;
+                if ((flags & 1) == 0) { s.Fighters[i].Phase = FighterPhase.Dead; continue; }
+                var p = new PlayerState { IsPresent = true, IsMoving = (flags & 2) != 0, IsRunning = (flags & 4) != 0, IsCrouching = (flags & 8) != 0, Class = r.Byte(), Level = r.Int(), X = r.Float(), Y = r.Float(), Facing = r.Angle() };
+                if (p.Class > 7) throw new PacketException("Böyle bir karakter yok.");
+                s.Players[i] = p;
+                ReadFighter(r, s.Fighters[i], s.Tick, i == s.You);
+            }
+            for (int i = r.Count(MaxCreatures); i > 0; i--) s.Creatures.Add(ReadCreature(r));
+            for (int i = r.Count(MaxNotes); i > 0; i--)
+            {
+                var n = new Note { Number = r.Int(), Tick = s.Tick - r.Int(), Kind = (NoteKind)r.Byte(), What = r.Byte(), A = r.Int(), B = r.Int() };
+                if (n.Kind == NoteKind.Creature) { n.X = r.Float(); n.Y = r.Float(); }
+                s.Notes.Add(n);
+            }
+            return s;
+        }
+
+        private static void WriteTick(PacketWriter w, int tick, int now) => w.Int(tick < now - OldestTick ? -OldestTick - 1 : tick - now);
+        private static int ReadTick(PacketReader r, int now) { int age = r.Int(); return age < -OldestTick ? Never : now + age; }
+
+        private int Number(object ability) => ability is AbilitySettings a && _numbers.TryGetValue(a, out int n) ? n : -1;
+        private AbilitySettings Ability(int number) => number < 0 ? null : number < _abilities.Count ? _abilities[number] : throw new PacketException("Böyle bir yetenek yok.");
+
+        private void WriteFighter(PacketWriter w, FighterState f, int now, bool own)
+        {
+            w.Byte((int)f.Phase);
+            WriteTick(w, f.PhaseStart, now); WriteTick(w, f.PhaseEnd, now);
+            w.Flags(f.IsBlocking, f.IsTurningBack, f.IsHeavy, f.IsDashing, f.IsChannelling, f.InFight, f.InCover, f.IsHidden);
+            w.Flags(f.IsResting, f.Ranged, f.AttackHeld, f.DashHeld, f.BlockHeld, f.BlockPaid, f.BlockMet, f.FaceHeld);
+            w.Byte(f.Team); w.Angle(f.Facing); w.Angle(f.ActionDirection); w.Angle(f.Aim); w.Float(f.AimDistance);
+            w.Float(f.Health); w.Float(f.Stamina); w.Float(f.Mana);
+            int casting = Number(f.Casting);
+            w.Int(casting);
+            if (casting >= 0) { w.Byte(f.CastingSlot); w.Float(f.CastingPower); }
+            int effects = 0;
+            foreach (FighterState.Effect e in f.Effects) if (EffectNumber(e.Settings) >= 0) effects++;
+            w.Int(Math.Min(effects, MaxEffects));
+            foreach (FighterState.Effect e in f.Effects)
+            {
+                int number = EffectNumber(e.Settings);
+                if (number < 0 || effects-- <= 0) continue;
+                w.Int(number); w.Byte(e.Source); WriteTick(w, e.StartTick, now); WriteTick(w, e.EndTick, now); w.Float(e.Scale); w.Float(e.Power);
+            }
+            if (!own) { w.Float(f.ExtraHealth); w.Float(f.ExtraStamina); w.Float(f.AreaSize); return; }
+            w.Int(Number(f.CastingKey)); w.Float(f.CastingRecharge); w.Int(f.HitIndex);
+            w.Byte((int)f.Pressed); w.Byte(f.PressSlot); w.Angle(f.PressAim); w.Angle(f.PushDirection); w.Float(f.PushDistance);
+            WriteTick(w, f.PressTick, now); WriteTick(w, f.FaceHoldEnd, now); WriteTick(w, f.BlockPressTick, now); WriteTick(w, f.BlockReadyTick, now); WriteTick(w, f.BackTurnEnd, now);
+            WriteTick(w, f.LastHarmTick, now); WriteTick(w, f.LastSpendTick, now); WriteTick(w, f.LastFightTick, now); WriteTick(w, f.RunReadyTick, now); WriteTick(w, f.RevealTick, now);
+            int cooldowns = 0;
+            foreach (FighterState.Cooldown c in f.Cooldowns) if (Number(c.Key) >= 0) cooldowns++;
+            w.Int(Math.Min(cooldowns, MaxEffects));
+            foreach (FighterState.Cooldown c in f.Cooldowns)
+                if (Number(c.Key) >= 0 && cooldowns-- > 0) { w.Int(Number(c.Key)); WriteTick(w, c.StartTick, now); WriteTick(w, c.EndTick, now); }
+        }
+
+        private void ReadFighter(PacketReader r, FighterState f, int now, bool own)
+        {
+            int phase = r.Byte();
+            if (phase > (int)FighterPhase.Dead) throw new PacketException("Bilinmeyen evre.");
+            f.Phase = (FighterPhase)phase; f.PhaseStart = ReadTick(r, now); f.PhaseEnd = ReadTick(r, now);
+            int a = r.Byte(), b = r.Byte();
+            f.IsBlocking = (a & 1) != 0; f.IsTurningBack = (a & 2) != 0; f.IsHeavy = (a & 4) != 0; f.IsDashing = (a & 8) != 0; f.IsChannelling = (a & 16) != 0; f.InFight = (a & 32) != 0; f.InCover = (a & 64) != 0; f.IsHidden = (a & 128) != 0;
+            f.IsResting = (b & 1) != 0; f.Ranged = (b & 2) != 0; f.AttackHeld = (b & 4) != 0; f.DashHeld = (b & 8) != 0; f.BlockHeld = (b & 16) != 0; f.BlockPaid = (b & 32) != 0; f.BlockMet = (b & 64) != 0; f.FaceHeld = (b & 128) != 0;
+            f.Team = r.Byte(); f.Facing = r.Angle(); f.ActionDirection = r.Angle(); f.Aim = r.Angle(); f.AimDistance = r.Float();
+            f.Health = r.Float(); f.Stamina = r.Float(); f.Mana = r.Float();
+            f.Casting = Ability(r.Int());
+            if (f.Casting != null) { f.CastingSlot = r.Byte(); f.CastingPower = r.Float(); if (f.CastingSlot >= HeroSettings.AbilityCount) throw new PacketException("Böyle bir tuş yok."); }
+            for (int i = r.Count(MaxEffects); i > 0; i--)
+            {
+                int number = r.Int();
+                AbilitySettings from = number == 0 ? null : Ability((number - 1) / 2);
+                f.Effects.Add(new FighterState.Effect
+                {
+                    Settings = from == null ? _venom() : (number - 1) % 2 == 0 ? from.SelfEffect : from.TargetEffect, Name = from == null ? "Zehir" : from.Name,
+                    Source = r.Byte(), StartTick = ReadTick(r, now), EndTick = ReadTick(r, now), Scale = r.Float(), Power = r.Float()
+                });
+                if (f.Effects[f.Effects.Count - 1].Source >= OnlineRules.MaxPlayers) throw new PacketException("Böyle bir oyuncu yok.");
+            }
+            if (!own) { f.ExtraHealth = r.Float(); f.ExtraStamina = r.Float(); f.AreaSize = r.Float(); return; }
+            f.CastingKey = Ability(r.Int()); f.CastingRecharge = r.Float(); f.HitIndex = r.Int();
+            f.Pressed = (CombatAction)r.Byte(); f.PressSlot = r.Byte(); f.PressAim = r.Angle(); f.PushDirection = r.Angle(); f.PushDistance = r.Float();
+            f.PressTick = ReadTick(r, now); f.FaceHoldEnd = ReadTick(r, now); f.BlockPressTick = ReadTick(r, now); f.BlockReadyTick = ReadTick(r, now); f.BackTurnEnd = ReadTick(r, now);
+            f.LastHarmTick = ReadTick(r, now); f.LastSpendTick = ReadTick(r, now); f.LastFightTick = ReadTick(r, now); f.RunReadyTick = ReadTick(r, now); f.RevealTick = ReadTick(r, now);
+            for (int i = r.Count(MaxEffects); i > 0; i--)
+                f.Cooldowns.Add(new FighterState.Cooldown { Key = Ability(r.Int()) ?? throw new PacketException("Boş bekleme."), StartTick = ReadTick(r, now), EndTick = ReadTick(r, now) });
+        }
+
+        /// <summary>0 darbenin zehri; sonrakiler yeteneğin kendine ve hedefe verdiği etki.</summary>
+        private int EffectNumber(AbilityEffect e) => e == _venom() ? 0 : _effects.TryGetValue(e, out int n) ? n + 1 : -1;
+
+        private static void WriteCreature(PacketWriter w, CreatureState c)
+        {
+            bool life = c.MaxHealth > 0, alive = c.Mood != Mood.Dead;
+            w.Int(c.Id); w.Byte((int)c.Mood);
+            w.Flags(c.IsMoving, c.IsStirring, c.IsAfflicted, life, c.Watching >= 0);
+            if (life) { w.Float(c.Health); w.Float(c.MaxHealth); w.Float(c.Taken); }
+            if (!alive) return; // ölünün yeri görünmez
+            w.Float(c.X); w.Float(c.Y); w.Angle(Math.Atan2(c.FaceX, c.FaceY) * 180 / Math.PI); w.Byte((int)Math.Round(Math.Min(1, Math.Max(0, c.Sink)) * 255));
+            if (c.Watching >= 0) w.Byte(c.Watching);
+        }
+
+        private static CreatureState ReadCreature(PacketReader r)
+        {
+            var c = new CreatureState { Id = r.Int(), Mood = (Mood)r.Byte(), Health = 1, Watching = -1 };
+            if (c.Mood > Mood.Dead) throw new PacketException("Bilinmeyen hâl.");
+            int flags = r.Byte();
+            c.IsMoving = (flags & 1) != 0; c.IsStirring = (flags & 2) != 0; c.IsAfflicted = (flags & 4) != 0;
+            if ((flags & 8) != 0) { c.Health = r.Float(); c.MaxHealth = r.Float(); c.Taken = r.Float(); }
+            if (c.Mood == Mood.Dead) return c;
+            c.X = r.Float(); c.Y = r.Float();
+            double face = r.Angle() * Math.PI / 180;
+            c.FaceX = (float)Math.Sin(face); c.FaceY = (float)Math.Cos(face); c.Sink = r.Byte() / 255f;
+            if ((flags & 16) != 0) c.Watching = r.Byte();
+            return c;
+        }
+    }
+}

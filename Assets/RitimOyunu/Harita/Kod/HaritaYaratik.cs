@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using RitimOyunu.Game.Combat.Sim;
+using RitimOyunu.Game.Online.Sim;
 using RitimOyunu.Game.Yaratik.Client;
 using RitimOyunu.Game.Yaratik.Sim;
 using UnityEngine;
@@ -32,7 +34,7 @@ namespace RitimOyunu.Harita
         private struct Catlak { public float X, Y, T; public int Kim; }
 
         private CreatureSim _yar; private YaratikDunya _yarDunya;
-        private readonly CreatureTarget[] _yarHedef = new CreatureTarget[1];
+        private readonly CreatureTarget[] _yarHedef = new CreatureTarget[OnlineRules.MaxPlayers];
         private readonly List<VillageSpot> _yarKoy = new List<VillageSpot>();
         private readonly List<Catlak> _catlak = new List<Catlak>();
         private AudioClip _sesKukre;
@@ -61,10 +63,20 @@ namespace RitimOyunu.Harita
         private void YaratikAdim()
         {
             _yarHedef[0] = new CreatureTarget { X = _x, Y = _y, LookX = _dx, LookY = _dy, IsHidden = _gizli, IsCrouching = _ad == "egilme", IsIgnored = Olu };
+            foreach (Rakip r in _otekiler) // deneme rakibi yaratıkları ilgilendirmez
+            {
+                Fighter f = _sim.Fighters[r.Id];
+                _yarHedef[r.Id] = new CreatureTarget { X = r.X, Y = r.Y, LookX = r.Dx, LookY = r.Dy, IsHidden = f.IsHidden, IsCrouching = r.Cokmus, IsIgnored = !Online || !f.IsAlive };
+            }
             _yarKoy.Clear(); if (Koyum != null) _yarKoy.Add(new VillageSpot { X = (float)Koyum.Grid.CentreX, Y = (float)Koyum.Grid.CentreY });
             _yar.Step(_yarHedef, _yarKoy, IsikSaati, _gunNo); // "hep gece" seçiliyse yaratıklar için de gecedir
             foreach (CreatureEvent o in _yar.Events) YaratikOldu(o);
-            _yar.ClearEvents();
+            _yar.ClearEvents(); YaratikGorsel();
+        }
+
+        /// <summary>Yaratıkların bu tikteki yeri ve izleri. Misafirde de çalışır.</summary>
+        private void YaratikGorsel()
+        {
             KampAdim(); if (Koyum != null) Koyum.IsBesieged = _yar.IsBesieged(0);
             foreach (Yaratik m in _v.Yaratiklar)
             {
@@ -80,6 +92,7 @@ namespace RitimOyunu.Harita
 
         private void YaratikOldu(CreatureEvent o)
         {
+            if (Online && !Misafir && !o.Creature.IsShow) _notlar.Add(_sim.Tick, NoteKind.Creature, (int)o.Kind, o.Creature.Id, 0, o.X, o.Y);
             Creature c = o.Creature; bool gorunur = Gorur(o.X, o.Y); float d = Uz(o.X - _x, o.Y - _y), ses = c.IsShow ? 0 : Mathf.Clamp01(1.05f - d / 38), uzak = c.IsShow ? 0 : Mathf.Clamp01(1.1f - d / 130);
             void Cember(float r, float kal, Color renk, float gec = 0) { if (gorunur) HalkaEkle(o.X, o.Y, .4f, r, .45f, kal, renk, gec); }
             void Tozlar(int n, float r) { if (gorunur) for (int i = 0; i < n; i++) _toz.Add(new Vector3(o.X + (Random.value * 2 - 1) * r, o.Y + (Random.value * 2 - 1) * r * .7f, -i * .02f)); }

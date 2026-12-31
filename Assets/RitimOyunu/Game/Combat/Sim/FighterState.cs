@@ -1,0 +1,54 @@
+using System.Collections.Generic;
+
+namespace RitimOyunu.Game.Combat.Sim
+{
+    /// <summary>
+    /// Bir dövüşçünün, ağdan taşınabilen tam durumu. Tikler onu alan simülasyonun saatindedir; CombatSim.Restore başka bir
+    /// saate kaydırabilir. Yetenekler ve etkiler ayar nesnelerinin kendisidir; numaraya çevirmek paketleyenin işidir.
+    /// </summary>
+    public sealed class FighterState
+    {
+        public struct Effect
+        {
+            public AbilityEffect Settings;
+            public string Name;
+            public int Source, StartTick, EndTick;
+            public double Scale, Power;
+        }
+
+        public struct Cooldown
+        {
+            public object Key;
+            public int StartTick, EndTick;
+        }
+
+        public bool IsPresent, Ranged;
+        public int Team;
+        public double X, Z, Facing, ActionDirection, Aim, AimDistance;
+        public double Health, Stamina, Mana;
+        /// <summary>Başkasının çubuklarını ve alanlarını doğru çizmek için; kendi güçlendirmesini herkes kendi hesaplar.</summary>
+        public double ExtraHealth, ExtraStamina, AreaSize = 1;
+
+        public FighterPhase Phase;
+        public int PhaseStart, PhaseEnd;
+        public bool IsBlocking, IsTurningBack, IsHeavy, IsDashing, IsChannelling;
+        public bool InFight, InCover, IsHidden, IsResting;
+
+        public AbilitySettings Casting;
+        public int CastingSlot;
+        public double CastingPower;
+        public readonly List<Effect> Effects = new List<Effect>();
+
+        // Buradan sonrası yalnız dövüşçünün kendi bilgisayarına gider: hamlelerini beklemeden göstermesi için
+        public object CastingKey;
+        public double CastingRecharge = 1;
+        public int HitIndex;
+        public bool AttackHeld, DashHeld, BlockHeld, BlockPaid, BlockMet, FaceHeld;
+        public CombatAction Pressed;
+        public int PressSlot;
+        public double PressAim, PushDirection, PushDistance;
+        public int PressTick, FaceHoldEnd, BlockPressTick, BlockReadyTick, BackTurnEnd;
+        public int LastHarmTick, LastSpendTick, LastFightTick, RunReadyTick, RevealTick;
+        public readonly List<Cooldown> Cooldowns = new List<Cooldown>();
+    }
+}

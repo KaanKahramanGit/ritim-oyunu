@@ -26,6 +26,10 @@ namespace RitimOyunu.Game.Combat.Sim
         internal Fighter(int id) { Id = id; }
 
         public int Id { get; }
+        /// <summary>Odadan çıkanın yeri boş kalır: kimse ona vuramaz, o da kimseye.</summary>
+        public bool IsPresent { get; internal set; } = true;
+        /// <summary>Aynı takımdakiler birbirine zarar veremez. Baştan herkes kendi takımındadır.</summary>
+        public int Team { get; internal set; }
         /// <summary>Ayarlardan farkı: SetStats ile verilen ve süren etkiler birlikte.</summary>
         public FighterStats Stats { get; internal set; } = new FighterStats();
         /// <summary>Uzaktan saldıran: darbesi yakındakine değmez. Mermi dışarıda yürür.</summary>

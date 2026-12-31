@@ -73,6 +73,14 @@ namespace RitimOyunu.Game.Skill.Sim
             return _players.Count - 1;
         }
 
+        /// <summary>Oyuncuyu sıfırdan başlatır: odaya giren, boşalan yeri tertemiz bulur.</summary>
+        public void ResetPlayer(int player, int classIndex)
+        {
+            _settings.KitOf(classIndex);
+            _players[player] = new Player { Class = classIndex };
+            _commands.RemoveAll(c => c.Player == player);
+        }
+
         public HeroKit Kit(int player) => _settings.KitOf(_players[player].Class);
         public int Level(int player) => _players[player].Level;
         public bool IsOpen(int player, int slot) => Level(player) >= _settings.UnlockLevels[slot];

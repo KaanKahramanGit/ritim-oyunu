@@ -1,0 +1,336 @@
+using System;
+using System.Collections.Generic;
+using RitimOyunu.Game.Combat.Sim;
+using RitimOyunu.Game.Online.Client;
+using RitimOyunu.Game.Online.Sim;
+using RitimOyunu.Game.Skill.Sim;
+using RitimOyunu.Game.Yaratik.Sim;
+using UnityEngine;
+
+namespace RitimOyunu.Harita
+{
+    /// <summary>
+    /// Arkadaşlarla aynı oda. Odayı kuranın bilgisayarı bütün kuralları işletir; misafir yalnız kendi karakterini beklemeden
+    /// oynatır, ötekileri, yaratıkları ve darbelerin sonucunu oda sahibinden alır. Her bilgisayarda kendi oyuncusu Ben'dir (0);
+    /// paketlerdeki numaralar gelirken çevrilir. Paketlerin biçimi ve tamponlar Game/Online/Sim'dedir, ekranı HaritaOda.cs'dedir.
+    /// </summary>
+    public sealed partial class HaritaOyun
+    {
+        /// <summary>Oda sahibinde, bir misafirin bağlantısı.</summary>
+        private sealed class Konuk { public int Es, SonNot; public readonly InputQueue Sira = new InputQueue(); }
+
+        private const float YaratikUzak = 110; // misafire bu kadar yakındaki yaratıklar yollanır
+        private const string KapandiYazi = "Oda kapandı: odayı kuran çıktı ya da bağlantı koptu";
+
+        private OnlineLink _baglanti; private OnlineRoom _oda; private Codec _codec;
+        private bool _odada, _pvp, _oluydum; private int _numaram; // odadaki sıram; odayı kuran 0
+        private string _kapat; // doluysa bu karede bağlantı bu yazıyla kapanır
+        private readonly PacketWriter _paket = new PacketWriter(); private readonly PacketReader _gelen = new PacketReader();
+        private NoteLog _notlar = new NoteLog(); // oda sahibi
+        private readonly Snapshot _durum = new Snapshot(); private readonly List<CreatureState> _yarDurum = new List<CreatureState>();
+        private readonly List<InputFrame> _kareler = new List<InputFrame>(); private readonly List<CombatCommand> _komutlar = new List<CombatCommand>();
+        // misafir
+        private InputFrame _kare; private InputHistory _gecmis; private SnapshotBuffer _akis; private readonly List<Snapshot> _gecen = new List<Snapshot>();
+        private int _alinanNot, _islenenNot; private float _selamAn; private bool _bagli;
+        private Dictionary<int, Yaratik> _yarNo;
+
+        private bool Online => _odada;
+        private bool Misafir => _odada && !_baglanti.IsHost;
+
+        // ------------------------------------------------------------------ bağlanma
+        private void Bagla(OnlineLink hat)
+        {
+            _baglanti = hat; _kapat = null; _bagli = false; _selamAn = 0;
+            hat.Connected += es => _bagli = true;
+            hat.Disconnected += Koptu; hat.Received += PaketGeldi;
+            unchecked { _codec = new Codec(Kahramanlar, () => _sim.Venom, Mathf.RoundToInt(_kampYeri.x) * 7919 + Mathf.RoundToInt(_kampYeri.y) * 31 + _yar.Creatures.Count); }
+        }
+
+        /// <summary>Oda başlıyor: herkes sıfırdan, deneme kampında.</summary>
+        private void OdayaGir(int numara)
+        {
+            _odada = true; _numaram = numara; _pvp = false; _oluydum = false; _odaMesgul = false; _odaYazi = ""; Application.runInBackground = true; // arkaya atılan oyun odayı dondurmasın
+            _notlar = new NoteLog(); _gecmis = new InputHistory(); _akis = new SnapshotBuffer(); _kare = new InputFrame(); _alinanNot = _islenenNot = 0;
+            _sim.IsMirror = Misafir; _mermi.Clear(); _bulut.Clear(); _yerAlani.Clear();
+            foreach (Rakip r in _otekiler) { _sim.Leave(r.Id); r.Pesinde = false; r.Hat = null; }
+            _yetenek.ResetPlayer(Ben, _secili); _kahraman.ResetPlayer(Ben, _secili); _sonSeviye = 1; GucUygula(Ben); _sim.SetRanged(Ben, Uzakci); _sim.Revive(Ben); TakimKur();
+            _yarNo = new Dictionary<int, Yaratik>(); foreach (Yaratik m in _v.Yaratiklar) { m.SonGelen = -1; _yarNo[m.C.Id] = m; }
+            OyunaGir(true); KampAile(0);
+        }
+
+        private void OnlineAl()
+        {
+            if (_baglanti == null) return;
+            _baglanti.Poll();
+            if (_kapat == null && !_odada && _bagli && Time.unscaledTime > _selamAn) { _selamAn = Time.unscaledTime + .3f; _codec.WriteHello(_paket, _secili); Yolla(0); } // yanıt gelene kadar yinelenir
+            if (_kapat != null) { string neden = _kapat; bool oyunda = _odada; OnlineSil(); if (oyunda) { _menuNot = neden; AnaMenuyeDon(); } else _odaYazi = neden; }
+        }
+
+        private void OnlineSil()
+        {
+            _odaIslem++; _odaMesgul = false; // süren bağlanma denemesi artık boşuna
+            if (_baglanti != null)
+            {
+                Codec.WriteBye(_paket);
+                if (!_baglanti.IsHost) Yolla(0); else foreach (Rakip r in _otekiler) if (r.Hat != null) Yolla(r.Hat.Es);
+                _baglanti.Flush(); _baglanti.Dispose();
+            }
+            _oda?.Leave(); if (_odada) Application.runInBackground = false;
+            _baglanti = null; _oda = null; _odada = false; _kapat = null;
+        }
+
+        private void Yolla(int es) => _baglanti.Send(es, _paket.Data, _paket.Length);
+
+        private void Koptu(int es)
+        {
+            if (!_baglanti.IsHost) { _kapat ??= _odada ? KapandiYazi : "Odaya ulaşılamadı. Oda açık mı, adres doğru mu?"; return; }
+            Rakip r = _otekiler.Find(q => q.Hat != null && q.Hat.Es == es); if (r != null) KonukCikti(r);
+        }
+
+        private void PaketGeldi(int es, byte[] veri, int uzunluk)
+        {
+            try
+            {
+                _gelen.Open(veri, uzunluk); var tur = (PacketKind)_gelen.Byte();
+                if (_baglanti.IsHost) KonuktanGeldi(es, tur); else SahiptenGeldi(tur);
+            }
+            catch (PacketException e) { Debug.LogWarning("Bozuk paket atıldı: " + e.Message); }
+        }
+
+        // ------------------------------------------------------------------ oda sahibi
+        private void KonuktanGeldi(int es, PacketKind tur)
+        {
+            Rakip r = _otekiler.Find(q => q.Hat != null && q.Hat.Es == es);
+            switch (tur)
+            {
+                case PacketKind.Hello when r == null && _odada:
+                    if (!_codec.ReadHello(_gelen, out int klas)) { Codec.WriteRefused(_paket, RefuseReason.OtherVersion); Yolla(es); return; }
+                    r = _otekiler.Find(q => q.Hat == null);
+                    if (r == null) { Codec.WriteRefused(_paket, RefuseReason.Full); Yolla(es); return; }
+                    KonukGirdi(r, es, klas); break;
+                case PacketKind.Input when r != null:
+                    Codec.ReadInput(_gelen, out int not, _kareler); r.Hat.SonNot = Mathf.Clamp(not, r.Hat.SonNot, _notlar.Last); r.Hat.Sira.Add(_kareler); break;
+                case PacketKind.Bye when r != null: KonukCikti(r); break;
+            }
+        }
+
+        private void KonukGirdi(Rakip r, int es, int klas)
+        {
+            r.Hat = new Konuk { Es = es, SonNot = _notlar.Last }; r.Klas = klas; r.Seviye = 1; r.Yuruyor = r.Kosuyor = r.Cokmus = false;
+            YerBul(KampX(r.Id), KampY, out r.X, out r.Y); r.OncX = r.GX = r.X; r.OncY = r.GY = r.Y; r.Dx = 0; r.Dy = -1;
+            _yetenek.ResetPlayer(r.Id, klas); _kahraman.ResetPlayer(r.Id, klas);
+            _sim.Join(r.Id, r.X / Olcek, -r.Y / Olcek, Derece(r.Dx, r.Dy), klas >= 3 && klas <= 6); GucUygula(r.Id); _sim.Revive(r.Id); TakimKur();
+            _notlar.Add(_sim.Tick, NoteKind.Room, (int)RoomNote.Joined, r.Id); OdaOldu(RoomNote.Joined, r.Id, 0);
+        }
+
+        private void KonukCikti(Rakip r)
+        {
+            _notlar.Add(_sim.Tick, NoteKind.Room, (int)RoomNote.Left, r.Id); OdaOldu(RoomNote.Left, r.Id, 0);
+            _baglanti.Disconnect(r.Hat.Es); r.Hat = null; _sim.Leave(r.Id);
+        }
+
+        /// <summary>PvP kapalıyken herkes aynı takımdadır, darbeler dostun içinden geçer.</summary>
+        private void TakimKur() { if (!Misafir) for (int i = 0; i < _sim.Fighters.Count; i++) _sim.SetTeam(i, _pvp ? i : 0); }
+
+        /// <summary>Tikin başında: misafirlerin sırası gelen tikleri.</summary>
+        private void KonukAdim()
+        {
+            foreach (Rakip r in _otekiler)
+            {
+                if (r.Hat == null) continue;
+                r.An += _dt * 1000; r.Hat.Sira.Take(_kareler);
+                foreach (InputFrame k in _kareler)
+                {
+                    if (k.Ran) _sim.TryRun(r.Id);
+                    foreach (InputCommand c in k.Commands) KonukKomut(r, c);
+                    if (!float.IsNaN(k.X) && !float.IsNaN(k.Y)) { r.X = Mathf.Clamp(k.X, 2, N - 2); r.Y = Mathf.Clamp(k.Y, 2, N - 2); }
+                    Vector2 d = Yonu(k.Facing); r.Dx = d.x; r.Dy = d.y; r.Yuruyor = k.IsMoving; r.Kosuyor = k.IsRunning; r.Cokmus = k.IsCrouching;
+                }
+                Yururken(r); _sim.SetCover(r.Id, Calida(r.X, r.Y)); _sim.Place(r.Id, r.X / Olcek, -r.Y / Olcek, Derece(r.Dx, r.Dy)); r.Seviye = _kahraman.Level(r.Id);
+            }
+        }
+
+        /// <summary>Ayaklar gidilen yolla ilerler; ışınlanma yol sayılmaz.</summary>
+        private static void Yururken(Rakip r) { float yol = Uz(r.X - r.OncX, r.Y - r.OncY); if (yol < 3) r.Yol += yol; }
+
+        private void KonukKomut(Rakip r, InputCommand c)
+        {
+            switch (c.Kind)
+            {
+                case InputKind.Combat when c.Value >= 0 && c.Value < HeroSettings.AbilityCount: _sim.Submit(new CombatCommand(_sim.Tick, r.Id, (CombatAction)c.Action, c.Aim, c.Value, c.Distance)); break;
+                case InputKind.Skill:
+                    if ((SkillAction)c.Action == SkillAction.SelectClass && c.Value >= 0 && c.Value < 8) { r.Klas = c.Value; _sim.SetRanged(r.Id, c.Value >= 3 && c.Value <= 6); }
+                    _yetenek.Submit(new SkillCommand(_yetenek.Tick, r.Id, (SkillAction)c.Action, c.Value)); break;
+                case InputKind.Hero: _kahraman.Submit(new HeroCommand(_kahraman.Tick, r.Id, (HeroAction)c.Action, c.Value)); break;
+                case InputKind.Room: OdaUygula(r.Id, (RoomAction)c.Action, c.Value); break;
+            }
+        }
+
+        /// <summary>Tikin sonunda: her misafire dünyanın ona görünen yanı.</summary>
+        private void DurumYolla()
+        {
+            if (_sim.Tick % OnlineRules.SnapshotEvery != 0) return;
+            bool var = false; int gerek = _notlar.Last; foreach (Rakip r in _otekiler) if (r.Hat != null) { var = true; gerek = Mathf.Min(gerek, r.Hat.SonNot); }
+            _notlar.Forget(gerek); if (!var) return;
+            _durum.Tick = _sim.Tick; _durum.Pvp = _pvp; _durum.Family = _kampAile; _durum.Day = _gunNo; _durum.Hour = saat;
+            for (int i = 0; i < _durum.Players.Length; i++) _sim.Capture(i, _durum.Fighters[i]);
+            _durum.Players[Ben] = new PlayerState { IsPresent = true, Class = _secili, Level = _kahraman.Level(Ben), X = _x, Y = _y, Facing = Derece(_dx, _dy), IsMoving = Yuruyorum, IsRunning = _ad == "kosma", IsCrouching = _ad == "egilme" };
+            foreach (Rakip r in _otekiler)
+                _durum.Players[r.Id] = new PlayerState { IsPresent = r.Hat != null, Class = r.Klas, Level = r.Seviye, X = r.X, Y = r.Y, Facing = Derece(r.Dx, r.Dy), IsMoving = r.Yuruyor, IsRunning = r.Kosuyor, IsCrouching = r.Cokmus };
+            _yarDurum.Clear(); foreach (Creature c in _yar.Creatures) _yarDurum.Add(CreatureSim.Capture(c));
+            foreach (Rakip r in _otekiler)
+            {
+                if (r.Hat == null) continue;
+                _durum.You = r.Id; _durum.Ack = r.Hat.Sira.Ack; _notlar.CopyAfter(r.Hat.SonNot, _durum.Notes, 60); _durum.Creatures.Clear();
+                foreach (CreatureState c in _yarDurum) if (!_yar.Creatures[c.Id].IsShow && Uz(c.X - r.X, c.Y - r.Y) < YaratikUzak) _durum.Creatures.Add(c);
+                _codec.WriteSnapshot(_paket, _durum); Yolla(r.Hat.Es);
+            }
+        }
+
+        private bool Yuruyorum => _tikL > .15f && !SayfaAcik && _sim.MoveScale(Ben) > 0;
+
+        // ------------------------------------------------------------------ misafir
+        private void SahiptenGeldi(PacketKind tur)
+        {
+            switch (tur)
+            {
+                case PacketKind.Refused:
+                    _kapat = (RefuseReason)_gelen.Byte() == RefuseReason.Full ? "Oda dolu: en çok " + OnlineRules.MaxPlayers + " kişi oynayabilir" : "Oyun sürümleriniz farklı. İkiniz de aynı sürümü açın"; break;
+                case PacketKind.Bye: _kapat = KapandiYazi; break;
+                case PacketKind.Snapshot:
+                    Snapshot s = _codec.ReadSnapshot(_gelen); if (s.You == 0) return;
+                    s.MakeLocal();
+                    if (!_odada) { OdayaGir(s.You); _x = s.Players[Ben].X; _y = s.Players[Ben].Y; _h = _v.Yukseklik(_x, _y); }
+                    if (!_akis.Add(s)) return;
+                    foreach (Note n in s.Notes) _alinanNot = Mathf.Max(_alinanNot, n.Number);
+                    KendimiDuzelt(s); break;
+            }
+        }
+
+        /// <summary>Bastığın, gecikmeyi beklemeden karakterine işler; oda sahibine de bu karede gider.</summary>
+        private void KareYaz(InputKind tur, int ne, int deger, double yon = 0, double uzak = 0) { if (Misafir) _kare.Commands.Add(new InputCommand(tur, ne, deger, yon, uzak)); }
+
+        private void KareYolla()
+        {
+            _kare.Tick = _sim.Tick; _kare.X = _x; _kare.Y = _y; _kare.Facing = Derece(_dx, _dy); _kare.IsMoving = Yuruyorum; _kare.IsRunning = _ad == "kosma"; _kare.IsCrouching = _ad == "egilme";
+            bool basti = _kare.Commands.Count > 0; _gecmis.Add(_kare); _kare = new InputFrame();
+            if (!basti && _sim.Tick % OnlineRules.SnapshotEvery != 0) return; // basış bekletilmez
+            Codec.WriteInput(_paket, _alinanNot, _gecmis.Pending, Mathf.Min(_gecmis.Pending.Count, 60)); Yolla(0);
+        }
+
+        /// <summary>Kendi dövüşçüm: oda sahibinin gördüğü son hâl, üstüne onun henüz görmediği tikler.</summary>
+        private void KendimiDuzelt(Snapshot s)
+        {
+            if (s.Ack < 0) return;
+            _gecmis.Confirm(s.Ack); _sim.Restore(Ben, s.Fighters[Ben], s.Ack + 1 - s.Tick, true);
+            foreach (InputFrame k in _gecmis.Pending)
+            {
+                _komutlar.Clear(); foreach (InputCommand c in k.Commands) if (c.Kind == InputKind.Combat) _komutlar.Add(new CombatCommand(k.Tick, Ben, (CombatAction)c.Action, c.Aim, c.Value, c.Distance));
+                _sim.Replay(Ben, k.Tick, _komutlar, k.Facing, k.Ran);
+            }
+        }
+
+        /// <summary>Bunları kendi hamlemde beklemeden gösteririm; gerisini (isabet, blok, ölüm) oda sahibi bildirir.</summary>
+        private static bool Ongorulur(CombatEventKind k) =>
+            k == CombatEventKind.WindupStarted || k == CombatEventKind.ChargeStarted || k == CombatEventKind.Cancelled || k == CombatEventKind.StrikeStarted || k == CombatEventKind.DodgeStarted
+            || k == CombatEventKind.BlockRaised || k == CombatEventKind.AbilityStarted || k == CombatEventKind.AbilityCast;
+
+        /// <summary>Tikin başında: oda sahibinden gelen dünyayı bir tik akıtır.</summary>
+        private void AkisAdim()
+        {
+            _akis.Advance(_gecen); _yar.StepMirror(IsikSaati, _gunNo);
+            foreach (Snapshot s in _gecen) DurumUygula(s);
+            if (_akis.Now != null) AraYerler(_akis.Now, _akis.Next ?? _akis.Now, (float)_akis.Between);
+            foreach (Snapshot s in _gecen) foreach (Note n in s.Notes) if (n.Number > _islenenNot) { _islenenNot = n.Number; NotIsle(n); }
+            foreach (CreatureEvent o in _yar.Events) YaratikOldu(o);
+            _yar.ClearEvents(); YaratikGorsel();
+        }
+
+        private void DurumUygula(Snapshot s)
+        {
+            if (saatAksin) saat = s.Hour; _gunNo = s.Day; _pvp = s.Pvp; if (_kampAile != s.Family) { _kampAile = s.Family; _olcBas = -1; _olcHasar = 0; }
+            int kay = _sim.Tick - (int)Math.Round(_akis.View);
+            foreach (Rakip r in _otekiler)
+            {
+                PlayerState p = s.Players[r.Id]; bool yeni = p.IsPresent && !_sim.Fighters[r.Id].IsPresent; _sim.Restore(r.Id, s.Fighters[r.Id], kay, false);
+                if (!p.IsPresent) continue;
+                r.Klas = p.Class; r.Seviye = p.Level; r.Yuruyor = p.IsMoving; r.Kosuyor = p.IsRunning; r.Cokmus = p.IsCrouching; Vector2 d = Yonu(p.Facing); r.Dx = d.x; r.Dy = d.y;
+                if (yeni) { r.X = r.OncX = r.GX = p.X; r.Y = r.OncY = r.GY = p.Y; }
+            }
+            foreach (CreatureState c in s.Creatures)
+            {
+                if (!_yarNo.TryGetValue(c.Id, out Yaratik m)) continue;
+                _yar.Mirror(m.C, c); if (_t - m.SonGelen > 1) m.Yazilan = m.C.Taken; // uzaktayken yediği hasar sayı olarak uçmasın
+                m.SonGelen = _t;
+            }
+        }
+
+        private void AraYerler(Snapshot a, Snapshot b, float k)
+        {
+            Vector2 Ara(float x, float y, float X, float Y) => Uz(X - x, Y - y) > 4 ? new Vector2(x, y) : new Vector2(Mathf.Lerp(x, X, k), Mathf.Lerp(y, Y, k)); // ışınlanan arada kaymaz
+            foreach (Rakip r in _otekiler)
+            {
+                PlayerState p = a.Players[r.Id], q = b.Players[r.Id]; if (!p.IsPresent) continue;
+                Vector2 y = q.IsPresent ? Ara(p.X, p.Y, q.X, q.Y) : new Vector2(p.X, p.Y);
+                r.An += _dt * 1000; r.X = y.x; r.Y = y.y; Yururken(r); _sim.Place(r.Id, r.X / Olcek, -r.Y / Olcek, Derece(r.Dx, r.Dy));
+            }
+            int j = 0;
+            foreach (CreatureState c in a.Creatures) // iki liste de numara sırasındadır
+            {
+                while (j < b.Creatures.Count && b.Creatures[j].Id < c.Id) j++;
+                if (!_yarNo.TryGetValue(c.Id, out Yaratik m)) continue;
+                Vector2 y = j < b.Creatures.Count && b.Creatures[j].Id == c.Id ? Ara(c.X, c.Y, b.Creatures[j].X, b.Creatures[j].Y) : new Vector2(c.X, c.Y);
+                _yar.MirrorPlace(m.C, y.x, y.y, Uz(m.C.X - y.x, m.C.Y - y.y) > 3);
+            }
+        }
+
+        private void NotIsle(Note n)
+        {
+            switch (n.Kind)
+            {
+                case NoteKind.Combat:
+                    var ne = (CombatEventKind)n.What; int say = _sim.Fighters.Count;
+                    if (n.A < 0 || n.A >= say || n.B >= say || n.A == Ben && Ongorulur(ne)) return;
+                    Oldu(new CombatEvent(_sim.Tick, ne, n.A, n.B)); break;
+                case NoteKind.Creature:
+                    if (!_yarNo.TryGetValue(n.A, out Yaratik m)) return;
+                    if ((CreatureEventKind)n.What == CreatureEventKind.Hit) m.Vuruldu = true;
+                    _yar.MirrorEvent((CreatureEventKind)n.What, m.C, n.X, n.Y); break;
+                case NoteKind.Room: if (n.A >= 0 && n.A < OnlineRules.MaxPlayers) OdaOldu((RoomNote)n.What, n.A, n.B); break;
+            }
+        }
+
+        // ------------------------------------------------------------------ oda
+        private float KampX(int numara) => _kampYeri.center.x + (Online ? (numara - 1.5f) * 4 : 0); // herkes yan yana
+        private float KampY => _kampYeri.yMax - 1;
+        private void OnlineDogus() { Git(KampX(_numaram), KampY); Bak(0, 1); _blokGitti = false; GorGuncelle(); }
+
+        /// <summary>Herkesi ilgilendiren düğmeler. Misafirinki oda sahibine gider, sonucu herkese birlikte gelir.</summary>
+        private void OdaKomut(RoomAction ne, int deger = 0) { if (Misafir) KareYaz(InputKind.Room, (int)ne, deger); else OdaUygula(Ben, ne, deger); }
+
+        private void OdaUygula(int kim, RoomAction ne, int deger)
+        {
+            void Not(RoomNote n, int d = 0) { if (Online) _notlar.Add(_sim.Tick, NoteKind.Room, (int)n, kim, d); OdaOldu(n, kim, d); }
+            switch (ne)
+            {
+                case RoomAction.SetPvp when Online && _pvp != (deger != 0): _pvp = deger != 0; TakimKur(); Not(RoomNote.PvpChanged, deger); break;
+                case RoomAction.ShowFamily when deger >= 0 && deger < 3: KampAile(deger); break;
+                case RoomAction.RenewCamp when KampVar: KampAile(_kampAile); Not(RoomNote.CampRenewed); break;
+            }
+        }
+
+        private void OdaOldu(RoomNote ne, int kim, int deger)
+        {
+            string ad = kim == Ben ? "Sen" : OyuncuAdi(kim);
+            switch (ne)
+            {
+                case RoomNote.Joined: Mesaj(kim == Ben ? "Odadasın. PvP kapalı, sağ üstten açılır" : ad + " odaya girdi", 6); Cal(_sesTik, 1); break;
+                case RoomNote.Left: Mesaj(ad + " odadan çıktı", 6); break;
+                case RoomNote.PvpChanged: Mesaj(deger != 0 ? "PvP açıldı: artık birbirinize vurabilirsiniz" : "PvP kapandı: birbirinize zarar veremezsiniz", 6); Cal(_sesAgir, .7f); break;
+                case RoomNote.CampRenewed: KampDuman(); KampOlcumSil(); Mesaj("Deneme kampı yenilendi", 2.5f); break;
+            }
+        }
+
+        private string OyuncuAdi(int kim) => "Oyuncu " + (Snapshot.Local(kim, _numaram) + 1);
+    }
+}

@@ -156,7 +156,7 @@ namespace RitimOyunu.Game.Combat.Sim
             if (reach <= 0) return;
             foreach (Fighter target in _fighters)
             {
-                if (target == attacker || !target.IsAlive || attacker.Struck.Contains(target.Id) || IsSafe(target)) continue;
+                if (!CanHarm(attacker.Id, target.Id) || !target.IsAlive || attacker.Struck.Contains(target.Id) || IsSafe(target)) continue;
                 double dx = target.X - attacker.X, dz = target.Z - attacker.Z;
                 if (dx * dx + dz * dz > reach * reach) continue;
                 if (ability.Shape == AbilityShape.Cone && !Within(attacker, target.X, target.Z, ability.Arc)) continue;

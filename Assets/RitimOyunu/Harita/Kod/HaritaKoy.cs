@@ -72,7 +72,7 @@ namespace RitimOyunu.Harita
             float X = (float)VillageWorld.Snap(x), Y = (float)VillageWorld.Snap(y);
             bool bos = Gorur(X, Y) && !(KampVar && Icinde(_kampYeri, X, Y, 6));
             foreach (Yaratik m in _v.Yaratiklar) if (m.Var && Mathf.Abs(m.x - X) < 4 && Mathf.Abs(m.y - Y) < 4) bos = false; // Binanın içinde kalırdı
-            if (Rakibim.IsAlive && Mathf.Abs(_rakip.X - X) < 4 && Mathf.Abs(_rakip.Y - Y) < 4) bos = false;
+            foreach (Rakip r in _otekiler) if (_sim.Fighters[r.Id].IsAlive && Mathf.Abs(r.X - X) < 4 && Mathf.Abs(r.Y - Y) < 4) bos = false;
             if (bos) return s;
             harita = null; return SiteVerdict.Reserved;
         }
@@ -197,7 +197,8 @@ namespace RitimOyunu.Harita
         {
             if (a != TownTool.Mine || Koyum.Town.CanPlace(BuildingKind.Mine, h) != PlaceResult.Ok) return false;
             foreach (Yaratik m in _v.Yaratiklar) if (m.Var && KoyUzak(m.x, m.y) < 30 && Koyum.Touches(h, m.x, m.y, YaratikPay)) return true;
-            return Rakibim.IsAlive && KoyUzak(_rakip.X, _rakip.Y) < 30 && Koyum.Touches(h, _rakip.X, _rakip.Y, YaratikPay);
+            foreach (Rakip r in _otekiler) if (_sim.Fighters[r.Id].IsAlive && KoyUzak(r.X, r.Y) < 30 && Koyum.Touches(h, r.X, r.Y, YaratikPay)) return true;
+            return false;
         }
 
         private Direction KoyYon(Cell h) => Koyum.Town.SuggestDirection(h, Direction.Up);

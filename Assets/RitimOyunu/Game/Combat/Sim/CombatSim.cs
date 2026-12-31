@@ -65,13 +65,18 @@ namespace RitimOyunu.Game.Combat.Sim
 
         public Fighter Add(double x, double z, double facing, bool ranged = false)
         {
-            var fighter = new Fighter(_fighters.Count) { X = x, Z = z, Facing = Normalize(facing), Ranged = ranged };
+            var fighter = new Fighter(_fighters.Count) { X = x, Z = z, Facing = Normalize(facing), Ranged = ranged, Team = _fighters.Count };
             _fighters.Add(fighter);
             Revive(fighter.Id);
             return fighter;
         }
 
         public void SetRanged(int id, bool ranged) => _fighters[id].Ranged = ranged;
+
+        public void SetTeam(int id, int team) => _fighters[id].Team = team;
+
+        /// <summary>Bu dövüşçünün darbesi ötekine işler mi? Dostun içinden geçer. Devrilen ağaç dost tanımaz.</summary>
+        public bool CanHarm(int attacker, int target) => attacker != target && _fighters[attacker].Team != _fighters[target].Team;
 
         public double MaxHealth(int id) => Math.Max(1, _settings.MaxHealth + _fighters[id].Stats.ExtraHealth);
         public double MaxStamina(int id) => Math.Max(1, _settings.MaxStamina + _fighters[id].Stats.ExtraStamina);
@@ -305,7 +310,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 Emit(CombatEventKind.Cancelled, fighter);
                 foreach (Fighter target in _fighters)
                 {
-                    if (target == fighter || !target.IsBlocking || !Reaches(fighter, target, WillDash(fighter) ? _settings.DashDistance : _settings.LungeDistance)) continue;
+                    if (IsMirror || !CanHarm(fighter.Id, target.Id) || !target.IsBlocking || !Reaches(fighter, target, WillDash(fighter) ? _settings.DashDistance : _settings.LungeDistance)) continue;
                     if (target.BlockPressTick < fighter.PhaseStart || !PressedAtLastMoment(target)) continue;
                     Emit(CombatEventKind.Baited, fighter, target);
                     _baited.Add(target);
@@ -492,7 +497,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 if (attacker.Ranged) continue;
                 foreach (Fighter target in _fighters)
                 {
-                    if (target == attacker || !target.IsAlive || attacker.Struck.Contains(target.Id)) continue;
+                    if (!CanHarm(attacker.Id, target.Id) || !target.IsAlive || attacker.Struck.Contains(target.Id)) continue;
                     if (IsSafe(target) || !Reaches(attacker, target, 0)) continue;
                     attacker.Struck.Add(target.Id);
                     _contacts.Add(new Contact(attacker, target, Judge(target, attacker.X, attacker.Z)));
@@ -545,7 +550,7 @@ namespace RitimOyunu.Game.Combat.Sim
             {
                 RangedHit hit = _ranged[i];
                 Fighter attacker = _fighters[hit.Attacker], target = _fighters[hit.Target];
-                if (!CanBeHit(target.Id)) continue;
+                if (!CanBeHit(target.Id) || hit.Kind != RangedKind.FallingTree && !CanHarm(attacker.Id, target.Id)) continue;
                 attacker.LastHarmTick = target.LastHarmTick = Tick;
                 if (hit.Ability != null)
                 {

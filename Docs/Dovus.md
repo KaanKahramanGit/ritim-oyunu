@@ -78,7 +78,7 @@ Bloklanan ağır ok itmez. Deneme rakibi saldırılarının bir kısmını ağı
 
 **Harita ve sıra**
 - Kaynaklar ve bazı bölgeler (craft yerleri dahil) ileride her maçta değişecek; harita şimdilik sabit.
-- Önce her şey tek kişilikte çalışacak, online'a hazırlık sonra. Kurallar yine de birden fazla oyuncu varmış gibi yazılır.
+- Önce her şey tek kişilikte çalışacak, online'a hazırlık sonra. Kurallar yine de birden fazla oyuncu varmış gibi yazılır. (31 Aralık 2026'da istek üzerine online öne alındı, ekip onayı bekliyor: [Online.md](Online.md).)
 - Kasabada Kaan'ın sayıları geçerli (bant saniyede 4 hücre, maden 2 sn, bina anında).
 - Doğal harita sesleri, arkada hafif müzik. Müzik oynanışı yönetmez.
 
@@ -102,12 +102,15 @@ Bloklanan ağır ok itmez. Deneme rakibi saldırılarının bir kısmını ağı
 - Davulcu destek karakteri: iyileştirme nasıl çalışacak, şimdiki dalga hasarı kalsın mı?
 - Saldıran artık yerinde durduğu için yürüyen hedefe yakın dövüşle vurmak zorlaştı: menzil (2 m) uzasın mı, hazırlık (0,5 sn) kısalsın mı?
 - Oklar, büyüler ve gaz binadan geçsin mi, binaların canı olsun mu? (Şimdi geçiyor, can yok.)
-- İnternet gecikmesinde son an süresi savunanın ekranına göre mi ölçülsün?
+- İnternet gecikmesinde son an süresi savunanın ekranına göre mi ölçülsün? (Şimdi oda sahibinin saatine göre ölçülüyor.)
+- İyileştiren ve güçlendiren yetenekler dosta işlesin mi? (Şimdi yalnız atana işliyor.)
+- PvP düğmesi yalnız denemede mi kalsın, savaşın ortasında kapatılabilsin mi? (Şimdi herkes her an değiştirebilir.)
 
 ## 6. Konuşma notları
 
 Yeni fikir ve tartışmalar önce buraya tarihle yazılır, netleşince yukarıdaki bölümlere taşınır. En yenisi üstte.
 
+- **31 Aralık 2026** Online istendi ve eklendi: en çok 4 kişi, oda koduyla ya da aynı ağda; herkes deneme kampında başlar, sağ üstte PvP aç / kapa düğmesi var. PvP kapalıyken darbeler dostun içinden geçer, devrilen ağaç yine herkese vurur. Ayrıntı ve sınırlar [Online.md](Online.md). Y7'nin gecikmeli düello denemesi artık yapılabilir. Ekip onayı bekliyor.
 - **31 Aralık 2026** Başka karakterin dalından alınan node boşa gitmesin istendi ve eklendi: zehir node'u herkesin vuruşunu zehirler (hasarın yüzdesi kadar, 4 sn, en çok 5 darbe birikir), öteki hasar ve hız türleri yarı payla geçer. Element dirençleri artık işliyor (buz, yıldırım, ateş). Ayrıntı [Yetenek.md](Yetenek.md). Ekip onayı bekliyor.
 - **31 Aralık 2026** Yetenekler karaktere özgü ayrıldı: Suikastçının ultisi Gölge İnfazı, 3. yeteneği görünmezlik veren Duman, Koruyucunun 3. yeteneği Yer Yarığı oldu; Acil Tamir zehri ve yavaşlatmayı siler ([Beceri.md](Beceri.md)). Görünmezlik çalıdakiyle aynı kurala uyar: saldırı ve yetenek bozar. **Açık:** Duman savaşın ortasında da gizliyor; "kaçış bedelsiz olmasın" ilkesine göre süresi ve beklemesi oynanarak ayarlanmalı.
 - **31 Aralık 2026** Deneme kampı istendi ve eklendi: base'in yakınında bir ailenin bossu ve sıradan yaratıkları, canları farklı, R ile yenilenir. Zehir ve yavaşlatma onlara da işler. Haritadaki öteki yaratıkların canı hâlâ yok.

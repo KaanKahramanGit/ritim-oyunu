@@ -192,8 +192,8 @@ namespace RitimOyunu.Harita
             foreach (Golge g in _golge) if (g.Klas >= 0) { _c.KopyaSec(g.Klas); _c.Kopya.Ekle(g.X, g.Y, AyakYuk(g.X, g.Y, _v.Yukseklik(g.X, g.Y)), -KarakterBoy * YetenekGenis, g.Kare, YetenekSutun, YetenekPay, g.Sol); }
             foreach (Fighter f in _sim.Fighters)
             {
-                if (!GolgeInfazi(f)) continue;
-                int klas = KlasOf(f.Id), n = InfazNo(f, _sim.Tick, out float p); float r = (float)f.Casting.Radius * Olcek * Alan(f.Id), yol = 1 - 2 * Yum(p); float mx = f.Id == Ben ? _x : _rakip.GX, my = f.Id == Ben ? _y : _rakip.GY;
+                if (!GolgeInfazi(f) || !Gorunur(f.Id)) continue;
+                int klas = KlasOf(f.Id), n = InfazNo(f, _sim.Tick, out float p); float r = (float)f.Casting.Radius * Olcek * Alan(f.Id), yol = 1 - 2 * Yum(p); float mx = Cizilen(f.Id).x, my = Cizilen(f.Id).y;
                 _c.KopyaSec(klas);
                 for (int i = 0; i < KopyaSayi; i++)
                 {

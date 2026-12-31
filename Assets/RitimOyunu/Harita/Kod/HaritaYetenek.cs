@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using RitimOyunu.Game.Online.Sim;
 using RitimOyunu.Game.Skill.Client;
 using RitimOyunu.Game.Skill.Sim;
 using UnityEngine;
@@ -31,13 +32,13 @@ namespace RitimOyunu.Harita
         private void YetenekKur()
         {
             if (!yetenekAyari) { Debug.LogError("Harita: yetenek ayar dosyası bağlı değil, başlangıç değerleri kullanılıyor"); yetenekAyari = ScriptableObject.CreateInstance<SkillTuning>(); }
-            _yetenek = new SkillSim(yetenekAyari.Skills); _yetenek.AddPlayer(_secili);
+            _yetenek = new SkillSim(yetenekAyari.Skills); _yetenek.AddPlayer(_secili); foreach (Rakip r in _otekiler) _yetenek.AddPlayer(r.Klas);
             BeceriKur();
         }
 
         private void YetenekSil() => AgacGorselSil();
 
-        private void AgacKomut(SkillAction ne, int deger = 0) => _yetenek?.Submit(new SkillCommand(_yetenek.Tick, Ben, ne, deger));
+        private void AgacKomut(SkillAction ne, int deger = 0) { if (_yetenek != null && _yetenek.Submit(new SkillCommand(_yetenek.Tick, Ben, ne, deger))) KareYaz(InputKind.Skill, (int)ne, deger); }
 
         /// <summary>Tikin başında: alınan ya da geri verilen node aynı tikte dövüşe işler.</summary>
         private void YetenekAdim()

@@ -67,6 +67,14 @@ namespace RitimOyunu.Game.Skill.Sim
             return _players.Count - 1;
         }
 
+        /// <summary>Oyuncuyu sıfırdan başlatır: odaya giren, boşalan yeri tertemiz bulur.</summary>
+        public void ResetPlayer(int player, int classIndex)
+        {
+            _players[player] = new Player();
+            Select(_players[player], classIndex);
+            _commands.RemoveAll(c => c.Player == player);
+        }
+
         /// <summary>Oyuncunun şu anki karakterinin ağacı.</summary>
         public SkillBuild Build(int player) => _players[player].Current;
 

@@ -239,7 +239,7 @@ Eski K kartlarıyla karışmaması için yeni kartlar **Y** ile başlar. Sayıla
 
 **Y6. Üç silah.** Balyoz: 0,8 sn hazırlık, 30 hasar, normal bloğu kırar, son an blok onu durdurur. Seri: hızlı ve düşük hasar, kalıbını bozabilir. Siper: son an bloktan sonra 20 karşı hasar.
 
-**Y7. Online 1'e 1 düello.** 100-150 ms gecikmeyle test edilir. Adil ve eğlenceli değilse PvP yeniden düşünülür.
+**Y7. Online 1'e 1 düello.** 100-150 ms gecikmeyle test edilir. Adil ve eğlenceli değilse PvP yeniden düşünülür. **Durum:** istek üzerine öne alındı, en çok 4 kişilik oda ve PvP düğmesi eklendi (`Docs/Online.md`); ekip onayı ve gecikmeli düelloyu sizin oynamanız bekleniyor.
 
 > **DUR:** Düello onaylanmadan Aşama 3'e geçilmez.
 

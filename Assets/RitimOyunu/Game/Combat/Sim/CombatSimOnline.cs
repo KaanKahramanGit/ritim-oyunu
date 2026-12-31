@@ -1,0 +1,145 @@
+using System;
+using System.Collections.Generic;
+
+namespace RitimOyunu.Game.Combat.Sim
+{
+    /// <summary>
+    /// Online: odaya girip çıkma, durumu alıp geri koyma ve misafir tarafı. Sonuçlara yalnız odayı kuranın simülasyonu karar
+    /// verir. Misafir aynı kuralları kendi dövüşçüsü için beklemeden işletir; darbelerin sonucu oda sahibinden gelir.
+    /// </summary>
+    public sealed partial class CombatSim
+    {
+        /// <summary>Bundan eski tikler "hiç olmadı" sayılır.</summary>
+        private const int LongAgo = Fighter.Never / 2;
+
+        /// <summary>Misafir tarafı: darbe çözmez, kimseye zarar veremez.</summary>
+        public bool IsMirror { get; set; }
+
+        /// <summary>Darbelerin bıraktığı zehir; paketleyen onu yeteneklerin etkilerinden ayırt edebilsin diye.</summary>
+        public AbilityEffect Venom => _venom;
+
+        /// <summary>Odaya giren, boş yeri doldurur: canı dolu başlar, beklemesi yoktur.</summary>
+        public void Join(int id, double x, double z, double facing, bool ranged)
+        {
+            Fighter fighter = _fighters[id];
+            fighter.IsPresent = true;
+            fighter.Ranged = ranged;
+            fighter.X = x;
+            fighter.Z = z;
+            fighter.Facing = Normalize(facing);
+            fighter.Cooldowns.Clear();
+            Revive(id);
+        }
+
+        /// <summary>Yeri boşalır; ölmüş sayılmaz, olay çıkmaz.</summary>
+        public void Leave(int id)
+        {
+            Fighter fighter = _fighters[id];
+            fighter.IsPresent = false;
+            fighter.EffectList.Clear();
+            Combine(fighter);
+            fighter.AttackHeld = fighter.DashHeld = fighter.BlockHeld = fighter.FaceHeld = fighter.InFight = fighter.IsHidden = false;
+            fighter.PressTick = Fighter.Never;
+            Enter(fighter, FighterPhase.Dead, 0);
+        }
+
+        // ---- misafir
+
+        /// <summary>Yalnız bu dövüşçüyü ilerletir. Ötekiler Restore ile gelir.</summary>
+        public void StepMirror(int id)
+        {
+            _events.Clear();
+            StepAlone(_fighters[id]);
+            _commands.Clear();
+            _ranged.Clear();
+            Tick++;
+        }
+
+        /// <summary>Oda sahibinden gelen eski durumun üstüne, onun henüz görmediği bir tiki yeniden oynar. Olay çıkarmaz.</summary>
+        public void Replay(int id, int tick, IReadOnlyList<CombatCommand> commands, double facing, bool ran)
+        {
+            Fighter fighter = _fighters[id];
+            int now = Tick, events = _events.Count, waiting = _commands.Count;
+            Tick = tick;
+            if (ran) TryRun(id);
+            Place(id, fighter.X, fighter.Z, facing);
+            var kept = waiting > 0 ? _commands.ToArray() : null; // sıradaki tik için basılmış olanlar
+            _commands.Clear();
+            if (commands != null) _commands.AddRange(commands);
+            StepAlone(fighter);
+            _commands.Clear();
+            if (kept != null) _commands.AddRange(kept);
+            _events.RemoveRange(events, _events.Count - events);
+            Tick = now;
+        }
+
+        private void StepAlone(Fighter fighter)
+        {
+            foreach (CombatCommand command in _commands)
+                if (command.Fighter == fighter.Id && command.Action != CombatAction.Cancel) Read(command);
+            ResolveCancels();
+            AdvanceEffects(fighter);
+            Advance(fighter);
+            Finish(fighter);
+        }
+
+        // ---- durum
+
+        public void Capture(int id, FighterState state)
+        {
+            Fighter f = _fighters[id];
+            state.IsPresent = f.IsPresent; state.Ranged = f.Ranged; state.Team = f.Team;
+            state.X = f.X; state.Z = f.Z; state.Facing = f.Facing; state.ActionDirection = f.ActionDirection; state.Aim = f.Aim; state.AimDistance = f.AimDistance;
+            state.Health = f.Health; state.Stamina = f.Stamina; state.Mana = f.Mana;
+            state.ExtraHealth = f.Stats.ExtraHealth; state.ExtraStamina = f.Stats.ExtraStamina; state.AreaSize = f.Stats.AreaSize;
+            state.Phase = f.Phase; state.PhaseStart = f.PhaseStart; state.PhaseEnd = f.PhaseEnd;
+            state.IsBlocking = f.IsBlocking; state.IsTurningBack = f.IsTurningBack; state.IsHeavy = f.IsHeavy; state.IsDashing = f.IsDashing; state.IsChannelling = f.IsChannelling;
+            state.InFight = f.InFight; state.InCover = f.InCover; state.IsHidden = f.IsHidden; state.IsResting = f.IsResting;
+            state.Casting = f.Casting; state.CastingSlot = f.CastingSlot; state.CastingPower = f.CastingPower; state.CastingKey = f.CastingKey; state.CastingRecharge = f.CastingRecharge; state.HitIndex = f.HitIndex;
+            state.AttackHeld = f.AttackHeld; state.DashHeld = f.DashHeld; state.BlockHeld = f.BlockHeld; state.BlockPaid = f.BlockPaid; state.BlockMet = f.BlockMet; state.FaceHeld = f.FaceHeld;
+            state.Pressed = f.Pressed; state.PressSlot = f.PressSlot; state.PressAim = f.PressAim; state.PushDirection = f.PushDirection; state.PushDistance = f.PushDistance;
+            state.PressTick = f.PressTick; state.FaceHoldEnd = f.FaceHoldEnd; state.BlockPressTick = f.BlockPressTick; state.BlockReadyTick = f.BlockReadyTick; state.BackTurnEnd = f.BackTurnEnd;
+            state.LastHarmTick = f.LastHarmTick; state.LastSpendTick = f.LastSpendTick; state.LastFightTick = f.LastFightTick; state.RunReadyTick = f.RunReadyTick; state.RevealTick = f.RevealTick;
+            state.Effects.Clear();
+            foreach (ActiveEffect e in f.EffectList)
+                state.Effects.Add(new FighterState.Effect { Settings = e.Effect, Name = e.Name, Source = e.Source, StartTick = e.StartTick, EndTick = e.EndTick, Scale = e.Scale, Power = e.Power });
+            state.Cooldowns.Clear();
+            foreach (KeyValuePair<object, (int Start, int End)> c in f.Cooldowns)
+                if (c.Value.End > Tick) state.Cooldowns.Add(new FighterState.Cooldown { Key = c.Key, StartTick = c.Value.Start, EndTick = c.Value.End });
+        }
+
+        /// <summary>
+        /// Durumu olduğu gibi yerine koyar. shift: durumun tiklerine eklenecek fark. own doğruysa kendi dövüşçümüzdür: konumu,
+        /// yönü ve kalıcı güçlendirmeleri bizde doğrudur, onlara dokunulmaz.
+        /// </summary>
+        public void Restore(int id, FighterState state, int shift, bool own)
+        {
+            Fighter f = _fighters[id];
+            int At(int tick) => tick <= LongAgo ? Fighter.Never : tick + shift;
+            f.IsPresent = state.IsPresent; f.Team = state.Team;
+            f.Facing = state.Facing; f.ActionDirection = state.ActionDirection; f.Aim = state.Aim; f.AimDistance = state.AimDistance;
+            f.Health = state.Health; f.Stamina = state.Stamina; f.Mana = state.Mana;
+            f.Phase = state.Phase; f.PhaseStart = At(state.PhaseStart); f.PhaseEnd = At(state.PhaseEnd);
+            f.IsBlocking = state.IsBlocking; f.IsTurningBack = state.IsTurningBack; f.IsHeavy = state.IsHeavy; f.IsDashing = state.IsDashing; f.IsChannelling = state.IsChannelling;
+            f.InFight = state.InFight; f.IsHidden = state.IsHidden; f.IsResting = state.IsResting;
+            f.Casting = state.Casting; f.CastingSlot = state.CastingSlot; f.CastingPower = state.CastingPower;
+            f.EffectList.Clear();
+            foreach (FighterState.Effect e in state.Effects)
+                f.EffectList.Add(new ActiveEffect(e.Settings, e.Name, e.Source) { StartTick = At(e.StartTick), EndTick = At(e.EndTick), Scale = e.Scale, Power = e.Power });
+            if (!own)
+            {
+                f.X = state.X; f.Z = state.Z; f.Ranged = state.Ranged; f.InCover = state.InCover;
+                f.Stats = f.BaseStats = new FighterStats { ExtraHealth = state.ExtraHealth, ExtraStamina = state.ExtraStamina, AreaSize = state.AreaSize };
+                return;
+            }
+            Combine(f);
+            f.CastingKey = state.CastingKey; f.CastingRecharge = state.CastingRecharge; f.HitIndex = state.HitIndex;
+            f.AttackHeld = state.AttackHeld; f.DashHeld = state.DashHeld; f.BlockHeld = state.BlockHeld; f.BlockPaid = state.BlockPaid; f.BlockMet = state.BlockMet; f.FaceHeld = state.FaceHeld;
+            f.Pressed = state.Pressed; f.PressSlot = state.PressSlot; f.PressAim = state.PressAim; f.PushDirection = state.PushDirection; f.PushDistance = state.PushDistance;
+            f.PressTick = At(state.PressTick); f.FaceHoldEnd = At(state.FaceHoldEnd); f.BlockPressTick = At(state.BlockPressTick); f.BlockReadyTick = At(state.BlockReadyTick); f.BackTurnEnd = At(state.BackTurnEnd);
+            f.LastHarmTick = At(state.LastHarmTick); f.LastSpendTick = At(state.LastSpendTick); f.LastFightTick = At(state.LastFightTick); f.RunReadyTick = At(state.RunReadyTick); f.RevealTick = At(state.RevealTick);
+            f.Cooldowns.Clear();
+            foreach (FighterState.Cooldown c in state.Cooldowns) f.Cooldowns[c.Key] = (At(c.StartTick), At(c.EndTick));
+        }
+    }
+}

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using RitimOyunu.Game.Combat.Sim;
+using RitimOyunu.Game.Online.Sim;
 using RitimOyunu.Game.Skill.Client;
 using RitimOyunu.Game.Skill.Sim;
 using UnityEngine;
@@ -34,15 +35,16 @@ namespace RitimOyunu.Harita
         private void BeceriKur()
         {
             if (!karakterAyari) { Debug.LogError("Harita: karakter yetenekleri ayar dosyası bağlı değil, başlangıç değerleri kullanılıyor"); karakterAyari = ScriptableObject.CreateInstance<HeroTuning>(); }
-            _kahraman = new HeroSim(Kahramanlar); _kahraman.AddPlayer(_secili); GucUygula(Ben);
+            _kahraman = new HeroSim(Kahramanlar); _kahraman.AddPlayer(_secili); foreach (Rakip r in _otekiler) _kahraman.AddPlayer(r.Klas); GucUygula(Ben);
         }
 
-        private void SeviyeKomut(HeroAction ne, int deger = 0) => _kahraman?.Submit(new HeroCommand(_kahraman.Tick, Ben, ne, deger));
+        private void SeviyeKomut(HeroAction ne, int deger = 0) { if (_kahraman != null && _kahraman.Submit(new HeroCommand(_kahraman.Tick, Ben, ne, deger))) KareYaz(InputKind.Hero, (int)ne, deger); }
         private void YeniKosu() => SeviyeKomut(HeroAction.NewRun);
 
         /// <summary>Ağaç, seviye ya da karakter değişince güçlendirmeleri ve tuşları dövüşe geçirir.</summary>
         private void GucUygula(int kim)
         {
+            if (kim != Ben && !Online) return; // deneme rakibi hep aynı güçtedir
             SkillTotals t = _yetenek.Build(kim).Totals.With(_kahraman.Passive(kim), yetenekAyari.Skills);
             _sim.SetStats(kim, t.ForFighter()); _sim.SetAbilities(kim, _kahraman.Slots(kim, t));
             if (kim != Ben) return;
@@ -65,7 +67,7 @@ namespace RitimOyunu.Harita
             Komut(Ben, CombatAction.Ability, Nisan(), tus);
         }
 
-        private int KlasOf(int kim) => kim == Ben ? _secili : RakipKlas;
+        private int KlasOf(int kim) => kim == Ben ? _secili : _otekiler[kim - 1].Klas;
         /// <summary>Savaşçının kasırgası: gövde de döner. Öteki karakterlerin çok vuran yetenekleri dönmez.</summary>
         private bool Donuyor(Fighter f) => CokVuran(f) && KlasOf(f.Id) == 0;
         /// <summary>Suikastçının ultisi: kendisi silikleşir, gölge kopyaları alanı biçer.</summary>
@@ -82,7 +84,7 @@ namespace RitimOyunu.Harita
             new[] { Ates, Buz, Mor, Ates }, new[] { Davul, Yesil, Altin, Davul }, new[] { Zehir, Yesil, new Color(.8f, .6f, .2f), Zehir }, new[] { Toprak, Celik, Ates, Ates }
         };
 
-        private Color BeceriRenk(int kim, int tus) => BeceriRenkleri[kim == Ben ? _secili : RakipKlas][Mathf.Clamp(tus, 0, 3)];
+        private Color BeceriRenk(int kim, int tus) => BeceriRenkleri[KlasOf(kim)][Mathf.Clamp(tus, 0, 3)];
 
         // ------------------------------------------------------------------ olaylar
         private void BeceriBasladi(int kim) => Cal(_sesAgir, _sim.Fighters[kim].CastingSlot == HeroSettings.Ultimate ? .8f : .35f);
@@ -97,7 +99,7 @@ namespace RitimOyunu.Harita
             switch (a.Shape)
             {
                 case AbilityShape.Cone:
-                    if (kim == Ben) Savur(boy, Mathf.Cos((float)a.Arc * .5f * Mathf.Deg2Rad), .3f, _sim.AbilityDamage(kim, a, f.CastingPower), a.Type, a, f.CastingPower);
+                    Savur(kim, boy, Mathf.Cos((float)a.Arc * .5f * Mathf.Deg2Rad), .3f, _sim.AbilityDamage(kim, a, f.CastingPower), a.Type, a, f.CastingPower);
                     break;
                 case AbilityShape.Circle:
                     if (a.Hits > 1) break; // sürerken çizilir
@@ -132,7 +134,7 @@ namespace RitimOyunu.Harita
             for (int i = 0; i < _sim.Fighters.Count; i++)
             {
                 Vector2 k = Yeri(i);
-                if (i != sahip && _sim.CanBeHit(i) && Uz(k.x - x, k.y - y) < r) BeceriVur(a, guc, sahip, i, x, y);
+                if (_sim.CanHarm(sahip, i) && _sim.CanBeHit(i) && Uz(k.x - x, k.y - y) < r) BeceriVur(a, guc, sahip, i, x, y);
             }
         }
 
@@ -233,8 +235,8 @@ namespace RitimOyunu.Harita
         {
             for (int kim = 0; kim < _sim.Fighters.Count; kim++)
             {
-                Fighter f = _sim.Fighters[kim]; if (!f.IsAlive || kim != Ben && !RakipGorunur) continue;
-                float x = kim == Ben ? _x : _rakip.GX, y = kim == Ben ? _y : _rakip.GY; AbilitySettings a = f.Casting;
+                Fighter f = _sim.Fighters[kim]; if (!f.IsAlive || !Gorunur(kim)) continue;
+                float x = Cizilen(kim).x, y = Cizilen(kim).y; AbilitySettings a = f.Casting;
                 EtkiDiz(E, f, x, y);
                 if (a == null) continue;
                 Color c = BeceriRenk(kim, f.CastingSlot); float r = (float)a.Radius * Olcek * Alan(kim), p = Mathf.Clamp01((_sim.Tick - f.PhaseStart) / (float)Mathf.Max(1, f.PhaseEnd - f.PhaseStart)), yon = (float)f.ActionDirection * Mathf.Deg2Rad;
@@ -252,7 +254,7 @@ namespace RitimOyunu.Harita
                             break;
                     }
                 }
-                else if (CokVuran(f)) DonusDiz(E, a, kim == Ben ? _secili : RakipKlas, x, y, r, c, sag, ust, isik);
+                else if (CokVuran(f)) DonusDiz(E, a, KlasOf(kim), x, y, r, c, sag, ust, isik);
             }
 
             foreach (Golge g in _golge) { if (g.Klas >= 0) continue; float k = 1 - g.T / GolgeSure; Vector3 o = Dunya(g.X, g.Y, _v.Yukseklik(g.X, g.Y) + 1.9f); E.Daire(o, sag, ust, 1.1f * k + .1f, Alfa(g.Renk, .06f * k)); E.Daire(o - ust * .9f, sag, ust, .8f * k, Alfa(g.Renk, .14f * k)); }

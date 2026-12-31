@@ -1,0 +1,225 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using RitimOyunu.Game.Combat.Sim;
+using RitimOyunu.Game.Online.Sim;
+using RitimOyunu.Game.Skill.Sim;
+using RitimOyunu.Game.Yaratik.Sim;
+
+namespace RitimOyunu.Game.Online.Tests
+{
+    [TestFixture]
+    public sealed class OnlineTests
+    {
+        private static PacketReader Read(PacketWriter w)
+        {
+            var r = new PacketReader();
+            r.Open(w.Data, w.Length);
+            return r;
+        }
+
+        [Test]
+        public void NumbersSurviveTheTrip()
+        {
+            var w = new PacketWriter();
+            int[] numbers = { 0, 1, -1, 63, 64, -64, -65, 300, -70000, int.MaxValue, int.MinValue };
+            foreach (int n in numbers) w.Int(n);
+            w.Float(12.5); w.Angle(-90); w.Angle(359.999);
+            PacketReader r = Read(w);
+            foreach (int n in numbers) Assert.AreEqual(n, r.Int());
+            Assert.AreEqual(12.5, r.Float(), 1e-9);
+            Assert.AreEqual(270, r.Angle(), 0.01);
+            Assert.AreEqual(0, Math.Min(r.Angle(), 0.0), 0.01);
+            Assert.AreEqual(0, r.Left);
+            Assert.Throws<PacketException>(() => r.Byte());
+        }
+
+        [Test]
+        public void InputSurvivesTheTrip()
+        {
+            var frames = new List<InputFrame>();
+            for (int i = 0; i < 5; i++) frames.Add(new InputFrame { Tick = 700 + i, X = i, Y = -i, Facing = 10 * i, Ran = i == 2, IsMoving = true });
+            frames[1].Commands.Add(new InputCommand(InputKind.Combat, (int)CombatAction.Ability, 2, 45, 6.5));
+            frames[1].Commands.Add(new InputCommand(InputKind.Room, (int)RoomAction.SetPvp, 1));
+            var w = new PacketWriter();
+            Codec.WriteInput(w, 33, frames, frames.Count);
+            PacketReader r = Read(w);
+            Assert.AreEqual((int)PacketKind.Input, r.Byte());
+            var back = new List<InputFrame>();
+            Codec.ReadInput(r, out int note, back);
+            Assert.AreEqual(33, note);
+            Assert.AreEqual(5, back.Count);
+            Assert.IsTrue(back[4].Tick == 704 && back[2].Ran && !back[3].Ran && back[3].X == 3 && back[3].Y == -3);
+            Assert.AreEqual(2, back[1].Commands.Count);
+            Assert.AreEqual(45, back[1].Commands[0].Aim, 0.01);
+            Assert.AreEqual(6.5, back[1].Commands[0].Distance, 1e-6);
+            Assert.IsTrue(back[1].Commands[1].Kind == InputKind.Room && back[1].Commands[1].Value == 1);
+        }
+
+        private static Snapshot Sample(HeroSettings heroes, AbilityEffect venom)
+        {
+            var s = new Snapshot { Tick = 5000, Ack = 4321, You = 1, Pvp = true, Family = 1, Day = 2, Hour = 13.5f };
+            for (int i = 0; i < 2; i++)
+            {
+                s.Players[i] = new PlayerState { IsPresent = true, Class = 3 * i, Level = 7, X = 10 + i, Y = 20, Facing = 90, IsMoving = i == 0 };
+                FighterState f = s.Fighters[i];
+                f.IsPresent = true; f.Health = 80 - i; f.Stamina = 50; f.Mana = 30; f.Phase = FighterPhase.Windup; f.PhaseStart = 4990; f.PhaseEnd = 5010; f.Team = i;
+                f.Casting = heroes.Kits[i].Abilities[2]; f.CastingSlot = 2; f.CastingPower = 1.25; f.CastingKey = f.Casting;
+                f.Effects.Add(new FighterState.Effect { Settings = venom, Name = "Zehir", Source = 0, StartTick = 4900, EndTick = 5100, Scale = 1, Power = 0.5 });
+                f.Effects.Add(new FighterState.Effect { Settings = heroes.Kits[0].Abilities[0].TargetEffect, Name = heroes.Kits[0].Abilities[0].Name, Source = 1, StartTick = 4950, EndTick = 5200, Scale = 1, Power = 1 });
+                f.PressTick = int.MinValue / 2; f.LastHarmTick = 4999; f.BlockHeld = true;
+                f.Cooldowns.Add(new FighterState.Cooldown { Key = heroes.Kits[i].Abilities[1], StartTick = 4800, EndTick = 5300 });
+            }
+            s.Creatures.Add(new CreatureState { Id = 12, X = 5, Y = 6, FaceX = 0.6f, FaceY = 0.8f, Mood = Mood.Charge, Health = 40, MaxHealth = 60, Taken = 20, IsMoving = true, Watching = 1 });
+            s.Creatures.Add(new CreatureState { Id = 13, Mood = Mood.Dead, MaxHealth = 60, Taken = 60, Watching = -1 });
+            s.Notes.Add(new Note { Number = 90, Tick = 4998, Kind = NoteKind.Combat, What = (int)CombatEventKind.Hit, A = 0, B = 1 });
+            s.Notes.Add(new Note { Number = 91, Tick = 4999, Kind = NoteKind.Creature, What = 1, A = 12, X = 3, Y = 4 });
+            return s;
+        }
+
+        [Test]
+        public void SnapshotSurvivesTheTrip()
+        {
+            var heroes = new HeroSettings();
+            var venom = new AbilityEffect { DamagePerSecond = 3, Duration = 2 };
+            var codec = new Codec(heroes, () => venom);
+            var w = new PacketWriter();
+            codec.WriteSnapshot(w, Sample(heroes, venom));
+            PacketReader r = Read(w);
+            Assert.AreEqual((int)PacketKind.Snapshot, r.Byte());
+            Snapshot s = codec.ReadSnapshot(r);
+            Assert.AreEqual(0, r.Left);
+            Assert.IsTrue(s.Tick == 5000 && s.Ack == 4321 && s.You == 1 && s.Pvp && s.Family == 1 && s.Day == 2);
+            Assert.IsTrue(s.Players[0].IsMoving && !s.Players[1].IsMoving && s.Players[1].Class == 3 && !s.Players[2].IsPresent && s.Fighters[2].Phase == FighterPhase.Dead);
+            FighterState other = s.Fighters[0], own = s.Fighters[1];
+            Assert.IsTrue(other.Casting == heroes.Kits[0].Abilities[2] && own.CastingKey == heroes.Kits[1].Abilities[2]);
+            Assert.IsTrue(own.PhaseStart == 4990 && own.PhaseEnd == 5010 && own.PressTick < -1000000 && own.LastHarmTick == 4999 && own.BlockHeld);
+            Assert.AreEqual(79, own.Health, 1e-4);
+            Assert.IsTrue(own.Effects.Count == 2 && own.Effects[0].Settings == venom && own.Effects[1].Settings == heroes.Kits[0].Abilities[0].TargetEffect && own.Effects[1].Source == 1);
+            Assert.IsTrue(own.Cooldowns.Count == 1 && own.Cooldowns[0].Key == heroes.Kits[1].Abilities[1] && own.Cooldowns[0].EndTick == 5300);
+            Assert.AreEqual(0, other.Cooldowns.Count); // başkasının beklemesi gitmez
+            Assert.IsTrue(s.Creatures[0].Id == 12 && s.Creatures[0].Mood == Mood.Charge && s.Creatures[0].Watching == 1 && s.Creatures[1].Mood == Mood.Dead);
+            Assert.AreEqual(0.6, s.Creatures[0].FaceX, 0.001);
+            Assert.IsTrue(s.Notes.Count == 2 && s.Notes[0].Tick == 4998 && s.Notes[1].Y == 4);
+        }
+
+        /// <summary>Misafir kendini 0, oda sahibini kendi numarasında görür; vuran ve hedef de buna göre döner.</summary>
+        [Test]
+        public void GuestSeesItselfAsPlayerZero()
+        {
+            var venom = new AbilityEffect { DamagePerSecond = 3, Duration = 2 };
+            Snapshot s = Sample(new HeroSettings(), venom);
+            s.MakeLocal();
+            Assert.IsTrue(s.Players[0].X == 11 && s.Players[1].X == 10 && s.Fighters[0].Cooldowns[0].EndTick == 5300);
+            Assert.IsTrue(s.Notes[0].A == 1 && s.Notes[0].B == 0 && s.Notes[1].A == 12);
+            Assert.IsTrue(s.Creatures[0].Watching == 0 && s.Fighters[0].Effects[0].Source == 1);
+            Assert.IsTrue(Snapshot.Local(2, 1) == 2 && Snapshot.Local(0, 3) == 3 && Snapshot.Local(3, 3) == 0);
+        }
+
+        /// <summary>Kopmuş ya da kurcalanmış paket yalnız PacketException atmalı; başka hata oyunu durdurur.</summary>
+        [Test]
+        public void BrokenPacketsAreRefusedQuietly()
+        {
+            var heroes = new HeroSettings();
+            var venom = new AbilityEffect();
+            var codec = new Codec(heroes, () => venom);
+            var w = new PacketWriter();
+            codec.WriteSnapshot(w, Sample(heroes, venom));
+            var random = new Random(3);
+            var frames = new List<InputFrame>();
+            for (int i = 0; i < 4000; i++)
+            {
+                byte[] data = w.Data.Take(w.Length).ToArray();
+                for (int k = random.Next(1, 6); k > 0; k--) data[random.Next(1, data.Length)] = (byte)random.Next(256);
+                var r = new PacketReader();
+                r.Open(data, random.Next(2) == 0 ? data.Length : random.Next(1, data.Length));
+                r.Byte();
+                try { if (i % 2 == 0) codec.ReadSnapshot(r); else Codec.ReadInput(r, out _, frames); }
+                catch (PacketException) { }
+            }
+        }
+
+        [Test]
+        public void OtherVersionOrSettingsAreRefused()
+        {
+            var venom = new AbilityEffect();
+            var changed = new HeroSettings();
+            changed.Kits[0].Abilities[0].Damage += 1;
+            var a = new Codec(new HeroSettings(), () => venom);
+            var b = new Codec(changed, () => venom);
+            var w = new PacketWriter();
+            a.WriteHello(w, 5);
+            PacketReader r = Read(w);
+            r.Byte();
+            Assert.IsTrue(new Codec(new HeroSettings(), () => venom).ReadHello(r, out int c) && c == 5);
+            r = Read(w);
+            r.Byte();
+            Assert.IsFalse(b.ReadHello(r, out _));
+        }
+
+        /// <summary>Paketlerin üçte biri kaybolsa ve sırası bozulsa da her tik bir kez, sırayla işlenir.</summary>
+        [Test]
+        public void NoInputIsLostOrRepeated()
+        {
+            var random = new Random(11);
+            var history = new InputHistory();
+            var queue = new InputQueue();
+            var taken = new List<int>();
+            var air = new List<(int At, InputFrame[] Frames)>();
+            var acks = new List<(int At, int Ack)>();
+            var now = new List<InputFrame>();
+            for (int t = 0; t < 3000; t++)
+            {
+                history.Add(new InputFrame { Tick = 100 + t });
+                if (random.Next(3) > 0) air.Add((t + 3 + random.Next(6), history.Pending.Take(64).ToArray()));
+                foreach (var p in air.Where(p => p.At <= t).ToList()) { queue.Add(p.Frames); air.Remove(p); }
+                queue.Take(now);
+                taken.AddRange(now.Select(f => f.Tick));
+                if (random.Next(3) > 0) acks.Add((t + 4, queue.Ack));
+                foreach (var p in acks.Where(p => p.At <= t).ToList()) { history.Confirm(p.Ack); acks.Remove(p); }
+                Assert.LessOrEqual(queue.Waiting, 40);
+            }
+            Assert.IsTrue(taken.SequenceEqual(Enumerable.Range(100, taken.Count)));
+            Assert.GreaterOrEqual(taken.Count, 2950);
+        }
+
+        [Test]
+        public void ViewFlowsEvenlyOverUnevenPackets()
+        {
+            var random = new Random(4);
+            var buffer = new SnapshotBuffer();
+            var air = new List<(int At, Snapshot S)>();
+            var passed = new List<Snapshot>();
+            int last = -1, stuck = 0;
+            double view = -1;
+            for (int t = 0; t < 2000; t++)
+            {
+                if (t % 2 == 0 && random.Next(20) > 0) air.Add((t + 6 + random.Next(3), new Snapshot { Tick = 9000 + t }));
+                foreach (var p in air.Where(p => p.At <= t).ToList()) { buffer.Add(p.S); air.Remove(p); }
+                buffer.Advance(passed);
+                foreach (Snapshot s in passed) { Assert.IsTrue(s.Tick > last); last = s.Tick; }
+                if (t > 100)
+                {
+                    Assert.IsTrue(buffer.View > view + 0.9 && buffer.View < view + 1.1);
+                    if (buffer.Next == null) stuck++;
+                }
+                view = buffer.View;
+            }
+            Assert.LessOrEqual(stuck, 40); // 1900 tikte en çok kırk kez sıradakini bekler
+        }
+
+        [Test]
+        public void NotesRepeatUntilTaken()
+        {
+            var log = new NoteLog();
+            var seen = new List<Note>();
+            for (int i = 0; i < 5; i++) log.Add(i, NoteKind.Combat, i, 0);
+            log.CopyAfter(2, seen, 64);
+            Assert.IsTrue(seen.Count == 3 && seen[0].Number == 3);
+            log.Forget(4);
+            log.CopyAfter(0, seen, 64);
+            Assert.IsTrue(seen.Count == 1 && seen[0].Number == 5);
+        }
+    }
+}

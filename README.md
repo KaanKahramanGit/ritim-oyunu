@@ -24,16 +24,20 @@ Herkesin işi bu dalda birleşti; `s1-skill-tree` de içindedir. **Yeni işlere 
 | Karakterler | Sekiz karakter, her birinin kendi saldırısı |
 | Dövüş | Can, stamina, hafif ve ağır saldırı, atılarak saldırı, saldırıyı iptal, blok, savuşturma, dash. Şimdilik bir deneme rakibine karşı |
 | Yetenek ağacı | P ile açılan ortak pasif ağaç: her karakter başka yerden başlar, 10 puandan sonra komşu karaktere geçilir. STR, DEX, INT. Ekip onayı bekliyor; puan şimdilik deneme düğmesinden |
+| Online | En çok 4 kişilik oda, deneme kampında başlar, PvP düğmesi. Harita kaynakları ve köy henüz paylaşılmıyor. Ekip onayı bekliyor |
 | Menü | Yükleme ekranı, ana menü, karakter seçme, ayarlar, tuş listesi, Esc menüsü |
 | Yetenekler | Her karaktere seviyeyle açılan bir pasif, üç yetenek ve ulti; mana harcar. 50. seviyede bir yetenek iki halden birine dönüşür. Ekip onayı bekliyor; seviye şimdilik deneme düğmesinden |
 | Köy | Haritaya binasız girilir. Oyuncu seçtiği yere **bir kez** ana bina kurar (seviye 0, 10 saniye). Çevresine maden ve bant kurar, cevher ana binaya akıp altın olur |
 | Ana bina çizimleri | 8 karakter için 4'er seviye. Şimdilik yalnız sergide (B tuşu); köydeki bina yer tutucudur |
-| Henüz yok | Seviye yükseltme, kule, duvar, Dikenli dışındaki yaratıkların canı, yaratıkların oyuncuya hasarı, bölgelerin hasar ve dirençleri, mağaraların içi, extraction kuralları, çok oyunculu |
+| Henüz yok | Seviye yükseltme, kule, duvar, Dikenli dışındaki yaratıkların canı, yaratıkların oyuncuya hasarı, bölgelerin hasar ve dirençleri, mağaraların içi, extraction kuralları, online'da kaynak ve köy |
 
 ## Son değişiklikler (31 Aralık 2026)
 
 En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/GUNLUK.md).
 
+- **Online denemesi:** ana menüde "Arkadaşınla oyna". En çok 4 kişi aynı kampta oynar, sağ üstteki düğme PvP'yi açıp kapatır. Oda
+  internette bir kodla ya da aynı ağda adresle kurulur. Toplama, ağaç
+  kesme ve köy odada henüz kapalı. Ayrıntı `Docs/Online.md`. Ekip onayı bekliyor.
 - **Ana menü, ayarlar ve yükleme ekranı** geldi. Oyun artık menüyle açılır; Esc oyunun içinde menüyü açar. Karakter menüden seçilir ve
   hatırlanır. Ses, görüntü ve yazı boyu ayarlanır. Oyunun adı seçilmediği için menüde "Adsız Oyun" yazar.
 - **Deneme kampı:** base'in yakınında bir boss ve beş yaratık durur. N götürür, R yeniler; hasar sayıları ve saniyedeki hasar görünür.
@@ -125,6 +129,7 @@ bölümünü değiştirdi. Bunu yapan betik: `Tools/IsGunlugu`.
 | `Assets/RitimOyunu/Game/Combat` | Dövüş kuralları ve testleri |
 | `Assets/RitimOyunu/Game/Skill` | Pasif yetenek ağacı kuralları ve testleri |
 | `Assets/RitimOyunu/Game/Yaratik` | Yaratıkların davranış kuralları ve testleri |
+| `Assets/RitimOyunu/Game/Online` | Aynı odada oynama: paketler, hat ve testleri |
 | `Assets/RitimOyunu/Game/Agac` | Ağaç kesme kuralları ve testleri |
 | `Assets/RitimOyunu/Game/Koy` | Köy: yer seçimi, ana bina, çizimler ve testleri |
 | `Assets/RitimOyunu/Game/Town` | Maden, bant ve altın kuralları, testleri |

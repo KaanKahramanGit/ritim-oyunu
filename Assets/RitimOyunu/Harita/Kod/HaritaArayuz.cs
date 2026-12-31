@@ -76,7 +76,7 @@ namespace RitimOyunu.Harita
             if (!oyunda) { if (_hazir) MenuEkrani(); return; }
             if (Event.current.type == EventType.Repaint && _t - _sonMini > .3f) { _sonMini = _t; SisCiz(); }
             if (_agac) { AgacEkrani(); return; }
-            if (_harita) BuyukHarita(); else { Isaretler(); KoyInsaat(); DovusArayuz(); KampArayuz(); AgacArayuz(); KucukHarita(); Bilgi(); Karakterler(); KoyMenu(); BeceriArayuz(); }
+            if (_harita) BuyukHarita(); else { Isaretler(); if (!Online) KoyInsaat(); DovusArayuz(); KampArayuz(); AgacArayuz(); KucukHarita(); Bilgi(); Karakterler(); if (Online) OdaArayuz(); else KoyMenu(); BeceriArayuz(); }
             Panel();
         }
 
@@ -236,7 +236,7 @@ namespace RitimOyunu.Harita
                 if (DugmeSira(ref x, y, "Döndür Q")) _hAci -= Mathf.PI / 4;
                 if (DugmeSira(ref x, y, "Döndür E")) _hAci += Mathf.PI / 4;
                 if (DugmeSira(ref x, y, saatY)) _hUz = _hUz > 120 ? 100 : 170;
-                if (DugmeSira(ref x, y, "Başka base’den başla")) BaskaBase();
+                if (DugmeSira(ref x, y, "Başka base’den başla") && !Online) BaskaBase();
                 if (DugmeSira(ref x, y, sisY, _sisYok)) SisAcKapa();
                 y -= 44; x = (_gen - SiraGen(ak, "Gece ve gündüz", "Hep gündüz", "Hep gece") - 338) / 2;
                 if (DugmeSira(ref x, y, ak)) saatAksin = !saatAksin;

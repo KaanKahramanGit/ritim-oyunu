@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using RitimOyunu.Game.Combat.Sim;
+using RitimOyunu.Game.Online.Sim;
 using RitimOyunu.Game.Yaratik.Sim;
 using UnityEngine;
 
@@ -73,26 +74,24 @@ namespace RitimOyunu.Harita
 
         private void KampAile(int aile) { _kampAile = aile; _yar.ShowTrials((Family)aile); KampOlcumSil(); foreach (Yaratik m in _kamp) m.Yerles(); }
 
-        /// <summary>Kampı baştan kurar. Uzaktan da çalışır.</summary>
-        private void KampYenile()
-        {
-            if (!KampVar) return;
-            KampAile(_kampAile); foreach (Yaratik m in _kamp) if (m.C.IsAlive) FilmOynat(Film.Duman, m.x, m.y, m.b * .5f, .5f, Ak);
-            Mesaj("Deneme kampı yenilendi", 2.5f);
-        }
+        /// <summary>Kampı baştan kurar. Uzaktan da çalışır; odada herkes yenileyebilir.</summary>
+        private void KampYenile() { if (KampVar) OdaKomut(RoomAction.RenewCamp); }
+
+        private void KampDuman() { foreach (Yaratik m in _kamp) if (m.C.IsAlive) FilmOynat(Film.Duman, m.x, m.y, m.b * .5f, .5f, Ak); }
 
         private void KampOlcumSil() { _olcHasar = 0; _olcBas = -1; foreach (Yaratik m in _kamp) m.Yazilan = m.C.Taken; }
 
         public void KampGit()
         {
             if (!KampVar) return;
-            Git(_kampYeri.center.x, _kampYeri.yMax - 1); _hUz = Mathf.Max(_hUz, 130); Bak(0, 1); GorGuncelle(); Mesaj("Deneme kampı: istediğin gibi vur, R ile yenile", 6);
+            Git(KampX(_numaram), KampY); _hUz = Mathf.Max(_hUz, 130); Bak(0, 1); GorGuncelle(); Mesaj("Deneme kampı: istediğin gibi vur, R ile yenile", 6);
         }
 
         // ------------------------------------------------------------------ yaratığa vurma
         /// <summary>Oyuncunun yaratığa vuruşu. Canı olanlara zehir ve yavaşlatma da işler; hesap dövüşçülerdekiyle aynıdır.</summary>
         private void Vur(Yaratik m, float a, float b, float sure, double hasar, int sahip = Ben, DamageType tur = DamageType.Melee, AbilitySettings beceri = null, double guc = 1)
         {
+            if (Misafir) return; // sonucu oda sahibi bildirir
             _yar.Hit(m.C, (float)hasar, a, b, sure); m.Vuruldu = true;
             if (m.C.MaxHealth <= 0 || !m.C.IsAlive) return;
             CombatSettings ayar = dovusAyari.Combat; FighterStats s = Guc(sahip);
@@ -123,7 +122,7 @@ namespace RitimOyunu.Harita
             {
                 double can = _sim.Fighters[i].Health; if (_canlar.Count <= i) _canlar.Add(can);
                 double d = _canlar[i] - can; if (d > 0 && d < .75) continue; // damla damla gelen hasar birikince yazılır
-                _canlar[i] = can; if (d <= 0 || i != Ben && !RakipGorunur) continue;
+                _canlar[i] = can; if (d <= 0 || !Gorunur(i)) continue;
                 Vector2 y = Yeri(i); SayiEkle(y.x, y.y, _v.Yukseklik(y.x, y.y) + KarakterBoy, (float)d, i == Ben ? new Color(1, .42f, .34f) : Color.white);
             }
         }
@@ -160,7 +159,7 @@ namespace RitimOyunu.Harita
             if (!Kampta) { if (Dugme(new Rect(x, y, 172, 34), "Deneme kampı (N)")) KampGit(); return; }
             var r = new Rect(x, y, 172, 206); _alan.Add(r); Kutu(r, new Color(.08f, .067f, .055f, .86f)); Cerceve(r, Kagit);
             Yazi(new Rect(x, y + 6, 172, 20), "Deneme kampı", 16, Altin, TextAnchor.UpperCenter, true);
-            for (int i = 0; i < 3; i++) if (Dugme(new Rect(x + 10, y + 32 + i * 30, 152, 26), AileAd[i], _kampAile == i, 13)) KampAile(i);
+            for (int i = 0; i < 3; i++) if (Dugme(new Rect(x + 10, y + 32 + i * 30, 152, 26), AileAd[i], _kampAile == i, 13)) OdaKomut(RoomAction.ShowFamily, i);
             float sure = _olcBas < 0 ? 0 : Mathf.Max(1, _olcSon - _olcBas);
             Yazi(new Rect(x + 12, y + 124, 150, 18), "Toplam hasar  " + System.Math.Round(_olcHasar), 13, Kagit); Yazi(new Rect(x + 12, y + 142, 150, 18), "Saniyede  " + (sure > 0 ? System.Math.Round(_olcHasar / sure, 1) : 0), 13, Kagit);
             if (Dugme(new Rect(x + 10, y + 166, 152, 32), "Kampı yenile (R)", false, 14)) KampYenile();
@@ -169,7 +168,7 @@ namespace RitimOyunu.Harita
         // ------------------------------------------------------------------ editör denemesi: "kamp git|yenile|aile <n>|bak"
         private string KampDene(string[] p)
         {
-            switch (p.Length > 1 ? p[1] : "") { case "git": KampGit(); break; case "yenile": KampYenile(); break; case "aile": KampAile(int.Parse(p[2])); break; }
+            switch (p.Length > 1 ? p[1] : "") { case "git": KampGit(); break; case "yenile": KampYenile(); break; case "aile": OdaKomut(RoomAction.ShowFamily, int.Parse(p[2])); break; }
             var s = new List<string>(); foreach (Yaratik m in _kamp) if (m.C.IsAlive) s.Add($"{m.Tur.ad} {m.C.Health:0.0}/{m.C.MaxHealth:0} etki {m.C.Afflictions.Count} uzak {Uz(m.x - _x, m.y - _y):0.0}");
             return $"kamp {_kampYeri} ben {_x:0} {_y:0} hasar {_olcHasar:0.0}: {string.Join("; ", s)}";
         }

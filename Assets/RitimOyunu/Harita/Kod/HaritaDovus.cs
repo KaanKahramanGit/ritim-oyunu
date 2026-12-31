@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using RitimOyunu.Game.Combat.Client;
 using RitimOyunu.Game.Combat.Sim;
+using RitimOyunu.Game.Online.Sim;
 using RitimOyunu.Game.Skill.Sim;
 using RitimOyunu.Game.Sim;
 using UnityEngine;
@@ -11,7 +12,8 @@ namespace RitimOyunu.Harita
 {
     /// <summary>
     /// Dövüş kurallarını (CombatSim) haritaya bağlar: tuşları komuta çevirir, hareketi dünya saatinin tikinde yürütür,
-    /// evreleri animasyonla gösterir ve bir deneme rakibi yaşatır. Kural burada yazılmaz, hepsi CombatSim'dedir.
+    /// evreleri animasyonla gösterir. Tek başına oynarken bir deneme rakibi, odada öteki oyuncular vardır (HaritaOnline.cs).
+    /// Kural burada yazılmaz, hepsi CombatSim'dedir.
     /// </summary>
     public sealed partial class HaritaOyun
     {
@@ -19,27 +21,34 @@ namespace RitimOyunu.Harita
         private const float Olcek = KarakterBoy / 1.8f;
         private const int Ben = 0, Oteki = 1, RakipKlas = 1;
 
+        /// <summary>Karşındaki savaşçı: deneme rakibi ya da odadaki başka bir oyuncu.</summary>
         private sealed class Rakip
         {
+            public int Id, Klas = RakipKlas, Seviye = 1; public Konuk Hat; // Hat: oda sahibinde, bu oyuncunun bağlantısı
+            public float Soluk, SolukAn;
             public float X, Y, OncX, OncY, GX, GY, EvX, EvY; // mantık, önceki tik, görünen, evi
             public float Dx, Dy = 1, Yol, An;
-            public bool Yuruyor, Kosuyor, Pesinde;
+            public bool Yuruyor, Kosuyor, Pesinde, Cokmus;
         }
 
         private readonly WorldClock _dunyaSaati = new WorldClock();
-        private CombatSim _sim; private DummyBrain _beyin; private Rakip _rakip;
+        private CombatSim _sim; private DummyBrain _beyin;
+        private readonly List<Rakip> _otekiler = new List<Rakip>(); // numarası 1'den başlayan bütün dövüşçüler; yeri boş olanlar da
         private Action _tik;
         private float _mx, _my, _oncX, _oncY, _gorX, _gorY; // oyuncunun mantık konumu, önceki tikteki yeri, ekranda gösterilen yeri
         private float _tikSx, _tikSy, _tikL;
         private bool _dovusAni, _yuzAlindi, _saldiriTus, _blokTus, _blokGitti;
 
+        private Rakip _rakip => _otekiler[0]; // deneme rakibi; odada bu yer de bir oyuncunundur
         private Fighter Benim => _sim.Fighters[Ben];
         private Fighter Rakibim => _sim.Fighters[Oteki];
         private bool Savasta => Benim.InFight;
         private bool DovusMesgul => Benim.Phase != FighterPhase.Free || Benim.IsBlocking;
         private bool YuzKilitli => Benim.CombatOwnsFacing;
         private bool Kosabilir() => _sim.TryRun(Ben);
-        private bool RakipGorunur => !Rakibim.IsHidden && Gorur(_rakip.GX, _rakip.GY);
+        /// <summary>Dostunu çalıda da görürsün.</summary>
+        private bool Gorunur(int kim) => kim == Ben || _sim.Fighters[kim].IsPresent && (!_sim.Fighters[kim].IsHidden || !_sim.CanHarm(kim, Ben)) && Gorur(_otekiler[kim - 1].GX, _otekiler[kim - 1].GY);
+        private bool Dost(int kim) => Online && !_sim.CanHarm(kim, Ben);
         /// <summary>Saklanma çalısının içi. Gizli olup olmadığına CombatSim karar verir.</summary>
         private bool Calida(float x, float y) { foreach (Nokta q in _v.Calilar) if (Mathf.Abs(q.x - x) < 2.3f && Mathf.Abs(q.y - y) < 1.7f) return true; return false; }
         private bool Uzakci => _secili >= 3 && _secili <= 6;
@@ -49,9 +58,9 @@ namespace RitimOyunu.Harita
         {
             if (!dovusAyari) { Debug.LogError("Harita: dövüş ayar dosyası bağlı değil, başlangıç değerleri kullanılıyor"); dovusAyari = ScriptableObject.CreateInstance<CombatTuning>(); }
             _sim = new CombatSim(dovusAyari.Combat); _tik = Tik;
-            _rakip = new Rakip(); RakipEveDon();
-            _sim.Add(_x / Olcek, -_y / Olcek, Derece(_dx, _dy), Uzakci);
-            _sim.Add(_rakip.X / Olcek, -_rakip.Y / Olcek, 0);
+            _otekiler.Clear(); for (int i = 1; i < OnlineRules.MaxPlayers; i++) _otekiler.Add(new Rakip { Id = i });
+            RakipEveDon(); _sim.Add(_x / Olcek, -_y / Olcek, Derece(_dx, _dy), Uzakci);
+            foreach (Rakip r in _otekiler) { _sim.Add(r.X / Olcek, -r.Y / Olcek, 0); if (r.Id != Oteki) _sim.Leave(r.Id); }
             _beyin = new DummyBrain(_sim, Oteki, Ben, dovusAyari.Dummy, (uint)Rastgele.Range(1, int.MaxValue));
             _gorX = _mx = _oncX = _x; _gorY = _my = _oncY = _y;
             SesKur();
@@ -88,7 +97,10 @@ namespace RitimOyunu.Harita
         }
 
         // ------------------------------------------------------------------ tuşlar
-        private void Komut(int kim, CombatAction ne, double yon = 0, int tus = 0) => _sim.Submit(new CombatCommand(_sim.Tick, kim, ne, yon, tus, _nisan / Olcek));
+        private void Komut(int kim, CombatAction ne, double yon = 0, int tus = 0)
+        {
+            if (_sim.Submit(new CombatCommand(_sim.Tick, kim, ne, yon, tus, _nisan / Olcek))) KareYaz(InputKind.Combat, (int)ne, tus, yon, _nisan / Olcek);
+        }
         /// <summary>Deneme tuşlarının hareketi (H, K) sürüyor.</summary>
         private bool Havada => !Serbest && !_dovusAni && !_kesAni;
 
@@ -145,7 +157,7 @@ namespace RitimOyunu.Harita
             _dt = kare; _mx = _x; _my = _y;
             float k = (float)_dunyaSaati.Blend;
             Yumusat(_oncX, _oncY, _mx, _my, k, out _gorX, out _gorY); _x = _gorX; _y = _gorY;
-            Yumusat(_rakip.OncX, _rakip.OncY, _rakip.X, _rakip.Y, k, out _rakip.GX, out _rakip.GY);
+            foreach (Rakip r in _otekiler) Yumusat(r.OncX, r.OncY, r.X, r.Y, k, out r.GX, out r.GY);
         }
 
         private static void Yumusat(float ox, float oy, float x, float y, float k, out float gx, out float gy)
@@ -156,18 +168,24 @@ namespace RitimOyunu.Harita
 
         private void Tik()
         {
-            _oncX = _x; _oncY = _y; _rakip.OncX = _rakip.X; _rakip.OncY = _rakip.Y;
+            _oncX = _x; _oncY = _y; foreach (Rakip r in _otekiler) { r.OncX = r.X; r.OncY = r.Y; }
+            if (Misafir) AkisAdim(); else if (Online) KonukAdim();
             YetenekAdim(); BlokGonder();
             if (Benim.IsAlive && Benim.DashHeld != (_kosTus || _kosDugme)) Komut(Ben, Benim.DashHeld ? CombatAction.DashRelease : CombatAction.DashHold);
             if (Benim.IsBlocking || Benim.Phase == FighterPhase.Windup) Komut(Ben, CombatAction.Aim, Nisan());
             KesAdim(); AniHareket(_tikSx, _tikSy, _tikL); _sim.SetCover(Ben, Calida(_x, _y));
             _sim.Place(Ben, _x / Olcek, -_y / Olcek, Derece(_dx, _dy));
-            RakipYuru(); _sim.SetCover(Oteki, Calida(_rakip.X, _rakip.Y));
-            _sim.Place(Oteki, _rakip.X / Olcek, -_rakip.Y / Olcek, Derece(_rakip.Dx, _rakip.Dy));
-            if (_rakip.Pesinde && !(DenemeSuruyor && DenemeBeyinsiz)) _beyin.Think();
-            YaratikAdim(); SaldiriIlerle(); KoyAdim(); AgacAdim();
-            _sim.Step();
-            foreach (CombatEvent o in _sim.Events) Oldu(o);
+            if (!Online)
+            {
+                RakipYuru(); _sim.SetCover(Oteki, Calida(_rakip.X, _rakip.Y));
+                _sim.Place(Oteki, _rakip.X / Olcek, -_rakip.Y / Olcek, Derece(_rakip.Dx, _rakip.Dy));
+                if (_rakip.Pesinde && !(DenemeSuruyor && DenemeBeyinsiz)) _beyin.Think();
+            }
+            if (!Misafir) YaratikAdim();
+            SaldiriIlerle(); KoyAdim(); AgacAdim();
+            if (Misafir) { KareYolla(); _sim.StepMirror(Ben); } else _sim.Step();
+            foreach (CombatEvent o in _sim.Events) if (!Misafir || Ongorulur(o.Kind)) Oldu(o);
+            if (Online && !Misafir) DurumYolla();
             DovusSayi(); Esitle(); Kaldir();
         }
 
@@ -180,17 +198,19 @@ namespace RitimOyunu.Harita
             else if (_yuzAlindi) { YonVer(f.Facing); _yuzAlindi = false; }
             if (DovusMesgul) { _dovusAni = true; DovusKare(f, _secili, _tikL > .15f && _sim.MoveScale(Ben) > 0, out _ad, out _an); }
             else if (_dovusAni) { _dovusAni = false; _ad = "bekleme"; _an = 0; }
-            if (Rakibim.CombatOwnsFacing) { Vector2 d = Yonu(Gorunus(Rakibim)); _rakip.Dx = d.x; _rakip.Dy = d.y; }
+            foreach (Rakip r in _otekiler)
+                if (_sim.Fighters[r.Id].CombatOwnsFacing) { Vector2 d = Yonu(Donuyor(_sim.Fighters[r.Id]) ? _sim.Tick * 14.0 : Gorunus(_sim.Fighters[r.Id])); r.Dx = d.x; r.Dy = d.y; }
         }
 
-        /// <summary>Ölen bir süre sonra kalkar: sen base'inde, rakip kendi yerinde.</summary>
+        /// <summary>Ölen bir süre sonra kalkar: sen base'inde, rakip kendi yerinde, odadakiler kampta.</summary>
         private void Kaldir()
         {
+            if (Misafir) { if (_oluydum && Benim.IsAlive) OnlineDogus(); _oluydum = !Benim.IsAlive; return; } // kararı oda sahibi verir
             foreach (Fighter f in _sim.Fighters)
             {
-                if (f.IsAlive || _sim.Tick - f.PhaseStart < CombatSim.ToTicks(dovusAyari.Dummy.RespawnTime)) continue;
+                if (!f.IsPresent || f.IsAlive || _sim.Tick - f.PhaseStart < CombatSim.ToTicks(dovusAyari.Dummy.RespawnTime)) continue;
                 _sim.Revive(f.Id);
-                if (f.Id == Oteki) RakipEveDon(); else { Basla(); _blokGitti = false; _sayacVar = false; }
+                if (Online) { if (f.Id == Ben) OnlineDogus(); } else if (f.Id == Oteki) RakipEveDon(); else { Basla(); _blokGitti = false; _sayacVar = false; }
             }
         }
 
@@ -219,7 +239,7 @@ namespace RitimOyunu.Harita
         private float YuruHizi(int klas) => 8 * 110f / _v.Ani[klas]["yurume"].ms;
         private float KosHizi(int klas) => 15.5f * Mathf.Sqrt(110f / _v.Ani[klas]["yurume"].ms);
 
-        private void DovusEngeli() { if (Rakibim.IsAlive) _yakinEngel.Add(new Vector3(_rakip.X, _rakip.Y, 1.2f)); }
+        private void DovusEngeli() { foreach (Rakip r in _otekiler) if (_sim.Fighters[r.Id].IsAlive) _yakinEngel.Add(new Vector3(r.X, r.Y, 1.2f)); }
 
         /// <summary>Deneme rakibinin yürüyüşü: yakına gelince peşine düşer, çok uzaklaşınca bırakıp evine döner.</summary>
         private void RakipYuru()
@@ -275,7 +295,9 @@ namespace RitimOyunu.Harita
         }
 
         // ------------------------------------------------------------------ uzak saldırılar: yer haritada, sonuç CombatSim'de
-        private Vector2 Yeri(int kim) => kim == Ben ? new Vector2(_x, _y) : new Vector2(_rakip.X, _rakip.Y);
+        private Vector2 Yeri(int kim) => kim == Ben ? new Vector2(_x, _y) : new Vector2(_otekiler[kim - 1].X, _otekiler[kim - 1].Y);
+        /// <summary>Ekranda gösterildiği yer: iki tikin arası.</summary>
+        private Vector2 Cizilen(int kim) => kim == Ben ? new Vector2(_x, _y) : new Vector2(_otekiler[kim - 1].GX, _otekiler[kim - 1].GY);
 
         /// <summary>Merminin değdiği dövüşçü, yoksa -1. Dodge atanın içinden geçer.</summary>
         private int MermiDegdi(Mermi m)
@@ -284,7 +306,7 @@ namespace RitimOyunu.Harita
             for (int i = 0; i < _sim.Fighters.Count; i++)
             {
                 Vector2 y = Yeri(i);
-                if (i != m.Sahip && _sim.CanBeHit(i) && (m.Vurulan == null || !m.Vurulan.Contains(i)) && Uz(y.x - m.X, y.y - m.Y) < r) return i;
+                if (_sim.CanHarm(m.Sahip, i) && _sim.CanBeHit(i) && (m.Vurulan == null || !m.Vurulan.Contains(i)) && Uz(y.x - m.X, y.y - m.Y) < r) return i;
             }
             return -1;
         }
@@ -296,44 +318,45 @@ namespace RitimOyunu.Harita
             for (int i = 0; i < _sim.Fighters.Count; i++)
             {
                 Vector2 k = Yeri(i);
-                if (i != sahip && _sim.CanBeHit(i) && Uz(k.x - x, k.y - y) < yaricap * Olcek) UzakVur(tur, sahip, i, x, y);
+                if (_sim.CanHarm(sahip, i) && _sim.CanBeHit(i) && Uz(k.x - x, k.y - y) < yaricap * Olcek) UzakVur(tur, sahip, i, x, y);
             }
         }
 
-        private void RakipDiz(DizAgi d)
+        private void RakipDiz(DizAgi d, Rakip r)
         {
-            if (!RakipGorunur) return;
-            Rakip r = _rakip; Fighter f = Rakibim; string ad; float an; Hareket A; int k;
-            if (f.Phase != FighterPhase.Free || f.IsBlocking) DovusKare(f, RakipKlas, r.Yuruyor, out ad, out an);
+            if (!Gorunur(r.Id)) return;
+            Fighter f = _sim.Fighters[r.Id]; string ad; float an; Hareket A; int k;
+            if (f.Phase != FighterPhase.Free || f.IsBlocking) DovusKare(f, r.Klas, r.Yuruyor, out ad, out an);
+            else if (r.Cokmus) { ad = "egilme"; an = 3 * _v.Ani[r.Klas][ad].ms; }
             else { ad = r.Kosuyor ? "kosma" : r.Yuruyor ? "yurume" : "bekleme"; an = r.An; }
-            A = _v.Ani[RakipKlas][ad];
+            A = _v.Ani[r.Klas][ad];
             if (ad == "yurume" || ad == "kosma") k = Mathf.Min(A.n - 1, (int)(Mathf.Repeat(r.Yol / (ad == "kosma" ? 10.5f : 5.8f), 1) * A.n));
-            else if (ad == "bekleme") k = (int)(Soluk(f, an) / A.ms) % A.n;
+            else if (ad == "bekleme") k = (int)(Soluk(r, f, an) / A.ms) % A.n;
             else k = Mathf.Min(A.n - 1, (int)(an / A.ms));
             Vector2 e = EkranHarita(r.Dx, r.Dy); int yon = Mathf.Abs(e.x) >= Mathf.Abs(e.y) * .75f ? 0 : e.y > 0 ? 2 : 1;
-            int yetenek = YetenekKaresi(f); if (yetenek >= 0) { YetenekKareDiz(RakipKlas, yetenek, r.GX, r.GY, AyakYuk(r.GX, r.GY, _v.Yukseklik(r.GX, r.GY)), yon, yon == 0 && e.x < 0); return; }
+            int yetenek = YetenekKaresi(f); if (yetenek >= 0) { YetenekKareDiz(r.Klas, yetenek, r.GX, r.GY, AyakYuk(r.GX, r.GY, _v.Yukseklik(r.GX, r.GY)), yon, yon == 0 && e.x < 0); return; }
             d.Ekle(r.GX, r.GY, AyakYuk(r.GX, r.GY, _v.Yukseklik(r.GX, r.GY)), -KarakterBoy, A.Yon(yon)[k], 16, .0605f, yon == 0 && e.x < 0);
         }
 
         /// <summary>Yorulan rakip daha hızlı nefes alır; staminası yalnız buradan anlaşılır.</summary>
-        private float _soluk, _solukAn;
-        private float Soluk(Fighter f, float an)
+        private float Soluk(Rakip r, Fighter f, float an)
         {
-            float gec = Mathf.Clamp(an - _solukAn, 0, 100); _solukAn = an;
-            _soluk += gec * (1 + 2.5f * (1 - (float)(f.Stamina / _sim.MaxStamina(f.Id))));
-            return _soluk;
+            float gec = Mathf.Clamp(an - r.SolukAn, 0, 100); r.SolukAn = an;
+            r.Soluk += gec * (1 + 2.5f * (1 - Mathf.Clamp01((float)(f.Stamina / _sim.MaxStamina(f.Id)))));
+            return r.Soluk;
         }
 
         private void Oldu(CombatEvent o)
         {
             if (_olaylar.Count < 200) _olaylar.Add(o.Kind + ":" + o.Actor + ">" + o.Target);
+            if (Online && !Misafir) _notlar.Add(o.Tick, NoteKind.Combat, (int)o.Kind, o.Actor, o.Target);
             if (o.Target == Oteki) _rakip.Pesinde = true; // uzaktan vurulan rakip atanın üstüne gelir
             void Halka(int kim, float r, float kal, Color c) { Vector2 k = Yeri(kim); HalkaEkle(k.x, k.y, .4f, r, .28f, kal, c); }
             switch (o.Kind)
             {
                 case CombatEventKind.AbilityStarted: BeceriBasladi(o.Actor); break;
                 case CombatEventKind.AbilityCast: BeceriCikti(o.Actor); break;
-                case CombatEventKind.StrikeStarted: if (_sim.Fighters[o.Actor].IsDashing) Halka(o.Actor, 2.4f, .5f, Toprak); if (o.Actor == Ben) Vurus(); break;
+                case CombatEventKind.StrikeStarted: if (_sim.Fighters[o.Actor].IsDashing) Halka(o.Actor, 2.4f, .5f, Toprak); if (o.Actor == Ben || Online) Vurus(o.Actor); break;
                 case CombatEventKind.ChargeStarted: // daralan halka: ağır saldırı geliyor, halka kapanınca vurur
                     Vector2 y = Yeri(o.Actor); HalkaEkle(y.x, y.y, 3.4f, .5f, (float)dovusAyari.Combat.HeavyCharge, .5f, Altin); Cal(_sesAgir, .6f); break;
                 case CombatEventKind.Hit: Halka(o.Target, 2.2f, .5f, Kan); Cal(_sesDarbe, .7f); break;
@@ -350,9 +373,13 @@ namespace RitimOyunu.Harita
         /// <summary>İki tarafın canı ve kendi kaynakların görünür; sonuç yazısı yoktur. Senin çubukların HaritaBeceri.cs dosyasında.</summary>
         private void DovusArayuz()
         {
-            if (!RakipGorunur || !Rakibim.IsAlive) return;
-            Vector2 p = Ekran(_rakip.GX, _rakip.GY, _v.Yukseklik(_rakip.GX, _rakip.GY) + KarakterBoy * 1.15f);
-            Cubuk(new Rect(p.x - 34, p.y - 8, 68, 8), (float)(Rakibim.Health / _sim.MaxHealth(Oteki)), Kan);
+            foreach (Rakip r in _otekiler)
+            {
+                Fighter f = _sim.Fighters[r.Id]; if (!f.IsAlive || !Gorunur(r.Id)) continue;
+                Vector2 p = Ekran(r.GX, r.GY, _v.Yukseklik(r.GX, r.GY) + KarakterBoy * 1.15f); bool dost = Dost(r.Id);
+                Cubuk(new Rect(p.x - 34, p.y - 8, 68, 8), (float)(f.Health / _sim.MaxHealth(r.Id)), dost ? Yesil : Kan);
+                if (Online) Yazi(new Rect(p.x - 80, p.y - 28, 160, 18), OyuncuAdi(r.Id), 13, dost ? new Color(.75f, .93f, .7f) : new Color(1, .72f, .62f), TextAnchor.UpperCenter, true);
+            }
         }
 
         private void Cubuk(Rect r, float oran, Color c)

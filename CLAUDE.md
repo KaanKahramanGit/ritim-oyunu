@@ -19,8 +19,8 @@ Bizimle Türkçe konuş. Kod içindeki adlar İngilizce olsun.
 - **Mantık ve görsel ayrı:** Oyun mantığı Unity'ye bağlı olmayan saf C# olsun (`Sim` klasörleri). `Update` yalnızca görseli yumuşatır.
 - **Tik sırası:** yetenek ağacı komutları, oyuncu hareketi, rakip hareketi, köy (inşaat, maden, bant), dövüş kuralları (komutlar, iptaller, evreler ve dönüş, darbeler, stamina), sonra görünüş. Aynı tikteki darbeler birlikte uygulanır; oyuncu numarası kimseye üstünlük vermez.
 - **Sayılar:** Hepsi ScriptableObject'te dursun, koda gömülmesin.
-- **Online'a hazırlık:** Girdiler komut olsun ve tik numarası taşısın. Rastgelelik seed'den gelsin. Hiçbir sistem tek oyuncu varsaymasın, oyuncuya singleton ile erişme. K8'e kadar ağ kodu yazma.
-- **Planlanan ağ yapısı (öneri):** ayrı sunucu ve Unity Netcode. K8'den önce tekrar değerlendirilecek.
+- **Online'a hazırlık:** Girdiler komut olsun ve tik numarası taşısın. Rastgelelik seed'den gelsin. Hiçbir sistem tek oyuncu varsaymasın, oyuncuya singleton ile erişme. Ağdan geçecek yeni bir durum eklenince `Docs/Online.md` ile paketler de güncellenir ve `OnlineRules.Version` artar.
+- **Ağ yapısı (ekip onayı bekliyor):** kararı odayı kuranın bilgisayarı verir, misafir kendi karakterini önceden oynatır; paketler Unity Transport ile gider (`Docs/Online.md`). Ayrı sunucu hâlâ bir öneridir.
 - Çok sayıda üretilen nesneler için havuz kullan.
 
 ## Klasörler
@@ -31,6 +31,7 @@ Assets/RitimOyunu/
   Game/Skill/   pasif yetenek ağacı: kurallar, ayarlar, testler; haritaya bağlandığı yer Kod/HaritaYetenek.cs
   Game/Yaratik/ yaratıkların davranışı: kurallar, ayarlar, testler; haritaya bağlandığı yer Kod/HaritaYaratik.cs
   Game/Agac/    ağaç kesme: kurallar, ayarlar, testler; haritaya bağlandığı yer Kod/HaritaAgac.cs
+  Game/Online/  aynı odada oynama: paketler, tamponlar, testler, hat; haritaya bağlandığı yer Kod/HaritaOnline.cs
   Game/Town/    kasaba: maden, bant, ekonomi (Rol 2)
   Game/Koy/     köyün haritaya oturması: yer seçimi, ana bina, çizimler (Rol 2); haritaya bağlandığı yer Kod/HaritaKoy.cs
   Harita/       açık harita ve sekiz karakter; dövüşün haritaya bağlandığı yer Kod/HaritaDovus.cs

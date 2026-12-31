@@ -1,0 +1,31 @@
+{
+    "name": "RitimOyunu.Game.Online.Tests.EditMode",
+    "rootNamespace": "RitimOyunu.Game.Online.Tests",
+    "references": [
+        "RitimOyunu.Game.Online.Sim", "RitimOyunu.Game.Combat.Sim", "RitimOyunu.Game.Skill.Sim", "RitimOyunu.Game.Yaratik.Sim",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS",
+        "RITIM_TEST_CERCEVESI"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.test-framework",
+            "expression": "1.0.0",
+            "define": "RITIM_TEST_CERCEVESI"
+        }
+    ],
+    "noEngineReferences": false
+}

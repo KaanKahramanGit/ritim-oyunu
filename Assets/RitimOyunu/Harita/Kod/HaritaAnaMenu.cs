@@ -15,7 +15,7 @@ namespace RitimOyunu.Harita
     public sealed partial class HaritaOyun
     {
         private enum Ekranlar { Yukleme, AnaMenu, Oyun, EscMenu }
-        private enum Sayfalar { Kok, Karakter, Ayarlar, Nasil, AnaMenuOnay, CikisOnay }
+        private enum Sayfalar { Kok, Karakter, Ayarlar, Nasil, Online, AnaMenuOnay, CikisOnay }
 
         // Oyunun adı seçilince yalnız burası değişecek.
         private const string OyunAdi = "Adsız Oyun", OyunAlti = "Köyünü kur, avlan, canlı çık";
@@ -122,7 +122,7 @@ namespace RitimOyunu.Harita
 #endif
         }
 
-        private void SayfaSec(Sayfalar s) { _sayfa = s; _menuSec = 0; _menuBas = false; if (s == Sayfalar.Ayarlar) CozunurlukOku(); }
+        private void SayfaSec(Sayfalar s) { if (_sayfa == Sayfalar.Online && s != Sayfalar.Online) OnlineVazgec(); _menuNot = ""; _sayfa = s; _menuSec = 0; _menuBas = false; if (s == Sayfalar.Ayarlar) CozunurlukOku(); }
         private void Geri()
         {
             Cal(_sesTik, .5f);
@@ -134,9 +134,11 @@ namespace RitimOyunu.Harita
         {
             Keyboard k = Keyboard.current; if (k == null) return;
             if (k.escapeKey.wasPressedThisFrame) { Geri(); return; }
-            int d = (k.downArrowKey.wasPressedThisFrame || k.sKey.wasPressedThisFrame ? 1 : 0) - (k.upArrowKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame ? 1 : 0);
+            bool yazi = _yaziyor && _sayfa == Sayfalar.Online; // oda kodu yazılırken harfler menüyü gezdirmesin
+            int d = (k.downArrowKey.wasPressedThisFrame || !yazi && k.sKey.wasPressedThisFrame ? 1 : 0) - (k.upArrowKey.wasPressedThisFrame || !yazi && k.wKey.wasPressedThisFrame ? 1 : 0);
             if (d != 0 && _menuSayi > 0) { _menuSec = (_menuSec + d + _menuSayi) % _menuSayi; Cal(_sesTik, .25f); }
-            if (k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame) _menuBas = true;
+            if (!k.enterKey.wasPressedThisFrame && !k.numpadEnterKey.wasPressedThisFrame) return;
+            if (yazi) OdayaKatil(); else _menuBas = true;
         }
 
         // ------------------------------------------------------------------ parçalar
@@ -197,7 +199,8 @@ namespace RitimOyunu.Harita
                 case Sayfalar.Karakter: KarakterSayfasi(); break;
                 case Sayfalar.Ayarlar: AyarSayfasi(); break;
                 case Sayfalar.Nasil: NasilSayfasi(); break;
-                case Sayfalar.AnaMenuOnay: OnaySayfasi("Ana menüye dönülsün mü?", "Bu koşu biter: seviyen, yetenek puanların, çantan ve köyün silinir.", "Ana menüye dön", AnaMenuyeDon); break;
+                case Sayfalar.Online: OnlineSayfasi(); break;
+                case Sayfalar.AnaMenuOnay: OnaySayfasi("Ana menüye dönülsün mü?", Online && !Misafir ? "Oda kapanır, arkadaşların da çıkar." : Online ? "Odadan çıkarsın. Aynı kodla yeniden girebilirsin." : "Bu koşu biter: seviyen, yetenek puanların, çantan ve köyün silinir.", "Ana menüye dön", AnaMenuyeDon); break;
                 case Sayfalar.CikisOnay: OnaySayfasi("Oyundan çıkılsın mı?", ana ? "" : "Bu koşu biter. İlerleme henüz kaydedilmiyor.", "Çık", OyundanCik); break;
                 default: KokSayfa(ana); break;
             }
@@ -215,6 +218,8 @@ namespace RitimOyunu.Harita
                 y = 262;
                 if (MenuSatiri(ref y, "Oyna")) OyunaGir(false);
                 if (KampVar && MenuSatiri(ref y, "Deneme kampında başla")) OyunaGir(true);
+                if (KampVar && MenuSatiri(ref y, "Arkadaşınla oyna")) SayfaSec(Sayfalar.Online);
+                if (_menuNot.Length > 0) Yazi(new Rect(72, 212, 900, 26), _menuNot, 18, AgYetmez, TextAnchor.UpperLeft, true);
             }
             else
             {

@@ -1,0 +1,61 @@
+# Online
+
+Kullanıcı isteğiyle 31 Aralık 2026'da eklendi; **ekip onayı bekliyor**. Tasarımda önce tek kişilik bitecekti
+(`TASARIM_TASLAK.md`, bölüm 9), bu sıra böylece öne alındı.
+
+## Nasıl oynanır?
+
+Ana menü > **Arkadaşınla oyna**. En çok 4 kişi. Herkes deneme kampında, seçtiği karakterle ve 1. seviyeden başlar.
+
+| Yol | Ne lazım |
+| --- | --- |
+| İnternette oda kur | Bir kod çıkar, arkadaşın kodu yazıp katılır. Modem ayarı istemez. Proje Unity Cloud'daki `ritim-oyunu` projesine bağlıdır (`suttonur` organizasyonu); bağ `ProjectSettings.asset` içindedir, ekip ayrıca bir şey yapmaz |
+| Aynı ağda oda kur | Kod yerine odayı kuranın adresi yazılır. Windows güvenlik duvarı sorarsa izin verilir. UDP 7787 |
+
+- **PvP düğmesi** küçük haritanın solundadır, kapalı başlar, odadaki herkes açıp kapatabilir. Kapalıyken oyuncular birbirine zarar
+  veremez, vuruşlar dostun içinden geçer. Yaratıklara herkes vurur.
+- Kampın ailesi ve yenilenmesi (R) ortaktır.
+- Ölen 3 saniye sonra kampta kalkar.
+- Odayı kuran çıkarsa oda kapanır.
+- Herkesin oyun sürümü ve yetenek ayarları aynı olmalıdır; değilse oyun söyler.
+
+## Ne paylaşılıyor, ne paylaşılmıyor?
+
+| Paylaşılıyor | Henüz değil |
+| --- | --- |
+| Oyuncuların yeri, hareketi, karakteri, seviyesi | Kaynak toplama ve çıkış (odada kapalı) |
+| Saldırı, blok, dash, yetenekler, can, stamina, etkiler | Ağaç kesme (odada kapalı) |
+| Bütün haritadaki yaratıklar, kamp, hasar sayıları | Köy ve bina (odada kapalı) |
+| Saat ve gün | Savaş sisi, "hep gündüz" gibi görünüş ayarları: herkesin kendisinindir |
+
+## Nasıl çalışır?
+
+- **Kararı odayı kuranın bilgisayarı verir.** Bütün kurallar onda işler. Misafir girdilerini tik numarasıyla yollar.
+- **Misafir kendi karakterini beklemez.** Aynı kuralları kendi dövüşçüsü için hemen işletir. Saniyede 30 kez gelen durumla
+  karşılaştırılır; gelen durumun üstüne, oda sahibinin henüz görmediği tikler yeniden oynanır (`CombatSim.Restore`, `Replay`).
+- **Ötekiler 5 tik geriden** gösterilir ki geciken paket görüntüyü tekletmesin.
+- **Kayıp paket beklenmez.** Her paket, karşının henüz aldığını bildirmediği her şeyi yeniden taşır: girdiler ve olaylar kaybolmaz.
+- Her bilgisayarda kendi oyuncusu 0 numaradır; numaralar paket gelince çevrilir (`Snapshot.MakeLocal`).
+
+| Yer | İş |
+| --- | --- |
+| `Game/Online/Sim` | paketlerin biçimi, girdi sırası, görüntü tamponu; saf C#, testli |
+| `Game/Online/Unity` | hat (Unity Transport) ve kodla girilen oda |
+| `Game/Combat/Sim/CombatSimOnline.cs` | odaya giriş çıkış, durumu alıp koyma, misafir tarafı |
+| `Game/Yaratik/Sim/CreatureSim.Online.cs` | yaratıkların görünen durumu |
+| `Harita/Kod/HaritaOnline.cs`, `HaritaOda.cs` | haritaya bağlandığı yer, menü sayfası ve PvP düğmesi |
+
+Unity Netcode kullanılmadı: kurallar zaten tikte ve Unity'den bağımsız işliyor, kendi durumunu geri alıp yeniden oynatmak için
+yalnız paket taşıyan bir hat yetti.
+
+## Bilinen sınırlar
+
+- **Gecikme telafisi yok.** Darbe, oda sahibinin o andaki dünyasına göre ölçülür; misafir hareketli hedefi biraz ilerisinden vurur.
+- **Son an blok** da oda sahibinin saatine göre ölçülür. Savunanın ekranına göre mi ölçülsün, hâlâ açık (`Dovus.md`, bölüm 5).
+- Misafirin yerine güvenilir ve gizlenenin yeri rakibe de yollanır: hileye karşı koruma yok.
+- Odayı kuranın gecikmesi yoktur, bu bir üstünlüktür. Ayrı sunucu bunu kaldırır.
+
+## Deneme
+
+Geliştirme derlemesi `-dene <klasör>` ile açılınca klasördeki `komut.txt` satırlarını çalıştırır (`HaritaDene.cs`); aynı bilgisayarda
+birkaç oyuncu böyle denenir. `online kotu <gecikme ms> <oynama ms> <kayıp %>` kötü internet taklit eder, yalnız o tarafın gönderdiğine uygulanır.
