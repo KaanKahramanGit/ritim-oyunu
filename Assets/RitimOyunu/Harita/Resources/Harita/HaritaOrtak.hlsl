@@ -3,7 +3,7 @@
 #ifndef HARITA_ORTAK
 #define HARITA_ORTAK
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-static const float N=960.;
+static const float N=2400.;
 float2 _HCam,_HGolge;float _HYaw,_HZaman,_HDoy,_HGor,_HGolG;float3 _HAmb,_HGunes;float4 _HLamba[8];
 #define cam _HCam
 #define yaw _HYaw
@@ -18,7 +18,7 @@ static float2 piksel=0;static float krk=0;
 Texture2D _HMap;Texture2D<float> _HYuk;TEXTURE2D(_HKesif);SAMPLER(sampler_HKesif);
 float GMod(float a,float b){return a-b*floor(a/b);}
 float KesifOku(float2 w){return SAMPLE_TEXTURE2D_LOD(_HKesif,sampler_HKesif,w/N,0).r;}
-float YukOku(float2 v){return _HYuk.Load(int3(clamp((int2)floor(v+.001),0,959),0));}
+float YukOku(float2 v){return _HYuk.Load(int3(clamp((int2)floor(v+.001),0,(int)N-1),0));}
 float4 Izdus(float2 xy,float h){return TransformWorldToHClip(float3(xy.x,h,-xy.y));}
 // WebGL'deki "z -= k*w" kaydirmasi (yakin 2, uzak 200)
 float4 One(float4 c,float k){
