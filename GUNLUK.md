@@ -2,6 +2,23 @@
 
 En yeni kayıt en üsttedir. Bu dosyayı her push'tan sonra GitHub yazar; elle düzenlemeyin.
 
+## 31.12.2026 06:13 · KaanKahramanGit · b1-birlesik
+
+**Değişen yerler:** Görüntü ayarları (4 dosya değişti, 3 dosya yeni); Oyun kodu (20 dosya değişti, 43 dosya yeni); Harita ve karakterler (45 dosya değişti, 37 dosya yeni); Diğer dosyalar (9 dosya değişti, 2 dosya yeni); README (3 dosya değişti); Yardımcı araçlar (10 dosya yeni, 2 dosya değişti); Köy (11 dosya değişti); Ortak dünya kuralları (1 dosya değişti)
+
+**10 commit** (yeniden eskiye):
+
+- [7cb2707](https://github.com/KaanKahramanGit/ritim-oyunu/commit/7cb2707c05f0596a8a99b7dd01be5423bf87ef91) Yetenekler ve pasif ağaç (s1-skill-tree) yeni harita, yaratıklar ve dash ile birleşti · Kaan Kahraman
+- [4f5f5d9](https://github.com/KaanKahramanGit/ritim-oyunu/commit/4f5f5d939d52467abae088afe89b82e585df1b2e) Deneme sürümünde yetenekler mana harcamıyor · suttonur
+- [6979221](https://github.com/KaanKahramanGit/ritim-oyunu/commit/6979221e31de9cb20e2f7d66adc1a5933078e3be) Karakterlerin yetenekleri: 1-3 yetenek, 4 ulti, mana, seviye ve kendi çizimleri · suttonur
+- [4adcca7](https://github.com/KaanKahramanGit/ritim-oyunu/commit/4adcca7e767e03cf9151c6a85a29cd613a040515) P ile açılan pasif yetenek ağacı: 544 node, her karakter başka yerden başlar · suttonur
+- [13ca5f7](https://github.com/KaanKahramanGit/ritim-oyunu/commit/13ca5f76fae2eafeb280d9aeb613e2001578a8ed) Yaratıklar, ağaç kesme, bölgeler ve ışınlanma haritaya bağlandı · Kaan Kahraman
+- [02c9789](https://github.com/KaanKahramanGit/ritim-oyunu/commit/02c9789e4b97dcc790e09a13e9cbc1661f6e4e82) Harita 2400 x 2400: dört element bölgesi, karışımları, yapılar ve kamplar · Kaan Kahraman
+- [3f68f7c](https://github.com/KaanKahramanGit/ritim-oyunu/commit/3f68f7c7fd0ef87eb203c5958cd4c265636fa1bf) Köy: kesilen ağacın yerine bina kurulur, kuşatmada üretim durur · Kaan Kahraman
+- [e32edff](https://github.com/KaanKahramanGit/ritim-oyunu/commit/e32edff810538a95a09e3d88c6eab28a77be4f58) Dövüş: Boşluk'ta dash, Shift ile atılarak saldırı, çalıda saklanma · Kaan Kahraman
+- [3e5940e](https://github.com/KaanKahramanGit/ritim-oyunu/commit/3e5940e692ac5721e35412b7243318862cfe24e8) Ağaç kesme kuralları: yedi tür, üç boy, devrilen ağaç · Kaan Kahraman
+- [a08942a](https://github.com/KaanKahramanGit/ritim-oyunu/commit/a08942a4ff7032de02f1c2b148d07a17d4bc4cfe) Yaratıkların davranışı: üç aile, 12 tür, köye baskın · Kaan Kahraman
+
 ## 31.12.2026 03:54 · suttonur · s1-skill-tree
 
 **Değişen yerler:** Görüntü ayarları (1 dosya değişti); Oyun kodu (3 dosya değişti); Harita ve karakterler (1 dosya değişti); Diğer dosyalar (2 dosya değişti); README (1 dosya değişti)
