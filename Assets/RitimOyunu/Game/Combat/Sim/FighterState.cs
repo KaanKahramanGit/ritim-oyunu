@@ -22,7 +22,9 @@ namespace RitimOyunu.Game.Combat.Sim
             public int StartTick, EndTick;
         }
 
-        public bool IsPresent, Ranged;
+        public bool IsPresent;
+        /// <summary>Eli boşken uzaktan mı saldırır?</summary>
+        public bool ShootsBare;
         public int Team;
         public double X, Z, Facing, ActionDirection, Aim, AimDistance;
         public double Health, Stamina, Mana;
@@ -34,12 +36,20 @@ namespace RitimOyunu.Game.Combat.Sim
         public bool IsBlocking, IsTurningBack, IsHeavy, IsDashing, IsChannelling;
         public bool InFight, InCover, IsHidden, IsResting;
 
+        /// <summary>İki eldekiler; boş el null. Numaraya çevirmek paketleyenin işidir.</summary>
+        public readonly WeaponSettings[] Weapons = new WeaponSettings[CombatSim.HandCount];
+        public int Hand;
+        public bool IsWeaponAway, IsSwapping, IsDrawing, IsThrowing, IsBlasting, IsLeaping;
+        public int Heat, ComboCount;
+
         public AbilitySettings Casting;
         public int CastingSlot;
         public double CastingPower;
         public readonly List<Effect> Effects = new List<Effect>();
 
         // Buradan sonrası yalnız dövüşçünün kendi bilgisayarına gider: hamlelerini beklemeden göstermesi için
+        public bool IsCounterReady;
+        public int SwapEnd, SheathReadyTick, HeatTick, LeapReadyTick;
         public object CastingKey;
         public double CastingRecharge = 1;
         public int HitIndex;

@@ -59,14 +59,18 @@ namespace RitimOyunu.Harita
         private Vector4[] _engel;
         private readonly List<int>[] _engelHucre = new List<int>[Hucre * Hucre];
 
+        /// <summary>Oyundan kalkan kaynaklar (31 Aralık 2026). Harita dosyasında duruyorlar, yüklenirken atlanırlar.</summary>
+        private static readonly HashSet<string> Kalkan = new HashSet<string> { "lif", "kil", "sifali" };
+
         public static HaritaVeri Yukle()
         {
             var v = new HaritaVeri();
             var d = JsonUtility.FromJson<Dosya>(Resources.Load<TextAsset>("Harita/HaritaVeri").text);
-            v.Yerler = d.poi; v.Kaynaklar = d.dugum; v.Yaratiklar = d.mob; v.Calilar = d.sakla; v.Isiklar = d.isik;
+            v.Yerler = d.poi; v.Kaynaklar = Array.FindAll(d.dugum, k => !Kalkan.Contains(k.t)); v.Yaratiklar = d.mob; v.Calilar = d.sakla; v.Isiklar = d.isik;
             v.YaratikTurleri = JsonUtility.FromJson<YaratikDosya>(Resources.Load<TextAsset>("Harita/YaratikVeri").text).turler;
             foreach (Yaratik m in v.Yaratiklar) m.Tur = v.YaratikTurleri[m.tur];
-            v.Turler = d.kay; v.Bolgeler = d.bolge; v.YerTurleri = d.tur; v.Klaslar = d.klas;
+            v.Turler = new List<KaynakTuru>(d.kay) { new KaynakTuru { id = "balik", ad = "Balık" } }.ToArray(); // haritada düğümü yok, oltayla gelir
+            v.Bolgeler = d.bolge; v.YerTurleri = d.tur; v.Klaslar = d.klas;
             v.Bazlar = Array.FindAll(d.poi, p => p.t == "baz");
             foreach (Adli s in d.sp) v.Cizim[s.ad] = s.no;
             v.KlasAni = JsonUtility.FromJson<KlasDosya>(Resources.Load<TextAsset>("Harita/KlasVeri").text).klaslar;
@@ -110,6 +114,8 @@ namespace RitimOyunu.Harita
         }
 
         public bool ZeminUygun(float x, float y) => _kural[H(x, y) * 3] > 0 && Dag(x, y) < 10;
+        /// <summary>Su: yürünmez ama dağ da değildir.</summary>
+        public bool Su(float x, float y) => _kural[H(x, y) * 3] == 0;
         public List<int> Engeller(float x, float y) => _engelHucre[Mathf.Clamp(Mathf.FloorToInt(y / 8), 0, Hucre - 1) * Hucre + Mathf.Clamp(Mathf.FloorToInt(x / 8), 0, Hucre - 1)];
         public Vector4 Engel(int i) => _engel[i];
         public int EngelSayisi => _engel.Length;

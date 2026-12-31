@@ -28,7 +28,7 @@ namespace RitimOyunu.Harita
             public float Soluk, SolukAn;
             public float X, Y, OncX, OncY, GX, GY, EvX, EvY; // mantık, önceki tik, görünen, evi
             public float Dx, Dy = 1, Yol, An;
-            public bool Yuruyor, Kosuyor, Pesinde, Cokmus;
+            public bool Yuruyor, Kosuyor, Pesinde, Cokmus, Fenerli;
         }
 
         private readonly WorldClock _dunyaSaati = new WorldClock();
@@ -90,11 +90,37 @@ namespace RitimOyunu.Harita
         private static double Gorunus(Fighter f) =>
             f.Phase == FighterPhase.Windup || f.Phase == FighterPhase.Strike || f.Phase == FighterPhase.Recovery || f.Phase == FighterPhase.Dodge ? f.ActionDirection : f.Facing;
 
-        private double Nisan()
+        /// <param name="tus">Basılan yetenek; -1: basış yok, süren hamleye bakılır.</param>
+        private double Nisan(int tus = -1)
         {
             float a = DenemeNisan.x, b = DenemeNisan.y;
-            if ((!DenemeSuruyor || DenemeNisan == Vector2.zero) && !FareYonu(out a, out b)) return Benim.Facing;
-            Vector2 d = EkranHarita(a, b); return Derece(d.x, d.y);
+            if (DenemeSuruyor && DenemeNisan != Vector2.zero) { Vector2 e = EkranHarita(a, b); return Derece(e.x, e.y); }
+            if (!FareYonu(out _, out _)) return Benim.Facing;
+            AbilitySettings yetenek = tus >= 0 ? _sim.Ability(Ben, tus).Ability : Benim.Casting;
+            bool yere = yetenek != null ? yetenek.Shape == AbilityShape.Ground : Benim.Ranged && KlasOf(Ben) == 6; // şişe de yere düşer
+            Vector2 d = FareYeri(yere) - new Vector2(_x, _y); _nisan = d.magnitude;
+            return _nisan < .3f ? Benim.Facing : Derece(d.x, d.y);
+        }
+
+        /// <summary>
+        /// İmlecin haritadaki yeri. İmleç bir düşmanın üstündeyse onun ayağının bastığı yerdir. Değilse mermiye, elden çıktığı
+        /// yükseklikte bakılır: ekranda dümdüz giden mermi böylece tam imlecin içinden geçer. Yere atılan zemine bakar.
+        /// </summary>
+        private Vector2 FareYeri(bool yere)
+        {
+            float en = float.MaxValue; Vector2 yer = default; Vector3 sag = kamera.transform.right, ust = kamera.transform.up;
+            void Dene(float x, float y, float boy, float yari)
+            {
+                Vector3 ayak = Dunya(x, y, _v.Yukseklik(x, y)), p = kamera.WorldToScreenPoint(ayak), bas = kamera.WorldToScreenPoint(ayak + ust * boy);
+                float w = Mathf.Abs(kamera.WorldToScreenPoint(ayak + sag * yari).x - p.x), uzak = Mathf.Abs(_fare.x - p.x);
+                if (p.z <= 0 || uzak > w || uzak >= en || _fare.y < p.y - w * .4f || _fare.y > bas.y) return;
+                en = uzak; yer = new Vector2(x, y);
+            }
+            foreach (Rakip r in _otekiler) if (_sim.Fighters[r.Id].IsAlive && _sim.CanHarm(Ben, r.Id) && Gorunur(r.Id)) Dene(r.GX, r.GY, KarakterBoy, 1.3f);
+            foreach (Yaratik m in _v.Yaratiklar) if (m.Var && Mathf.Abs(m.gx - _x) < 70 && Mathf.Abs(m.gy - _y) < 70 && Gorur(m.gx, m.gy)) Dene(m.gx, m.gy, m.Tepe, Mathf.Max(1, m.Govde));
+            if (en < float.MaxValue) return yer;
+            Ray isin = kamera.ScreenPointToRay(_fare); float k = (_h + (yere ? 0 : 2.8f) - isin.origin.y) / isin.direction.y; Vector3 o = isin.origin + isin.direction * k;
+            return new Vector2(o.x, -o.z);
         }
 
         // ------------------------------------------------------------------ tuşlar
@@ -130,6 +156,7 @@ namespace RitimOyunu.Harita
         private void BlokBas()
         {
             if (Benim.Phase == FighterPhase.Windup) { Komut(Ben, CombatAction.Cancel); return; }
+
             _blokTus = true; BlokGonder();
         }
 
@@ -171,7 +198,7 @@ namespace RitimOyunu.Harita
         {
             _oncX = _x; _oncY = _y; foreach (Rakip r in _otekiler) { r.OncX = r.X; r.OncY = r.Y; }
             if (Misafir) AkisAdim(); else if (Online) KonukAdim();
-            YetenekAdim(); BlokGonder();
+            YetenekAdim(); EsyaAdim(); BlokGonder();
             if (Benim.IsAlive && Benim.DashHeld != (_kosTus || _kosDugme)) Komut(Ben, Benim.DashHeld ? CombatAction.DashRelease : CombatAction.DashHold);
             if (Benim.IsBlocking || Benim.Phase == FighterPhase.Windup) Komut(Ben, CombatAction.Aim, Nisan());
             KesAdim(); AniHareket(_tikSx, _tikSy, _tikL); _sim.SetCover(Ben, Calida(_x, _y));
@@ -185,6 +212,7 @@ namespace RitimOyunu.Harita
             if (!Misafir) YaratikAdim();
             SaldiriIlerle(); KoyAdim(); AgacAdim();
             if (Misafir) { KareYolla(); _sim.StepMirror(Ben); } else _sim.Step();
+            UcanAdim();
             foreach (CombatEvent o in _sim.Events) if (!Misafir || Ongorulur(o.Kind)) Oldu(o);
             if (Online && !Misafir) DurumYolla();
             DovusSayi(); Esitle(); Kaldir();
@@ -223,6 +251,35 @@ namespace RitimOyunu.Harita
             return Uz(_x - ox, _y - oy);
         }
 
+        // ---- taşın yanından geçme: yalnız yürürken ve koşarken; dodge ile atılma dümdüz gider
+        private const float OnuneBak = 2.6f; // bir metre
+        private readonly SideStep _yan = new SideStep(), _rakipYan = new SideStep();
+
+        /// <summary>Önünü taş, kaya ya da gövde kesiyorsa yanından geçen yön. Rakip ve yaratıklar engel sayılmaz: üstlerine yürünebilir.</summary>
+        private Vector2 YanindanGec(SideStep yan, float x, float y, Vector2 d, float govde)
+        {
+            if (d.sqrMagnitude < .0001f) return d;
+            if (!TasVar(x, y, d, govde)) { yan.Pick(Derece(d.x, d.y), a => true); return d; }
+            return Yonu(yan.Pick(Derece(d.x, d.y), a => { Vector2 e = Yonu(a); return !TasVar(x, y, e, govde) && _v.ZeminUygun(x + e.x * 1.2f, y + e.y * 1.2f) && !KampDolu(x + e.x * 1.2f, y + e.y * 1.2f, govde - .1f) && (_v.Dolu == null || !_v.Dolu(x + e.x * 1.2f, y + e.y * 1.2f, govde - .1f)); }));
+        }
+
+        private bool TasVar(float x, float y, Vector2 d, float govde)
+        {
+            bool Keser(float X, float Y, float r)
+            {
+                float a = X - x, b = Y - y, on = a * d.x + b * d.y; if (on <= 0) return false; // arkada ya da tam yanda
+                float u = Mathf.Min(on, OnuneBak), p = a - d.x * u, q = b - d.y * u; r += govde - .05f; return p * p + q * q < r * r;
+            }
+            foreach (int i in _v.Engeller(x, y)) { Vector4 e = _v.Engel(i); if (Keser(e.x, e.y, e.z)) return true; }
+            foreach (int i in _v.Engeller(x + d.x * OnuneBak, y + d.y * OnuneBak)) { Vector4 e = _v.Engel(i); if (Keser(e.x, e.y, e.z)) return true; } // komşu hücre
+            foreach (Kaynak p in _v.Kaynaklar)
+            {
+                if (Mathf.Abs(p.x - x) >= 10 || Mathf.Abs(p.y - y) >= 10) continue;
+                for (int i = 0; i < p.mik && i < p.yer.Length; i++) { Vector3 e = KaynakEngel(p, i); if (Keser(e.x, e.y, e.z)) return true; }
+            }
+            return false;
+        }
+
         /// <summary>Hamle ya da blok sürerken hareketi kurallar belirler. Doğruysa olağan yürüyüş bu tikte çalışmaz.</summary>
         private bool DovusHareketi(float sx, float sy, bool yur)
         {
@@ -232,7 +289,7 @@ namespace RitimOyunu.Harita
             else if (yur && olcek > 0)
             {
                 if (!YuzKilitli) Bak(sx, sy);
-                _yol += YolYon(EkranHarita(sx, sy).normalized, YuruHizi(_secili) * olcek); _faz = Mathf.Repeat(_yol / 5.8f, 1);
+                _yol += YolYon(YanindanGec(_yan, _x, _y, EkranHarita(sx, sy).normalized, Govde), YuruHizi(_secili) * olcek); _faz = Mathf.Repeat(_yol / 5.8f, 1);
             }
             return true;
         }
@@ -259,12 +316,13 @@ namespace RitimOyunu.Harita
             float olcek = (float)_sim.MoveScale(Oteki);
             if (d <= dur || olcek == 0) return;
             r.Yuruyor = true; r.Kosuyor = r.Pesinde && d > 4 * Olcek && _sim.TryRun(Oteki);
-            float hiz = (r.Kosuyor ? KosHizi(RakipKlas) : YuruHizi(RakipKlas)) * olcek; r.Yol += RakipIt(yon * (hiz * _dt));
+            float hiz = (r.Kosuyor ? KosHizi(RakipKlas) : YuruHizi(RakipKlas)) * olcek; r.Yol += RakipIt(YanindanGec(_rakipYan, r.X, r.Y, yon, .75f) * (hiz * _dt));
         }
 
         private float RakipIt(Vector2 v)
         {
             Rakip r = _rakip; float ox = r.X, oy = r.Y;
+            if (_v.Gecer(r.X + v.x, r.Y + v.y, .7f)) { r.X += v.x; r.Y += v.y; v = Vector2.zero; } // çapraz açıksa eksen eksen denenmez, köşeye takılmaz
             if (_v.Gecer(r.X + v.x, r.Y, .7f)) r.X += v.x;
             if (_v.Gecer(r.X, r.Y + v.y, .7f)) r.Y += v.y;
             if (Benim.IsAlive && Uz(r.X - _x, r.Y - _y) < 1.8f && Uz(r.X - _x, r.Y - _y) < Uz(ox - _x, oy - _y)) { r.X = ox; r.Y = oy; } // içinden geçmesin
@@ -372,6 +430,12 @@ namespace RitimOyunu.Harita
                 case CombatEventKind.Finisher: Halka(o.Target, 3.6f, 1, Kan); Cal(_sesDarbe, 1); break;
                 case CombatEventKind.Blocked: Halka(o.Target, 2, .4f, Toprak); Cal(_sesBlok, .7f); break;
                 case CombatEventKind.Deflected: Halka(o.Target, 3, .7f, Color.white); Cal(_sesSavustur, .8f); break;
+                case CombatEventKind.Countered: Halka(o.Actor, 4.2f, .9f, Altin); Cal(_sesSavustur, 1); if (Misafir && o.Actor == Ben) SilahVurus(Ben, true); break; // kendi karşılığımın darbesi önceden görülmez
+                case CombatEventKind.Burned: Halka(o.Target, 1.6f, .35f, Ates); break;
+                case CombatEventKind.Blasted: Patladi(o.Actor); break;
+                case CombatEventKind.Marked: if (Misafir) _miknatis.Mark(o.Actor, o.Target); Halka(o.Target, 2.4f, .4f, Mavi); break;
+                case CombatEventKind.Pulsed: if (Misafir) _miknatis.Release(o.Actor); Halka(o.Actor, 6, .7f, Mavi); Cal(_sesAgir, .8f); break;
+                case CombatEventKind.WeaponSwapped: Cal(_sesTik, .7f); break;
                 case CombatEventKind.Exhausted: Cal(_sesKirik, .8f); break;
             }
         }
@@ -429,6 +493,8 @@ namespace RitimOyunu.Harita
         // ------------------------------------------------------------------ editör denemesi: "dovus <komut>"
         [NonSerialized] public Vector2 DenemeNisan;
         [NonSerialized] public bool DenemeBeyinsiz;
+        /// <summary>Deneme: gerçek fare yerine imlecin üstünde durduğu dünya noktası.</summary>
+        private Vector3? _denemeFare;
         private readonly List<string> _olaylar = new List<string>();
 
         private string DovusDene(string[] p)
@@ -445,15 +511,23 @@ namespace RitimOyunu.Harita
                 case "blok": BlokBas(); break;
                 case "birak": BlokBirak(); break;
                 case "kac": DodgeBas(S(2), S(3)); break;
-                case "beyin": DenemeBeyinsiz = p[2] == "0"; break;
+                case "beyin": DenemeSuruyor = true; DenemeBeyinsiz = p[2] == "0"; break;
                 case "rakip-vur": Komut(Oteki, CombatAction.Attack, bana); break;
                 case "rakip-iptal": Komut(Oteki, CombatAction.Cancel); break;
                 case "rakip-blok": Komut(Oteki, CombatAction.BlockDown, bana); break;
                 case "rakip-birak": Komut(Oteki, CombatAction.BlockUp); break;
                 case "kos": _kosDugme = p[2] == "1"; break;
                 case "yenile": _sim.Revive(Ben); _sim.Revive(Oteki); break;
+                case "tas": // n. taşın 5 birim batısına koyar
+                {
+                    int n = (int)S(2); for (int i = 0; i < _v.EngelSayisi; i++) { Vector4 e = _v.Engel(i); if (e.z > .9f && Uz(e.x - 1305, e.y - 1498) < 260 && n-- == 0) { Git(e.x - e.z - 5, e.y + S(3)); GorGuncelle(); return $"tas {e.x:0.0} {e.y:0.0} r {e.z:0.0} ben {_x:0.0} {_y:0.0} yer {(_v.Gecer(e.x + e.z + 2, e.y) ? "acik" : "kapali")}"; } }
+                    return "yok";
+                }
+                case "yer": return $"ben {_x:0.0} {_y:0.0}";
+                case "onu": return $"kapali {_v.OnuKapali(_x, _y, _rakip.X, _rakip.Y)}";
+                case "fare": DenemeSuruyor = true; _denemeFare = p.Length > 2 ? Dunya(_rakip.X, _rakip.Y, _v.Yukseklik(_rakip.X, _rakip.Y) + S(2)) : (Vector3?)null; break; // rakibin bu kadar üstü
                 case "rakip-yer": // karaktere göre metre: doğu, güney
-                    YerBul(_x + S(2) * Olcek, _y + S(3) * Olcek, out _rakip.X, out _rakip.Y); _rakip.OncX = _rakip.X; _rakip.OncY = _rakip.Y; break;
+                    YerBul(_x + S(2) * Olcek, _y + S(3) * Olcek, out _rakip.X, out _rakip.Y); _rakip.OncX = _rakip.EvX = _rakip.X; _rakip.OncY = _rakip.EvY = _rakip.Y; break; // evi de orası olur, yerinde durur
             }
             string T(Fighter f) => $"{f.Phase}{(f.IsBlocking ? "+blok" : "")}{(f.IsHidden ? "+gizli" : "")} can {f.Health:0} st {f.Stamina:0} mana {f.Mana:0.0} etki {f.Effects.Count} yuz {f.Facing:0} hamle {f.ActionDirection:0}";
             string s = $"ben[{T(Benim)}] rakip[{T(Rakibim)}] uzaklik {Uz(_x - _rakip.GX, _y - _rakip.GY) / Olcek:0.00} m, konum {_x:0.0} {_y:0.0}, ani {_ad} {_an:0}, savas {Savasta}, olay {string.Join(" ", _olaylar)}";

@@ -130,7 +130,7 @@ namespace RitimOyunu.Harita
             Keyboard k = Keyboard.current; Mouse f = Mouse.current;
             if (k != null && k.escapeKey.wasPressedThisFrame) // açık olan en üstteki şeyi kapatır, hiçbiri yoksa menüyü açar
             {
-                if (_agac) AgacAcKapa(); else if (_harita) _harita = false; else if (AracVar) AracBirak(); else { EscMenuAc(); return; }
+                if (_cantaAcik) CantaAcKapa(); else if (_agac) AgacAcKapa(); else if (_harita) _harita = false; else if (AracVar) AracBirak(); else { EscMenuAc(); return; }
             }
             if (k != null)
             {
@@ -138,8 +138,12 @@ namespace RitimOyunu.Harita
                 sy = (k.wKey.isPressed || k.upArrowKey.isPressed ? 1 : 0) - (k.sKey.isPressed || k.downArrowKey.isPressed ? 1 : 0);
                 if (k.qKey.wasPressedThisFrame) _hAci -= Mathf.PI / 4;
                 if (k.eKey.wasPressedThisFrame) _hAci += Mathf.PI / 4;
-                if (k.mKey.wasPressedThisFrame) { if (_agac) AgacAcKapa(); _harita = !_harita; }
-                if (k.pKey.wasPressedThisFrame) AgacAcKapa();
+                if (k.mKey.wasPressedThisFrame) { if (_agac) AgacAcKapa(); _cantaAcik = false; _harita = !_harita; }
+                if (k.pKey.wasPressedThisFrame) { _cantaAcik = false; AgacAcKapa(); }
+                if (k.tabKey.wasPressedThisFrame) CantaAcKapa();
+                if (k.xKey.wasPressedThisFrame) SilahDegis();
+                if (k.gKey.wasPressedThisFrame && !SayfaAcik) _silahPanel = !_silahPanel;
+                if (k.lKey.wasPressedThisFrame && !SayfaAcik) FenerAcKapa();
                 if (k.tKey.wasPressedThisFrame && !SayfaAcik && Mouse.current != null && ZeminNoktasi(Mouse.current.position.ReadValue(), out float tx, out float ty)) Isinlan(tx, ty);
                 if (k.iKey.wasPressedThisFrame && !SayfaAcik) _panel = !_panel;
                 _fTus = k.fKey.isPressed; if (k.fKey.wasPressedThisFrame && !SayfaAcik) EylemYap(true);
@@ -157,9 +161,9 @@ namespace RitimOyunu.Harita
             if (f != null)
             {
                 Vector2 p = f.position.ReadValue();
-                _fare = p; _fareVar = true;
+                _fare = DenemeSuruyor && _denemeFare is Vector3 df ? (Vector2)kamera.WorldToScreenPoint(df) : p; _fareVar = true;
                 float w = f.scroll.ReadValue().y;
-                if (w != 0 && !_agac && Application.isFocused && !KoyTekerlek(p, w)) _hUz = Mathf.Clamp(_hUz * (w > 0 ? .9f : 1.11f), 42, 170);
+                if (w != 0 && !_agac && !_cantaAcik && Application.isFocused && !KoyTekerlek(p, w)) _hUz = Mathf.Clamp(_hUz * (w > 0 ? .9f : 1.11f), 42, 170);
                 bool arac = AracVar; KoyFare(f, p); // inşa aracı seçiliyken fare köyündür: sol tık inşa eder, sağ tık aracı bırakır
                 if (f.leftButton.wasPressedThisFrame && !SayfaAcik && !ArayuzdeMi(p) && !KoyTik(p))
                 { _saldiriTus = true; SaldiriBas(); }
@@ -185,7 +189,7 @@ namespace RitimOyunu.Harita
             if (saatAksin && !Misafir) { saat += _dt / 12; if (saat >= 24) { saat -= 24; _gunNo++; } }
             _h += (_v.Yukseklik(_x, _y) - _h) * Mathf.Min(1, _dt * 14);
             Isik();
-            float hg = _sisYok ? 5000 : 26 - 11 * Yum((_gece - .4f) / .6f) + Mathf.Min(9, Mathf.Max(0, _h - 2) * 1.3f);
+            float hg = _sisYok ? 5000 : 26 - (11 - (FenerYanik ? _esyaAyar.LanternSight : 0)) * Yum((_gece - .4f) / .6f) + Mathf.Min(9, Mathf.Max(0, _h - 2) * 1.3f);
             _gorus += (hg - _gorus) * (_sisYok ? 1 : Mathf.Min(1, _dt * 3));
             if (!Online) DunyaAksin(); // odada kaynaklar henüz paylaşılmıyor
             if (_t - _sonAn > .13f) { _sonAn = _t; if (!_sisYok) GorGuncelle(); }
@@ -227,10 +231,11 @@ namespace RitimOyunu.Harita
 
             float ti = .93f + .05f * Mathf.Sin(_t * 11) + .04f * Mathf.Sin(_t * 27);
             for (int j = 0; j < 8; j++) _lamba[j] = new Vector4(0, 0, 1, 0);
-            _lamba[0] = new Vector4(_x, _y + .3f, 11 + _gece * 2, Yum((_gece - .45f) / .4f) * ti);
+            _lamba[0] = new Vector4(_x, _y + .3f, FenerYanik ? _esyaAyar.LanternLight : 11 + _gece * 2, Yum((_gece - .45f) / .4f) * ti);
             // en yakın yedi ateş
             Span<float> uz = stackalloc float[8]; for (int j = 0; j < 8; j++) uz[j] = float.MaxValue;
             foreach (Nokta q in _v.Isiklar) IsikEkle(uz, q.x, q.y, q.r, ti);
+            foreach (Rakip r in _otekiler) if (r.Fenerli && _sim.Fighters[r.Id].IsAlive) IsikEkle(uz, r.GX, r.GY, _esyaAyar.LanternLight, ti);
             foreach (Yaratik m in _v.Yaratiklar) // fener ve ocak
                 if (_yar.IsLampOn(m.C)) IsikEkle(uz, m.gx, m.gy, 9, ti); else if (m.C.Species == Species.Hearth && m.Var) IsikEkle(uz, m.gx, m.gy, m.b * 1.7f, ti);
             if (_savas != null) // tecrübe topu: çok olsa da en yakın ikisi aydınlatır
@@ -312,14 +317,17 @@ namespace RitimOyunu.Harita
                 if (p.t == "baz" && p.no == _ben && Uz(p.x - _x, p.y - 11 - _y) < 5) { yer = new Vector3(p.x, p.y - 11, 6); sn = 5; return "Base’inden çıkış yap (F)"; }
                 if (p.t == "cikis" && Uz(p.x - _x, p.y - _y) < p.r && Acik(p)) { yer = new Vector3(p.x, p.y, p.r + 1); sn = 8; return "Buradan çık (F)"; }
             }
-            Tree a = KesiyorMu ? null : YakinAgacim(); return a == null ? null : AgacYazi(a) + " (F basılı)";
+            if (KesiyorMu || _oltaIs != OltaIsi.Yok) return null;
+            Tree a = YakinAgacim(); if (a != null) return AgacYazi(a) + " (F basılı)";
+            OltaIsi o = OltaNe(out _, out _); return o == OltaIsi.Yok ? null : o == OltaIsi.Balik ? "Balık tut (F basılı)" : "Banttan cevher aşır (F basılı)";
         }
+
 
         /// <param name="tus">F tuşundan mı? Ekrandaki düğmeyle başlayan kesme tuş tutmayı beklemez.</param>
         private void EylemYap(bool tus = false)
         {
             if (KampEylemYap() || Eylem(out Kaynak k, out Vector3 yer, out float sn) == null) return;
-            if (k == null && sn == 0) { KesBasla(YakinAgacim(), !tus); return; }
+            if (k == null && sn == 0) { Tree a = YakinAgacim(); if (a != null) KesBasla(a, !tus); else OltaBasla(!tus); return; }
             if (k != null)
             {
                 if (_t - _toplaAn < .35f / (float)Gucum.Scale(SkillStat.GatherSpeed)) return;
@@ -352,7 +360,7 @@ namespace RitimOyunu.Harita
         private void SisAcKapa()
         {
             _sisYok = !_sisYok; if (!_sisYok) _gorus = 30;
-            Mesaj(_sisYok ? "Test modu: bütün harita açık, Shift ile çok hızlı koşarsın" : "Sis geri geldi");
+            Mesaj(_sisYok ? "Test modu: bütün harita açık, uzağa M ya da T ile ışınlan" : "Sis geri geldi");
         }
 
         // ------------------------------------------------------------------ çarpışma
@@ -531,6 +539,7 @@ namespace RitimOyunu.Harita
                 case "yetenek": return YetenekDene(p);
                 case "beceri": return BeceriDene(p);
                 case "kamp": return KampDene(p);
+                case "esya": return EsyaDene(p);
             }
             return $"konum {_x:0.0} {_y:0.0} yuk {_h:0.0} hareket {_ad} yon {_yon} sol {_sol} gorus {_gorus:0.0} fps {1 / Mathf.Max(.0001f, Time.smoothDeltaTime):0} mesaj {_mesaj} gizli {_gizli} saat {saat:0.00} isik {_isik} gece {_gece:0.00} bakan {_bakan.Count}";
         }

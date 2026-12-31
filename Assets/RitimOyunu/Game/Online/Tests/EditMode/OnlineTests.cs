@@ -12,6 +12,9 @@ namespace RitimOyunu.Game.Online.Tests
     [TestFixture]
     public sealed class OnlineTests
     {
+        private static readonly WeaponSettings Sword = new WeaponSettings { SheathTime = 2 }, Axe = new WeaponSettings { ThrowDistance = 8 };
+        private static readonly WeaponSettings[] Weapons = { Sword, Axe };
+
         private static PacketReader Read(PacketWriter w)
         {
             var r = new PacketReader();
@@ -42,6 +45,8 @@ namespace RitimOyunu.Game.Online.Tests
             for (int i = 0; i < 5; i++) frames.Add(new InputFrame { Tick = 700 + i, X = i, Y = -i, Facing = 10 * i, Ran = i == 2, IsMoving = true });
             frames[1].Commands.Add(new InputCommand(InputKind.Combat, (int)CombatAction.Ability, 2, 45, 6.5));
             frames[1].Commands.Add(new InputCommand(InputKind.Room, (int)RoomAction.SetPvp, 1));
+            frames[3].Commands.Add(new InputCommand(InputKind.Hands, 2, 1));
+            frames[3].IsLit = true;
             var w = new PacketWriter();
             Codec.WriteInput(w, 33, frames, frames.Count);
             PacketReader r = Read(w);
@@ -55,6 +60,8 @@ namespace RitimOyunu.Game.Online.Tests
             Assert.AreEqual(45, back[1].Commands[0].Aim, 0.01);
             Assert.AreEqual(6.5, back[1].Commands[0].Distance, 1e-6);
             Assert.IsTrue(back[1].Commands[1].Kind == InputKind.Room && back[1].Commands[1].Value == 1);
+            Assert.IsTrue(back[3].Commands[0].Kind == InputKind.Hands && back[3].Commands[0].Action == 2 && back[3].Commands[0].Value == 1);
+            Assert.IsTrue(back[3].IsLit && !back[2].IsLit);
         }
 
         private static Snapshot Sample(HeroSettings heroes, AbilityEffect venom)
@@ -62,12 +69,14 @@ namespace RitimOyunu.Game.Online.Tests
             var s = new Snapshot { Tick = 5000, Ack = 4321, You = 1, Pvp = true, TrialFight = true, Family = 1, Day = 2, Hour = 13.5f };
             for (int i = 0; i < 2; i++)
             {
-                s.Players[i] = new PlayerState { IsPresent = true, Class = 3 * i, Level = 7, Xp = 33 + i, X = 10 + i, Y = 20, Facing = 90, IsMoving = i == 0 };
+                s.Players[i] = new PlayerState { IsPresent = true, Class = 3 * i, Level = 7, Xp = 33 + i, X = 10 + i, Y = 20, Facing = 90, IsMoving = i == 0, IsLit = i == 1 };
                 FighterState f = s.Fighters[i];
                 f.IsPresent = true; f.Health = 80 - i; f.Stamina = 50; f.Mana = 30; f.Phase = FighterPhase.Windup; f.PhaseStart = 4990; f.PhaseEnd = 5010; f.Team = i;
                 f.Casting = heroes.Kits[i].Abilities[2]; f.CastingSlot = 2; f.CastingPower = 1.25; f.CastingKey = f.Casting;
                 f.Effects.Add(new FighterState.Effect { Settings = venom, Name = "Zehir", Source = 0, StartTick = 4900, EndTick = 5100, Scale = 1, Power = 0.5 });
                 f.Effects.Add(new FighterState.Effect { Settings = heroes.Kits[0].Abilities[0].TargetEffect, Name = heroes.Kits[0].Abilities[0].Name, Source = 1, StartTick = 4950, EndTick = 5200, Scale = 1, Power = 1 });
+                f.Weapons[i] = Sword; f.Weapons[1 - i] = Axe; f.Hand = i; f.IsWeaponAway = i == 1; f.IsDrawing = i == 0; f.IsThrowing = i == 1; f.IsSwapping = true; f.IsCounterReady = true;
+                f.SwapEnd = 5020; f.SheathReadyTick = 5100;
                 f.PressTick = int.MinValue / 2; f.LastHarmTick = 4999; f.BlockHeld = true;
                 f.Cooldowns.Add(new FighterState.Cooldown { Key = heroes.Kits[i].Abilities[1], StartTick = 4800, EndTick = 5300 });
             }
@@ -87,7 +96,7 @@ namespace RitimOyunu.Game.Online.Tests
         {
             var heroes = new HeroSettings();
             var venom = new AbilityEffect { DamagePerSecond = 3, Duration = 2 };
-            var codec = new Codec(heroes, () => venom);
+            var codec = new Codec(heroes, () => venom, 0, Weapons);
             var w = new PacketWriter();
             codec.WriteSnapshot(w, Sample(heroes, venom));
             PacketReader r = Read(w);
@@ -99,6 +108,10 @@ namespace RitimOyunu.Game.Online.Tests
             FighterState other = s.Fighters[0], own = s.Fighters[1];
             Assert.IsTrue(other.Casting == heroes.Kits[0].Abilities[2] && own.CastingKey == heroes.Kits[1].Abilities[2]);
             Assert.IsTrue(own.PhaseStart == 4990 && own.PhaseEnd == 5010 && own.PressTick < -1000000 && own.LastHarmTick == 4999 && own.BlockHeld);
+            Assert.IsTrue(s.Players[1].IsLit && !s.Players[0].IsLit);
+            Assert.IsTrue(own.Weapons[1] == Sword && own.Weapons[0] == Axe && own.Hand == 1 && own.IsWeaponAway && own.IsThrowing && !own.IsDrawing && own.IsSwapping && own.IsCounterReady);
+            Assert.IsTrue(own.SwapEnd == 5020 && own.SheathReadyTick == 5100);
+            Assert.IsTrue(other.Weapons[0] == Sword && other.Hand == 0 && other.IsDrawing && !other.IsWeaponAway);
             Assert.AreEqual(79, own.Health, 1e-4);
             Assert.IsTrue(own.Effects.Count == 2 && own.Effects[0].Settings == venom && own.Effects[1].Settings == heroes.Kits[0].Abilities[0].TargetEffect && own.Effects[1].Source == 1);
             Assert.IsTrue(own.Cooldowns.Count == 1 && own.Cooldowns[0].Key == heroes.Kits[1].Abilities[1] && own.Cooldowns[0].EndTick == 5300);
@@ -132,7 +145,7 @@ namespace RitimOyunu.Game.Online.Tests
         {
             var heroes = new HeroSettings();
             var venom = new AbilityEffect();
-            var codec = new Codec(heroes, () => venom);
+            var codec = new Codec(heroes, () => venom, 0, Weapons);
             var w = new PacketWriter();
             codec.WriteSnapshot(w, Sample(heroes, venom));
             var random = new Random(3);
@@ -165,6 +178,10 @@ namespace RitimOyunu.Game.Online.Tests
             r = Read(w);
             r.Byte();
             Assert.IsFalse(b.ReadHello(r, out _));
+            r = Read(w);
+            r.Byte();
+            Assert.IsFalse(new Codec(new HeroSettings(), () => venom, 0, Weapons).ReadHello(r, out _)); // silahları farklı
+            Assert.IsTrue(new Codec(new HeroSettings(), () => venom, 0, Weapons).Weapon(3) == null);
         }
 
         /// <summary>Paketlerin üçte biri kaybolsa ve sırası bozulsa da her tik bir kez, sırayla işlenir.</summary>

@@ -346,6 +346,20 @@ namespace RitimOyunu.Game.Yaratik.Tests
             Assert.IsTrue(rig.Until(() => c.Mood == Mood.Buried, 10) >= 0);
         }
 
+        [TestCase(23, false, false)]
+        [TestCase(23, true, true)]
+        [TestCase(12, false, true)]
+        public void LanternShowsItsOwnerAtNightFromDaytimeDistance(float hour, bool lit, bool seen)
+        {
+            var rig = new CreatureRig { Hour = hour };
+            rig.Set.SleepScale = 1; // Uyku ayrı kural, burada ölçülmüyor
+            Creature c = rig.Camp(Family.Horned, 400, 400, Species.Rammer).Members[0];
+            rig.Player(c.X, c.Y + (rig.Set.SightDay + rig.Set.SightNight) / 2 + c.Radius);
+            rig.Players[0].IsLit = lit;
+            rig.Run(0.5f);
+            Assert.AreEqual(seen, c.Watching >= 0);
+        }
+
         [Test]
         public void StonesGatherAroundTheHearthAtNight()
         {

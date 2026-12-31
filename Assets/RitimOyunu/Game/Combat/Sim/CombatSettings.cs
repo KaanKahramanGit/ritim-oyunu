@@ -80,7 +80,9 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Savuşturulan saldıranın fazladan kaybettiği.</summary>
         public double DeflectDamage = 15;
         public double DodgeCost = 25;
-        /// <summary>Yalnız savaş sürerken harcanır.</summary>
+        /// <summary>Savaş sürerken koşulur mu? Kapalıyken kaçış yolu yürümek ve dash'tir.</summary>
+        public bool RunInFight;
+        /// <summary>RunInFight açıksa savaşta koşunun bedeli.</summary>
         public double RunCostPerSecond = 10;
         public double RegenDelay = 0.5;
         public double RegenPerSecond = 30;
@@ -127,6 +129,12 @@ namespace RitimOyunu.Game.Combat.Sim
         public RangedSettings HeavyPoison = new RangedSettings { Damage = 6, Radius = 1.6 };
         /// <summary>Devrilen ağaç: bloklanmaz, dash ile kaçılır. Hasarı ağacın boyundan gelir (ağaç ayarları).</summary>
         public RangedSettings FallingTree = new RangedSettings { Damage = 20, Stagger = 0.6, StartsFight = true, Push = 1 };
+        /// <summary>Fırlatılan silah. Hasarı silahın kendisinden gelir (ThrowDamage).</summary>
+        public RangedSettings ThrownWeapon = new RangedSettings { Damage = 18, Stagger = 0.3, CanBeBlocked = true, BlockedCost = 25 };
+        /// <summary>Mıknatısın çektiği. Hasarı silahtan gelir (PulseDamage); tek işaretli yalnız çekilir.</summary>
+        public RangedSettings Magnet = new RangedSettings { Stagger = 0.35, CanBeBlocked = true, BlockedCost = 25, StartsFight = true };
+        /// <summary>Yerdeki korun tek dokunuşu. Hasarı silahtan gelir (EmberDamage).</summary>
+        public RangedSettings Ember = new RangedSettings { Element = DamageElement.Fire, Damage = 3 };
         /// <summary>Yaratığın düz vuruşu. Hasarı yaratık ayarlarından gelir.</summary>
         public RangedSettings Creature = new RangedSettings { Damage = 5, Stagger = 0.15, CanBeBlocked = true, BlockedCost = 12, StartsFight = true };
         /// <summary>Yaratığın yerde uyarısı görünen yeteneği: bloklanmaz, alandan çıkarak ya da dash ile kaçılır.</summary>
@@ -147,6 +155,11 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Üst üste binen zehir, tek darbeninkinin en çok bu katı olur.</summary>
         public double VenomStacks = 5;
 
+        // Silah
+        /// <summary>Öteki eldeki silaha geçme süresi.</summary>
+        public double SwapTime = 0.5;
+        /// <summary>Silahı uçarken dövüşen eli.</summary>
+        public WeaponSettings Fists = new WeaponSettings { Damage = 4, HeavyDamage = 8, Range = 1.6, Cost = 15, HeavyCost = 25 };
         /// <summary>Çeken darbe hedefi atanın bu kadar yakınında bırakır.</summary>
         public double PullGap = 1.2;
 
@@ -195,6 +208,10 @@ namespace RitimOyunu.Game.Combat.Sim
             copy.HeavyDrum = HeavyDrum.Clone();
             copy.HeavyPoison = HeavyPoison.Clone();
             copy.FallingTree = FallingTree.Clone();
+            copy.ThrownWeapon = ThrownWeapon.Clone();
+            copy.Magnet = Magnet.Clone();
+            copy.Ember = Ember.Clone();
+            copy.Fists = Fists.Clone();
             copy.Creature = Creature.Clone();
             copy.CreatureSkill = CreatureSkill.Clone();
             return copy;

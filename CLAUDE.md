@@ -32,6 +32,7 @@ Assets/RitimOyunu/
   Game/Yaratik/ yaratıkların davranışı: kurallar, ayarlar, testler; haritaya bağlandığı yer Kod/HaritaYaratik.cs
   Game/Agac/    ağaç kesme: kurallar, ayarlar, testler; haritaya bağlandığı yer Kod/HaritaAgac.cs
   Game/Online/  aynı odada oynama: paketler, tamponlar, testler, hat; haritaya bağlandığı yer Kod/HaritaOnline.cs
+  Game/Esya/    eşyalar, çanta, yapım, olta: kurallar, ayarlar, testler; haritaya bağlandığı yer Kod/HaritaEsya.cs
   Game/Town/    kasaba: maden, bant, ekonomi (Rol 2)
   Game/Koy/     köyün haritaya oturması: yer seçimi, ana bina, çizimler (Rol 2); haritaya bağlandığı yer Kod/HaritaKoy.cs
   Harita/       açık harita ve sekiz karakter; dövüşün haritaya bağlandığı yer Kod/HaritaDovus.cs

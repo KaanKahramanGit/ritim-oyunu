@@ -90,6 +90,16 @@ namespace RitimOyunu.Game.Town.Sim
 
         public bool IsBelt(Cell cell) => BuildingAt(cell)?.Kind == BuildingKind.Belt;
 
+        /// <summary>Banttaki cevheri biri alıp götürür: kasabaya ulaşmaz, altın olmaz. Bant boşsa false.</summary>
+        public bool TryTake(Cell cell)
+        {
+            TownBuilding belt = BuildingAt(cell);
+            if (belt == null || belt.Kind != BuildingKind.Belt || belt.Item == null) return false;
+            belt.Item = null;
+            Ledger.Removed++;
+            return true;
+        }
+
         /// <summary>Bu hücreden bu yöne akan bandın cevheri bir yere girebilir mi? Giremiyorsa hattın ucu açıktadır.</summary>
         public bool HasOutlet(Cell cell, Direction direction) => Accepts(cell, cell.Neighbour(direction));
 

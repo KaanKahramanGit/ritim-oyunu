@@ -857,7 +857,7 @@ namespace RitimOyunu.Game.Combat.Tests
             for (int i = 0; i < 120; i++) { Assert.IsTrue(rig.Sim.TryRun(1)); rig.Step(); }
             Assert.AreEqual(100, rig.B.Stamina, 0);
 
-            rig = new Rig(new CombatSettings { FightTime = 100, RunCostPerSecond = 50 });
+            rig = new Rig(new CombatSettings { FightTime = 100, RunInFight = true, RunCostPerSecond = 50 });
             rig.Do(rig.A, CombatAction.Attack);
             rig.Step(Windup + 1);
             Assert.IsTrue(rig.B.InFight);
@@ -868,6 +868,21 @@ namespace RitimOyunu.Game.Combat.Tests
             Assert.GreaterOrEqual(ran, 100);
             Assert.LessOrEqual(ran, 150);
             Assert.AreEqual(0, rig.Count(CombatEventKind.Exhausted));
+        }
+
+        [Test]
+        public void NobodyRunsInAFightAndRunningReturnsWhenItEnds()
+        {
+            var rig = new Rig();
+            rig.Do(rig.A, CombatAction.Attack);
+            rig.Step(Windup + 1);
+            for (int i = 0; i < 350; i++) { Assert.IsFalse(rig.Sim.TryRun(0) || rig.Sim.TryRun(1)); rig.Step(); }
+            rig.Step(10);
+            Assert.IsTrue(rig.Sim.TryRun(0) && rig.Sim.TryRun(1));
+            rig.Sim.EnterFight(0); // Yaratığa vurdu
+            rig.Step();
+            Assert.IsFalse(rig.Sim.TryRun(0));
+            Assert.IsTrue(rig.Sim.TryRun(1));
         }
 
         [Test]

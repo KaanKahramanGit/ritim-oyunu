@@ -47,6 +47,10 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 - **Online denemesi:** ana menüde "Arkadaşınla oyna". En çok 4 kişi aynı kampta oynar, sağ üstteki düğme PvP'yi açıp kapatır. Oda
   internette bir kodla ya da aynı ağda adresle kurulur. Toplama, ağaç
   kesme ve köy odada henüz kapalı. Ayrıntı `Docs/Online.md`. Ekip onayı bekliyor.
+- **Silahlar, aletler ve çanta** geldi (Tab). Kınlı Kılıç, Dönen Balta, Olta ve Fener; ana binanın yanında odun ve taşla yapılır. Silahlar
+  online'da da çalışır, G ile denenir. Eli boş olan yine karakterinin kendi saldırısıyla vurur. Ayrıntı `Docs/Esya.md`.
+- **Kaynaklar değişti:** lif, kil ve şifalı ot kalktı.
+- **Koşu düzeldi:** test modundaki aşırı hız kalktı, savaşta koşulmaz.
 - **Ana menü, ayarlar ve yükleme ekranı** geldi. Oyun artık menüyle açılır; Esc oyunun içinde menüyü açar. Karakter menüden seçilir ve
   hatırlanır. Ses, görüntü ve yazı boyu ayarlanır. Oyunun adı seçilmediği için menüde "Adsız Oyun" yazar.
 - **Deneme kampı:** base'in yakınında bir boss ve beş yaratık durur. N götürür, R yeniler; hasar sayıları ve saniyedeki hasar görünür.
@@ -95,6 +99,7 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 | Sol tık (basılı tut) | saldırı (ağır saldırı) |
 | Sağ tık | blok; saldırı hazırlığında iptal |
 | Boşluk | dash |
+| Tab, X, L | çanta ve yapım, öteki eldeki silah, fener |
 | Shift + sol tık (basılı tut) | atılarak saldırı |
 | Sağ alttaki menü | ana bina, maden, bant, yık |
 | F | kaynak topla, çıkış yap; ağacın yanında basılı tutunca kes |
@@ -113,6 +118,7 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 | --- | --- |
 | `Docs/Harita.md` | Harita, karakter ve köyün kuralları; Kaan'ın kararları |
 | `Docs/Dovus.md` | Dövüşte olanlar, konuşulup eklenmeyenler, açık sorular |
+| `Docs/Esya.md` | Silahlar, aletler, çanta, yapım; sıradaki eşyalar |
 | `Docs/Beceri.md` | Karakter yetenekleri, seviye, mana, ustalık |
 | `Docs/Yetenek.md` | Pasif yetenek ağacı: kurallar, sayılar, açık sorular |
 | `TASARIM_TASLAK.md` | Oyunun bütün tasarımı (taslak) |

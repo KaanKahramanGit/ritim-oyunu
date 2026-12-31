@@ -32,6 +32,23 @@ namespace RitimOyunu.Game.Town.Tests
         }
 
         [Test]
+        public void StolenOreLeavesTheBeltAndNeverBecomesGold()
+        {
+            var rig = new TownTestRig();
+            rig.Mine(5, 10);
+            rig.DragBelts(new Cell(5, 10), new Cell(9, 10));
+            Assert.IsFalse(rig.Town.TryTake(new Cell(6, 10))); // Bant boş
+            Assert.IsFalse(rig.Town.TryTake(new Cell(5, 10))); // Maden, bant değil
+            rig.Wait(2);
+            int gold = rig.Town.Gold;
+            Assert.IsTrue(rig.Town.TryTake(new Cell(6, 10)));
+            Assert.IsFalse(rig.Town.TryTake(new Cell(6, 10)));
+            rig.Wait(1.5);
+            Assert.AreEqual(gold, rig.Town.Gold);
+            Assert.AreEqual(rig.Town.Ledger.Mined, rig.Town.Ledger.Delivered + rig.Town.Ledger.Removed);
+        }
+
+        [Test]
         public void SixtySecondsGiveExactOreAndGold()
         {
             var rig = new TownTestRig(settings: new TownSettings());

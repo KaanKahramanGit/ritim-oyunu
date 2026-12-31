@@ -107,7 +107,7 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 - **Uzak saldırılar (başlangıç sayıları):** ok 10 hasar; büyü topu patladığı yerin 1,2 m çevresine 10; davul dalgası 2,5 m çevreye 8; zehir şişesi yerde 3,2 sn kalır, 1 m içinde durana saniyede bir 5,6 (yaratığa 0,5 sn'de bir 4). Ok, büyü ve davul 0,15 sn sendeletir ve bloklanabilir (10-15 stamina, son anda basılırsa bedava). Zehri kalkan durdurmaz, içinden çıkmak gerekir. Dodge'un başında hiçbiri değmez.
 - **Ağır saldırı:** sol tık basılı tutulunca. Kuralları ve sayıları [Docs/Dovus.md](Docs/Dovus.md) bölüm 2'de.
 - **Savaşı başlatma:** ok, büyü ve zehir savaşı başlatmaz ve kaçanın koşusunu kesmez. Davul dalgası yakın mesafede olduğu için başlatır.
-- **Savaşta koşu:** saniyede 10 stamina; bitince kırılmaz, yalnız koşu kesilir.
+- **Savaşta koşu:** yoktur (31 Aralık 2026, Rol 1; ekip onayı bekliyor). Önceki karar: saniyede 10 stamina; bitince kırılmaz, yalnız koşu kesilir.
 - **Bakış yönü:** yüzü WASD döndürür, karakter gittiği yöne bakar. Saldırı sırasında yüz kilitlidir. Blok basılıyken savaş duruşu geçerlidir. Dururken son yürüdüğü yöne bakar.
 - **Saldırırken yürüme:** hazırlıkta yavaşça yürünür; darbe karakteri ileri atar, o an yön değişmez.
 - **Blok açısı:** seçilen yönün çevresinde yaklaşık 90 derece, çaprazlar 45 derecede. Blok basılıyken çapraz değiştirmek 0,25 sn sürer. Arkaya blok, dönüş bitince korumaya başlar. Süresi sabit değildir: yön tuşuyla dönme ve iki tuşa basma sürelerinin uzun olanı + küçük bir ceza. Yani elle dönüp bloklamak her zaman daha hızlıdır. Kesin sayı, yürüyüşün dönüş hızı ve oynayış testiyle belirlenir. Bloğu basılı tutup fareyi arkaya çevirmek yavaştır (tam dönüş 1 sn).
@@ -171,7 +171,7 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 **KARAR (geçerli)**
 - Kaçmak için çekirdek gerekir: kendi kasabandan, yıktığın kasabanın zindanından veya mahzenden.
 - Sökme en az 1 dakika sürer ve duyulur. Çatışma sayacı durdurur. Moblar durdurmaz ama çekirdeğe ulaşırsa engel olur.
-- Çekirdek seviyesi yükseldikçe çıkarılabilecek eşya artar.
+- Çekirdek seviyesi yükseldikçe çıkarılabilecek eşya artar. **DEĞİŞTİ (31 Aralık 2026, Rol 1; ekip onayı bekliyor):** çantanın tamamı çıkar ([Docs/Esya.md](Docs/Esya.md)).
 - Ekipler 1, 2 veya 3 kişilik. Çekirdeğin yanındaki herkes kaçar, herkes kendi envanterinden seçer.
 - Kaçışı tek kişi başlatabilir, yani ekibine ihanet edebilir.
 - Ölen, üzerindeki her şeyi ve karakter yatırımını kaybeder. Eşyaların hepsi düşer; yıpranmış eşya düşerken kırılabilir.

@@ -33,6 +33,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <summary>Çalının içinde.</summary>
         public bool IsHidden;
         public bool IsCrouching;
+        /// <summary>Elinde yanan fener var: gece de gündüzki kadar uzaktan görülür.</summary>
+        public bool IsLit;
         /// <summary>Ölü ya da test modunda: yaratıklar yok sayar.</summary>
         public bool IsIgnored;
     }

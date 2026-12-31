@@ -70,7 +70,7 @@ namespace RitimOyunu.Harita
             if (SayfaAcik || Havada) return;
             bool acik = Benim.IsChannelling && Benim.CastingSlot == tus;
             if (!acik && !_sim.IsReady(Ben, tus)) { _redTus = tus; _redAn = _t; return; }
-            Komut(Ben, CombatAction.Ability, Nisan(), tus);
+            Komut(Ben, CombatAction.Ability, Nisan(tus), tus);
         }
 
         private int KlasOf(int kim) => kim == Ben ? _secili : _otekiler[kim - 1].Klas;

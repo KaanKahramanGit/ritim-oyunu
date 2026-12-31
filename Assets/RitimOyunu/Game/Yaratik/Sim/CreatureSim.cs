@@ -203,15 +203,17 @@ namespace RitimOyunu.Game.Yaratik.Sim
             float best = (IsNight ? _set.SightNight : _set.SightDay) + c.Radius;
             if (c.Species == Species.Scout) best += _set.ScoutSightBonus;
             if (c.Species == Species.Lantern && IsNight) best = _set.LanternSight;
-            if (c.Mood == Mood.Sleep) best *= _set.SleepScale;
+            float lit = Math.Max(best, _set.SightDay + c.Radius);
+            if (c.Mood == Mood.Sleep) { best *= _set.SleepScale; lit *= _set.SleepScale; }
+            float nearest = float.MaxValue;
             for (int i = 0; i < _targets.Count; i++)
             {
                 CreatureTarget t = _targets[i];
                 if (t.IsIgnored) continue;
-                float d = Distance(t.X, t.Y, c.X, c.Y), range = t.IsCrouching ? best * _set.CrouchScale : best;
-                if (d >= range || d >= _set.SafeGap && (t.IsHidden || _world.IsViewBlocked(c.X, c.Y, t.X, t.Y))) continue;
+                float d = Distance(t.X, t.Y, c.X, c.Y), seen = t.IsCrouching ? d / _set.CrouchScale : d;
+                if (seen >= (t.IsLit ? lit : best) || seen >= nearest || d >= _set.SafeGap && (t.IsHidden || _world.IsViewBlocked(c.X, c.Y, t.X, t.Y))) continue;
                 c.Watching = i;
-                best = t.IsCrouching ? d / _set.CrouchScale : d;
+                nearest = seen;
             }
             if (c.Watching >= 0 && Tick < c.Clan.AlarmUntil) { c.Clan.AlarmX = _targets[c.Watching].X; c.Clan.AlarmY = _targets[c.Watching].Y; }
         }

@@ -16,7 +16,9 @@ namespace RitimOyunu.Game.Combat.Sim
         DashHold,
         DashRelease,
         /// <summary>Slot: yetenek tuşu, 0'dan. Distance: yere nişanın uzaklığı.</summary>
-        Ability
+        Ability,
+        /// <summary>Öteki eldeki silaha geçer.</summary>
+        SwapWeapon
     }
 
     /// <summary>Bir oyuncunun bir adımdaki girdisi. Ağdan da aynı biçimde gelecek.</summary>
@@ -42,7 +44,7 @@ namespace RitimOyunu.Game.Combat.Sim
         }
     }
 
-    public enum RangedKind { Arrow, Magic, Drum, Poison, HeavyArrow, HeavyMagic, HeavyDrum, HeavyPoison, FallingTree, Creature, CreatureSkill }
+    public enum RangedKind { Arrow, Magic, Drum, Poison, HeavyArrow, HeavyMagic, HeavyDrum, HeavyPoison, FallingTree, Creature, CreatureSkill, ThrownWeapon, Magnet, Ember }
 
     /// <summary>Haritadaki bir merminin ya da alanın bir dövüşçüye değdiği. Sonucuna CombatSim karar verir.</summary>
     public readonly struct RangedHit
@@ -58,9 +60,14 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Doluysa Kind yerine bu yeteneğin sayıları geçerlidir.</summary>
         public readonly AbilitySettings Ability;
         public readonly double Power;
+        /// <summary>İsabet edince hedef PullDirection yönünde bu kadar sürüklenir, metre. Bloklanınca sürüklenmez.</summary>
+        public readonly double Pull;
+        public readonly double PullDirection;
 
-        public RangedHit(RangedKind kind, int attacker, int target, double fromX, double fromZ, double damage = 0)
+        public RangedHit(RangedKind kind, int attacker, int target, double fromX, double fromZ, double damage = 0, double pull = 0, double pullDirection = 0)
         {
+            Pull = pull;
+            PullDirection = pullDirection;
             Kind = kind;
             Attacker = attacker;
             Target = target;
@@ -103,7 +110,20 @@ namespace RitimOyunu.Game.Combat.Sim
         AbilityStarted,
         /// <summary>Yetenek çıktı. Fighter.Casting hangisi olduğunu söyler.</summary>
         AbilityCast,
-        Died
+        Died,
+        /// <summary>Actor kınından karşılık verdi; ardından StrikeStarted gelir.</summary>
+        Countered,
+        /// <summary>Silah elden çıktı. Uçuşunu ThrownWeapons yürütür.</summary>
+        WeaponThrown,
+        WeaponSwapped,
+        /// <summary>Kızgın silah patladı; Actor'ın çevresine vurur.</summary>
+        Blasted,
+        /// <summary>Yerdeki kor işledi.</summary>
+        Burned,
+        /// <summary>Actor'ın silahı Target'ı mıknatısladı. MagnetMarks'tan gelir.</summary>
+        Marked,
+        /// <summary>Actor işaretlilerini çekti; ardından StrikeStarted gelir.</summary>
+        Pulsed
     }
 
     /// <summary>Animasyon ve ses için. Ekrana yazı olarak basılmaz.</summary>

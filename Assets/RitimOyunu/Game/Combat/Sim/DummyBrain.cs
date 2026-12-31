@@ -86,11 +86,11 @@ namespace RitimOyunu.Game.Combat.Sim
             {
                 // Hazırlık bu adımda başlar; iptal darbeden önceki son ana denk gelir
                 int early = 1 + (int)(Next() * CombatSim.ToTicks(_settings.LatestCancel));
-                _cancelAt = tick + Math.Max(1, _sim.WindupTicks - early);
+                _cancelAt = tick + Math.Max(1, _sim.WindupTicksOf(_self.Id) - early);
             }
             bool heavy = !punish && _cancelAt == Fighter.Never && Next() < _settings.HeavyChance;
             _sim.Submit(new CombatCommand(tick, _self.Id, heavy ? CombatAction.AttackHold : CombatAction.Attack, aim));
-            _nextAttack = tick + _sim.WindupTicks + Wait();
+            _nextAttack = tick + _sim.WindupTicksOf(_self.Id) + Wait();
         }
 
         /// <summary>Hazırlığı görünce karar verir, darbeden hemen önce basar. Savunuyorsa true.</summary>

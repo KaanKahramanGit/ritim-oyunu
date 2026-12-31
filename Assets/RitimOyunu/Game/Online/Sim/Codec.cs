@@ -10,7 +10,7 @@ namespace RitimOyunu.Game.Online.Sim
     public enum RefuseReason { Full, OtherVersion }
 
     /// <summary>
-    /// Kayıtları bayta çevirir. Yetenekler sıra numarasıyla gider; bu yüzden iki tarafın ayar dosyaları aynı olmalıdır,
+    /// Kayıtları bayta çevirir. Yetenekler ve silahlar sıra numarasıyla gider; bu yüzden iki tarafın ayar dosyaları aynı olmalıdır,
     /// SettingsKey bunu bağlanırken karşılaştırır.
     /// </summary>
     public sealed class Codec
@@ -24,12 +24,14 @@ namespace RitimOyunu.Game.Online.Sim
         private readonly Dictionary<AbilitySettings, int> _numbers = new Dictionary<AbilitySettings, int>();
         private readonly Dictionary<AbilityEffect, int> _effects = new Dictionary<AbilityEffect, int>();
         private readonly Func<AbilityEffect> _venom;
+        private readonly List<WeaponSettings> _weapons = new List<WeaponSettings>();
 
         public int SettingsKey { get; }
 
         /// <param name="world">Haritanın iki tarafta da aynı olması gereken sayıları.</param>
         /// <param name="venom">Darbelerin bıraktığı zehir; ayar oynarken değişebildiği için her seferinde sorulur.</param>
-        public Codec(HeroSettings heroes, Func<AbilityEffect> venom, int world = 0)
+        /// <param name="weapons">Ele alınabilen bütün silahlar; iki tarafta da aynı sırada.</param>
+        public Codec(HeroSettings heroes, Func<AbilityEffect> venom, int world = 0, IEnumerable<WeaponSettings> weapons = null)
         {
             _venom = venom ?? throw new ArgumentNullException(nameof(venom));
             int key = 17 + world;
@@ -38,8 +40,24 @@ namespace RitimOyunu.Game.Online.Sim
                 foreach (AbilitySettings a in kit.Abilities) Add(a, ref key);
                 foreach (AbilitySettings a in kit.Masteries) Add(a, ref key);
             }
+            if (weapons != null) foreach (WeaponSettings w in weapons) Add(w, ref key);
             unchecked { SettingsKey = key * 31 + (int)Math.Round(heroes.HealthPerLevel * 1000) + heroes.MaxLevel * 7 + heroes.XpPerLevel * 101 + heroes.XpGrowth * 1009; }
         }
+
+        private void Add(WeaponSettings w, ref int key)
+        {
+            _weapons.Add(w);
+            foreach (double v in new[] { w.Damage, w.Windup, w.Recovery, w.Range, w.Arc, w.Cost, w.HeavyDamage, w.HeavyRecovery, w.HeavyCost, w.SheathTime, w.DrawDamage, w.DrawRange, w.DrawArc, w.ThrowDistance, w.ThrowSpeed, w.ThrowDamage, w.ThrowRadius,
+                w.ThrowPull, w.ThrowCatches ? 1 : 0, w.HeatMax, w.HeatPerBlock, w.HeatPerDeflect, w.HeatCoolTime, w.BlockedScale, w.BlastDamage, w.BlastRadius, w.EmberTime, w.EmberDamage,
+                w.LeapDistance, w.LeapTime, w.LeapDamage, w.LeapRange, w.LeapPush, w.LeapCooldown, w.MarkTime, w.PulseRange, w.PulseDamage, w.PulsePull, w.MarksWorld ? 1 : 0,
+                w.ComboHits, w.ComboTime, w.ComboDamage, w.ComboAnyTarget ? 1 : 0 })
+                unchecked { key = key * 31 + (int)Math.Round(v * 1000); }
+        }
+
+        /// <summary>Silahın paketteki numarası; boş el ve bilinmeyen silah 0.</summary>
+        public int WeaponNumber(WeaponSettings weapon) => weapon == null ? 0 : _weapons.IndexOf(weapon) + 1;
+        /// <summary>Numaranın silahı; 0 ve bilinmeyen numara boş el.</summary>
+        public WeaponSettings Weapon(int number) => number > 0 && number <= _weapons.Count ? _weapons[number - 1] : null;
 
         private void Add(AbilitySettings a, ref int key)
         {
@@ -83,7 +101,7 @@ namespace RitimOyunu.Game.Online.Sim
                 InputFrame f = frames[i];
                 int commands = Math.Min(f.Commands.Count, MaxCommands);
                 if (i == 0) w.Int(f.Tick); // ötekiler ardışıktır
-                w.Flags(f.Ran, f.IsMoving, f.IsRunning, f.IsCrouching, commands > 0);
+                w.Flags(f.Ran, f.IsMoving, f.IsRunning, f.IsCrouching, commands > 0, f.IsLit);
                 w.Float(f.X); w.Float(f.Y); w.Angle(f.Facing);
                 if (commands == 0) continue;
                 w.Int(commands);
@@ -107,7 +125,7 @@ namespace RitimOyunu.Game.Online.Sim
                 int flags = r.Byte();
                 var f = new InputFrame
                 {
-                    Tick = first + i, Ran = (flags & 1) != 0, IsMoving = (flags & 2) != 0, IsRunning = (flags & 4) != 0, IsCrouching = (flags & 8) != 0,
+                    Tick = first + i, Ran = (flags & 1) != 0, IsMoving = (flags & 2) != 0, IsRunning = (flags & 4) != 0, IsCrouching = (flags & 8) != 0, IsLit = (flags & 32) != 0,
                     X = r.Float(), Y = r.Float(), Facing = r.Angle()
                 };
                 frames.Add(f);
@@ -116,7 +134,7 @@ namespace RitimOyunu.Game.Online.Sim
                 for (int k = 0; k < commands; k++)
                 {
                     int kind = r.Byte(), action = r.Byte(), value = r.Int();
-                    if (kind > (int)InputKind.Room) throw new PacketException("Bilinmeyen komut.");
+                    if (kind > (int)InputKind.Hands) throw new PacketException("Bilinmeyen komut.");
                     f.Commands.Add(kind == (int)InputKind.Combat ? new InputCommand(InputKind.Combat, action, value, r.Angle(), r.Float()) : new InputCommand((InputKind)kind, action, value));
                 }
             }
@@ -132,7 +150,7 @@ namespace RitimOyunu.Game.Online.Sim
             for (int i = 0; i < s.Players.Length; i++)
             {
                 PlayerState p = s.Players[i];
-                w.Flags(p.IsPresent, p.IsMoving, p.IsRunning, p.IsCrouching);
+                w.Flags(p.IsPresent, p.IsMoving, p.IsRunning, p.IsCrouching, p.IsLit);
                 if (!p.IsPresent) continue;
                 w.Byte(p.Class); w.Int(p.Level); w.Int(p.Xp); w.Float(p.X); w.Float(p.Y); w.Angle(p.Facing);
                 WriteFighter(w, s.Fighters[i], s.Tick, i == s.You);
@@ -161,7 +179,7 @@ namespace RitimOyunu.Game.Online.Sim
                 int flags = r.Byte();
                 s.Fighters[i].IsPresent = (flags & 1) != 0;
                 if ((flags & 1) == 0) { s.Fighters[i].Phase = FighterPhase.Dead; continue; }
-                var p = new PlayerState { IsPresent = true, IsMoving = (flags & 2) != 0, IsRunning = (flags & 4) != 0, IsCrouching = (flags & 8) != 0, Class = r.Byte(), Level = r.Int(), Xp = r.Int(), X = r.Float(), Y = r.Float(), Facing = r.Angle() };
+                var p = new PlayerState { IsPresent = true, IsMoving = (flags & 2) != 0, IsRunning = (flags & 4) != 0, IsCrouching = (flags & 8) != 0, IsLit = (flags & 16) != 0, Class = r.Byte(), Level = r.Int(), Xp = r.Int(), X = r.Float(), Y = r.Float(), Facing = r.Angle() };
                 if (p.Class > 7) throw new PacketException("Böyle bir karakter yok.");
                 s.Players[i] = p;
                 ReadFighter(r, s.Fighters[i], s.Tick, i == s.You);
@@ -222,7 +240,10 @@ namespace RitimOyunu.Game.Online.Sim
             w.Byte((int)f.Phase);
             WriteTick(w, f.PhaseStart, now); WriteTick(w, f.PhaseEnd, now);
             w.Flags(f.IsBlocking, f.IsTurningBack, f.IsHeavy, f.IsDashing, f.IsChannelling, f.InFight, f.InCover, f.IsHidden);
-            w.Flags(f.IsResting, f.Ranged, f.AttackHeld, f.DashHeld, f.BlockHeld, f.BlockPaid, f.BlockMet, f.FaceHeld);
+            w.Flags(f.IsResting, f.ShootsBare, f.AttackHeld, f.DashHeld, f.BlockHeld, f.BlockPaid, f.BlockMet, f.FaceHeld);
+            w.Flags(f.Hand == 1, f.IsWeaponAway, f.IsSwapping, f.IsDrawing, f.IsThrowing, f.IsCounterReady, f.IsBlasting, f.IsLeaping);
+            w.Byte(f.Heat); w.Byte(f.ComboCount);
+            foreach (WeaponSettings weapon in f.Weapons) w.Byte(WeaponNumber(weapon));
             w.Byte(f.Team); w.Angle(f.Facing); w.Angle(f.ActionDirection); w.Angle(f.Aim); w.Float(f.AimDistance);
             w.Float(f.Health); w.Float(f.Stamina); w.Float(f.Mana);
             int casting = Number(f.Casting);
@@ -238,6 +259,7 @@ namespace RitimOyunu.Game.Online.Sim
                 w.Int(number); w.Byte(e.Source); WriteTick(w, e.StartTick, now); WriteTick(w, e.EndTick, now); w.Float(e.Scale); w.Float(e.Power);
             }
             if (!own) { w.Float(f.ExtraHealth); w.Float(f.ExtraStamina); w.Float(f.AreaSize); return; }
+            WriteTick(w, f.SwapEnd, now); WriteTick(w, f.SheathReadyTick, now); WriteTick(w, f.HeatTick, now); WriteTick(w, f.LeapReadyTick, now);
             w.Int(Number(f.CastingKey)); w.Float(f.CastingRecharge); w.Int(f.HitIndex);
             w.Byte((int)f.Pressed); w.Byte(f.PressSlot); w.Angle(f.PressAim); w.Angle(f.PushDirection); w.Float(f.PushDistance);
             WriteTick(w, f.PressTick, now); WriteTick(w, f.FaceHoldEnd, now); WriteTick(w, f.BlockPressTick, now); WriteTick(w, f.BlockReadyTick, now); WriteTick(w, f.BackTurnEnd, now);
@@ -256,7 +278,16 @@ namespace RitimOyunu.Game.Online.Sim
             f.Phase = (FighterPhase)phase; f.PhaseStart = ReadTick(r, now); f.PhaseEnd = ReadTick(r, now);
             int a = r.Byte(), b = r.Byte();
             f.IsBlocking = (a & 1) != 0; f.IsTurningBack = (a & 2) != 0; f.IsHeavy = (a & 4) != 0; f.IsDashing = (a & 8) != 0; f.IsChannelling = (a & 16) != 0; f.InFight = (a & 32) != 0; f.InCover = (a & 64) != 0; f.IsHidden = (a & 128) != 0;
-            f.IsResting = (b & 1) != 0; f.Ranged = (b & 2) != 0; f.AttackHeld = (b & 4) != 0; f.DashHeld = (b & 8) != 0; f.BlockHeld = (b & 16) != 0; f.BlockPaid = (b & 32) != 0; f.BlockMet = (b & 64) != 0; f.FaceHeld = (b & 128) != 0;
+            f.IsResting = (b & 1) != 0; f.ShootsBare = (b & 2) != 0; f.AttackHeld = (b & 4) != 0; f.DashHeld = (b & 8) != 0; f.BlockHeld = (b & 16) != 0; f.BlockPaid = (b & 32) != 0; f.BlockMet = (b & 64) != 0; f.FaceHeld = (b & 128) != 0;
+            int c = r.Byte();
+            f.Hand = c & 1; f.IsWeaponAway = (c & 2) != 0; f.IsSwapping = (c & 4) != 0; f.IsDrawing = (c & 8) != 0; f.IsThrowing = (c & 16) != 0; f.IsCounterReady = (c & 32) != 0; f.IsBlasting = (c & 64) != 0; f.IsLeaping = (c & 128) != 0;
+            f.Heat = r.Byte(); f.ComboCount = r.Byte();
+            for (int i = 0; i < f.Weapons.Length; i++)
+            {
+                int number = r.Byte();
+                f.Weapons[i] = Weapon(number);
+                if (number > 0 && f.Weapons[i] == null) throw new PacketException("Böyle bir silah yok.");
+            }
             f.Team = r.Byte(); f.Facing = r.Angle(); f.ActionDirection = r.Angle(); f.Aim = r.Angle(); f.AimDistance = r.Float();
             f.Health = r.Float(); f.Stamina = r.Float(); f.Mana = r.Float();
             f.Casting = Ability(r.Int());
@@ -273,6 +304,7 @@ namespace RitimOyunu.Game.Online.Sim
                 if (f.Effects[f.Effects.Count - 1].Source >= OnlineRules.MaxPlayers) throw new PacketException("Böyle bir oyuncu yok.");
             }
             if (!own) { f.ExtraHealth = r.Float(); f.ExtraStamina = r.Float(); f.AreaSize = r.Float(); return; }
+            f.SwapEnd = ReadTick(r, now); f.SheathReadyTick = ReadTick(r, now); f.HeatTick = ReadTick(r, now); f.LeapReadyTick = ReadTick(r, now);
             f.CastingKey = Ability(r.Int()); f.CastingRecharge = r.Float(); f.HitIndex = r.Int();
             f.Pressed = (CombatAction)r.Byte(); f.PressSlot = r.Byte(); f.PressAim = r.Angle(); f.PushDirection = r.Angle(); f.PushDistance = r.Float();
             f.PressTick = ReadTick(r, now); f.FaceHoldEnd = ReadTick(r, now); f.BlockPressTick = ReadTick(r, now); f.BlockReadyTick = ReadTick(r, now); f.BackTurnEnd = ReadTick(r, now);

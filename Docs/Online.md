@@ -26,6 +26,7 @@ Ana menü > **Arkadaşınla oyna**. En çok 4 kişi. Herkes kampın kapısının
 | --- | --- |
 | Oyuncuların yeri, hareketi, karakteri, seviyesi, tecrübesi | Kaynak toplama ve çıkış (odada kapalı) |
 | Saldırı, blok, dash, yetenekler, can, stamina, etkiler | Ağaç kesme (odada kapalı) |
+| Eldeki silahlar, kın, karşılık, uçan balta, yanan fener ([Esya.md](Esya.md)) | Çanta: herkesinki kendi bilgisayarında durur |
 | Bütün haritadaki yaratıklar, saldırıları, kamp, hasar sayıları | Köy ve bina (odada kapalı) |
 | Saat ve gün | Savaş sisi, "hep gündüz" gibi görünüş ayarları: herkesin kendisinindir |
 

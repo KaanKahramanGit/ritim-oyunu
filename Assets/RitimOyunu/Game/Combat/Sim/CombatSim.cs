@@ -65,13 +65,13 @@ namespace RitimOyunu.Game.Combat.Sim
 
         public Fighter Add(double x, double z, double facing, bool ranged = false)
         {
-            var fighter = new Fighter(_fighters.Count) { X = x, Z = z, Facing = Normalize(facing), Ranged = ranged, Team = _fighters.Count };
+            var fighter = new Fighter(_fighters.Count) { X = x, Z = z, Facing = Normalize(facing), ShootsBare = ranged, Team = _fighters.Count };
             _fighters.Add(fighter);
             Revive(fighter.Id);
             return fighter;
         }
 
-        public void SetRanged(int id, bool ranged) => _fighters[id].Ranged = ranged;
+        public void SetRanged(int id, bool ranged) => _fighters[id].ShootsBare = ranged;
 
         public void SetTeam(int id, int team) => _fighters[id].Team = team;
 
@@ -107,6 +107,9 @@ namespace RitimOyunu.Game.Combat.Sim
             fighter.Mana = MaxMana(id);
             fighter.ActionDirection = fighter.Aim = fighter.Facing;
             fighter.AttackHeld = fighter.DashHeld = fighter.BlockHeld = fighter.FaceHeld = fighter.InFight = fighter.IsHidden = false;
+            fighter.IsWeaponAway = fighter.IsSwapping = false;
+            fighter.LeapReadyTick = Fighter.Never;
+            TakeInHand(fighter);
             fighter.PressTick = fighter.LastFightTick = fighter.LastHarmTick = fighter.RunReadyTick = fighter.FaceHoldEnd = fighter.RevealTick = Fighter.Never;
             Enter(fighter, FighterPhase.Free, 0);
         }
@@ -163,7 +166,8 @@ namespace RitimOyunu.Game.Combat.Sim
 
         private double Lunge(Fighter fighter) =>
             fighter.IsDashing ? _settings.DashDistance
-            : fighter.Ranged ? 0
+            : fighter.IsLeaping && fighter.Weapon != null ? fighter.Weapon.LeapDistance
+            : fighter.Ranged || fighter.IsThrowing || fighter.IsBlasting || fighter.IsPulsing ? 0
             : fighter.IsHeavy ? _settings.HeavyLunge : _settings.LungeDistance;
 
         /// <summary>Hazırlık bu tikte bitse atılarak mı vurur? Ağırlaşmış saldırı artık atılmaya dönmez.</summary>
@@ -173,22 +177,23 @@ namespace RitimOyunu.Game.Combat.Sim
         private int RecoveryTicks(Fighter fighter)
         {
             AbilitySettings ability = fighter.Casting;
-            double recovery = ability != null ? ability.Recovery : fighter.IsHeavy ? _settings.HeavyRecovery : _settings.Recovery;
+            double recovery = ability != null ? ability.Recovery : RecoveryTime(fighter);
             double rate = fighter.Stats.AttackRate;
             if (rate == 1 || rate <= 0) return ToTicks(recovery);
             double whole = recovery + (ability != null ? ability.Windup + ability.Strike
-                : _settings.Windup + (fighter.IsHeavy ? _settings.HeavyCharge : 0) + (fighter.IsDashing ? _settings.DashStrike : _settings.Strike));
+                : WindupTime(fighter) + (fighter.IsHeavy ? _settings.HeavyCharge : 0) + (fighter.IsDashing ? _settings.DashStrike : _settings.Strike));
             return ToTicks(Math.Max(Math.Min(MinRecovery, recovery), recovery + whole / rate - whole));
         }
 
         /// <summary>
-        /// Koşmak isteyen her tikte bir kez sorar. Savaşta stamina harcatır; bitince kırılmaz, yalnız koşu kesilir.
+        /// Koşmak isteyen her tikte bir kez sorar. Savaşta koşulmaz; RunInFight açıksa stamina harcatır, bitince yalnız koşu kesilir.
         /// </summary>
         public bool TryRun(int id)
         {
             Fighter fighter = _fighters[id];
             if (fighter.Phase != FighterPhase.Free || fighter.IsBlocking || Tick < fighter.RunReadyTick) return false;
             if (!fighter.InFight) return true;
+            if (!_settings.RunInFight) return false;
             double cost = _settings.RunCostPerSecond / TicksPerSecond;
             if (fighter.Stamina <= cost)
             {
@@ -198,6 +203,9 @@ namespace RitimOyunu.Game.Combat.Sim
             Spend(fighter, cost);
             return true;
         }
+
+        /// <summary>Dövüşçü olmayan bir hedefe (yaratık) yakından vurdu: onun için de savaş başlar ya da uzar.</summary>
+        public void EnterFight(int id) => _fighters[id].LastFightTick = Tick;
 
         /// <summary>Elinde iş görebilir mi (ağaç kesmek gibi)? Hamle, blok ve sendeleme sürerken göremez.</summary>
         public bool CanWork(int id) => _fighters[id].Phase == FighterPhase.Free && !_fighters[id].IsBlocking;
@@ -269,6 +277,9 @@ namespace RitimOyunu.Game.Combat.Sim
                     fighter.PressTick = Tick;
                     fighter.PressAim = aim;
                     break;
+                case CombatAction.SwapWeapon:
+                    StartSwap(fighter);
+                    break;
                 case CombatAction.AttackRelease:
                     fighter.AttackHeld = false;
                     break;
@@ -327,6 +338,8 @@ namespace RitimOyunu.Game.Combat.Sim
         {
             if (!fighter.IsAlive) return;
             AdvanceChannel(fighter);
+            AdvanceSwap(fighter);
+            CoolDown(fighter);
             if (fighter.Phase != FighterPhase.Free && Tick >= fighter.PhaseEnd)
             {
                 switch (fighter.Phase)
@@ -346,10 +359,16 @@ namespace RitimOyunu.Game.Combat.Sim
                             Emit(CombatEventKind.ChargeStarted, fighter);
                             break;
                         }
-                        Spend(fighter, dash ? _settings.DashCost : fighter.IsHeavy ? _settings.HeavyCost : _settings.AttackCost);
+                        Spend(fighter, StrikeCost(fighter, dash));
                         fighter.Struck.Clear();
-                        Enter(fighter, FighterPhase.Strike, ToTicks(dash ? _settings.DashStrike : _settings.Strike));
+                        bool sheathed = IsSheathed(fighter);
+                        bool leap = CanLeap(fighter);
+                        Enter(fighter, FighterPhase.Strike, ToTicks(dash ? _settings.DashStrike : leap ? fighter.Weapon.LeapTime : _settings.Strike));
                         fighter.IsDashing = dash;
+                        fighter.IsLeaping = leap;
+                        if (leap) fighter.LeapReadyTick = Tick + ToTicks(fighter.Weapon.LeapCooldown);
+                        BlastOrPulse(fighter);
+                        DrawOrThrow(fighter, sheathed);
                         Emit(CombatEventKind.StrikeStarted, fighter);
                         break;
                     case FighterPhase.Strike:
@@ -364,7 +383,7 @@ namespace RitimOyunu.Game.Combat.Sim
 
             if (fighter.Phase == FighterPhase.Free && fighter.Stamina > 0)
             {
-                if (Tick - fighter.PressTick <= ToTicks(_settings.InputMemory)) StartPressed(fighter);
+                if (Tick - fighter.PressTick <= ToTicks(_settings.InputMemory) && !WaitsForSwap(fighter)) StartPressed(fighter);
                 else TryRaiseBlock(fighter);
             }
             if (Tick >= fighter.FaceHoldEnd) fighter.FaceHeld = false;
@@ -390,9 +409,10 @@ namespace RitimOyunu.Game.Combat.Sim
             }
             fighter.Aim = fighter.PressAim;
             fighter.ActionDirection = ChooseDirection(fighter);
-            bool behind = IsBehind(fighter, _settings.AttackArc);
+            // Mermi tam imlece gider: çaprazların dışındaki imlece önce gövde döner
+            bool behind = IsBehind(fighter, fighter.Ranged ? 0 : StrikeArc(fighter));
             // Dönüş hazırlığa eklenir: elle dönüp vuran her zaman daha hızlıdır
-            Enter(fighter, FighterPhase.Windup, ToTicks(_settings.Windup) + (behind ? ToTicks(_settings.BackTurnTime) : 0));
+            Enter(fighter, FighterPhase.Windup, ToTicks(WindupTime(fighter)) + (behind ? ToTicks(_settings.BackTurnTime) : 0));
             if (behind) StartTurningBack(fighter);
             Emit(CombatEventKind.WindupStarted, fighter);
         }
@@ -405,6 +425,7 @@ namespace RitimOyunu.Game.Combat.Sim
             fighter.BlockMet = false;
             fighter.ActionDirection = ChooseDirection(fighter);
             if (IsBehind(fighter, _settings.BlockArc)) StartTurningBack(fighter);
+            PrepareCounter(fighter);
             if (fighter.BlockPaid) return; // Aynı basış ikinci kez ödetmez
             fighter.BlockPaid = true;
             Spend(fighter, _settings.BlockPressCost);
@@ -438,7 +459,7 @@ namespace RitimOyunu.Game.Combat.Sim
         private void DelayBlock(Fighter fighter, double seconds) =>
             fighter.BlockReadyTick = Math.Max(fighter.BlockReadyTick, Tick + ToTicks(seconds));
 
-        private static void LowerBlock(Fighter fighter) => fighter.IsBlocking = fighter.IsTurningBack = false;
+        private static void LowerBlock(Fighter fighter) => fighter.IsBlocking = fighter.IsTurningBack = fighter.IsCounterReady = false;
 
         /// <summary>Savaş duruşu: gövde ve kalkan fareyi sınırlı hızla izler; kalkan gövdenin önünden ayrılmaz.</summary>
         private void HoldStance(Fighter fighter)
@@ -466,23 +487,35 @@ namespace RitimOyunu.Game.Combat.Sim
                 TurnBack(fighter);
                 return;
             }
+            double step = _settings.DirectionChangeSpeed / TicksPerSecond;
+            if (AimsFreely(fighter))
+            {
+                // Nişan imlecin tam üstündedir; çaprazları aşan kısım için gövde de döner
+                double offset = Difference(fighter.Facing, fighter.Aim);
+                fighter.Facing = Normalize(fighter.Facing + Clamp(offset - Clamp(offset, _settings.DiagonalAngle), step));
+                fighter.ActionDirection = ChooseDirection(fighter);
+                return;
+            }
             double now = Difference(fighter.Facing, fighter.ActionDirection);
             double wanted = Difference(fighter.Facing, ChooseDirection(fighter));
-            double step = _settings.DirectionChangeSpeed / TicksPerSecond;
             fighter.ActionDirection = Normalize(fighter.Facing + now + Clamp(wanted - now, step));
         }
 
         /// <summary>
         /// Fareye en yakın yön: ön, sağ çapraz ya da sol çapraz. Fare arkadaysa yakın çapraz seçilir.
-        /// Uzaktan saldıran çaprazların arasında istediği yere nişan alır.
+        /// Uzaktan saldıran ve silahını fırlatacak olan çaprazların arasında istediği yere nişan alır.
         /// </summary>
         private double ChooseDirection(Fighter fighter)
         {
             double offset = Difference(fighter.Facing, fighter.Aim);
-            if ((fighter.Ranged || fighter.Casting != null) && !fighter.IsBlocking) return Normalize(fighter.Facing + Clamp(offset, _settings.DiagonalAngle));
+            if (AimsFreely(fighter) && !fighter.IsBlocking) return Normalize(fighter.Facing + Clamp(offset, _settings.DiagonalAngle));
             if (Math.Abs(offset) <= _settings.DiagonalAngle / 2) return fighter.Facing;
             return Normalize(fighter.Facing + Math.Sign(offset) * _settings.DiagonalAngle);
         }
+
+        /// <summary>Mermi, yetenek, fırlatma ve atılma üç yöne bağlı değildir, imlece gider.</summary>
+        private bool AimsFreely(Fighter fighter) =>
+            fighter.Ranged || fighter.Casting != null || fighter.IsHeavy && (CanThrow(fighter) || CanLeap(fighter));
 
         private void ResolveStrikes()
         {
@@ -495,7 +528,7 @@ namespace RitimOyunu.Game.Combat.Sim
                     StrikeAbility(attacker);
                     continue;
                 }
-                if (attacker.Ranged) continue;
+                if (attacker.Ranged || attacker.IsThrowing || attacker.IsPulsing) continue;
                 foreach (Fighter target in _fighters)
                 {
                     if (!CanHarm(attacker.Id, target.Id) || !target.IsAlive || attacker.Struck.Contains(target.Id)) continue;
@@ -521,11 +554,14 @@ namespace RitimOyunu.Game.Combat.Sim
                     case Outcome.Blocked:
                         contact.Target.BlockMet = true;
                         Spend(contact.Target, (contact.Attacker.IsHeavy ? _settings.HeavyBlockedCost : _settings.BlockedHitCost) *
-                            contact.Attacker.Stats.StaminaDamage * contact.Target.Stats.BlockedCost);
+                            contact.Attacker.Stats.StaminaDamage * contact.Target.Stats.BlockedCost * BlockedScale(contact.Target));
+                        HeatUp(contact.Target, false);
                         Emit(CombatEventKind.Blocked, contact.Attacker, contact.Target);
                         break;
                     case Outcome.Deflected:
                         contact.Target.BlockMet = true;
+                        HeatUp(contact.Target, true);
+                        if (contact.Target.IsCounterReady) _counters.Add((contact.Target, contact.Attacker));
                         Spend(contact.Attacker, _settings.DeflectDamage * contact.Target.Stats.StaminaDamage);
                         if (contact.Attacker.Phase == FighterPhase.Strike)
                             Enter(contact.Attacker, FighterPhase.Recovery, RecoveryTicks(contact.Attacker));
@@ -535,6 +571,7 @@ namespace RitimOyunu.Game.Combat.Sim
             }
 
             ResolveRanged();
+            ResolveCounters();
 
             foreach (Fighter fighter in _fighters)
             {
@@ -563,11 +600,13 @@ namespace RitimOyunu.Game.Combat.Sim
                 if (_rangedOutcomes[i] != Outcome.Hit)
                 {
                     target.BlockMet = true;
-                    if (_rangedOutcomes[i] == Outcome.Blocked) Spend(target, settings.BlockedCost * (IsNature(hit.Kind) ? 1 : attacker.Stats.StaminaDamage) * target.Stats.BlockedCost);
+                    if (_rangedOutcomes[i] == Outcome.Blocked) Spend(target, settings.BlockedCost * (IsNature(hit.Kind) ? 1 : attacker.Stats.StaminaDamage) * target.Stats.BlockedCost * BlockedScale(target));
+                    HeatUp(target, _rangedOutcomes[i] == Outcome.Deflected);
                     Emit(_rangedOutcomes[i] == Outcome.Blocked ? CombatEventKind.Blocked : CombatEventKind.Deflected, attacker, target);
                     continue;
                 }
                 double damage = (hit.Damage > 0 ? hit.Damage : settings.Damage) * DamageScale(hit.Kind, attacker);
+                bool ember = hit.Kind == RangedKind.Ember;
                 if (!IsNature(hit.Kind))
                 {
                     if (target.Phase == FighterPhase.Exhausted) damage *= attacker.Stats.ExhaustedDamage;
@@ -576,14 +615,15 @@ namespace RitimOyunu.Game.Combat.Sim
                         Breathe(attacker, target, null, damage, _settings.PoisonInterval);
                         continue;
                     }
-                    AddVenom(attacker, target, damage);
+                    if (!ember) AddVenom(attacker, target, damage);
                 }
                 target.Health = Math.Max(0, target.Health - damage * target.Stats.DamageTaken * Taken(settings.Element, target));
                 if (settings.StaminaDamage > 0) Spend(target, settings.StaminaDamage * attacker.Stats.StaminaDamage);
-                Emit(CombatEventKind.Hit, attacker, target);
+                Emit(ember ? CombatEventKind.Burned : CombatEventKind.Hit, attacker, target);
                 if (settings.Stagger <= 0) continue;
                 Stagger(target, settings.Stagger);
-                PushAway(target, settings.Push, hit);
+                if (hit.Pull > 0) Drag(target, settings.Stagger, hit.Pull, hit.PullDirection);
+                else PushAway(target, settings.Push, hit);
             }
             _ranged.Clear();
         }
@@ -602,6 +642,9 @@ namespace RitimOyunu.Game.Combat.Sim
                 case RangedKind.FallingTree: // ağaç, kesenin gücüyle vurmaz
                 case RangedKind.Creature:
                 case RangedKind.CreatureSkill: return 1;
+                case RangedKind.Magnet:
+                case RangedKind.Ember:
+                case RangedKind.ThrownWeapon: return attacker.Stats.MeleeDamage;
                 default: return attacker.Stats.SpellDamage;
             }
         }
@@ -618,6 +661,9 @@ namespace RitimOyunu.Game.Combat.Sim
                 case RangedKind.HeavyDrum: return _settings.HeavyDrum;
                 case RangedKind.HeavyPoison: return _settings.HeavyPoison;
                 case RangedKind.FallingTree: return _settings.FallingTree;
+                case RangedKind.ThrownWeapon: return _settings.ThrownWeapon;
+                case RangedKind.Magnet: return _settings.Magnet;
+                case RangedKind.Ember: return _settings.Ember;
                 case RangedKind.Creature: return _settings.Creature;
                 case RangedKind.CreatureSkill: return _settings.CreatureSkill;
                 default: return _settings.Poison;
@@ -627,13 +673,19 @@ namespace RitimOyunu.Game.Combat.Sim
         private void Hurt(Fighter attacker, Fighter target)
         {
             bool finisher = target.Phase == FighterPhase.Exhausted;
-            double damage = (attacker.IsHeavy ? _settings.HeavyDamage : _settings.AttackDamage) * attacker.Stats.MeleeDamage;
+            double damage = StrikeDamage(attacker.Id, target.Id);
+            Landed(attacker.Id, target.Id);
             if (finisher) damage = Math.Max(damage, _settings.FinisherDamage * attacker.Stats.FinisherDamage);
             AddVenom(attacker, target, damage);
             target.Health = Math.Max(0, target.Health - damage * target.Stats.DamageTaken);
             target.RunReadyTick = Tick + ToTicks(_settings.RunBlockedTime);
             Emit(finisher ? CombatEventKind.Finisher : CombatEventKind.Hit, attacker, target);
             Stagger(target, attacker.IsHeavy ? _settings.HeavyStagger : _settings.StaggerTime);
+            if (attacker.IsLeaping && attacker.Weapon != null && target.Phase == FighterPhase.Staggered && target.PhaseStart == Tick)
+            {
+                target.PushDistance = attacker.Weapon.LeapPush;
+                target.PushDirection = attacker.ActionDirection;
+            }
         }
 
         private void Stagger(Fighter target, double seconds)
@@ -701,8 +753,8 @@ namespace RitimOyunu.Game.Combat.Sim
 
         private bool Reaches(Fighter attacker, Fighter target, double extra)
         {
-            double dx = target.X - attacker.X, dz = target.Z - attacker.Z, range = _settings.AttackRange + extra;
-            return dx * dx + dz * dz <= range * range && Within(attacker, target.X, target.Z, _settings.AttackArc);
+            double dx = target.X - attacker.X, dz = target.Z - attacker.Z, range = StrikeRange(attacker) + extra;
+            return dx * dx + dz * dz <= range * range && Within(attacker, target.X, target.Z, StrikeArc(attacker));
         }
 
         /// <summary>Nokta, from'un hamle yönündeki toplam arc derecelik dilimde mi?</summary>
@@ -716,6 +768,7 @@ namespace RitimOyunu.Game.Combat.Sim
 
         private void Enter(Fighter fighter, FighterPhase phase, int ticks)
         {
+            if (fighter.Phase == FighterPhase.Strike && fighter.Casting == null) CountCombo(fighter);
             fighter.Phase = phase;
             if (phase != FighterPhase.Strike && phase != FighterPhase.Recovery)
             {
@@ -723,7 +776,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 fighter.Casting = null;
                 fighter.IsChannelling = false;
             }
-            fighter.IsDashing = false;
+            fighter.IsDashing = fighter.IsDrawing = fighter.IsThrowing = fighter.IsBlasting = fighter.IsLeaping = fighter.IsPulsing = false;
             fighter.PhaseStart = Tick;
             fighter.PhaseEnd = Tick + ticks;
             LowerBlock(fighter);

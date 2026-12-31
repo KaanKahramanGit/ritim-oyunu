@@ -23,7 +23,9 @@ namespace RitimOyunu.Game.Combat.Sim
         {
             Fighter fighter = _fighters[id];
             fighter.IsPresent = true;
-            fighter.Ranged = ranged;
+            fighter.ShootsBare = ranged;
+            fighter.Weapons[0] = fighter.Weapons[1] = null;
+            fighter.Hand = 0;
             fighter.X = x;
             fighter.Z = z;
             fighter.Facing = Normalize(facing);
@@ -57,11 +59,13 @@ namespace RitimOyunu.Game.Combat.Sim
         }
 
         /// <summary>Oda sahibinden gelen eski durumun üstüne, onun henüz görmediği bir tiki yeniden oynar. Olay çıkarmaz.</summary>
-        public void Replay(int id, int tick, IReadOnlyList<CombatCommand> commands, double facing, bool ran)
+        /// <param name="hands">O tikte eline aldıkları; ellerine dokunmadıysa null.</param>
+        public void Replay(int id, int tick, IReadOnlyList<CombatCommand> commands, double facing, bool ran, (WeaponSettings First, WeaponSettings Second)? hands = null)
         {
             Fighter fighter = _fighters[id];
             int now = Tick, events = _events.Count, waiting = _commands.Count;
             Tick = tick;
+            if (hands != null) SetWeapons(id, hands.Value.First, hands.Value.Second);
             if (ran) TryRun(id);
             Place(id, fighter.X, fighter.Z, facing);
             var kept = waiting > 0 ? _commands.ToArray() : null; // sıradaki tik için basılmış olanlar
@@ -89,7 +93,10 @@ namespace RitimOyunu.Game.Combat.Sim
         public void Capture(int id, FighterState state)
         {
             Fighter f = _fighters[id];
-            state.IsPresent = f.IsPresent; state.Ranged = f.Ranged; state.Team = f.Team;
+            state.IsPresent = f.IsPresent; state.ShootsBare = f.ShootsBare; state.Team = f.Team;
+            for (int i = 0; i < HandCount; i++) state.Weapons[i] = f.Weapons[i];
+            state.Hand = f.Hand; state.IsWeaponAway = f.IsWeaponAway; state.IsSwapping = f.IsSwapping; state.IsDrawing = f.IsDrawing; state.IsThrowing = f.IsThrowing; state.IsBlasting = f.IsBlasting; state.IsLeaping = f.IsLeaping; state.Heat = f.Heat; state.ComboCount = f.ComboCount;
+            state.IsCounterReady = f.IsCounterReady; state.SwapEnd = f.SwapEnd; state.SheathReadyTick = f.SheathReadyTick; state.HeatTick = f.HeatTick; state.LeapReadyTick = f.LeapReadyTick;
             state.X = f.X; state.Z = f.Z; state.Facing = f.Facing; state.ActionDirection = f.ActionDirection; state.Aim = f.Aim; state.AimDistance = f.AimDistance;
             state.Health = f.Health; state.Stamina = f.Stamina; state.Mana = f.Mana;
             state.ExtraHealth = f.Stats.ExtraHealth; state.ExtraStamina = f.Stats.ExtraStamina; state.AreaSize = f.Stats.AreaSize;
@@ -124,16 +131,19 @@ namespace RitimOyunu.Game.Combat.Sim
             f.IsBlocking = state.IsBlocking; f.IsTurningBack = state.IsTurningBack; f.IsHeavy = state.IsHeavy; f.IsDashing = state.IsDashing; f.IsChannelling = state.IsChannelling;
             f.InFight = state.InFight; f.IsHidden = state.IsHidden; f.IsResting = state.IsResting;
             f.Casting = state.Casting; f.CastingSlot = state.CastingSlot; f.CastingPower = state.CastingPower;
+            for (int i = 0; i < HandCount; i++) f.Weapons[i] = state.Weapons[i];
+            f.Hand = state.Hand; f.IsWeaponAway = state.IsWeaponAway; f.IsSwapping = state.IsSwapping; f.IsDrawing = state.IsDrawing; f.IsThrowing = state.IsThrowing; f.IsBlasting = state.IsBlasting; f.IsLeaping = state.IsLeaping; f.Heat = state.Heat; f.ComboCount = state.ComboCount;
             f.EffectList.Clear();
             foreach (FighterState.Effect e in state.Effects)
                 f.EffectList.Add(new ActiveEffect(e.Settings, e.Name, e.Source) { StartTick = At(e.StartTick), EndTick = At(e.EndTick), Scale = e.Scale, Power = e.Power });
             if (!own)
             {
-                f.X = state.X; f.Z = state.Z; f.Ranged = state.Ranged; f.InCover = state.InCover;
+                f.X = state.X; f.Z = state.Z; f.ShootsBare = state.ShootsBare; f.InCover = state.InCover;
                 f.Stats = f.BaseStats = new FighterStats { ExtraHealth = state.ExtraHealth, ExtraStamina = state.ExtraStamina, AreaSize = state.AreaSize };
                 return;
             }
             Combine(f);
+            f.IsCounterReady = state.IsCounterReady; f.SwapEnd = At(state.SwapEnd); f.SheathReadyTick = At(state.SheathReadyTick); f.HeatTick = At(state.HeatTick); f.LeapReadyTick = At(state.LeapReadyTick);
             f.CastingKey = state.CastingKey; f.CastingRecharge = state.CastingRecharge; f.HitIndex = state.HitIndex;
             f.AttackHeld = state.AttackHeld; f.DashHeld = state.DashHeld; f.BlockHeld = state.BlockHeld; f.BlockPaid = state.BlockPaid; f.BlockMet = state.BlockMet; f.FaceHeld = state.FaceHeld;
             f.Pressed = state.Pressed; f.PressSlot = state.PressSlot; f.PressAim = state.PressAim; f.PushDirection = state.PushDirection; f.PushDistance = state.PushDistance;

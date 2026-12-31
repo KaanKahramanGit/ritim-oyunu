@@ -62,11 +62,11 @@ namespace RitimOyunu.Harita
         // ------------------------------------------------------------------ tik
         private void YaratikAdim()
         {
-            _yarHedef[0] = new CreatureTarget { X = _x, Y = _y, LookX = _dx, LookY = _dy, IsHidden = _gizli, IsCrouching = _ad == "egilme", IsIgnored = Olu };
+            _yarHedef[0] = new CreatureTarget { X = _x, Y = _y, LookX = _dx, LookY = _dy, IsHidden = _gizli, IsCrouching = _ad == "egilme", IsIgnored = Olu, IsLit = FenerYanik };
             foreach (Rakip r in _otekiler) // deneme rakibi yaratıkları ilgilendirmez
             {
                 Fighter f = _sim.Fighters[r.Id];
-                _yarHedef[r.Id] = new CreatureTarget { X = r.X, Y = r.Y, LookX = r.Dx, LookY = r.Dy, IsHidden = f.IsHidden, IsCrouching = r.Cokmus, IsIgnored = !Online || !f.IsAlive };
+                _yarHedef[r.Id] = new CreatureTarget { X = r.X, Y = r.Y, LookX = r.Dx, LookY = r.Dy, IsHidden = f.IsHidden, IsCrouching = r.Cokmus, IsIgnored = !Online || !f.IsAlive, IsLit = r.Fenerli };
             }
             _yarKoy.Clear(); if (Koyum != null) _yarKoy.Add(new VillageSpot { X = (float)Koyum.Grid.CentreX, Y = (float)Koyum.Grid.CentreY });
             _yar.Step(_yarHedef, _yarKoy, IsikSaati, _gunNo); // "hep gece" seçiliyse yaratıklar için de gecedir

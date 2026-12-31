@@ -1,0 +1,14 @@
+{
+    "name": "RitimOyunu.Game.Esya.Unity",
+    "rootNamespace": "RitimOyunu.Game.Esya.Client",
+    "references": ["RitimOyunu.Game.Esya.Sim", "RitimOyunu.Game.Combat.Sim"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

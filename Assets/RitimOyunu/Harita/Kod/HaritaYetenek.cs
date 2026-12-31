@@ -23,7 +23,7 @@ namespace RitimOyunu.Harita
 
         private SkillBuild Agacim => _yetenek.Build(Ben);
         /// <summary>Bütün ekranı kaplayan bir sayfa açık; karakter yürümez, saldırmaz, inşa etmez.</summary>
-        private bool SayfaAcik => _harita || _agac || _ekran != Ekranlar.Oyun;
+        private bool SayfaAcik => _harita || _agac || _cantaAcik || _ekran != Ekranlar.Oyun;
         private float AgacEnAz => (_yuk - 70) / (2 * (float)SkillTree.Radius + 1);
         /// <summary>Atanın patlama, dalga ve gaz yarıçapının çarpanı.</summary>
         private float Alan(int kim) => (float)_sim.Fighters[kim].Stats.AreaSize;
@@ -207,7 +207,7 @@ namespace RitimOyunu.Harita
             // vuruşların bütün paylar eklendikten sonraki hâli
             Yazi(new Rect(x, y, 300, 22), "Vuruşların", 17, Altin, TextAnchor.UpperLeft, true); y += 24;
             string zehir = t.VenomBonus >= .05 ? ", ayrıca " + Miktar(SkillStat.PoisonDamage, t.VenomBonus, false) + " zehir" : "";
-            Yazi(new Rect(x, y, 310, 18), "Hasar " + Miktar(SkillStat.MeleeDamage, t.DamageBonus(t.Style)) + zehir, 14, zehir.Length > 0 ? new Color(.8f, .9f, .4f) : Color.white); y += 19;
+            Yazi(new Rect(x, y, 310, 18), "Hasar " + Miktar(SkillStat.MeleeDamage, t.DamageBonus(Benim.Weapon != null ? AttackStyle.Melee : t.Style)) + zehir, 14, zehir.Length > 0 ? new Color(.8f, .9f, .4f) : Color.white); y += 19;
             Yazi(new Rect(x, y, 310, 18), "Hız " + Miktar(SkillStat.AttackSpeed, t.SpeedBonus), 14, Color.white); y += 24;
             Yazi(new Rect(x, y, 300, 22), "Toplam (seviye pasifi dahil)", 15, Altin, TextAnchor.UpperLeft, true); y += 22;
             for (int i = 3; i < SkillRules.StatCount; i++)

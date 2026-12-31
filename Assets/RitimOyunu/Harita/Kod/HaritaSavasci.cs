@@ -66,8 +66,8 @@ namespace RitimOyunu.Harita
                 {
                     string ad = kos ? "kosma" : "yurume";
                     if (_ad != ad) { _ad = ad; _an = 0; }
-                    _yol += YolYon(YuzKilitli ? EkranHarita(sx, sy).normalized : new Vector2(_dx, _dy), (kos && _sisYok ? 45 : kos ? KosHizi(_secili) : YuruHizi(_secili)) * (float)_sim.MoveScale(Ben) * Mathf.Min(1, l)); // kareyi yürünen mesafe seçer: ayak kaymaz
-                    _faz = Mathf.Repeat(_yol / (ad == "kosma" ? _sisYok ? 22 : 10.5f : 5.8f), 1);
+                    _yol += YolYon(YanindanGec(_yan, _x, _y, YuzKilitli ? EkranHarita(sx, sy).normalized : new Vector2(_dx, _dy), Govde), (kos ? KosHizi(_secili) : YuruHizi(_secili)) * (float)_sim.MoveScale(Ben) * Mathf.Min(1, l)); // kareyi yürünen mesafe seçer: ayak kaymaz
+                    _faz = Mathf.Repeat(_yol / (ad == "kosma" ? 10.5f : 5.8f), 1);
                     _adim = _faz * 6.2832f + .001f;
                 }
                 else
@@ -142,8 +142,10 @@ namespace RitimOyunu.Harita
                     Serit(20, k => P(Aci(k), R, hh), k => P(Aci(k), R - En(k), hh), new Color(.851f, .627f, .4f, alfa));
                     Serit(20, k => P(Aci(k), R, hh), k => P(Aci(k), R - En(k) * .55f, hh), new Color(1, .945f, .812f, alfa));
                 }
-                void Vurus(int klas)
+                void Vurus(int kim, int klas)
                 {
+                    // silahın izinin ucu, silahın gerçek menzilidir
+                    if (_sim.Fighters[kim].Weapon != null) { if (_izMenzil[kim] > 0) Kavis(klas == 3 ? 2.4f : 3.4f, _izMenzil[kim], 1.2f, 1, _izYari[kim], 1.3f); return; }
                     if (klas == 0) Kavis(3.4f, 4.6f, 1.35f, 1, 1.4f, 1.3f);
                     if (klas == 1) Kavis(3.3f, 4.1f, 1.5f, 1, 1.0f, 1.1f);
                     if (klas == 2) { Kavis(3.0f, 3.5f, .7f, 1, 1.2f, 1.7f); Kavis(3.7f, 3.8f, .7f, -1, 1.2f, 1.0f); }
@@ -158,14 +160,14 @@ namespace RitimOyunu.Harita
                     Serit(14, k => P((k * 2 - 1) * yari, 2.2f, 2.7f), k => P((k * 2 - 1) * yari, 2.2f, .7f), new Color(.09f, .07f, .055f, alfa * .6f));
                     Serit(14, k => P((k * 2 - 1) * yari * .96f, 2.2f, 2.55f), k => P((k * 2 - 1) * yari * .96f, 2.2f, .85f), new Color(.85f, .76f, .58f, alfa * .6f));
                 }
-                if (_ad == Atak && Benim.Phase != FighterPhase.Windup && Benim.Casting == null) Vurus(_secili); // iz, darbe çıkmadan görünmez; yeteneklerin izi HaritaBeceri.cs dosyasında
+                if (_ad == Atak && Benim.Phase != FighterPhase.Windup && Benim.Casting == null) Vurus(Ben, _secili); // iz, darbe çıkmadan görünmez; yeteneklerin izi HaritaBeceri.cs dosyasında
                 Kalkan(Benim);
                 foreach (Rakip r in _otekiler)
                 {
                     if (!Gorunur(r.Id)) continue;
                     Fighter f = _sim.Fighters[r.Id]; ox = r.GX; oy = r.GY; oh = _v.Yukseklik(ox, oy); odx = r.Dx; ody = r.Dy;
                     DovusKare(f, r.Klas, false, out string ad, out float an); oan = an / _v.Ani[r.Klas][ad].ms; agirlik = f.IsHeavy ? 1.6f : 1;
-                    if (ad == _v.KlasAni[r.Klas].saldiri && f.Phase != FighterPhase.Windup && f.Casting == null) Vurus(r.Klas);
+                    if (ad == _v.KlasAni[r.Klas].saldiri && f.Phase != FighterPhase.Windup && f.Casting == null) Vurus(r.Id, r.Klas);
                     Kalkan(f);
                 }
             }

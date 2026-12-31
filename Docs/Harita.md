@@ -17,10 +17,14 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 | İnşa aracı seçiliyken | sol tık yer seçer ve inşa eder, sağ tık aracı bırakır; saldırı ve blok araç bırakılınca döner |
 | Shift + sol tık basılı | atılarak saldırı |
 | Boşluk | dash |
+| Tab | çanta, ele alma, base'de yapım ([Esya.md](Esya.md)) |
+| X | öteki eldeki silaha geç |
+| L | fener |
+| G | silah deneme paneli: basılan silahı ele verir (deneme) |
 | H, K | darbe al, öl / kalk (deneme) |
 | 1, 2, 3 / 4 | yetenekler / ulti ([Beceri.md](Beceri.md)) |
 | F1-F8 | karakter seç (deneme) |
-| F | topla, çıkış yap; kampın kapısını ve sandığını açar; ağacın yanında basılı tutunca keser |
+| F | topla, çıkış yap; kampın kapısını ve sandığını açar; ağacın yanında basılı tutunca keser, oltayla su kenarında balık tutar |
 | Q, E, tekerlek | kamerayı döndür, yakınlaş; araç seçili ve imleç banttaysa tekerlek bandı çevirir |
 | M, I | büyük harita (tıklayınca ışınlanır, yanında bölge ve boss listesi), düğme paneli |
 | T | farenin olduğu yere ışınlan (test) |
@@ -34,7 +38,7 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 - 2400 x 2400 birimlik harita, 42 bölge (aşağıda). Dağlar, nehirler, göller, 361 kamp, 156 mağara kapısı, 8 boss yeri, harabeler, kuleler.
 - Gün döngüsü, yere düşen gölgeler, ateş ışıkları.
 - Savaş sisi: gidilmeyen yer karanlık, uzaklaşılan yer son görüldüğü hâliyle kalır. **Test modunda kapalı başlar.**
-- Altı base, ortak çıkışlar (4 saatte bir değişir), dokuz kaynak türü, çanta ve base deposu.
+- Altı base, ortak çıkışlar (4 saatte bir değişir), altı kaynak türü (lif, kil ve şifalı ot 31 Aralık 2026'da kalktı) ve balık, çanta ve base deposu.
 - Çarpışma, çalıya saklanma, ağaç kesme, 12 tür yaratık (aşağıda).
 - Sekiz karakter, on hareket, 360 derece yön.
 - Oyuncunun seçtiği yere bir kez kurduğu ana bina ve köyü: maden, bant, altın (aşağıda).
@@ -71,6 +75,7 @@ Kurallar `Game/Agac`, sayılar `Resources/Harita/AgacAyarlari.asset`. Yaklaşık
 | Meşe | 18 | 6 sn |
 | Ulu ağaç | 80 | 25 sn |
 
+Alet gerekmez, karakter kendi saldırısıyla keser.
 Genç ağaç bunların yarısı, büyük ağaç iki katıdır. Her vuruş 4 stamina harcar; bitince karakter soluklanıp sürdürür. Ağaç kesenden
 uzağa devrilir ve altında kalana boyuna göre 8-60 hasar verir. Bu hasarı kesenin güçleri artırmaz, hedefin zırhı azaltır.
 Kesilen ağacın yeri yürünür olur ve oraya bina kurulabilir.
@@ -101,6 +106,7 @@ Haritada dolaşan yaratıklar henüz oyuncunun canını azaltmaz ve Dikenli dı�
 | `Kod/HaritaYaratik.cs` | yaratıkları haritaya bağlar, yaratık sergisi |
 | `Kod/HaritaSavasci.cs` | bütün karakterlerin hareketleri ve yönü |
 | `Kod/HaritaSaldiri.cs` | saldırılar, mermiler, dalgalar |
+| `Kod/HaritaEsya.cs` | eşyaları haritaya bağlar: çanta, eldeki silah, uçan balta, fener, olta |
 | `Kod/HaritaBina.cs` | ana bina sergisi (yalnız ön izleme, kural içermez) |
 | `Kod/HaritaArayuz.cs` | deneme arayüzü (IMGUI) |
 | `Kod/HaritaKoy.cs` | köyü haritaya bağlar: fare, inşa menüsü, çarpışma, sis |

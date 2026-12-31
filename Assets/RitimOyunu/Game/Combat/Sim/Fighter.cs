@@ -32,8 +32,32 @@ namespace RitimOyunu.Game.Combat.Sim
         public int Team { get; internal set; }
         /// <summary>Ayarlardan farkı: SetStats ile verilen ve süren etkiler birlikte.</summary>
         public FighterStats Stats { get; internal set; } = new FighterStats();
-        /// <summary>Uzaktan saldıran: darbesi yakındakine değmez. Mermi dışarıda yürür.</summary>
-        public bool Ranged { get; internal set; }
+        /// <summary>Uzaktan saldıran: darbesi yakındakine değmez. Mermi dışarıda yürür. Eline silah alınca onunla vurur.</summary>
+        public bool Ranged => ShootsBare && Weapon == null;
+        /// <summary>Seçili eldeki silah; uçuyor olabilir. El boşsa null: karakter kendi saldırısıyla dövüşür.</summary>
+        public WeaponSettings Weapon => Weapons[Hand];
+        /// <summary>Seçili el, 0 ya da 1.</summary>
+        public int Hand { get; internal set; }
+        /// <summary>Silah fırlatıldı, henüz dönmedi; bu arada yumrukla dövüşür.</summary>
+        public bool IsWeaponAway { get; internal set; }
+        /// <summary>Öteki ele geçiyor; saldırı bitince çıkar.</summary>
+        public bool IsSwapping { get; internal set; }
+        /// <summary>Süren darbe kından çıkıyor.</summary>
+        public bool IsDrawing { get; internal set; }
+        /// <summary>Süren darbe silahı fırlatıyor; yakındakine değmez.</summary>
+        public bool IsThrowing { get; internal set; }
+        /// <summary>Süren darbe kızgın silahın patlaması.</summary>
+        public bool IsBlasting { get; internal set; }
+        /// <summary>Süren darbe sahibini ileri çekiyor.</summary>
+        public bool IsLeaping { get; internal set; }
+        /// <summary>Süren darbe işaretlileri çekiyor; silah savrulmaz.</summary>
+        public bool IsPulsing { get; internal set; }
+        /// <summary>Üst üste isabet sayısı.</summary>
+        public int ComboCount { get; internal set; }
+        /// <summary>Eldeki silahın biriken ısısı.</summary>
+        public int Heat { get; internal set; }
+        /// <summary>Kını doluyken blok kaldırdı: son anda savuşturursa karşılık verir.</summary>
+        public bool IsCounterReady { get; internal set; }
         public double X { get; internal set; }
         public double Z { get; internal set; }
         /// <summary>Yüzün yönü, derece. 0 = +Z, 90 = +X (Unity'nin Y dönüşüyle aynı).</summary>
@@ -79,6 +103,19 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Doğruysa yüzün yönünü dövüş belirler, yürüyüş çeviremez.</summary>
         public bool CombatOwnsFacing =>
             IsBlocking || FaceHeld || Phase != FighterPhase.Free && Phase != FighterPhase.Exhausted;
+
+        /// <summary>Elinde silah yokken uzaktan mı saldırır?</summary>
+        internal bool ShootsBare;
+        internal readonly WeaponSettings[] Weapons = new WeaponSettings[CombatSim.HandCount];
+        internal int SwapEnd;
+        internal int SheathReadyTick = Never;
+        internal int HeatTick = Never;
+        /// <summary>Serinin hedefi ve son isabetin anı; bu darbede değilen hedef.</summary>
+        internal int ComboTarget, ComboNext, ComboTick = Never;
+        internal bool ComboLanded;
+        internal int LeapReadyTick = Never;
+        /// <summary>Çekebileceği uzaklıkta bir işaretlisi var. MagnetMarks bildirir.</summary>
+        internal bool HasMarks;
 
         internal readonly List<ActiveEffect> EffectList = new List<ActiveEffect>();
         /// <summary>İçinde durduğu gazlar: sıradaki zehir vuruşunda her birinden bir kez hasar alır.</summary>

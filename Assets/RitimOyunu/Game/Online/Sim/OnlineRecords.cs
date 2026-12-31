@@ -7,7 +7,7 @@ namespace RitimOyunu.Game.Online.Sim
     public static class OnlineRules
     {
         /// <summary>Paketlerin biçimi değişince artar; farklı sürümler birbirine bağlanmaz.</summary>
-        public const int Version = 2;
+        public const int Version = 4;
         /// <summary>Odayı kuran dahil.</summary>
         public const int MaxPlayers = 4;
         /// <summary>Oda sahibi kaç tikte bir durum yollar: saniyede 30.</summary>
@@ -31,7 +31,12 @@ namespace RitimOyunu.Game.Online.Sim
         ResetCamp
     }
 
-    public enum InputKind { Combat, Skill, Hero, Room }
+    public enum InputKind
+    {
+        Combat, Skill, Hero, Room,
+        /// <summary>Ellerindekiler değişti. Action birinci, Value ikinci eldeki silahın Codec'teki numarası; 0 boş el.</summary>
+        Hands
+    }
 
     /// <summary>Oyuncunun bir tikte bastığı. Kind hangi kural kümesine gideceğini, Action oradaki komutu söyler.</summary>
     public readonly struct InputCommand
@@ -57,6 +62,8 @@ namespace RitimOyunu.Game.Online.Sim
         /// <summary>Koşunun staminasını ödedi.</summary>
         public bool Ran;
         public bool IsMoving, IsRunning, IsCrouching;
+        /// <summary>Feneri yanıyor.</summary>
+        public bool IsLit;
         public readonly List<InputCommand> Commands = new List<InputCommand>();
     }
 
@@ -69,7 +76,7 @@ namespace RitimOyunu.Game.Online.Sim
         public float X, Y;
         /// <summary>Yüzün yönü, derece.</summary>
         public double Facing;
-        public bool IsMoving, IsRunning, IsCrouching;
+        public bool IsMoving, IsRunning, IsCrouching, IsLit;
     }
 
     public enum NoteKind { Combat, Creature, Room, Camp }

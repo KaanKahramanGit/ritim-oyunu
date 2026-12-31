@@ -76,7 +76,8 @@ namespace RitimOyunu.Harita
             if (!oyunda) { if (_hazir) MenuEkrani(); return; }
             if (Event.current.type == EventType.Repaint && _t - _sonMini > .3f) { _sonMini = _t; SisCiz(); }
             if (_agac) { AgacEkrani(); return; }
-            if (_harita) BuyukHarita(); else { Isaretler(); if (!Online) KoyInsaat(); DovusArayuz(); KampArayuz(); AgacArayuz(); KucukHarita(); Bilgi(); Karakterler(); if (Online) OdaArayuz(); else KoyMenu(); BeceriArayuz(); }
+            if (_cantaAcik) { CantaEkrani(); return; }
+            if (_harita) BuyukHarita(); else { Isaretler(); if (!Online) KoyInsaat(); DovusArayuz(); KampArayuz(); AgacArayuz(); KucukHarita(); Bilgi(); Karakterler(); if (Online) OdaArayuz(); else KoyMenu(); EsyaArayuz(); SilahPaneli(); BeceriArayuz(); }
             Panel();
         }
 

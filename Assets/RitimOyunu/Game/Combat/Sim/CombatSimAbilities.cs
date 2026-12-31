@@ -176,7 +176,11 @@ namespace RitimOyunu.Game.Combat.Sim
             {
                 target.BlockMet = true;
                 if (outcome == Outcome.Blocked) Spend(target, ability.BlockedCost * attacker.Stats.StaminaDamage * target.Stats.BlockedCost);
-                else if (ability.StrikesNearby) Spend(attacker, _settings.DeflectDamage * target.Stats.StaminaDamage);
+                else if (ability.StrikesNearby)
+                {
+                    if (target.IsCounterReady) _counters.Add((target, attacker));
+                    Spend(attacker, _settings.DeflectDamage * target.Stats.StaminaDamage);
+                }
                 Emit(outcome == Outcome.Blocked ? CombatEventKind.Blocked : CombatEventKind.Deflected, attacker, target);
                 return;
             }
