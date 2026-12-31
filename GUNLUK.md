@@ -2,6 +2,15 @@
 
 En yeni kayıt en üsttedir. Bu dosyayı her push'tan sonra GitHub yazar; elle düzenlemeyin.
 
+## 31.12.2026 18:02 · suttonur · s3-online
+
+**Değişen yerler:** Görüntü ayarları (5 dosya değişti); Oyun kodu (19 dosya değişti); Harita ve karakterler (7 dosya değişti); Diğer dosyalar (6 dosya değişti); README (2 dosya değişti); Yardımcı araçlar (1 dosya yeni)
+
+**2 commit** (yeniden eskiye):
+
+- [1f58eda](https://github.com/KaanKahramanGit/ritim-oyunu/commit/1f58eda68b81f9345268814087e1e72378884d4a) Düz oklar daha kolay isabet eder; ağaç can götürmez, seviye can verir · suttonur
+- [b97d5fa](https://github.com/KaanKahramanGit/ritim-oyunu/commit/b97d5fa434e7cd9022ff3b4379568c720d6d91b7) Zehir oyunculara saniyede bir ve daha zayıf vurur; üç yetenek değişti · suttonur
+
 ## 31.12.2026 16:14 · suttonur · s3-online
 
 **Değişen yerler:** Oyun kodu (66 dosya değişti, 76 dosya yeni, 8 dosya silindi); Harita ve karakterler (112 dosya değişti, 92 dosya yeni); Diğer dosyalar (39 dosya değişti, 7 dosya yeni); Unity paketleri (1 dosya değişti, 2 dosya yeni); Unity proje ayarları (2 dosya değişti, 28 dosya yeni); README (16 dosya değişti); Yardımcı araçlar (10 dosya değişti, 16 dosya yeni); Görüntü ayarları (12 dosya değişti, 6 dosya yeni); Köy (29 dosya değişti, 35 dosya yeni, 4 dosya silindi); Ortak dünya kuralları (12 dosya değişti, 13 dosya yeni, 7 dosya silindi); Kasaba (46 dosya değişti, 27 dosya yeni); Ortak dünya testleri (4 dosya değişti, 7 dosya silindi, 11 dosya yeni); Unity editör araçları (2 dosya değişti, 6 dosya yeni); Sahneler (2 dosya silindi, 1 dosya değişti, 4 dosya yeni); Ritim ve tempo kuralları (12 dosya silindi, 12 dosya yeni); Ritim testleri (5 dosya silindi, 5 dosya yeni); Ritim deneme ekranı (8 dosya silindi, 8 dosya yeni); Oyun varlıkları (2 dosya yeni)
