@@ -2,6 +2,14 @@
 
 En yeni kayıt en üsttedir. Bu dosyayı her push'tan sonra GitHub yazar; elle düzenlemeyin.
 
+## 31.12.2026 06:15 · KaanKahramanGit · main
+
+**Değişen yerler:** README (1 dosya değişti)
+
+**1 commit** (yeniden eskiye):
+
+- [85389e8](https://github.com/KaanKahramanGit/ritim-oyunu/commit/85389e8bb587fdec26280f60ff05baf85d0fb934) README: yetenekler, büyük harita, yaratıklar ve ağaç kesme anlatıldı · Kaan Kahraman
+
 ## 31.12.2026 06:13 · KaanKahramanGit · b1-birlesik
 
 **Değişen yerler:** Görüntü ayarları (4 dosya değişti, 3 dosya yeni); Oyun kodu (20 dosya değişti, 43 dosya yeni); Harita ve karakterler (45 dosya değişti, 37 dosya yeni); Diğer dosyalar (9 dosya değişti, 2 dosya yeni); README (3 dosya değişti); Yardımcı araçlar (10 dosya yeni, 2 dosya değişti); Köy (11 dosya değişti); Ortak dünya kuralları (1 dosya değişti)
