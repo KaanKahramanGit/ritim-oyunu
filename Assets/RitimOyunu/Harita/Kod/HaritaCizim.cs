@@ -9,10 +9,11 @@ namespace RitimOyunu.Harita
     {
         private readonly List<Vector3> _p = new List<Vector3>(), _k = new List<Vector3>();
         private readonly List<Vector2> _u = new List<Vector2>();
+        private readonly List<Vector4> _s = new List<Vector4>(); // yalnız EkleDevrik doldurur: görünürlük, gövdedeki yükseklik, kökün yeri
         private readonly List<int> _i = new List<int>();
         public readonly Mesh Ag = new Mesh { indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
 
-        public void Temizle() { _p.Clear(); _k.Clear(); _u.Clear(); _i.Clear(); }
+        public void Temizle() { _p.Clear(); _k.Clear(); _u.Clear(); _i.Clear(); _s.Clear(); }
 
         /// <param name="boy">Eksi ise rüzgârda sallanmaz.</param>
         public void Ekle(float x, float y, float z, float boy, int hucre, int sutun, float pay, bool ters, float egim = 0)
@@ -29,10 +30,53 @@ namespace RitimOyunu.Harita
             _i.Add(n); _i.Add(n + 1); _i.Add(n + 2); _i.Add(n); _i.Add(n + 2); _i.Add(n + 3);
         }
 
+        /// <summary>Kesilen ağaç. Devrilirken gövdesi KirikYeri'nden ikiye kırılır; iki parça ayrı ayrı yatar ve zeminin üstünde yürür, toprağa batmaz.</summary>
+        /// <param name="yon">Haritada devrildiği yön.</param>
+        /// <param name="aci">Yatış: 0 ayakta, pi/2 yerde.</param>
+        /// <param name="sars">Ayaktayken yana sallanma, boyun payı.</param>
+        /// <param name="kirik">0-1: üst parça alttan ne kadar önde düşüyor.</param>
+        /// <param name="ayrik">0-1: yerde parçaların arası ne kadar açıldı.</param>
+        /// <param name="gorunur">1 dolu, 0 silinmiş. Yalnız HaritaDevrik gölgelendiricileri okur.</param>
+        /// <param name="sag">Ekranın sağı, haritada.</param>
+        /// <param name="ileri">Ekranın içi (kameradan uzağa), haritada.</param>
+        public void EkleDevrik(float x, float y, float z, float boy, int hucre, int sutun, float pay, bool ters, Vector2 yon, float aci, float sars, float kirik, float ayrik, float gorunur, Vector2 sag, Vector2 ileri, System.Func<float, float, float> yukseklik)
+        {
+            const float Dik = .867f, Yer = .745f; // gölgelendiricide boyun ve yerdeki ilerinin ekrandaki payı
+            const int A = 36, B = 6; float s = 1f / sutun, u = hucre % sutun * s, v = hucre / sutun * s;
+            float don = ayrik * (ters ? .2f : -.2f), dc = Mathf.Cos(don), ds = Mathf.Sin(don);
+            Vector2 dip = Vector2.zero; float dipH = 0;
+            for (int ust = 0; ust < 2; ust++)
+            {
+                if (ust == 1)
+                {
+                    dip = yon * (KirikYeri * Mathf.Sin(aci)); dipH = KirikYeri * Mathf.Cos(aci); aci = Mathf.Min(Mathf.PI / 2, aci + kirik * .5f);
+                    yon = new Vector2(yon.x * dc - yon.y * ds, yon.x * ds + yon.y * dc); dip += yon * (ayrik * .07f);
+                }
+                float yat = Mathf.Sin(aci), dik = Mathf.Cos(aci), yan = Vector2.Dot(yon, sag), uzak = Vector2.Dot(yon, ileri); int n = _p.Count;
+                var eks = new Vector2(Dik * yan * yat, Dik * (dik + Yer * uzak * yat)); // parçanın ekrandaki uzanışı
+                Vector2 en = eks.sqrMagnitude < 1e-4f ? new Vector2(1, 0) : new Vector2(eks.y, -eks.x).normalized;
+                for (int j = 0; j <= B; j++) for (int i = 0; i <= A; i++)
+                {
+                    float a = i / (float)A, X = a - .5f, kir = KirikYeri + (i % 2 * 2 - 1) * (.012f + .014f * Mathf.Abs(Mathf.Sin(i * 2.7f))); // iki parça aynı kıymıklı çizgiden ayrılır
+                    float g = ust == 0 ? kir * j / B : Mathf.Lerp(kir, 1, j / (float)B), G = ust == 0 ? g : g - KirikYeri;
+                    Vector2 yer = (dip + yon * (yat * G)) * (Dik * boy) + ileri * (X * en.y * yat / Yer * boy); float wx = x + yer.x, wy = y + yer.y;
+                    _p.Add(new Vector3(wx, Mathf.Lerp(z, yukseklik(wx, wy), Mathf.Clamp01(yat * 3)) + 1.1f * yat, -wy));
+                    _k.Add(new Vector3(X * en.x + sars * g * g, dipH + dik * G + X * en.y * (1 - yat) / Dik, yat > 0 ? -boy : boy));
+                    _u.Add(new Vector2(u + (ters ? 1 - a : a) * s, 1 - (v + (1 - g) * pay))); _s.Add(new Vector4(gorunur, g, x, y));
+                }
+                for (int j = 0; j < B; j++) for (int i = 0; i < A; i++)
+                {
+                    int k = n + j * (A + 1) + i; _i.Add(k); _i.Add(k + 1); _i.Add(k + A + 2); _i.Add(k); _i.Add(k + A + 2); _i.Add(k + A + 1);
+                }
+            }
+        }
+        /// <summary>Gövdenin kırıldığı yer, boyun payı.</summary>
+        public const float KirikYeri = .36f;
+
         public void Yaz(bool sabit = false)
         {
             Ag.Clear();
-            Ag.SetVertices(_p); Ag.SetUVs(0, _k); Ag.SetUVs(1, _u); Ag.SetTriangles(_i, 0, false);
+            Ag.SetVertices(_p); Ag.SetUVs(0, _k); Ag.SetUVs(1, _u); if (_s.Count > 0) Ag.SetUVs(2, _s); Ag.SetTriangles(_i, 0, false);
             if (sabit) { Ag.RecalculateBounds(); Bounds b = Ag.bounds; b.Expand(90); Ag.bounds = b; }
             else Ag.bounds = new Bounds(Vector3.zero, Vector3.one * 1e5f);
         }
@@ -70,15 +114,16 @@ namespace RitimOyunu.Harita
 
     public sealed class HaritaCizim
     {
-        private const int Parca = 48, ParcaN = 20, Yari = 95;
-        public readonly DizAgi Canli = new DizAgi(), Oyuncu = new DizAgi(), Leke = new DizAgi();
+        private const int Parca = 48, ParcaN = HaritaVeri.N / Parca, Yari = 95;
+        public readonly DizAgi Canli = new DizAgi(), Yaratik = new DizAgi(), YaratikYuru = new DizAgi(), Gomulu = new DizAgi(), Oyuncu = new DizAgi(), Leke = new DizAgi(), AgacCanli = new DizAgi(), AgacDevrik = new DizAgi();
         public readonly DizAgi[] Dizili; public readonly IzAgi Iz = new IzAgi(), Efekt = new IzAgi();
         public readonly Material MatOyuncu; private readonly Material _golgeOyuncu; private readonly Material[] _matDizili; private readonly Texture2D[] _klas;
         public readonly Texture2D KucukHarita, Simgeler, Yuzler;
         private readonly Texture2D _zemin, _yuk, _kesif;
         private readonly Transform _kok;
         private readonly List<Object> _sil = new List<Object>();
-        private readonly float[] _nesneler; private readonly DizAgi[] _nesneAg;
+        private readonly float[] _nesneler, _agaclar; private readonly DizAgi[] _nesneAg, _agacAg;
+        private readonly bool[] _agacYok; private readonly List<int>[] _agacParca = new List<int>[ParcaN * ParcaN];
 
         public HaritaCizim(HaritaVeri v, Transform kok)
         {
@@ -91,7 +136,7 @@ namespace RitimOyunu.Harita
             _zemin.LoadRawTextureData(v.Zemin); _zemin.Apply(false, true);
             _yuk = new Texture2D(HaritaVeri.N, HaritaVeri.N, TextureFormat.RFloat, false, true) { filterMode = FilterMode.Point };
             _yuk.SetPixelData(v.Yuk, 0); _yuk.Apply(false, true);
-            _kesif = new Texture2D(480, 480, TextureFormat.R8, false, true) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            _kesif = new Texture2D(HaritaVeri.SisN, HaritaVeri.SisN, TextureFormat.R8, false, true) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
             _sil.Add(_zemin); _sil.Add(_yuk); _sil.Add(_kesif);
             Shader.SetGlobalTexture("_HMap", _zemin); Shader.SetGlobalTexture("_HYuk", _yuk); Shader.SetGlobalTexture("_HKesif", _kesif);
 
@@ -104,8 +149,16 @@ namespace RitimOyunu.Harita
 
             Nesne("Zemin", ZeminAgi(), mZemin);
             _nesneler = v.Nesneler; _nesneAg = Parcala(v.Nesneler, 8, .1202f, "Nesneler", mNesne, gNesne);
-            Parcala(v.Agaclar, 4, .2402f, "Agaclar", mAgac, gAgac);
+            _agaclar = v.Agaclar; _agacAg = Parcala(v.Agaclar, 4, .2402f, "Agaclar", mAgac, gAgac); _agacYok = new bool[v.Agaclar.Length / 6];
+            for (int i = 0; i < _agacYok.Length; i++) (_agacParca[AgacParca(i)] ??= new List<int>()).Add(i);
+            Nesne("AgacCanli", AgacCanli.Ag, mAgac, gAgac);
+            Nesne("AgacDevrik", AgacDevrik.Ag, Malzeme("HaritaDevrik", agac), Malzeme("HaritaDevrikGolge", agac)); // karakterin önünde saydamlaşmaz, sonunda yavaşça silinir
             Nesne("Canli", Canli.Ag, mNesne, gNesne);
+            Texture2D yaratik = Doku("AtlasYaratik"); Material mYaratik = Malzeme("HaritaNesne", yaratik); mYaratik.SetFloat("_Ton", 1);
+            Nesne("Yaratiklar", Yaratik.Ag, mYaratik, Malzeme("HaritaGolge", yaratik));
+            Texture2D yuru = Doku("AtlasYaratikYuru"); Material mYuru = Malzeme("HaritaNesne", yuru); mYuru.SetFloat("_Ton", 1);
+            Nesne("YuruyenYaratiklar", YaratikYuru.Ag, mYuru, Malzeme("HaritaGolge", yuru));
+            Nesne("GomuluYaratiklar", Gomulu.Ag, mYaratik); // toprağa batanın gölgesi düşmez
             Dizili = new DizAgi[kn]; _matDizili = new Material[kn];
             for (int i = 0; i < kn; i++)
             {
@@ -117,7 +170,7 @@ namespace RitimOyunu.Harita
             Material mIz = Malzeme("HaritaIz", null), mEfekt = Malzeme("HaritaIz", null);
             mEfekt.SetFloat("_ZT", (float)CompareFunction.LessEqual); mEfekt.renderQueue = 2030; // efektler ağaçların arkasında kalabilir
             Nesne("Iz", Iz.Ag, mIz); Nesne("Efekt", Efekt.Ag, mEfekt);
-            foreach (DizAgi a in new[] { Canli, Oyuncu, Leke }) _sil.Add(a.Ag);
+            foreach (DizAgi a in new[] { Canli, Yaratik, YaratikYuru, Gomulu, Oyuncu, Leke, AgacCanli, AgacDevrik }) _sil.Add(a.Ag);
             _sil.Add(Iz.Ag); _sil.Add(Efekt.Ag);
         }
 
@@ -184,6 +237,17 @@ namespace RitimOyunu.Harita
         }
 
         private static int ParcaNo(float v) => Mathf.Clamp((int)(v / Parca), 0, ParcaN - 1);
+
+        private int AgacParca(int i) => ParcaNo(_agaclar[i * 6 + 1]) * ParcaN + ParcaNo(_agaclar[i * 6]);
+
+        /// <summary>Kesilen ya da vuruşla sallanan ağaç durağan ağdan çıkar; onu AgacCanli çizer. Yalnız ağacın 48 birimlik parçası yeniden kurulur.</summary>
+        public void AgacGizle(int agac, bool gizle)
+        {
+            if (_agacYok[agac] == gizle) return;
+            _agacYok[agac] = gizle; int k = AgacParca(agac); DizAgi g = _agacAg[k]; float[] d = _agaclar; g.Temizle();
+            foreach (int n in _agacParca[k]) { int i = n * 6; if (!_agacYok[n]) g.Ekle(d[i], d[i + 1], d[i + 2], d[i + 3], (int)d[i + 4], 4, .2402f, d[i + 5] > .5f); }
+            g.Yaz(true);
+        }
 
         /// <summary>Bu dikdörtgene değen parçaları yeniden kurar; dibi dolu yerde olan ot, saz, çiçek çizilmez.</summary>
         public void SusGizle(float x0, float y0, float x1, float y1, System.Func<float, float, bool> dolu)

@@ -7,26 +7,25 @@ namespace RitimOyunu.Harita
     /// <summary>Karakterlerin animasyonları ve 360 derece yönü.</summary>
     public sealed partial class HaritaOyun
     {
-        private string _ad = "bekleme", _sira;
-        private float _an, _yol, _faz, _siraSure;       // _an: hareket içinde geçen süre (ms)
+        private string _ad = "bekleme";
+        private float _an, _yol, _faz;       // _an: hareket içinde geçen süre (ms)
         private int _yon = 1;                            // 0 yan, 1 ön, 2 arka
         private float _dx, _dy = 1, _ex, _ey = -1;       // yön: haritada ve ekranda
-        private bool _sol, _egilBas, _kosTus, _kosDugme;
+        private bool _sol, _kosTus, _kosDugme;
         private Vector2 _fare; private bool _fareVar;
 
         private string Atak => _v.KlasAni[_secili].saldiri;
         private Hareket H(string ad) => _v.Ani[_secili][ad];
         private float Oran { get { Hareket A = H(_ad); return Mathf.Clamp(_an / (A.n * A.ms), 0, .999f); } }
-        private bool Serbest => _ad == "bekleme" || _ad == "yurume" || _ad == "kosma";
+        private bool Serbest => _ad == "bekleme" || _ad == "yurume" || _ad == "kosma" || _ad == "egilme"; // eğilme: çalıda gizli dururken
 
         private void HareketYap(string ad)
         {
             if (_harita) return;
             if (ad == "saldiri") { SaldiriBas(); return; }
-            if (ad == "takla") { DodgeBas(0, 0); return; }
+            if (ad == "dash") { DodgeBas(0, 0); return; }
             if (DovusMesgul) return;
             if (_ad == "olme") { if (_an > 1000) { _ad = "bekleme"; _an = 0; } return; }
-            if (!Serbest && ad != "olme" && ad != "darbe-alma") { _sira = ad; _siraSure = 350; return; }
             _ad = ad; _an = 0;
         }
 
@@ -56,38 +55,30 @@ namespace RitimOyunu.Harita
         {
             bool yur = l > .15f && !_harita;
             if (DovusHareketi(sx, sy, yur)) return;
+            if (KesiyorMu) { _adim = 0; return; } // ağaç keserken yerinde durur, animasyonu KesAdim verir
             bool kos = (_kosTus || _kosDugme) && (!yur || Kosabilir());
-            if (yur && (Serbest || _ad == "ziplama") && !YuzKilitli) Bak(sx, sy);
+            if (yur && Serbest && !YuzKilitli) Bak(sx, sy);
             Hareket A = H(_ad); float top = A.n * A.ms, f = _an / top;
             _adim = 0; _an += _dt * 1000;
-            if (_sira != null && (_siraSure -= _dt * 1000) < 0) _sira = null;
             if (Serbest)
             {
                 if (yur)
                 {
-                    string ad = kos || _sisYok ? "kosma" : "yurume";
+                    string ad = kos ? "kosma" : "yurume";
                     if (_ad != ad) { _ad = ad; _an = 0; }
-                    _yol += YolYon(YuzKilitli ? EkranHarita(sx, sy).normalized : new Vector2(_dx, _dy), (_sisYok ? 45 : kos ? KosHizi(_secili) : YuruHizi(_secili)) * Mathf.Min(1, l)); // kareyi yürünen mesafe seçer: ayak kaymaz
+                    _yol += YolYon(YuzKilitli ? EkranHarita(sx, sy).normalized : new Vector2(_dx, _dy), (kos && _sisYok ? 45 : kos ? KosHizi(_secili) : YuruHizi(_secili)) * Mathf.Min(1, l)); // kareyi yürünen mesafe seçer: ayak kaymaz
                     _faz = Mathf.Repeat(_yol / (ad == "kosma" ? _sisYok ? 22 : 10.5f : 5.8f), 1);
                     _adim = _faz * 6.2832f + .001f;
                 }
-                else if (_ad != "bekleme") { _ad = "bekleme"; _an = 0; _yol = 0; }
+                else
+                {
+                    string ad = Benim.IsHidden ? "egilme" : "bekleme";
+                    if (_ad != ad) { _ad = ad; _an = 0; _yol = 0; }
+                    if (ad == "egilme" && _an >= 6 * H(ad).ms) _an = 3 * H(ad).ms; // çömelmiş bekler
+                }
             }
-            else switch (_ad)
-            {
-                case "ziplama": if (yur) Yol(kos ? 13 : 7); break;
-                case "dash": if (f > .2f && f < .72f) Yol(32); break;
-                case "darbe-alma": if (f > .1f && f < .35f) Yol(-5); break;
-            }
-            if (_ad == "egilme" && _egilBas && _an >= 6 * A.ms) _an = 3 * A.ms;
-            if (!Serbest && _ad != "olme" && _an >= top)
-            {
-                _ad = "bekleme"; _an = 0;
-                if (_sira == null) return;
-                string h = _sira; _sira = null;
-                if (yur) Bak(sx, sy);
-                HareketYap(h);
-            }
+            else if (_ad == "darbe-alma" && f > .1f && f < .35f) Yol(-5);
+            if (!Serbest && _ad != "olme" && _an >= top) { _ad = "bekleme"; _an = 0; }
         }
 
         private int KareNo()

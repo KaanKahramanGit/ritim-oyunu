@@ -19,5 +19,9 @@
     <Compile Include="../../Assets/RitimOyunu/Game/Combat/Tests/EditMode/**/*.cs" LinkBase="CombatTests" />
     <Compile Include="../../Assets/RitimOyunu/Game/Koy/Sim/**/*.cs" LinkBase="KoySim" />
     <Compile Include="../../Assets/RitimOyunu/Game/Koy/Tests/EditMode/**/*.cs" LinkBase="KoyTests" />
+    <Compile Include="../../Assets/RitimOyunu/Game/Agac/Sim/**/*.cs" LinkBase="AgacSim" />
+    <Compile Include="../../Assets/RitimOyunu/Game/Agac/Tests/EditMode/**/*.cs" LinkBase="AgacTests" />
+    <Compile Include="../../Assets/RitimOyunu/Game/Yaratik/Sim/**/*.cs" LinkBase="YaratikSim" />
+    <Compile Include="../../Assets/RitimOyunu/Game/Yaratik/Tests/EditMode/**/*.cs" LinkBase="YaratikTests" />
   </ItemGroup>
 </Project>

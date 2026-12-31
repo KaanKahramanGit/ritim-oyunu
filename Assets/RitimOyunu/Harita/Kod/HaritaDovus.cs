@@ -38,7 +38,9 @@ namespace RitimOyunu.Harita
         private bool DovusMesgul => Benim.Phase != FighterPhase.Free || Benim.IsBlocking;
         private bool YuzKilitli => Benim.CombatOwnsFacing;
         private bool Kosabilir() => _sim.TryRun(Ben);
-        private bool RakipGorunur => Gorur(_rakip.GX, _rakip.GY);
+        private bool RakipGorunur => !Rakibim.IsHidden && Gorur(_rakip.GX, _rakip.GY);
+        /// <summary>Saklanma çalısının içi. Gizli olup olmadığına CombatSim karar verir.</summary>
+        private bool Calida(float x, float y) { foreach (Nokta q in _v.Calilar) if (Mathf.Abs(q.x - x) < 2.3f && Mathf.Abs(q.y - y) < 1.7f) return true; return false; }
         private bool Uzakci => _secili >= 3 && _secili <= 6;
 
         // ------------------------------------------------------------------ kurulum
@@ -56,7 +58,7 @@ namespace RitimOyunu.Harita
 
         private void DovusSil()
         {
-            foreach (AudioClip s in new[] { _sesAgir, _sesBlok, _sesSavustur, _sesDarbe, _sesKirik }) if (s) Destroy(s);
+            foreach (AudioClip s in new[] { _sesAgir, _sesBlok, _sesSavustur, _sesDarbe, _sesKirik, _sesKukre }) if (s) Destroy(s);
         }
 
         private void DovusKarakterSec() => _sim?.SetRanged(Ben, Uzakci);
@@ -86,13 +88,12 @@ namespace RitimOyunu.Harita
 
         // ------------------------------------------------------------------ tuşlar
         private void Komut(int kim, CombatAction ne, double yon = 0) => _sim.Submit(new CombatCommand(_sim.Tick, kim, ne, yon));
-        /// <summary>Zıplama ya da dash sürüyor; hamle onun bitmesini bekler.</summary>
-        private bool Havada => !Serbest && !_dovusAni;
+        /// <summary>Deneme tuşlarının hareketi (H, K) sürüyor.</summary>
+        private bool Havada => !Serbest && !_dovusAni && !_kesAni;
 
         private void SaldiriBas()
         {
-            if (_harita) return;
-            if (Havada) { _sira = "saldiri"; _siraSure = 350; return; }
+            if (_harita || Havada) return;
             Komut(Ben, _saldiriTus ? CombatAction.AttackHold : CombatAction.Attack, Nisan());
         }
 
@@ -103,10 +104,10 @@ namespace RitimOyunu.Harita
             _saldiriTus = false;
         }
 
+        /// <summary>Boşluk: yürünen yöne, duruyorsa yüzün baktığı yöne dash.</summary>
         private void DodgeBas(float sx, float sy)
         {
-            if (_harita) return;
-            if (Havada) { _sira = "takla"; _siraSure = 350; return; }
+            if (_harita || Havada) return;
             Vector2 d = EkranHarita(sx, sy);
             Komut(Ben, CombatAction.Dodge, Uz(sx, sy) > .15f ? Derece(d.x, d.y) : Benim.Facing);
         }
@@ -156,13 +157,14 @@ namespace RitimOyunu.Harita
         {
             _oncX = _x; _oncY = _y; _rakip.OncX = _rakip.X; _rakip.OncY = _rakip.Y;
             BlokGonder();
+            if (Benim.IsAlive && Benim.DashHeld != (_kosTus || _kosDugme)) Komut(Ben, Benim.DashHeld ? CombatAction.DashRelease : CombatAction.DashHold);
             if (Benim.IsBlocking || Benim.Phase == FighterPhase.Windup) Komut(Ben, CombatAction.Aim, Nisan());
-            AniHareket(_tikSx, _tikSy, _tikL);
+            KesAdim(); AniHareket(_tikSx, _tikSy, _tikL); _sim.SetCover(Ben, Calida(_x, _y));
             _sim.Place(Ben, _x / Olcek, -_y / Olcek, Derece(_dx, _dy));
-            RakipYuru();
+            RakipYuru(); _sim.SetCover(Oteki, Calida(_rakip.X, _rakip.Y));
             _sim.Place(Oteki, _rakip.X / Olcek, -_rakip.Y / Olcek, Derece(_rakip.Dx, _rakip.Dy));
             if (_rakip.Pesinde && !(DenemeSuruyor && DenemeBeyinsiz)) _beyin.Think();
-            SaldiriIlerle(); KoyAdim();
+            YaratikAdim(); SaldiriIlerle(); KoyAdim(); AgacAdim();
             _sim.Step();
             foreach (CombatEvent o in _sim.Events) Oldu(o);
             Esitle(); Kaldir();
@@ -174,7 +176,7 @@ namespace RitimOyunu.Harita
             Fighter f = Benim;
             if (f.CombatOwnsFacing) { YonVer(Gorunus(f)); _yuzAlindi = true; }
             else if (_yuzAlindi) { YonVer(f.Facing); _yuzAlindi = false; }
-            if (DovusMesgul) { _dovusAni = true; _sira = null; DovusKare(f, _secili, _tikL > .15f && _sim.MoveScale(Ben) > 0, out _ad, out _an); }
+            if (DovusMesgul) { _dovusAni = true; DovusKare(f, _secili, _tikL > .15f && _sim.MoveScale(Ben) > 0, out _ad, out _an); }
             else if (_dovusAni) { _dovusAni = false; _ad = "bekleme"; _an = 0; }
             if (Rakibim.CombatOwnsFacing) { Vector2 d = Yonu(Gorunus(Rakibim)); _rakip.Dx = d.x; _rakip.Dy = d.y; }
         }
@@ -222,7 +224,7 @@ namespace RitimOyunu.Harita
         {
             Rakip r = _rakip; Fighter f = Rakibim; r.Yuruyor = r.Kosuyor = false; r.An += _dt * 1000;
             float a = _x - r.X, b = _y - r.Y, d = Uz(a, b);
-            r.Pesinde = f.IsAlive && Benim.IsAlive && d < (r.Pesinde ? dovusAyari.Dummy.GiveUpFrom : dovusAyari.Dummy.NoticeFrom) * Olcek;
+            r.Pesinde = f.IsAlive && Benim.IsAlive && !Benim.IsHidden && d < (r.Pesinde ? dovusAyari.Dummy.GiveUpFrom : dovusAyari.Dummy.NoticeFrom) * Olcek;
             if (!f.IsAlive) return;
             float atilma = (float)_sim.ForcedSpeed(Oteki);
             if (atilma > 0) { RakipIt(Yonu(_sim.ForcedDirection(Oteki)) * (atilma * Olcek * _dt)); return; }
@@ -257,7 +259,7 @@ namespace RitimOyunu.Harita
                 case FighterPhase.Windup: ad = atak; k = f.IsHeavy ? vur - .01f : p * vur; break; // ağırlaşınca silah havada bekler
                 case FighterPhase.Strike: ad = atak; k = vur + p; break;
                 case FighterPhase.Recovery: ad = atak; k = vur + 1 + p * (_v.Ani[klas][ad].n - vur - 1); break;
-                case FighterPhase.Dodge: ad = "takla"; k = p * _v.Ani[klas][ad].n; break;
+                case FighterPhase.Dodge: ad = "dash"; k = p < .5f ? 1 + p * 9 : 5.5f + (p - .5f) * 2 * (_v.Ani[klas][ad].n - 5.5f); break; // yolun yarısı hareket, kalanı toparlanma
                 case FighterPhase.Staggered:
                 case FighterPhase.Open: ad = "darbe-alma"; k = p * _v.Ani[klas][ad].n; break;
                 case FighterPhase.Exhausted: // dizinin üstünde soluklanır
@@ -324,7 +326,7 @@ namespace RitimOyunu.Harita
             void Halka(int kim, float r, float kal, Color c) { Vector2 k = Yeri(kim); HalkaEkle(k.x, k.y, .4f, r, .28f, kal, c); }
             switch (o.Kind)
             {
-                case CombatEventKind.StrikeStarted: if (o.Actor == Ben) Vurus(); break;
+                case CombatEventKind.StrikeStarted: if (_sim.Fighters[o.Actor].IsDashing) Halka(o.Actor, 2.4f, .5f, Toprak); if (o.Actor == Ben) Vurus(); break;
                 case CombatEventKind.ChargeStarted: // daralan halka: ağır saldırı geliyor, halka kapanınca vurur
                     Vector2 y = Yeri(o.Actor); HalkaEkle(y.x, y.y, 3.4f, .5f, (float)dovusAyari.Combat.HeavyCharge, .5f, Altin); Cal(_sesAgir, .6f); break;
                 case CombatEventKind.Hit: Halka(o.Target, 2.2f, .5f, Kan); Cal(_sesDarbe, .7f); break;
@@ -369,6 +371,7 @@ namespace RitimOyunu.Harita
             _sesSavustur = SesUret("Savusturma", .5f, 7, .25f, 1240, 1870, 2930);
             _sesDarbe = SesUret("Darbe", .18f, 16, .9f, 95, 140);
             _sesKirik = SesUret("Kirilma", .45f, 6, .35f, 70, 104);
+            _sesKukre = SesUret("Kukreme", 1.5f, 2.2f, .4f, 58, 61, 87, 116, 123);
         }
 
         private static AudioClip SesUret(string ad, float sure, float sonme, float hisirti, params float[] hz)
@@ -413,7 +416,7 @@ namespace RitimOyunu.Harita
                 case "rakip-yer": // karaktere göre metre: doğu, güney
                     YerBul(_x + S(2) * Olcek, _y + S(3) * Olcek, out _rakip.X, out _rakip.Y); _rakip.OncX = _rakip.X; _rakip.OncY = _rakip.Y; break;
             }
-            string T(Fighter f) => $"{f.Phase}{(f.IsBlocking ? "+blok" : "")} can {f.Health:0} st {f.Stamina:0} yuz {f.Facing:0} hamle {f.ActionDirection:0}";
+            string T(Fighter f) => $"{f.Phase}{(f.IsBlocking ? "+blok" : "")}{(f.IsHidden ? "+gizli" : "")} can {f.Health:0} st {f.Stamina:0} yuz {f.Facing:0} hamle {f.ActionDirection:0}";
             string s = $"ben[{T(Benim)}] rakip[{T(Rakibim)}] uzaklik {Uz(_x - _rakip.GX, _y - _rakip.GY) / Olcek:0.00} m, konum {_x:0.0} {_y:0.0}, ani {_ad} {_an:0}, savas {Savasta}, olay {string.Join(" ", _olaylar)}";
             _olaylar.Clear(); return s;
         }

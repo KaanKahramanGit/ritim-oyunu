@@ -1,13 +1,28 @@
 using System;
 using System.Collections.Generic;
+using RitimOyunu.Game.Yaratik.Sim;
 using UnityEngine;
 
 namespace RitimOyunu.Harita
 {
     [Serializable] public sealed class Yer { public string t, ad; public float x, y, r; public int no, sev, zor; [NonSerialized] public bool kesif, acildi, gAcik; [NonSerialized] public int gSev; }
     [Serializable] public sealed class KaynakParca { public float a, b, s; public bool f; }
-    [Serializable] public sealed class Kaynak { public string t; public float x, y, r; public int mik, max; public KaynakParca[] yer; [NonSerialized] public bool kesif; [NonSerialized] public int gMik = -1; [NonSerialized] public int tur; }
-    [Serializable] public sealed class Yaratik { public float hx, hy, x, y, b, t, a; public bool f; [NonSerialized] public float gx, gy, hz, itX, itY, itT; [NonSerialized] public bool yur; }
+    /// <summary>ver: bir parçanın verdiği miktar; 0 ise 1. Odun yığınlarının azı da var, bolu da (Tools/Harita/orman.py).</summary>
+    [Serializable] public sealed class Kaynak { public string t; public float x, y, r; public int mik, max, ver; public KaynakParca[] yer; [NonSerialized] public bool kesif; [NonSerialized] public int gMik = -1; [NonSerialized] public int tur; }
+    /// <summary>Yaratığın haritadaki yüzü: tur türün sırası, b çizim hücresinin eni, (gx, gy) ekranda gösterilen yer, f sola mı bakıyor. Davranışı C'dedir.</summary>
+    [Serializable] public sealed class Yaratik
+    {
+        public float hx, hy, x, y, b, t, a; public bool f; public int tur;
+        [NonSerialized] public float gx, gy, hz, adim; [NonSerialized] public YaratikTuru Tur; [NonSerialized] public Creature C;
+        public float Govde => b * Tur.govde;
+        public float Tepe => b * 1.3f * Tur.yuk;
+        /// <summary>Gömülü ya da ölü değil: vurulur ve yolu kapatır.</summary>
+        public bool Var => C.IsSolid;
+        public void Yerles() { x = gx = C.X; y = gy = C.Y; }
+    }
+    /// <summary>yuk: çizimin hücreyi doldurma payı; govde ve golge: yarıçap ve yer gölgesi, boyun payı olarak; dal: rüzgârda sallanır;
+    /// yuru: yürüyüşün ilk karesi, yuruBoy: yürüyüş hücresinin duruşunkine oranı, adim: 8 karede aldığı yol (boyun payı).</summary>
+    [Serializable] public sealed class YaratikTuru { public string id, ad, aile, rol; public int hucre, yuru; public float boy, yuk, govde, golge, yuruBoy, adim; public bool dal; }
     [Serializable] public sealed class Nokta { public float x, y, r; }
     [Serializable] public sealed class KaynakTuru { public string id, ad, renk; public int dolu, bos; public float boy; }
     [Serializable] public sealed class Adli { public string id, ad, rol; public float x, y; public int no; }
@@ -15,20 +30,23 @@ namespace RitimOyunu.Harita
     [Serializable] public sealed class KlasVeri { public string id, atlas, saldiri; public Hareket[] ani; }
 
     /// <summary>
-    /// Harita verisi: "Harita denemesi" sayfasından aynen çıkarıldı. Eksen (x, y) metre, y aşağı (güney) artar;
+    /// Harita verisi: Tools/Harita/uret.py üretir. Eksen (x, y) metre, y aşağı (güney) artar;
     /// Unity'de (x, yükseklik, -y) olur.
     /// </summary>
     public sealed class HaritaVeri
     {
-        public const int N = 960, Hucre = 120;
+        public const int N = 2400, Hucre = N / 8;
+        /// <summary>Savaş sisinin karesi: SisKare birim. Doku SisN x SisN.</summary>
+        public const int SisKare = 2, SisN = N / SisKare;
         [Serializable] private sealed class Dosya
         {
             public Yer[] poi; public Kaynak[] dugum; public Yaratik[] mob; public Nokta[] sakla, isik;
             public KaynakTuru[] kay; public Adli[] bolge, tur, klas, sp;
         }
         [Serializable] private sealed class KlasDosya { public KlasVeri[] klaslar; }
+        [Serializable] private sealed class YaratikDosya { public YaratikTuru[] turler; }
 
-        public Yer[] Yerler; public Kaynak[] Kaynaklar; public Yaratik[] Yaratiklar; public Nokta[] Calilar, Isiklar;
+        public Yer[] Yerler; public Kaynak[] Kaynaklar; public Yaratik[] Yaratiklar; public YaratikTuru[] YaratikTurleri; public Nokta[] Calilar, Isiklar;
         public KaynakTuru[] Turler; public Adli[] Bolgeler, YerTurleri, Klaslar; public Yer[] Bazlar;
         public readonly Dictionary<string, int> Cizim = new Dictionary<string, int>();
         /// <summary>Her karakterin hareketleri: Ani[karakter][hareket adı].</summary>
@@ -46,6 +64,8 @@ namespace RitimOyunu.Harita
             var v = new HaritaVeri();
             var d = JsonUtility.FromJson<Dosya>(Resources.Load<TextAsset>("Harita/HaritaVeri").text);
             v.Yerler = d.poi; v.Kaynaklar = d.dugum; v.Yaratiklar = d.mob; v.Calilar = d.sakla; v.Isiklar = d.isik;
+            v.YaratikTurleri = JsonUtility.FromJson<YaratikDosya>(Resources.Load<TextAsset>("Harita/YaratikVeri").text).turler;
+            foreach (Yaratik m in v.Yaratiklar) m.Tur = v.YaratikTurleri[m.tur];
             v.Turler = d.kay; v.Bolgeler = d.bolge; v.YerTurleri = d.tur; v.Klaslar = d.klas;
             v.Bazlar = Array.FindAll(d.poi, p => p.t == "baz");
             foreach (Adli s in d.sp) v.Cizim[s.ad] = s.no;
@@ -93,6 +113,12 @@ namespace RitimOyunu.Harita
         public List<int> Engeller(float x, float y) => _engelHucre[Mathf.Clamp(Mathf.FloorToInt(y / 8), 0, Hucre - 1) * Hucre + Mathf.Clamp(Mathf.FloorToInt(x / 8), 0, Hucre - 1)];
         public Vector4 Engel(int i) => _engel[i];
         public int EngelSayisi => _engel.Length;
+        /// <summary>Engel bir daha yolu ve görüşü kapatmaz (kesilen ağaç).</summary>
+        public void EngelSil(int i)
+        {
+            Vector4 q = _engel[i]; float a = q.z + 1.5f;
+            for (float y = q.y - a - 8; y <= q.y + a + 8; y += 8) for (float x = q.x - a - 8; x <= q.x + a + 8; x += 8) Engeller(x, y).Remove(i);
+        }
 
         public bool Gecer(float x, float y, float pay = .5f)
         {

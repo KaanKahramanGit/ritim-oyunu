@@ -27,6 +27,8 @@ namespace RitimOyunu.Harita
         private System.Func<double, double, double> _yukseklik; private System.Func<float, float, bool> _gorur, _binali;
         private double _yerX, _yerY; private TownMap _yerHarita; private bool _yerCizili, _susDegisti, _koyAcildi; // Çizilmiş önizleme; gizlenecek süs
 
+        private Bina[] _kamplar; private int _kampKlas = -1; private Nokta _kampAtes; // Çizimler (BinaVeri.json), çizili olanın karakteri, ocağın ışığı
+
         /// <summary>Kurulmadıysa null.</summary>
         private Village Koyum => _koyler.Village;
         private bool Olu => !Benim.IsAlive || _ad == "olme";
@@ -57,6 +59,7 @@ namespace RitimOyunu.Harita
             _yukseklik = (a, b) => _v.Yukseklik((float)a, (float)b); _gorur = (x, y) => Gorur(x, y);
             _binali = (x, y) => Koyum.Town.BuildingAt(Koyum.Grid.CellAt(x, y)) != null; _yerCizili = _susDegisti = _koyAcildi = false;
             _v.Dolu = KoyDolu; _arac = null; _koyBasili = _kurSec = false; _kurYer = null;
+            _kamplar = JsonUtility.FromJson<BinaDosya>(Resources.Load<TextAsset>("Harita/BinaVeri").text).binalar; _kampKlas = -1; _kampAtes = null;
         }
 
         private void KoySil() { _koyCiz?.Dispose(); _yerCiz?.Dispose(); _koyCiz = null; _yerCiz = null; }
@@ -67,7 +70,7 @@ namespace RitimOyunu.Harita
             if (s != SiteVerdict.Ok) return s;
             float X = (float)VillageWorld.Snap(x), Y = (float)VillageWorld.Snap(y);
             bool bos = Gorur(X, Y);
-            foreach (Yaratik m in _v.Yaratiklar) if (Mathf.Abs(m.x - X) < 4 && Mathf.Abs(m.y - Y) < 4) bos = false; // Binanın içinde kalırdı
+            foreach (Yaratik m in _v.Yaratiklar) if (m.Var && Mathf.Abs(m.x - X) < 4 && Mathf.Abs(m.y - Y) < 4) bos = false; // Binanın içinde kalırdı
             if (Rakibim.IsAlive && Mathf.Abs(_rakip.X - X) < 4 && Mathf.Abs(_rakip.Y - Y) < 4) bos = false;
             if (bos) return s;
             harita = null; return SiteVerdict.Reserved;
@@ -191,7 +194,7 @@ namespace RitimOyunu.Harita
         private bool MadenKilitler(TownTool a, Cell h)
         {
             if (a != TownTool.Mine || Koyum.Town.CanPlace(BuildingKind.Mine, h) != PlaceResult.Ok) return false;
-            foreach (Yaratik m in _v.Yaratiklar) if (KoyUzak(m.x, m.y) < 30 && Koyum.Touches(h, m.x, m.y, YaratikPay)) return true;
+            foreach (Yaratik m in _v.Yaratiklar) if (m.Var && KoyUzak(m.x, m.y) < 30 && Koyum.Touches(h, m.x, m.y, YaratikPay)) return true;
             return Rakibim.IsAlive && KoyUzak(_rakip.X, _rakip.Y) < 30 && Koyum.Touches(h, _rakip.X, _rakip.Y, YaratikPay);
         }
 
@@ -230,11 +233,30 @@ namespace RitimOyunu.Harita
                 float X = (float)Koyum.Grid.CentreX, Y = (float)Koyum.Grid.CentreY, r = (float)_koyler.Settings.BuildRadius;
                 _c.SusGizle(X - r, Y - r, X + r, Y + r, _binali); _susDegisti = false;
             }
+            KampDiz();
             if (KoyUzak(_x, _y) > 140) { _koyCiz.Hide(); return; }
-            _koyCiz.Draw(_gorur, _koyler.Clock.Blend, _t);
+            _koyCiz.Draw(_gorur, Koyum.IsBesieged ? 1 : _koyler.Clock.Blend, _t); // kuşatmada bant durur, arada titremesin
             if (_arac == null || _harita) { _koyCiz.HideMarks(); return; }
             Cell? imlec = _fareVar && !_koyBasili && !ArayuzdeMi(_fare) && KoyHucre(_fare, out Cell h) ? h : (Cell?)null;
             _koyCiz.DrawMarks(_arac.Value, imlec, imlec.HasValue ? KoyYon(imlec.Value) : default, imlec.HasValue && MadenKilitler(_arac.Value, imlec.Value));
+        }
+
+        /// <summary>Ana bina, oynanan karakterin o seviyedeki binasıdır. Karakter değişirse bina da onunki olur.</summary>
+        private void KampDiz()
+        {
+            if (Koyum.Main.IsDone && _kampAtes == null)
+            {
+                _kampAtes = new Nokta { x = (float)Koyum.Grid.CentreX, y = (float)Koyum.Grid.CentreY + 3 };
+                System.Array.Resize(ref _v.Isiklar, _v.Isiklar.Length + 1); _v.Isiklar[_v.Isiklar.Length - 1] = _kampAtes;
+            }
+            if (_kampAtes != null) _kampAtes.r = _secili == 2 || _secili == 4 ? .01f : 8; // Mavi ve turkuaz ateş çevreyi turuncuya boyamasın
+            if (_kampKlas == _secili) return;
+            _kampKlas = _secili; Bina b = System.Array.Find(_kamplar, k => k.klas == _secili && k.seviye == Koyum.Main.Level);
+            if (b == null) { Debug.LogError("Ana bina çizimi yok: karakter " + _secili + ", seviye " + Koyum.Main.Level); return; }
+            // Atlas 4x4 kare; çizim karenin üst 1008/1024'ünü kaplar (HaritaBina ile aynı)
+            const float kare = .25f, pay = 1008f / 4096;
+            _koyCiz.SetMain(Resources.Load<Texture2D>("Harita/AtlasBina" + (b.atlas + 1)),
+                new Rect(b.hucre % 4 * kare, 1 - b.hucre / 4 * kare - pay, kare, pay), b.boy, pay / kare);
         }
 
         private string _yerNeden = "";
@@ -343,7 +365,7 @@ namespace RitimOyunu.Harita
             }
             for (int y = 0; y < Koyum.Grid.Size; y++) for (int x = 0; x < Koyum.Grid.Size; x++)
                 if (s.Map.IsOre(new Cell(x, y))) { Cell c = Koyum.Grid.OffsetOf(new Cell(x, y)); cevher += $" ({c.X},{c.Y})"; }
-            return $"köy {Koyum.Grid.CentreX} {Koyum.Grid.CentreY} seviye {Koyum.Main.Level} inşaat %{Koyum.Main.Progress * 100:0} araç {(_arac.HasValue ? _arac.ToString() : "yok")} altın {s.Gold} çıkan {s.Ledger.Mined} gelen {s.Ledger.Delivered} bantta {bantli} tik {_koyler.Clock.Tick} cevher yeri{cevher} binalar{bina} mesaj {_mesaj}";
+            return $"köy {Koyum.Grid.CentreX} {Koyum.Grid.CentreY} seviye {Koyum.Main.Level} bina {_kampKlas} inşaat %{Koyum.Main.Progress * 100:0} araç {(_arac.HasValue ? _arac.ToString() : "yok")} altın {s.Gold} çıkan {s.Ledger.Mined} gelen {s.Ledger.Delivered} bantta {bantli} tik {_koyler.Clock.Tick} cevher yeri{cevher} binalar{bina} mesaj {_mesaj}";
         }
     }
 }

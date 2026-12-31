@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RitimOyunu.Game.Yaratik.Sim;
 using UnityEngine;
 
 namespace RitimOyunu.Harita
@@ -62,14 +63,14 @@ namespace RitimOyunu.Harita
                 _st = new GUIStyle { font = _yazi, wordWrap = false, clipping = TextClipping.Overflow };
                 _dg = new GUIStyle { font = _yazi, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter }; _dg.normal.textColor = Murekkep;
                 _zeminRenk = new Texture2D(1, 1) { hideFlags = HideFlags.DontSave }; _zeminRenk.SetPixel(0, 0, Color.white); _zeminRenk.Apply();
-                _sisDoku = new Texture2D(SisN, SisN, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp }; _sisRenk = new Color32[SisN * SisN];
+                _sisDoku = new Texture2D(SisN / 2, SisN / 2, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp }; _sisRenk = new Color32[SisN * SisN / 4];
             }
             _ol = Mathf.Max(.6f, Screen.height / 800f); _gen = Screen.width / _ol; _yuk = Screen.height / _ol;
             GUI.matrix = Matrix4x4.Scale(new Vector3(_ol, _ol, 1));
             if (Event.current.type == EventType.Repaint) { _alanEski.Clear(); _alanEski.AddRange(_alan); }
             _alan.Clear();
             if (Event.current.type == EventType.Repaint && _t - _sonMini > .3f) { _sonMini = _t; SisCiz(); }
-            if (_harita) BuyukHarita(); else { Isaretler(); KoyInsaat(); DovusArayuz(); KucukHarita(); Bilgi(); Karakterler(); KoyMenu(); }
+            if (_harita) BuyukHarita(); else { Isaretler(); KoyInsaat(); DovusArayuz(); AgacArayuz(); KucukHarita(); Bilgi(); Karakterler(); KoyMenu(); }
             Panel();
         }
 
@@ -77,11 +78,12 @@ namespace RitimOyunu.Harita
         private void Bilgi()
         {
             var r = new Rect(0, 10, _gen, 40);
-            string ad = Uz(_x - 645, _y - 322) < 38 ? "Saklı vadi" : _v.Bolgeler[_v.Bolge(_x, _y)].ad;
+            string ad = _v.Bolgeler[_v.Bolge(_x, _y)].ad;
             Yazi(r, ad, 30, Kagit, TextAnchor.UpperCenter, true); r.y += 40;
             string ne = Neresi(); if (ne.Length > 0) { Yazi(r, ne, 17, Altin, TextAnchor.UpperCenter); r.y += 24; }
             if (_mesaj.Length > 0) { Yazi(r, _mesaj, 17, new Color32(233, 224, 198, 255), TextAnchor.UpperCenter); r.y += 24; }
-            string d = _bakan.Count > 0 ? "Yaratıklar seni gördü" : _gizli ? "Çalıdasın, görünmüyorsun" : _yakinMob ? "Saklanıyorsun, seni göremiyorlar" : "";
+            string bas = BaskinYazi(); if (bas.Length > 0) { Yazi(r, bas, 17, new Color32(255, 138, 74, 255), TextAnchor.UpperCenter, true); r.y += 24; }
+            string d = _bakan.Count > 0 ? "Yaratıklar seni gördü" : _gizli ? "Çalıdasın, görünmüyorsun" : Benim.InCover ? "Çalıdasın ama görünüyorsun" : _yakinMob ? "Saklanıyorsun, seni göremiyorlar" : "";
             if (d.Length > 0) Yazi(r, d, 17, _bakan.Count > 0 ? new Color32(255, 138, 74, 255) : new Color32(169, 211, 160, 255), TextAnchor.UpperCenter);
             Yazi(new Rect(12, 10, 200, 20), "Çanta", 15, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(12, 29, 300, 20), Liste(_canta), 14, Kagit);
             Yazi(new Rect(12, 50, 200, 20), "Base deposu", 15, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(12, 69, 300, 20), Liste(_depo), 14, Kagit);
@@ -114,7 +116,13 @@ namespace RitimOyunu.Harita
         private Vector2 Ekran(float x, float y, float z) { Vector3 p = kamera.WorldToScreenPoint(Dunya(x, y, z)); return new Vector2(p.x / _ol, (Screen.height - p.y) / _ol); }
         private void Isaretler()
         {
-            foreach (Yaratik m in _bakan) { Vector2 p = Ekran(m.x, m.y, _v.Yukseklik(m.x, m.y) + m.b * 1.3f + .4f); Yazi(new Rect(p.x - 20, p.y - 26, 40, 30), "!", 28, new Color32(255, 122, 46, 255), TextAnchor.UpperCenter, true); }
+            foreach (Yaratik m in _v.Yaratiklar)
+            {
+                bool gozcu = m.C.Mood == Mood.Track || m.C.Mood == Mood.Found || m.C.Mood == Mood.Report; // kesilmezse sürüyü getirecek
+                if (!m.C.IsAlive || m.C.IsShow || !gozcu && !m.C.ShowsNotice || !Gorur(m.gx, m.gy)) continue;
+                Vector2 p = Ekran(m.gx, m.gy, _v.Yukseklik(m.gx, m.gy) + m.Tepe + .4f);
+                Yazi(new Rect(p.x - 20, p.y - (gozcu ? 34 : 26), 40, 30), "!", gozcu ? 38 : 28, gozcu ? new Color32(255, 60, 40, 255) : new Color32(255, 122, 46, 255), TextAnchor.UpperCenter, true);
+            }
             if (!_dizili) return;
             for (int i = 0; i < 8; i++) { Vector2 d = DizYer(i); if (!Gorur(d.x, d.y)) continue; Vector2 p = Ekran(d.x, d.y, _v.Yukseklik(d.x, d.y) - .35f); Yazi(new Rect(p.x - 80, p.y + 2, 160, 20), _v.Klaslar[i].ad, 13, Kagit, TextAnchor.UpperCenter, true); }
         }
@@ -122,11 +130,11 @@ namespace RitimOyunu.Harita
         // ---- haritalar ----
         private void SisCiz()
         {
-            float cx = _x / 2, cy = _y / 2, R = _gorus * .92f / 2; R *= R;
-            for (int j = 0, k = 0; j < SisN; j++)
+            const int G = SisN / 2; float cx = _x / SisK / 2, cy = _y / SisK / 2, R = _gorus * .92f / SisK / 2; R *= R; // ekrana yarı incelikte
+            for (int j = 0; j < G; j++)
             {
-                int o = (SisN - 1 - j) * SisN; float dy = (j - cy) * (j - cy);
-                for (int i = 0; i < SisN; i++, k++) _sisRenk[o + i] = new Color32(9, 11, 14, (i - cx) * (i - cx) + dy < R ? (byte)0 : (byte)(255 - _sis[k] * 135 / 255));
+                int o = (G - 1 - j) * G, k = j * 2 * SisN; float dy = (j - cy) * (j - cy);
+                for (int i = 0; i < G; i++, k += 2) _sisRenk[o + i] = new Color32(9, 11, 14, (i - cx) * (i - cx) + dy < R ? (byte)0 : (byte)(255 - _sis[k] * 135 / 255));
             }
             _sisDoku.SetPixels32(_sisRenk); _sisDoku.Apply(false);
         }
@@ -138,13 +146,14 @@ namespace RitimOyunu.Harita
             GUI.color = Color.white;
         }
 
-        private void HaritaIsaret(float x, float y, float s, float q)
+        private void HaritaIsaret(float x, float y, float s, float q, float sinir = float.MaxValue)
         {
+            bool Disarida(float a, float b) { a = x + a / N * s; b = y + b / N * s; return a < -20 || b < -20 || a > sinir || b > sinir; } // küçük haritada görünmeyen simge çizilmez
             foreach (Kaynak p in _v.Kaynaklar)
-                if (_sisYok || p.kesif) Simge(((_sisYok ? p.mik : p.gMik) == 0 ? 40 : 24) + p.tur, x + p.x / N * s, y + p.y / N * s, q * .85f, Gorur(p.x, p.y) ? 1 : .62f);
+                if ((_sisYok || p.kesif) && !Disarida(p.x, p.y)) Simge(((_sisYok ? p.mik : p.gMik) == 0 ? 40 : 24) + p.tur, x + p.x / N * s, y + p.y / N * s, q * .85f, Gorur(p.x, p.y) ? 1 : .62f);
             foreach (Yer p in _v.Yerler)
             {
-                if (!_sisYok && !p.kesif) continue;
+                if (!_sisYok && !p.kesif || Disarida(p.x, p.y)) continue;
                 int no = p.t == "baz" ? 16 + p.no : p.t == "cikis" && !(_sisYok ? Acik(p) : p.gAcik) ? 10 : System.Array.IndexOf(SimgeSira, p.t);
                 Simge(no, x + p.x / N * s, y + p.y / N * s, q * (p.t == "baz" ? 1.9f : 1.5f), Gorur(p.x, p.y, p.r) ? 1 : .62f);
             }
@@ -159,7 +168,7 @@ namespace RitimOyunu.Harita
             Kutu(r, new Color32(9, 11, 14, 255)); GUI.BeginGroup(r);
             float S = s * N / al, X = s / 2 - _x / N * S, Y = s / 2 - _y / N * S; var h = new Rect(X, Y, S, S);
             GUI.DrawTexture(h, _c.KucukHarita); if (!_sisYok) GUI.DrawTexture(h, _sisDoku);
-            HaritaIsaret(X, Y, S, 6); Simge(11, s / 2, s / 2, 8, 1);
+            HaritaIsaret(X, Y, S, 6, s + 20); Simge(11, s / 2, s / 2, 8, 1);
             GUI.EndGroup(); Cerceve(r, new Color32(201, 182, 134, 255));
         }
 
@@ -173,13 +182,14 @@ namespace RitimOyunu.Harita
             foreach (Adli b in _v.Bolgeler)
             {
                 if (yz.Contains(b.ad)) continue; bool g = _sisYok;
-                for (int i = 0; i < 9 && !g; i++) g = _sis[Mathf.Clamp((int)(b.y / 2) + (i / 3 - 1) * 12, 0, SisN - 1) * SisN + Mathf.Clamp((int)(b.x / 2) + (i % 3 - 1) * 12, 0, SisN - 1)] > 120;
+                for (int i = 0; i < 9 && !g; i++) g = _sis[Mathf.Clamp((int)(b.y / SisK) + (i / 3 - 1) * 12, 0, SisN - 1) * SisN + Mathf.Clamp((int)(b.x / SisK) + (i % 3 - 1) * 12, 0, SisN - 1)] > 120;
                 if (!g) continue; yz.Add(b.ad);
                 Yazi(new Rect(r.x + b.x / N * s - 150, r.y + b.y / N * s - 12, 300, 24), b.ad, 17, new Color32(244, 233, 202, 255), TextAnchor.MiddleCenter, true);
             }
             Simge(11, r.x + _x / N * s, r.y + _y / N * s, 10, 1);
             Event e = Event.current;
-            if (_sisYok && e.type == EventType.MouseDown && r.Contains(e.mousePosition)) { Git((e.mousePosition.x - r.x) / s * N, (e.mousePosition.y - r.y) / s * N); _harita = false; e.Use(); }
+            IsinlanmaListesi(r);
+            if (e.type == EventType.MouseDown && r.Contains(e.mousePosition)) { Isinlan((e.mousePosition.x - r.x) / s * N, (e.mousePosition.y - r.y) / s * N); e.Use(); }
         }
 
         // ---- karakter seçme ----
@@ -207,6 +217,7 @@ namespace RitimOyunu.Harita
         {
             string ey = _harita || _sayacVar ? null : Eylem(out _, out _, out _); float y = _yuk - 48;
             if (_harita) { if (Dugme(new Rect(_gen / 2 - 100, y, 200, 38), "Haritayı kapat (M)")) _harita = false; return; }
+            if (Dugme(new Rect(_gen - 184, 192, 172, 34), "Işınlan (M)")) _harita = true;
             if (Dugme(new Rect(12, y - 4, 44, 44), "i", _panel, 22)) _panel = !_panel;
             if (_panel)
             {
@@ -218,17 +229,23 @@ namespace RitimOyunu.Harita
                 if (DugmeSira(ref x, y, saatY)) _hUz = _hUz > 120 ? 100 : 170;
                 if (DugmeSira(ref x, y, "Başka base’den başla")) BaskaBase();
                 if (DugmeSira(ref x, y, sisY, _sisYok)) SisAcKapa();
-                y -= 44; x = _gen / 2 - 230;
+                y -= 44; x = (_gen - SiraGen(ak, "Gece ve gündüz", "Hep gündüz", "Hep gece") - 338) / 2;
                 if (DugmeSira(ref x, y, ak)) saatAksin = !saatAksin;
                 Yazi(new Rect(x + 6, y + 8, 100, 24), $"Saat {(int)saat % 24:00}:{(int)(saat % 1 * 60):00}", 16, Kagit);
-                var sr = new Rect(x + 110, y + 12, 220, 18); _alan.Add(new Rect(sr.x, sr.y - 10, sr.width, 38)); saat = GUI.HorizontalSlider(sr, saat, 0, 23.99f);
-                string[] ad = { "saldiri", "ziplama", "takla", "dash", "egilme", "darbe-alma", "olme" }, yz = { "Saldır (sol tık)", "Zıpla (Boşluk)", "Takla (R)", "Dash (X)", "Eğil (C)", "Darbe al (H)", "Öl / kalk (K)" };
+                var sr = new Rect(x + 110, y + 12, 220, 18); _alan.Add(new Rect(sr.x, sr.y - 10, sr.width, 38)); 
+                float yeni = GUI.HorizontalSlider(sr, saat, 0, 23.99f);
+                if (yeni != saat) { saat = yeni; if (_isik != Isiklama.Dongu) IsikSec(Isiklama.Dongu); } // saati elle seçen onu görmek ister
+                x += 346;
+                if (DugmeSira(ref x, y, "Gece ve gündüz", _isik == Isiklama.Dongu)) IsikSec(Isiklama.Dongu);
+                if (DugmeSira(ref x, y, "Hep gündüz", _isik == Isiklama.Gunduz)) IsikSec(Isiklama.Gunduz);
+                if (DugmeSira(ref x, y, "Hep gece", _isik == Isiklama.Gece)) IsikSec(Isiklama.Gece);
+                string[] ad = { "saldiri", "dash", "darbe-alma", "olme" }, yz = { "Saldır (sol tık)", "Dash (Boşluk)", "Darbe al (H)", "Öl / kalk (K)" };
                 y -= 44; x = (_gen - SiraGen(yz) - 130) / 2;
                 for (int i = 0; i < ad.Length; i++) if (DugmeSira(ref x, y, yz[i])) HareketYap(ad[i]);
                 if (DugmeSira(ref x, y, "Koş (Shift)", _kosDugme)) _kosDugme = !_kosDugme;
-                y -= 28; Yazi(new Rect(0, y, _gen, 22), "Yürü WASD, ağır saldırı sol tıkı basılı tut, blok sağ tık, saldırıyı iptal hazırlıkta sağ tık, topla / kullan F, karakter 1-8, yakınlaş fare tekerleği", 14, Kagit, TextAnchor.UpperCenter);
+                y -= 28; Yazi(new Rect(0, y, _gen, 22), "Yürü WASD, ağır saldırı sol tıkı basılı tut, atılarak saldırı Shift + sol tıkı basılı tut, blok sağ tık, saldırıyı iptal hazırlıkta sağ tık, topla / ağaç kes / kullan F, karakter 1-8, yakınlaş fare tekerleği", 14, Kagit, TextAnchor.UpperCenter);
             }
-            if (ey != null && Dugme(new Rect(_gen / 2 - 120, y - (_panel ? 50 : 4), 240, 42), ey, true, 18)) EylemYap();
+            if (ey != null && Dugme(new Rect(_gen / 2 - 125, y - (_panel ? 50 : 4), 250, 42), ey, true, ey.Length > 26 ? 15 : 18)) EylemYap();
         }
     }
 }
