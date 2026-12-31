@@ -698,6 +698,58 @@ namespace RitimOyunu.Game.Combat.Tests
             }
         }
 
+        /// <summary>Çalıda savaşta olmayan görünmez; saldırınca (rakibe değmese de) görünür, 3 sn sonra yeniden kaybolur.</summary>
+        [Test]
+        public void CoverHidesUntilYouAttack()
+        {
+            var rig = new Rig();
+            rig.Sim.Place(1, 0, 50, 180);
+            rig.Step();
+            Assert.IsFalse(rig.A.IsHidden);
+            rig.Sim.SetCover(0, true);
+            rig.Step();
+            Assert.IsTrue(rig.A.IsHidden);
+            rig.Do(rig.A, CombatAction.Dodge, 0);
+            rig.Step();
+            Assert.IsTrue(rig.A.IsHidden); // Dash saldırı değildir
+            rig.Step(60);
+            rig.Do(rig.A, CombatAction.Attack);
+            rig.Step();
+            Assert.IsFalse(rig.A.IsHidden);
+            rig.Step(Windup + 179); // Süre darbeden sayılır
+            Assert.IsFalse(rig.A.IsHidden);
+            rig.Step();
+            Assert.IsTrue(rig.A.IsHidden);
+            rig.Sim.SetCover(0, false);
+            rig.Step();
+            Assert.IsFalse(rig.A.IsHidden);
+        }
+
+        /// <summary>Çalıya gelen saldırı içindekini vurur ve gösterir. Ok savaş başlatmaz ama gösterir; yakın darbe savaş bitene kadar gösterir.</summary>
+        [Test]
+        public void AttacksIntoCoverHurtAndReveal()
+        {
+            var rig = new Rig();
+            rig.Sim.SetCover(1, true);
+            rig.Step();
+            Assert.IsTrue(rig.B.IsHidden);
+            rig.Sim.Report(new RangedHit(RangedKind.Arrow, 0, 1, 0, 0));
+            rig.Step();
+            Assert.AreEqual(90, rig.B.Health, 0);
+            Assert.IsFalse(rig.B.IsHidden);
+            Assert.IsFalse(rig.B.InFight);
+            rig.Step(180);
+            Assert.IsTrue(rig.B.IsHidden);
+            rig.Do(rig.A, CombatAction.Attack);
+            rig.Step(Windup + 1);
+            Assert.AreEqual(78, rig.B.Health, 0);
+            Assert.IsFalse(rig.B.IsHidden);
+            rig.Step(300);
+            Assert.IsFalse(rig.B.IsHidden); // 5 sn geçti, savaş sürüyor
+            rig.Step(60);
+            Assert.IsTrue(rig.B.IsHidden);
+        }
+
         /// <summary>Hafif ya da basılı tutulan saldırı baştan sona yerinde yapılır: ne tuşla yürünür ne ileri atılınır.</summary>
         [TestCase(false)]
         [TestCase(true)]
@@ -718,6 +770,61 @@ namespace RitimOyunu.Game.Combat.Tests
             Assert.IsTrue(struck);
             Assert.AreEqual(FighterPhase.Free, rig.A.Phase);
             Assert.AreEqual(1, rig.Sim.MoveScale(0), 0);
+        }
+
+        /// <summary>Koşu ve saldırı birlikte tutulursa hazırlık yerinde yapılır, sonra ileri atılarak bir kez vurulur. Uzakçı da atılır.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void HoldingRunAndAttackDashesForward(bool ranged)
+        {
+            var rig = new Rig();
+            rig.Sim.SetRanged(0, ranged);
+            rig.Sim.Place(1, 0, 4.5, 180); // yerinde vuran yetişemez
+            rig.Do(rig.A, CombatAction.DashHold);
+            rig.Do(rig.A, CombatAction.AttackHold);
+            double z = 0;
+            for (int i = 0; i < 90; i++)
+            {
+                double forced = rig.Sim.ForcedSpeed(0);
+                Assert.IsTrue(forced == 0 || rig.A.Phase == FighterPhase.Strike && rig.A.IsDashing);
+                z += forced / CombatSim.TicksPerSecond;
+                rig.Sim.Place(0, 0, z, 0);
+                rig.Step();
+            }
+            Assert.AreEqual(3, z, 1e-6);
+            Assert.AreEqual(ranged ? 0 : 1, rig.Count(CombatEventKind.Hit));
+            Assert.AreEqual(ranged ? 100 : 88, rig.B.Health, 0);
+            Assert.AreEqual(1, rig.Count(CombatEventKind.StrikeStarted));
+            Assert.AreEqual(0, rig.Count(CombatEventKind.ChargeStarted));
+        }
+
+        /// <summary>Tuşlardan biri hazırlık bitmeden bırakılırsa atılmaz: kısa basış hafif, yalnız saldırıyı tutmak ağırdır.</summary>
+        [TestCase(CombatAction.AttackRelease, 0)]
+        [TestCase(CombatAction.DashRelease, 1)]
+        public void ReleasingEitherKeyInWindupCancelsTheDash(CombatAction release, int heavy)
+        {
+            var rig = new Rig();
+            rig.Do(rig.A, CombatAction.DashHold);
+            rig.Do(rig.A, CombatAction.AttackHold);
+            rig.Step(Windup - 5);
+            rig.Do(rig.A, release);
+            for (int i = 0; i < 120; i++) { Assert.AreEqual(0, rig.Sim.ForcedSpeed(0), 0); rig.Step(); }
+            Assert.AreEqual(heavy, rig.Count(CombatEventKind.ChargeStarted));
+            Assert.AreEqual(1, rig.Count(CombatEventKind.StrikeStarted));
+        }
+
+        [Test]
+        public void DashCostsItsOwnStaminaAndCanBeDeflected()
+        {
+            var rig = new Rig();
+            rig.Do(rig.A, CombatAction.DashHold);
+            rig.Do(rig.A, CombatAction.AttackHold);
+            rig.Step(Windup - 5);
+            rig.Do(rig.B, CombatAction.BlockDown);
+            rig.Step(6);
+            Assert.AreEqual(1, rig.Count(CombatEventKind.Deflected));
+            Assert.AreEqual(55, rig.A.Stamina, 0); // 30 atılma, 15 savuşturulma
+            Assert.AreEqual(0, rig.Sim.ForcedSpeed(0), 0);
         }
 
         /// <summary>Saldıran yerinde durduğu için yalnız çok yakındaki yürüyerek kaçamaz.</summary>
@@ -877,6 +984,47 @@ namespace RitimOyunu.Game.Combat.Tests
                 }
             }
             return hash.ToString("R");
+        }
+
+        [Test]
+        public void WorkCostsStaminaAndRevealsAHiddenWorker()
+        {
+            var rig = new Rig();
+            rig.Sim.SetCover(rig.A.Id, true);
+            rig.Step();
+            Assert.IsTrue(rig.A.IsHidden);
+            Assert.IsTrue(rig.Sim.CanWork(rig.A.Id));
+            rig.Sim.Work(rig.A.Id, 4);
+            rig.Step();
+            Assert.IsFalse(rig.A.IsHidden);
+            Assert.AreEqual(96.0, rig.A.Stamina, 1e-9);
+            rig.Do(rig.A, CombatAction.Attack);
+            rig.Step();
+            Assert.IsFalse(rig.Sim.CanWork(rig.A.Id)); // Saldırırken iş görülmez
+        }
+
+        [Test]
+        public void FallingTreeCannotBeBlockedAndBringsItsOwnDamage()
+        {
+            var rig = new Rig();
+            rig.Do(rig.B, CombatAction.BlockDown);
+            rig.Step();
+            rig.Sim.Report(new RangedHit(RangedKind.FallingTree, rig.A.Id, rig.B.Id, 0, 0, 37));
+            rig.Step();
+            Assert.AreEqual(63.0, rig.B.Health, 1e-9);
+            Assert.AreEqual(0, rig.Count(CombatEventKind.Blocked));
+            Assert.AreEqual(1, rig.Count(CombatEventKind.Hit));
+        }
+
+        [Test]
+        public void DashEscapesTheFallingTree()
+        {
+            var rig = new Rig();
+            rig.Do(rig.B, CombatAction.Dodge, 90);
+            rig.Step(2);
+            rig.Sim.Report(new RangedHit(RangedKind.FallingTree, rig.A.Id, rig.B.Id, 0, 0, 37));
+            rig.Step();
+            Assert.AreEqual(100.0, rig.B.Health, 1e-9);
         }
     }
 }

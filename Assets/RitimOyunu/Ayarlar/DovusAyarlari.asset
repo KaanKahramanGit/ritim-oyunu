@@ -31,6 +31,9 @@ MonoBehaviour:
     HeavyBlockedCost: 50
     HeavyStagger: 0.5
     HeavyLunge: 0
+    DashDistance: 3
+    DashStrike: 0.2
+    DashCost: 30
     AttackCost: 20
     CancelCost: 10
     BlockPressCost: 10
@@ -51,6 +54,7 @@ MonoBehaviour:
     CancelBlockDelay: 0.2
     DodgeTime: 0.5
     DodgeDistance: 3
+    DodgeMoveTime: 0.25
     DodgeSafeTime: 0.25
     Arrow:
       Damage: 10
@@ -137,6 +141,7 @@ MonoBehaviour:
     BlockMoveScale: 0.5
     RunBlockedTime: 1
     FightTime: 6
+    RevealTime: 3
     InputMemory: 0.2
   dummy:
     FeintChance: 0.35

@@ -56,6 +56,11 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Ağır saldırının ileri atılması. Önceden 2,2.</summary>
         public double HeavyLunge = 0;
 
+        // Atılarak saldırı: koşu ve saldırı tuşu birlikte tutulursa. Hasarı ve hazırlığı hafif saldırınınkidir
+        public double DashDistance = 3;
+        public double DashStrike = 0.2;
+        public double DashCost = 30;
+
         // Stamina. Saldırının bedeli darbe çıkınca, iptalinki iptal anında ödenir.
         public double AttackCost = 20;
         /// <summary>İptalde ve hazırlık darbeyle kesilince ödenir.</summary>
@@ -94,6 +99,8 @@ namespace RitimOyunu.Game.Combat.Sim
         // Dodge
         public double DodgeTime = 0.5;
         public double DodgeDistance = 3;
+        /// <summary>Dash'in yol aldığı süre; kalan süre toparlanmadır.</summary>
+        public double DodgeMoveTime = 0.25;
         /// <summary>Dodge'un başında hasar alınmayan süre.</summary>
         public double DodgeSafeTime = 0.25;
 
@@ -108,6 +115,8 @@ namespace RitimOyunu.Game.Combat.Sim
         public RangedSettings HeavyDrum = new RangedSettings { Damage = 10, Stagger = 0.3, CanBeBlocked = true, BlockedCost = 25, StartsFight = true, Radius = 3.5, Push = 1.5 };
         /// <summary>Öne boşaltılan gazın tek dokunuşu.</summary>
         public RangedSettings HeavyPoison = new RangedSettings { Damage = 6, Radius = 1.6 };
+        /// <summary>Devrilen ağaç: bloklanmaz, dash ile kaçılır. Hasarı ağacın boyundan gelir (ağaç ayarları).</summary>
+        public RangedSettings FallingTree = new RangedSettings { Damage = 20, Stagger = 0.6, StartsFight = true, Push = 1 };
         public double HeavyPoisonTime = 2;
         /// <summary>Gazın merkezinin atana uzaklığı.</summary>
         public double HeavyPoisonDistance = 1.5;
@@ -134,6 +143,10 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Son temastan bu kadar sonra savaş biter.</summary>
         public double FightTime = 6;
 
+        // Çalı
+        /// <summary>Çalıda saldıran ya da vurulan bu kadar süre görünür kalır. Savaş sürerken hep görünür.</summary>
+        public double RevealTime = 3;
+
         /// <summary>Erken basılan saldırı ya da dodge'un hatırlandığı süre. Yalnız son basış hatırlanır.</summary>
         public double InputMemory = 0.2;
 
@@ -154,6 +167,7 @@ namespace RitimOyunu.Game.Combat.Sim
             copy.HeavyMagic = HeavyMagic.Clone();
             copy.HeavyDrum = HeavyDrum.Clone();
             copy.HeavyPoison = HeavyPoison.Clone();
+            copy.FallingTree = FallingTree.Clone();
             return copy;
         }
     }

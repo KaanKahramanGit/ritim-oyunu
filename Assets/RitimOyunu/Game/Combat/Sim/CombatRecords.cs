@@ -11,7 +11,10 @@ namespace RitimOyunu.Game.Combat.Sim
         Aim,
         /// <summary>Tuş basıldı ve tutuluyor. Hazırlık bitene kadar bırakılmazsa saldırı ağırlaşır.</summary>
         AttackHold,
-        AttackRelease
+        AttackRelease,
+        /// <summary>Koşu tuşu basıldı ve tutuluyor. Saldırı da tutuluyorsa hazırlığın sonunda atılarak vurur.</summary>
+        DashHold,
+        DashRelease
     }
 
     /// <summary>Bir oyuncunun bir adımdaki girdisi. Ağdan da aynı biçimde gelecek.</summary>
@@ -32,7 +35,7 @@ namespace RitimOyunu.Game.Combat.Sim
         }
     }
 
-    public enum RangedKind { Arrow, Magic, Drum, Poison, HeavyArrow, HeavyMagic, HeavyDrum, HeavyPoison }
+    public enum RangedKind { Arrow, Magic, Drum, Poison, HeavyArrow, HeavyMagic, HeavyDrum, HeavyPoison, FallingTree }
 
     /// <summary>Haritadaki bir merminin ya da alanın bir dövüşçüye değdiği. Sonucuna CombatSim karar verir.</summary>
     public readonly struct RangedHit
@@ -43,14 +46,17 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Etkinin geldiği yer; blok buraya bakıyorsa korur.</summary>
         public readonly double FromX;
         public readonly double FromZ;
+        /// <summary>Hasar her seferinde değişiyorsa (devrilen ağacın boyu) buradan gelir; 0 ise ayardaki geçerlidir.</summary>
+        public readonly double Damage;
 
-        public RangedHit(RangedKind kind, int attacker, int target, double fromX, double fromZ)
+        public RangedHit(RangedKind kind, int attacker, int target, double fromX, double fromZ, double damage = 0)
         {
             Kind = kind;
             Attacker = attacker;
             Target = target;
             FromX = fromX;
             FromZ = fromZ;
+            Damage = damage;
         }
     }
 
