@@ -17,6 +17,8 @@
     <Compile Include="../../Assets/RitimOyunu/Game/Town/Tests/EditMode/**/*.cs" LinkBase="TownTests" />
     <Compile Include="../../Assets/RitimOyunu/Game/Combat/Sim/**/*.cs" LinkBase="CombatSim" />
     <Compile Include="../../Assets/RitimOyunu/Game/Combat/Tests/EditMode/**/*.cs" LinkBase="CombatTests" />
+    <Compile Include="../../Assets/RitimOyunu/Game/Skill/Sim/**/*.cs" LinkBase="SkillSim" />
+    <Compile Include="../../Assets/RitimOyunu/Game/Skill/Tests/EditMode/**/*.cs" LinkBase="SkillTests" />
     <Compile Include="../../Assets/RitimOyunu/Game/Koy/Sim/**/*.cs" LinkBase="KoySim" />
     <Compile Include="../../Assets/RitimOyunu/Game/Koy/Tests/EditMode/**/*.cs" LinkBase="KoyTests" />
     <Compile Include="../../Assets/RitimOyunu/Game/Agac/Sim/**/*.cs" LinkBase="AgacSim" />

@@ -110,7 +110,8 @@ namespace RitimOyunu.Game.Yaratik.Tests
 
         public void Run(float seconds, Action each = null)
         {
-            for (int i = 0; i < seconds * 60; i++)
+            int ticks = (int)Math.Round(seconds * 60.0); // yuvarlanmazsa Unity'de 1/60 saniye iki adım sayılır
+            for (int i = 0; i < ticks; i++)
             {
                 each?.Invoke();
                 Sim.Step(Players, Villages, Hour, Day);

@@ -14,20 +14,25 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 | Sol tık basılı | ağır saldırı |
 | Sağ tık | blok (basılı tut); saldırı hazırlığındayken saldırıyı iptal eder |
 | İnşa aracı seçiliyken | sol tık yer seçer ve inşa eder, sağ tık aracı bırakır; saldırı ve blok araç bırakılınca döner |
-| Boşluk, R, X, C, H, K | zıpla, takla, dash, eğil, darbe al, öl / kalk |
-| 1-8 | karakter seç |
-| F | topla, çıkış yap |
+| Shift + sol tık basılı | atılarak saldırı |
+| Boşluk | dash |
+| H, K | darbe al, öl / kalk (deneme) |
+| 1, 2, 3 / 4 | yetenekler / ulti ([Beceri.md](Beceri.md)) |
+| F1-F8 | karakter seç (deneme) |
+| F | topla, çıkış yap; ağacın yanında basılı tutunca keser |
 | Q, E, tekerlek | kamerayı döndür, yakınlaş; araç seçili ve imleç banttaysa tekerlek bandı çevirir |
-| M, I | büyük harita, düğme paneli |
-| B | ana bina sergisi: 32 bina çizimi, tekrar basınca kampa dönülür |
+| M, I | büyük harita (tıklayınca ışınlanır, yanında bölge ve boss listesi), düğme paneli |
+| T | farenin olduğu yere ışınlan (test) |
+| P | pasif yetenek ağacı ([Yetenek.md](Yetenek.md)) |
+| B, Y | ana bina sergisi (32 çizim), yaratık sergisi (12 tür); tekrar basınca kampa dönülür |
 
 ## Neler var
 
-- 960 x 960 birimlik harita: 14 bölge, dağlar, nehirler, göller, mağaralar, yaratık kampları, harabeler.
+- 2400 x 2400 birimlik harita, 42 bölge (aşağıda). Dağlar, nehirler, göller, 361 kamp, 156 mağara kapısı, 8 boss yeri, harabeler, kuleler.
 - Gün döngüsü, yere düşen gölgeler, ateş ışıkları.
-- Savaş sisi: gidilmeyen yer karanlık, uzaklaşılan yer son görüldüğü hâliyle kalır.
-- Altı base, altı ortak çıkış (4 saatte bir değişir), dokuz kaynak türü, çanta ve base deposu.
-- Çarpışma, çalıya ve nesne arkasına saklanma, yaratıkların fark etmesi.
+- Savaş sisi: gidilmeyen yer karanlık, uzaklaşılan yer son görüldüğü hâliyle kalır. **Test modunda kapalı başlar.**
+- Altı base, ortak çıkışlar (4 saatte bir değişir), dokuz kaynak türü, çanta ve base deposu.
+- Çarpışma, çalıya saklanma, ağaç kesme, 12 tür yaratık (aşağıda).
 - Sekiz karakter, on hareket, 360 derece yön.
 - Oyuncunun seçtiği yere bir kez kurduğu ana bina ve köyü: maden, bant, altın (aşağıda).
 
@@ -42,23 +47,69 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 | Simyacı | yaylı şişe, zehir bulutu |
 | Usta | yere çekiç, çevresini sarsar |
 
+## Bölgeler
+
+Ortada yeşil topraklar; kuzeyde buz, doğuda yıldırım, güneyde ateş, batıda karanlık. Köşelerde ikişerli karışımlar var: buz ve
+yıldırım, yıldırım ve ateş, ateş ve karanlık, karanlık ve buz. İki özel yer: Donmuş yanardağ ve Fırtına çukuru. Her bölgenin
+kendi zemini, yapıları, ışığı ve havası (kar, yağmur, şimşek, kor) vardır. **Bölgeler şimdilik yalnız görüntüdür:** hasar, direnç
+ve yavaşlatma yoktur.
+
+## Ağaç kesme
+
+Kurallar `Game/Agac`, sayılar `Resources/Harita/AgacAyarlari.asset`. Yaklaşık 51 bin ağacın hepsi kesilir.
+
+| Tür (orta boy) | Odun | Süre |
+| --- | --- | --- |
+| Kuru ağaç | 3 | 1 sn |
+| Huş | 6 | 2 sn |
+| Çam | 10 | 3 sn |
+| Karlı çam | 12 | 4 sn |
+| Kızıl ağaç | 14 | 4 sn |
+| Meşe | 18 | 6 sn |
+| Ulu ağaç | 80 | 25 sn |
+
+Genç ağaç bunların yarısı, büyük ağaç iki katıdır. Her vuruş 4 stamina harcar; bitince karakter soluklanıp sürdürür. Ağaç kesenden
+uzağa devrilir ve altında kalana boyuna göre 8-60 hasar verir. Bu hasarı kesenin güçleri artırmaz, hedefin zırhı azaltır.
+Kesilen ağacın yeri yürünür olur ve oraya bina kurulabilir.
+
+## Yaratıklar
+
+Kurallar `Game/Yaratik`, sayılar `Ayarlar/YaratikAyarlari.asset`. Her aile kendi kampında yaşar.
+
+| Aile | Türler |
+| --- | --- |
+| Boynuzlular | Yavru: merakla gelir, korkunca kaçar. Tosvuran: eşinir, dümdüz hücum eder. Dikenli: gözcü. Koca Boynuz: kükreyip aileyi toplar |
+| Kayıplar | Sürünen: toprağın altından çıkar. Nöbetçi: bakınca donar. Fenerci: gece ışığıyla tuzağa çeker. Çağıran: Sürünenleri çağırır |
+| Taşkanlar | Çakıl: taş sanılır, basınca yuvarlanır. Yontuk: yuvanın yolunu kapatır. Oyucu: yerin altından gelir. Ocakkalp: yuvanın ocağı, yerinden ayrılmaz |
+
+**Baskın:** Dikenli seni görünce izler, köyünü bulursa kampına haber götürür. Sürü 30 saniye toplanır, köye yürür ve kuşatır;
+kuşatmada maden ve bant durur. On vuruş sürüyü dağıtır. Dikenli yolda öldürülürse baskın olmaz, kamp ertesi sabah yenisini yollar.
+Yaratıklar henüz oyuncunun canını azaltmaz; Dikenli dışındakiler ölmez.
+
 ## Kod
 
 | Dosya | İçinde ne var |
 | --- | --- |
 | `Kod/HaritaVeri.cs` | harita, engel ve karakter verisini okur; geçilebilirlik ve görüş sorguları |
 | `Kod/HaritaCizim.cs` | zemin, sprite ağları, malzemeler, efekt ağları |
-| `Kod/HaritaOyun.cs` | girdi, gün döngüsü, sis, kaynak, çıkış, çarpışma, yaratıklar |
+| `Kod/HaritaOyun.cs` | girdi, gün döngüsü, sis, kaynak, çıkış, çarpışma |
+| `Kod/HaritaBolge.cs` | element bölgeleri, yapılar, hava, ışınlanma |
+| `Kod/HaritaAgac.cs` | ağaç kesmeyi haritaya bağlar |
+| `Kod/HaritaYaratik.cs` | yaratıkları haritaya bağlar, yaratık sergisi |
 | `Kod/HaritaSavasci.cs` | bütün karakterlerin hareketleri ve yönü |
 | `Kod/HaritaSaldiri.cs` | saldırılar, mermiler, dalgalar |
 | `Kod/HaritaBina.cs` | ana bina sergisi (yalnız ön izleme, kural içermez) |
 | `Kod/HaritaArayuz.cs` | deneme arayüzü (IMGUI) |
 | `Kod/HaritaKoy.cs` | köyü haritaya bağlar: fare, inşa menüsü, çarpışma, sis |
+| `Kod/HaritaYetenek.cs` | pasif yetenek ağacının ekranı ve oyuna bağlantısı |
 | `Editor/HaritaMenu.cs` | sahne menüsü, doku ayarları, köprü komutları `sahne-harita` ve `harita-dene` |
 | `Resources/Harita` | dokular, harita verisi, gölgelendiriciler |
 
 Eksen: haritada `(x, y, yükseklik)`, Unity'de `(x, yükseklik, -y)`. Projenin görüntü ayarları değişmedi;
 4x kenar yumuşatma yalnız sahne oynarken, ayarın bir kopyasıyla açılır.
+
+Haritayı `Tools/Harita/uret.py` üretir, `orman.py` ağaç ekler (`uret.py` yeniden çalışırsa o da bir kez daha çalıştırılır).
+`parca.py` ve `isle.py` bölge objelerini çizimlerden keser; kullandıkları ham çizimler depoda değildir.
 
 Yeni karakter paketi: `Tools/Harita/karakter_paketle.py`. Haritanın tarayıcıdaki ilk hâli: `Tools/Harita/onizleme`
 (klasörde `python3 -m http.server` çalıştırıp açın; yeni yedi karakterin animasyonları orada yok).
@@ -216,7 +267,9 @@ Oyunun adı, maden ve bandın inşaat süresi, ana binanın seviye 1 ve sonrası
 
 ## Hâlâ açık
 
-- Yaratıkların canı yok: vurulan yaratık yalnız geri itilir. Oyuncu ve deneme rakibinin canı var ([Dovus.md](Dovus.md)).
+- Yalnız Dikenli'nin canı var (36); öteki yaratıklar vurulunca itilir ve ailesine göre tepki verir. Yaratıklar oyuncuya hasar vermez.
+- Yavaşlatma ve zehir gibi süreli yetenek etkileri yaratıklara işlemiyor, yalnız darbe hasarı işliyor.
+- Bölgelerin hasarı, dirençleri ve mağaraların içi yok.
 - Ok, büyü ve yaratıkların görüşü binaların içinden geçiyor; binaların canı yok. Dövüşle birlikte kararlaştırılacak.
 - İnşa ederken saldırıya uğrayınca araç kendiliğinden bırakılsın mı, yoksa sağ tıkla mı bırakılsın (şimdi böyle)?
 
@@ -225,7 +278,7 @@ Oyunun adı, maden ve bandın inşaat süresi, ana binanın seviye 1 ve sonrası
 - Çapraz (ön çapraz, arka çapraz) çizim yok; çaprazda yan, ön ya da arka görünüş kullanılır.
 - Savaşçının önden ve arkadan kılıç kareleri eldeki çizimlerden kol döndürülerek yapıldı.
 - Ok, büyü, şişe ve dalgalar kodla çizilen geçici efektlerdir.
-- Yaratıkların tek duruşu var, animasyonu yok. Birçok nesne hâlâ kodla çizilmiş yer tutucudur.
+- Yaratıkların yürüyüşü çizildi, saldırı ve ölüm çizimleri yok. Birçok nesne hâlâ kodla çizilmiş yer tutucudur.
 - Köy çizimleri yer tutucudur; ana bina, maden, bant ve cevher çizimleri üretilecek (liste yukarıda). Ok ve büyü binaların içinden geçer.
 - Haritanın otomatik testi yok (köyün var); sahne Unity içinde `harita-dene` ile gezilerek denendi.
 

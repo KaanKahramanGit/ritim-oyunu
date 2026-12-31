@@ -37,7 +37,7 @@ namespace RitimOyunu.Harita
             {
                 yield return null; // Update'ten sonra, LateUpdate'ten önce çalışır
                 Keyboard k = Keyboard.current;
-                if (k != null && !_harita)
+                if (k != null && !SayfaAcik)
                 {
                     if (k.bKey.wasPressedThisFrame) { if (BinaSergide) BaseGit(); else SergiGit(); }
                     if (k.yKey.wasPressedThisFrame) { if (YaratikSergide) BaseGit(); else YaratikSergiGit(); }
@@ -194,7 +194,7 @@ namespace RitimOyunu.Harita
 
         private void SergiArayuz()
         {
-            if (_v == null || _st == null || _harita) return;
+            if (_v == null || _st == null || SayfaAcik) return;
             GUI.matrix = Matrix4x4.Scale(new Vector3(_ol, _ol, 1));
             bool icinde = BinaSergide, yaratikta = YaratikSergide;
             if (icinde)

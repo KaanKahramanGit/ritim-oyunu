@@ -7,8 +7,8 @@ namespace RitimOyunu.Harita
     /// <summary>Her karakterin kendi saldırısı: yakın vuruşlar, ok, büyü topu, davul dalgası, zehir şişesi, çekiç darbesi.</summary>
     public sealed partial class HaritaOyun
     {
-        private enum MermiTur { Ok, Buyu, Sise }
-        private sealed class Mermi { public MermiTur Tur; public int Sahip; public bool Agir; public float X, Y, H, Dx, Dy, Hiz, Yol, Menzil, H0; }
+        private enum MermiTur { Ok, Buyu, Sise, Bicak }
+        private sealed class Mermi { public MermiTur Tur; public int Sahip; public bool Agir; public float X, Y, H, Dx, Dy, Hiz, Yol, Menzil, H0; public AbilitySettings Beceri; public double Guc; public Color Renk; public HashSet<int> Vurulan; }
         private sealed class Halka { public float X, Y, R0, R1, T, Sure, Kal; public Color Renk; }
         private sealed class Bulut { public int Sahip; public bool Agir; public float X, Y, T, Sonraki, Yaricap, Sure; }
 
@@ -21,17 +21,19 @@ namespace RitimOyunu.Harita
         private static Color Alfa(Color c, float a) => new Color(c.r, c.g, c.b, a);
 
         /// <summary>Baktığın yöndeki koninin içindekilere vurur (cos: koninin genişliği).</summary>
-        private void Savur(float menzil, float cos, float sure)
+        private void Savur(float menzil, float cos, float sure, double hasar)
         {
             foreach (Yaratik m in _v.Yaratiklar)
             {
                 if (!m.Var) continue;
                 float a = m.x - _x, b = m.y - _y, d = Mathf.Max(.001f, Uz(a, b)), e = (a * _dx + b * _dy) / d;
-                if (d < menzil + m.Govde && (e > cos || d < 1.6f)) Vur(m, a, b, sure, ElHasari);
+                if (d < menzil + m.Govde && (e > cos || d < 1.6f)) Vur(m, a, b, sure, hasar);
             }
         }
 
-        private double ElHasari => Benim.IsHeavy ? dovusAyari.Combat.HeavyDamage : dovusAyari.Combat.AttackDamage;
+        /// <summary>Yetenek ağacının ve süren etkilerin çarpanları; yaratıklara vururken de geçerlidir.</summary>
+        private FighterStats Guc(int kim) => _sim.Fighters[kim].Stats;
+        private double ElHasari => (Benim.IsHeavy ? dovusAyari.Combat.HeavyDamage : dovusAyari.Combat.AttackDamage) * Guc(Ben).MeleeDamage;
 
         private void Patlat(float x, float y, float r, float sure, double hasar)
         {
@@ -46,7 +48,7 @@ namespace RitimOyunu.Harita
 
         private void BulutEkle(int sahip, bool agir, float x, float y)
         {
-            CombatSettings a = dovusAyari.Combat; float r = (float)(agir ? a.HeavyPoison : a.Poison).Radius * Olcek;
+            CombatSettings a = dovusAyari.Combat; float r = (float)(agir ? a.HeavyPoison : a.Poison).Radius * Olcek * Alan(sahip);
             _bulut.Add(new Bulut { Sahip = sahip, Agir = agir, X = x, Y = y, Yaricap = r, Sure = (float)(agir ? a.HeavyPoisonTime : a.PoisonTime) });
             HalkaEkle(x, y, .3f, r * 1.07f, .3f, .6f, Zehir);
         }
@@ -57,14 +59,14 @@ namespace RitimOyunu.Harita
             float ox = _x + _dx * 2.7f, oy = _y + _dy * 2.7f; bool agir = Benim.IsHeavy; CombatSettings ayar = dovusAyari.Combat;
             switch (_secili)
             {
-                case 0: Savur(4.8f, .17f, .22f); break;
-                case 1: Savur(4.5f, .3f, .34f); HalkaEkle(ox, oy, .4f, 2.4f, .3f, .5f, Toprak); break;
-                case 2: Savur(3.9f, .2f, .15f); break;
+                case 0: Savur(4.8f, .17f, .22f, ElHasari); break;
+                case 1: Savur(4.5f, .3f, .34f, ElHasari); HalkaEkle(ox, oy, .4f, 2.4f, .3f, .5f, Toprak); break;
+                case 2: Savur(3.9f, .2f, .15f, ElHasari); break;
                 case 3: At(MermiTur.Ok, 1.3f, 2.9f, 46, 30); break;
                 case 4: At(MermiTur.Buyu, 2.1f, 2.5f, 25, 22); break;
                 case 5:
-                    float R = (float)(agir ? ayar.HeavyDrum : ayar.Drum).Radius * Olcek; // davul dalgası her yöne gider
-                    Patlat(_x, _y, R, .3f, (agir ? ayar.HeavyDrum : ayar.Drum).Damage); AlanVur(agir ? RangedKind.HeavyDrum : RangedKind.Drum, Ben, _x, _y, R / Olcek);
+                    float R = (float)(agir ? ayar.HeavyDrum : ayar.Drum).Radius * Olcek * Alan(Ben); // davul dalgası her yöne gider
+                    Patlat(_x, _y, R, .3f, (agir ? ayar.HeavyDrum : ayar.Drum).Damage * Guc(Ben).SpellDamage); AlanVur(agir ? RangedKind.HeavyDrum : RangedKind.Drum, Ben, _x, _y, R / Olcek);
                     HalkaEkle(_x, _y, .8f, R * 1.04f, .42f, .8f, Davul); HalkaEkle(_x, _y, .6f, R * .86f, .42f, .5f, Davul, .1f); HalkaEkle(_x, _y, .5f, R * .67f, .42f, .35f, Davul, .2f);
                     break;
                 case 6 when agir: // şişeyi atmaz, gazı önüne boşaltır
@@ -92,17 +94,24 @@ namespace RitimOyunu.Harita
                     bitti = m.Yol >= m.Menzil || zemin > m.H0 + 2.5f;
                     if (m.Yol > 1) foreach (int e in _v.Engeller(m.X, m.Y)) { Vector4 q = _v.Engel(e); if (q.w > .5f && Uz(m.X - q.x, m.Y - q.y) < q.z) { bitti = true; break; } }
                     int kim = MermiDegdi(m);
+                    if (kim >= 0 && m.Beceri != null) { bitti = BeceriDegdi(m, kim); continue; }
                     if (kim >= 0) { if (m.Tur == MermiTur.Ok) UzakVur(m.Agir ? RangedKind.HeavyArrow : RangedKind.Arrow, m.Sahip, kim, m.X - m.Dx * 3, m.Y - m.Dy * 3); bitti = true; }
                     foreach (Yaratik y in _v.Yaratiklar)
-                        if (y.Var && Uz(m.X - y.x, m.Y - y.y) < y.Govde * 1.2f + .3f) { if (m.Tur == MermiTur.Ok) Vur(y, m.Dx, m.Dy, .2f, (m.Agir ? dovusAyari.Combat.HeavyArrow : dovusAyari.Combat.Arrow).Damage); bitti = true; break; }
+                        if (y.Var && Uz(m.X - y.x, m.Y - y.y) < y.Govde * 1.2f + .3f)
+                        {
+                            if (m.Beceri != null) { if (m.Vurulan.Contains(~y.C.Id)) continue; bitti = BeceriYaratigaDegdi(m, y); break; }
+                            if (m.Tur == MermiTur.Ok) Vur(y, m.Dx, m.Dy, .2f, (m.Agir ? dovusAyari.Combat.HeavyArrow : dovusAyari.Combat.Arrow).Damage * Guc(m.Sahip).ProjectileDamage);
+                            bitti = true; break;
+                        }
                 }
                 if (!bitti) continue;
                 _mermi.RemoveAt(i);
-                if (m.Tur == MermiTur.Ok) _toz.Add(new Vector3(m.X, m.Y, 0));
+                if (m.Beceri != null && m.Beceri.Radius > 0) { BeceriPatladi(m); continue; }
+                if (m.Tur == MermiTur.Ok || m.Tur == MermiTur.Bicak) _toz.Add(new Vector3(m.X, m.Y, 0));
                 else if (m.Tur == MermiTur.Buyu) 
                 {
-                    float R = (float)(m.Agir ? dovusAyari.Combat.HeavyMagic : dovusAyari.Combat.Magic).Radius * Olcek;
-                    Patlat(m.X, m.Y, R, .26f, (m.Agir ? dovusAyari.Combat.HeavyMagic : dovusAyari.Combat.Magic).Damage); AlanVur(m.Agir ? RangedKind.HeavyMagic : RangedKind.Magic, m.Sahip, m.X - m.Dx * .5f, m.Y - m.Dy * .5f, R / Olcek);
+                    float R = (float)(m.Agir ? dovusAyari.Combat.HeavyMagic : dovusAyari.Combat.Magic).Radius * Olcek * Alan(m.Sahip);
+                    Patlat(m.X, m.Y, R, .26f, (m.Agir ? dovusAyari.Combat.HeavyMagic : dovusAyari.Combat.Magic).Damage * Guc(m.Sahip).SpellDamage); AlanVur(m.Agir ? RangedKind.HeavyMagic : RangedKind.Magic, m.Sahip, m.X - m.Dx * .5f, m.Y - m.Dy * .5f, R / Olcek);
                     HalkaEkle(m.X, m.Y, .3f, R * 1.02f, .36f, .8f, Turkuaz); HalkaEkle(m.X, m.Y, .2f, R * .7f, .36f, .5f, Color.white, .05f);
                 }
                 else BulutEkle(m.Sahip, false, m.X, m.Y);
@@ -111,16 +120,17 @@ namespace RitimOyunu.Harita
             for (int i = _bulut.Count - 1; i >= 0; i--)
             {
                 Bulut b = _bulut[i]; b.T += _dt;
-                if (b.T >= b.Sonraki) { b.Sonraki += (float)dovusAyari.Combat.PoisonInterval; Patlat(b.X, b.Y, b.Yaricap, .08f, (b.Agir ? dovusAyari.Combat.HeavyPoison : dovusAyari.Combat.Poison).Damage); AlanVur(b.Agir ? RangedKind.HeavyPoison : RangedKind.Poison, b.Sahip, b.X, b.Y, b.Yaricap / Olcek); }
+                if (b.T >= b.Sonraki) { b.Sonraki += (float)dovusAyari.Combat.PoisonInterval; Patlat(b.X, b.Y, b.Yaricap, .08f, (b.Agir ? dovusAyari.Combat.HeavyPoison : dovusAyari.Combat.Poison).Damage * Guc(b.Sahip).PoisonDamage); AlanVur(b.Agir ? RangedKind.HeavyPoison : RangedKind.Poison, b.Sahip, b.X, b.Y, b.Yaricap / Olcek); }
                 if (b.T > b.Sure) _bulut.RemoveAt(i);
             }
+            BeceriIlerle();
         }
 
         // ---- çizim ----
         private readonly List<Vector3> _ha = new List<Vector3>(), _hb = new List<Vector3>();
         private void EfektDiz()
         {
-            IzAgi E = _c.Efekt; E.Basla(); Transform k = kamera.transform; Vector3 sag = k.right, ust = k.up;
+            IzAgi E = _c.Efekt; E.Basla(); _c.Resimli.Basla(); Transform k = kamera.transform; Vector3 sag = k.right, ust = k.up;
             float isik = Mathf.Lerp(1, .38f, Mathf.Clamp01((_gece - .3f) / .7f)); // ok ve şişe geceye uyar, büyü parlar
             Color L(Color c, float a = 1) => new Color(c.r * isik, c.g * isik, c.b * isik, a);
 
@@ -155,7 +165,8 @@ namespace RitimOyunu.Harita
             {
                 float geri = m.Hiz * (1 - (float)_dunyaSaati.Blend) / RitimOyunu.Game.Sim.WorldClock.TicksPerSecond; // mermi tikte ilerler, arası yumuşatılır
                 Vector3 o = Dunya(m.X - m.Dx * geri, m.Y - m.Dy * geri, m.H), d = Dunya(m.Dx, m.Dy, 0), y = Vector3.Cross(d, k.forward).normalized;
-                if (m.Tur == MermiTur.Ok)
+                if (m.Beceri != null) BeceriMermi(m, o, d, isik);
+                else if (m.Tur == MermiTur.Ok)
                 {
                     Vector3 on = o + d * .7f, ark = o - d * 1.1f;
                     void Cubuk(Vector3 a, Vector3 b, float w, Color c) => E.Dortgen(a + y * w, b + y * w, b - y * w, a - y * w, c);
@@ -178,8 +189,9 @@ namespace RitimOyunu.Harita
                     E.Daire(o, sag, ust, .34f, L(Zehir)); E.Daire(o + ust * .08f - sag * .1f, sag, ust, .11f, L(new Color(.95f, .97f, .7f)));
                 }
             }
+            BeceriDiz(E, sag, ust, isik);
             YaratikEfekt(E, sag, ust, isik); AgacEfekt(E, sag, ust, isik);
-            E.Bitir();
+            E.Bitir(); _c.Resimli.Bitir();
         }
     }
 }

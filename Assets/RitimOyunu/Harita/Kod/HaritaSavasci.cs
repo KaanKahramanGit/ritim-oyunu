@@ -21,7 +21,7 @@ namespace RitimOyunu.Harita
 
         private void HareketYap(string ad)
         {
-            if (_harita) return;
+            if (SayfaAcik) return;
             if (ad == "saldiri") { SaldiriBas(); return; }
             if (ad == "dash") { DodgeBas(0, 0); return; }
             if (DovusMesgul) return;
@@ -53,7 +53,7 @@ namespace RitimOyunu.Harita
 
         private void AniHareket(float sx, float sy, float l)
         {
-            bool yur = l > .15f && !_harita;
+            bool yur = l > .15f && !SayfaAcik;
             if (DovusHareketi(sx, sy, yur)) return;
             if (KesiyorMu) { _adim = 0; return; } // ağaç keserken yerinde durur, animasyonu KesAdim verir
             bool kos = (_kosTus || _kosDugme) && (!yur || Kosabilir());
@@ -66,7 +66,7 @@ namespace RitimOyunu.Harita
                 {
                     string ad = kos ? "kosma" : "yurume";
                     if (_ad != ad) { _ad = ad; _an = 0; }
-                    _yol += YolYon(YuzKilitli ? EkranHarita(sx, sy).normalized : new Vector2(_dx, _dy), (kos && _sisYok ? 45 : kos ? KosHizi(_secili) : YuruHizi(_secili)) * Mathf.Min(1, l)); // kareyi yürünen mesafe seçer: ayak kaymaz
+                    _yol += YolYon(YuzKilitli ? EkranHarita(sx, sy).normalized : new Vector2(_dx, _dy), (kos && _sisYok ? 45 : kos ? KosHizi(_secili) : YuruHizi(_secili)) * (float)_sim.MoveScale(Ben) * Mathf.Min(1, l)); // kareyi yürünen mesafe seçer: ayak kaymaz
                     _faz = Mathf.Repeat(_yol / (ad == "kosma" ? _sisYok ? 22 : 10.5f : 5.8f), 1);
                     _adim = _faz * 6.2832f + .001f;
                 }
@@ -158,7 +158,7 @@ namespace RitimOyunu.Harita
                     Serit(14, k => P((k * 2 - 1) * yari, 2.2f, 2.7f), k => P((k * 2 - 1) * yari, 2.2f, .7f), new Color(.09f, .07f, .055f, alfa * .6f));
                     Serit(14, k => P((k * 2 - 1) * yari * .96f, 2.2f, 2.55f), k => P((k * 2 - 1) * yari * .96f, 2.2f, .85f), new Color(.85f, .76f, .58f, alfa * .6f));
                 }
-                if (_ad == Atak && Benim.Phase != FighterPhase.Windup) Vurus(_secili); // iz, darbe çıkmadan görünmez
+                if (_ad == Atak && Benim.Phase != FighterPhase.Windup && Benim.Casting == null) Vurus(_secili); // iz, darbe çıkmadan görünmez; yeteneklerin izi HaritaBeceri.cs dosyasında
                 Kalkan(Benim);
                 if (RakipGorunur)
                 {

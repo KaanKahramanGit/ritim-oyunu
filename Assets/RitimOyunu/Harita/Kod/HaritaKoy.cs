@@ -204,7 +204,7 @@ namespace RitimOyunu.Harita
         {
             if (f.rightButton.wasPressedThisFrame && AracVar) AracBirak();
             if (!_koyBasili) return;
-            if (_harita || !Application.isFocused || Time.timeScale <= 0) { KoyKes(); return; }
+            if (SayfaAcik || !Application.isFocused || Time.timeScale <= 0) { KoyKes(); return; }
             // Karakter yürürken kamera kayar; yalnız farenin kendisi oynarsa sürüklemedir
             if (!_koySurukle && (p - _koyBasis).magnitude >= KoySurukleEsik * _ol) _koySurukle = true;
             if (_koySurukle && !ArayuzdeMi(p) && KoyHucre(p, out Cell h) && !h.Equals(_koySon)) { _koySon = h; Koyum.Town.DragTo(h); }
@@ -217,7 +217,7 @@ namespace RitimOyunu.Harita
         /// <summary>Araç seçili ve imleç bandın üstündeyse tekerlek bandı çevirir. false: kamera yakınlaşır.</summary>
         private bool KoyTekerlek(Vector2 p, float w)
         {
-            if (_arac == null || _koyBasili || _harita || ArayuzdeMi(p) || !KoyHucre(p, out Cell h) || !Koyum.Town.IsBelt(h)) return false;
+            if (_arac == null || _koyBasili || SayfaAcik || ArayuzdeMi(p) || !KoyHucre(p, out Cell h) || !Koyum.Town.IsBelt(h)) return false;
             int n = _koyTeker.Add(w, Time.unscaledTimeAsDouble);
             if (n != 0 && Time.timeScale > 0) Koyum.Town.Rotate(h, -n);
             return true;
@@ -236,7 +236,7 @@ namespace RitimOyunu.Harita
             KampDiz();
             if (KoyUzak(_x, _y) > 140) { _koyCiz.Hide(); return; }
             _koyCiz.Draw(_gorur, Koyum.IsBesieged ? 1 : _koyler.Clock.Blend, _t); // kuşatmada bant durur, arada titremesin
-            if (_arac == null || _harita) { _koyCiz.HideMarks(); return; }
+            if (_arac == null || SayfaAcik) { _koyCiz.HideMarks(); return; }
             Cell? imlec = _fareVar && !_koyBasili && !ArayuzdeMi(_fare) && KoyHucre(_fare, out Cell h) ? h : (Cell?)null;
             _koyCiz.DrawMarks(_arac.Value, imlec, imlec.HasValue ? KoyYon(imlec.Value) : default, imlec.HasValue && MadenKilitler(_arac.Value, imlec.Value));
         }
@@ -262,7 +262,7 @@ namespace RitimOyunu.Harita
         private string _yerNeden = "";
         private void YerSecimiDiz()
         {
-            float x = 0, y = 0; bool goster = _kurSec && !_harita;
+            float x = 0, y = 0; bool goster = _kurSec && !SayfaAcik;
             if (goster && _kurYer.HasValue) { x = _kurYer.Value.x; y = _kurYer.Value.y; }
             else if (goster) goster = _fareVar && !ArayuzdeMi(_fare) && ZeminNoktasi(_fare, out x, out y);
             if (!goster) { _yerNeden = ""; _yerCiz.Hide(); _yerCizili = false; return; }

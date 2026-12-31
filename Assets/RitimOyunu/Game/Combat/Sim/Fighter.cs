@@ -26,6 +26,8 @@ namespace RitimOyunu.Game.Combat.Sim
         internal Fighter(int id) { Id = id; }
 
         public int Id { get; }
+        /// <summary>Ayarlardan farkı: SetStats ile verilen ve süren etkiler birlikte.</summary>
+        public FighterStats Stats { get; internal set; } = new FighterStats();
         /// <summary>Uzaktan saldıran: darbesi yakındakine değmez. Mermi dışarıda yürür.</summary>
         public bool Ranged { get; internal set; }
         public double X { get; internal set; }
@@ -55,13 +57,38 @@ namespace RitimOyunu.Game.Combat.Sim
         public bool InCover { get; internal set; }
         /// <summary>Çalıda ve kimse göremiyor. Savaştayken, saldırınca ve darbe alınca görünür olur.</summary>
         public bool IsHidden { get; internal set; }
+        /// <summary>Yalnız yetenekler harcar.</summary>
+        public double Mana { get; internal set; }
+        /// <summary>Can ve mana doluyor mu? Bir süre kimseyle hasar alışverişi olmayınca başlar.</summary>
+        public bool IsResting { get; internal set; }
+        /// <summary>Süren hamle bir yetenekse o, değilse null.</summary>
+        public AbilitySettings Casting { get; internal set; }
+        public int CastingSlot { get; internal set; }
+        public double CastingPower { get; internal set; }
+        /// <summary>Durdurulana kadar süren bir yetenek açık.</summary>
+        public bool IsChannelling { get; internal set; }
+        /// <summary>Yere nişanın uzaklığı, metre.</summary>
+        public double AimDistance { get; internal set; }
+        public IReadOnlyList<ActiveEffect> Effects => EffectList;
         public bool IsAlive => Phase != FighterPhase.Dead;
 
         /// <summary>Doğruysa yüzün yönünü dövüş belirler, yürüyüş çeviremez.</summary>
         public bool CombatOwnsFacing =>
             IsBlocking || FaceHeld || Phase != FighterPhase.Free && Phase != FighterPhase.Exhausted;
 
+        internal readonly List<ActiveEffect> EffectList = new List<ActiveEffect>();
+        internal FighterStats BaseStats = new FighterStats();
+        internal AbilitySlot[] Slots = System.Array.Empty<AbilitySlot>();
+        /// <summary>Bekleyen yeteneklerin süresi. Tuşa değil yeteneğe bağlıdır; karakter değiştirip dönmek sıfırlamaz.</summary>
+        internal readonly Dictionary<object, (int Start, int End)> Cooldowns = new Dictionary<object, (int, int)>();
+        internal object CastingKey;
+        internal double CastingRecharge = 1;
+        /// <summary>Çok vuruşlu yeteneğin kaçıncı vuruşu.</summary>
+        internal int HitIndex;
+
         internal double Aim;
+        /// <summary>Son hasar alışverişi; uzaktan olan da sayılır.</summary>
+        internal int LastHarmTick;
         internal bool FaceHeld;
         internal int FaceHoldEnd = Never;
 
@@ -78,10 +105,11 @@ namespace RitimOyunu.Game.Combat.Sim
         internal int BlockReadyTick = Never;
         internal int BackTurnEnd;
 
-        /// <summary>Hatırlanan tek basış: saldırı ya da dodge.</summary>
+        /// <summary>Hatırlanan tek basış: saldırı, yetenek ya da dodge.</summary>
         internal CombatAction Pressed;
         internal int PressTick = Never;
         internal double PressAim;
+        internal int PressSlot;
 
         internal int LastSpendTick = Never;
         internal int LastFightTick = Never;

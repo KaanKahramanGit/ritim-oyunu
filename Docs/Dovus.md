@@ -24,10 +24,16 @@ Bir şey eklenince ya da karar değişince bu dosya da aynı commit'te güncelle
 | Blok ve savaş duruşu | Sağ tık basılı. Gövde fareyi 180 derece/sn ile izler, yavaş yürünür. Basış 10, karşılanan darbe 25 stamina. Bırakınca 0,2 sn bekleme; darbe karşıladıysa bekleme yok. |
 | Savuşturma | Darbeden önceki son 0,2 sn'de basılan blok. Saldıran 15 stamina daha kaybeder. Karşı saldırı da savuşturulabilir. |
 | Darbe yemek | Hazırlığı keser, 0,3 sn sendeletir. Çıkmış darbeyi kesmez. |
-| Dodge | R. 3 m, 25 stamina, ilk 0,25 sn hasar alınmaz. |
+| Dash (kaçınma) | Boşluk. Yürünen yöne, duruyorsa yüzün baktığı yöne 3 m; yol 0,25 sn'de biter. 25 stamina, ilk 0,25 sn hasar alınmaz. Zıplama, takla ve eğilme kalktı. |
+| Atılarak saldırı | Shift ile sol tık birlikte basılı. Hazırlık sonunda 3 m atılıp vurur; uzakçılar da atılır. 30 stamina, hafif saldırının hasarı. Tuşlardan biri hazırlıkta bırakılırsa atılmaz. |
+| Çalıda saklanma | Savaşta değilken çalıya giren görünmez olur ve eğilir. Saldırınca, vurulunca ya da ağaç kesince 3 sn görünür; savaş sürerken hep görünür. Deneme rakibi ve yaratıklar gizliyi görmez. |
+| Devrilen ağaç | Altındakine boyuna göre 8-60 hasar verir. Bloklanmaz, dash ile kaçılır. |
 | Savaş hâli | Yakın temasla başlar, 6 sn temassız kalınca biter. Savaşta koşmak stamina harcar; darbe yiyen 1 sn koşamaz. |
 | Uzak saldırılar | Ok, büyü topu, davul dalgası ve yerdeki zehir hasar verir. Ok, büyü ve zehir kimseyi savaşa sokmaz, kaçanın koşusunu kesmez. Zehri kalkan durdurmaz. |
-| Ekran | İki tarafın canı ve yalnız kendi staminan görünür. Rakibin yorgunluğu animasyondan (nefes, diz çökme) anlaşılır. "Feint'e kandın" gibi sonuç yazısı **yazılmaz**. |
+| Pasif ağaç | P ile açılır. Kişiye özel can, hasar, hız, zırh gibi farklar verir (`FighterStats`). Saldırı hızı hazırlığı kısaltmaz, yalnız toparlanmayı. Ayrıntı: [Yetenek.md](Yetenek.md). |
+| Yetenekler ve mana | 1-3 yetenek, 4 ulti. Mana harcar (100), seviyeyle açılır. Hasar verenin en az 0,5 sn hazırlığı vardır, iptal edilir ve darbeyle kesilir. Yavaşlatma, zehir, can doldurma gibi süreli etkiler taşır. Ayrıntı: [Beceri.md](Beceri.md). |
+| Dinlenme | Savaş dışında saniyede 1 can ve 1 mana dolar. 6 sn hasar alıp vermemek gerekir; ok ve zehir de sayılır. |
+| Ekran | İki tarafın canı ve yalnız kendi stamina ve manan görünür. Rakibin yorgunluğu animasyondan (nefes, diz çökme) anlaşılır. "Feint'e kandın" gibi sonuç yazısı **yazılmaz**. |
 | Deneme rakibi | Base'in güneyinde Koruyucu: yaklaşınca saldırır, feint atar, savuşturur, 12 m uzaklaşınca bırakır. |
 
 ## 2. Ağır saldırı (VAR)
@@ -60,10 +66,9 @@ Bloklanan ağır ok itmez. Deneme rakibi saldırılarının bir kısmını ağı
 - Girmemek her zaman mümkün, girdikten sonra kaçmak zor ama imkansız değil; yeni oyuncu ustadan kaçabilmeli.
 - Pusu savaşı zorlayabilir. Karşılığı: erken fark etmek, dikkatli yürümek.
 - Kaçan güvende sayılmaz: haritadan çıkarken yerinde durmak zorunda, orada yeniden yakalanabilir.
-- Gizlenme (çalı, nesne arkası) şimdi yalnız yaratıklara karşı çalışıyor; oyunculara karşı da çalışacak biçimde planlanacak.
 
 **Eşya, class ve craft**
-- Yetenekler eşyadan gelir; ayrı yetenek ağacı yok.
+- Aktif yetenekler eşyadan gelir. **Çakışma (31 Aralık 2026):** her karaktere seviyeyle açılan kendi yetenekleri eklendi, ekip onayı bekliyor ([Beceri.md](Beceri.md)). Rol 1 ayrı yetenek ağacı istememişti; 31 Aralık 2026'da yalnız **pasif** güçlendirme veren bir ağaç eklendi ve ekip onayı bekliyor ([Yetenek.md](Yetenek.md)).
 - Class'lar meta gelişimle açılır: güç değil çeşitlilik verir, her birinin kendine özgü bir özelliği vardır.
 - Silah yasağı yok, uzmanlık var: her class birden fazla silah türünde iyidir. Uzman olmayan silahın temelinden kötü yararlanır ama yeteneklerini build'ine katabilir.
 - En fazla 2 silah taşınır. Değiştirme yalnız savaştan önce.
@@ -89,8 +94,10 @@ Bloklanan ağır ok itmez. Deneme rakibi saldırılarının bir kısmını ağı
 
 - Eşit iki oyuncunun dövüşü ne kadar sürsün?
 - 2'ye 1'de kalanın elinde hangi araçlar olsun?
-- Gizlenen oyuncu rakibin ekranında ne zaman görünür?
-- Bir oyuncuda kaç yetenek olsun?
+- Gizlenen oyuncu, çalının dibine gelen rakibe de görünmez kalsın mı?
+- Bir oyuncuda kaç yetenek olsun? (Şimdi üç yetenek ve bir ulti deneniyor; eşyadan da gelirse sayı değişir.)
+- Seviye nasıl kazanılacak? Şimdi yalnız deneme düğmesi var.
+- Pasif ağacın puanı nasıl kazanılacak ve ölünce ne olacak? ([Yetenek.md](Yetenek.md))
 - Class sistemi, "Avcı bir sınıf değil, seçilen bir yoldur" kararıyla nasıl bir arada durur?
 - Davulcu destek karakteri: iyileştirme nasıl çalışacak, şimdiki dalga hasarı kalsın mı?
 - Saldıran artık yerinde durduğu için yürüyen hedefe yakın dövüşle vurmak zorlaştı: menzil (2 m) uzasın mı, hazırlık (0,5 sn) kısalsın mı?
@@ -101,6 +108,10 @@ Bloklanan ağır ok itmez. Deneme rakibi saldırılarının bir kısmını ağı
 
 Yeni fikir ve tartışmalar önce buraya tarihle yazılır, netleşince yukarıdaki bölümlere taşınır. En yenisi üstte.
 
+- **31 Aralık 2026** Karakter yetenekleri istendi ve eklendi: 1. seviyede pasif, her 2 seviyede yetenek, 10'da ulti, her 10 seviyede ulti puanı, en çok 50 seviye. Yetenekler mana ister; savaş dışında saniyede 1 can ve 1 mana dolar. Savaşçının 3. yeteneği dönerek yürüyen Kasırga; son seviyede canla ya da manayla sınırsız döner, her karaktere buna benzer bir seçim kondu. Ağaç da yetenekleri güçlendirir. **Tartışılacak:** "yetenek eşyadan gelir" kararı ne olacak, seviye nasıl kazanılacak?
+- **31 Aralık 2026** Yetenekler rahat denensin diye deneme sürümünde mana harcanmıyor (`DovusAyarlari` > Free Mana). Kural değişmedi, asıl oyunda kapatılacak.
+- **31 Aralık 2026** Yetenekler ile yeni harita birleşti (`b1-birlesik`). Kaan: zıplama, takla ve eğilme kalktı, dash Boşluk'ta; Shift ile saldırı birlikte tutulunca atılarak vurulur; çalıya giren görünmez olur, saldırınca ve vurulunca görünür. Birleştirirken yapılan seçimler, itiraz varsa değişir: iyileştiren yetenek çalıdan çıkarmaz, yetenekler yaratıklara hasar verir, ağaçtaki kaçınma mesafesi dash'i de uzatır.
+- **31 Aralık 2026** Pasif yetenek ağacı istendi ve eklendi: ortada seçili karakter, her karaktere ayrı başlangıç, 10 puandan sonra komşu karakterin dalı, serbest geri alma, STR / DEX / INT, bedelli büyük node'lar. "Ayrı yetenek ağacı yok" maddesiyle çakıştığı için yalnız pasif yapıldı. **Tartışılacak:** ağaç kalsın mı, puan nasıl kazanılsın, savaşta geri alma serbest mi?
 - **31 Aralık 2026** Kaan: saldırırken WASD karakteri kaydırmasın, vururken yerinde dursun; basılı tutunca da. Hazırlık, basılı tutma ve toparlanmada yürüme kapandı (önceden %40 hız). Darbedeki ileri atılma da 0 yapıldı (`LungeDistance` 1,8 ve `HeavyLunge` 2,2 idi; ayar dosyasında duruyor).
 - **30 Aralık 2026** Köy ile dövüş birleşti (`b1-birlesik`). İnşa aracı seçiliyken sol tık inşa eder, sağ tık aracı bırakır; araç yokken sol tık saldırı, sağ tık bloktur. Dövüş ve köy aynı dünya saatinin tikinde ilerler. Binalar dövüşçüleri durdurur; bina, deneme rakibinin üstüne kurulamaz.
 - **30 Aralık 2026** Ağır saldırı istendi: basılı tutarak. Okçuda itme ve stamina hasarı, büyücüde daha geniş alan, simyacıda yakına gaz. Eklendi. Yakın dövüşçüler ve davulcu için ne olacağı söylenmedi; bölüm 2'deki ÖNERİ kondu, onay bekliyor.

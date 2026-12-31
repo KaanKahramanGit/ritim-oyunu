@@ -64,7 +64,7 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 - **Pusunun karşılığı vardır:** erken fark etmek, dikkatli yürümek, tehlikeli yere adım atmamak.
 - **Savaş üç durumda başlar:** oyuncu saldırınca veya karşılık verince; yakın dövüşte darbe yiyince ya da bloklayınca; pusuya düşünce.
 - **Uzakçı kimseyi savaşa zorlayamaz.** Ok hasar verir ve anlık sendeletir ama savaşı başlatmaz. Atan da yayı gererken yavaşlar; ıskalarsa rakibi elinden kaçırabilir. Kaçan oyuncu oku dodge ile boşa çıkarabilir; birden fazla uzakçıya karşı da cevap budur. Uzakçının zayıflığı, ondan rahat kaçılabilmesidir.
-- **Yetenekler eşyadan gelir**, ayrı bir yetenek ağacı yoktur.
+- **Yetenekler eşyadan gelir**, ayrı bir yetenek ağacı yoktur. (**ÖNERİ, 31 Aralık 2026:** yalnız pasif güçlendirme veren ağaç kodda denenebilir, onay bekliyor: [Docs/Yetenek.md](Docs/Yetenek.md))
 - **Class sistemi olacak.** Class'lar meta gelişimle açılır; güç katmaz, çeşitlilik sunar. Her class'ın kendine özgü bir özelliği vardır.
 - **Silah yasağı yok, uzmanlık var.** Herkes her silahı kullanabilir; her class birden fazla silah türünde avantajlıdır. Uzman olmayan, silahın temel özelliklerinden kötü yararlanır ama yeteneklerini build'ine katarak o silahla da build kurabilir.
 - **Silah değiştirme:** savaşa girmeden önce yapılabilir, savaş sırasında yapılamaz.

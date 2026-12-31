@@ -1,0 +1,503 @@
+using System;
+using System.Linq;
+using NUnit.Framework;
+using RitimOyunu.Game.Combat.Sim;
+
+namespace RitimOyunu.Game.Combat.Tests
+{
+    /// <summary>Tuşlardaki yetenekler, mana, süren etkiler ve savaş dışında dinlenme.</summary>
+    [TestFixture]
+    public sealed class AbilityTests
+    {
+        private static readonly CombatSettings S = new CombatSettings();
+
+        private static CombatSim Duel(params AbilitySettings[] abilities) => DuelAt(1.5, abilities);
+
+        /// <summary>0 kuzeye, 1 ona bakar; aralarında distance metre vardır.</summary>
+        private static CombatSim DuelAt(double distance, params AbilitySettings[] abilities)
+        {
+            var sim = new CombatSim(S);
+            sim.Add(0, 0, 0);
+            sim.Add(0, distance, 180);
+            sim.SetAbilities(0, abilities.Select(a => new AbilitySlot(a)).ToArray());
+            return sim;
+        }
+
+        private static void Do(CombatSim sim, int fighter, CombatAction action, double aim = 0, int slot = 0) =>
+            Assert.IsTrue(sim.Submit(new CombatCommand(sim.Tick, fighter, action, aim, slot)));
+
+        private static int Run(CombatSim sim, double seconds, CombatEventKind count = CombatEventKind.Hit)
+        {
+            int seen = 0;
+            for (int i = 0; i < CombatSim.ToTicks(seconds); i++)
+            {
+                sim.Step();
+                seen += sim.Events.Count(e => e.Kind == count);
+            }
+            return seen;
+        }
+
+        private static AbilitySettings Cone(double damage = 20) => new AbilitySettings { Name = "Dilim", Shape = AbilityShape.Cone, Damage = damage };
+
+        // ---- mana, bekleme ve iptal
+
+        [Test]
+        public void AbilitySpendsManaNotStaminaAndWaits()
+        {
+            CombatSim sim = Duel(Cone());
+            Fighter me = sim.Fighters[0], other = sim.Fighters[1];
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 0.4);
+            Assert.IsTrue(me.Casting != null && me.Phase == FighterPhase.Windup);
+            Assert.AreEqual(100, me.Mana, 1e-9); // hazırlık bedavadır, bedel çıkınca ödenir
+            Run(sim, 1);
+            Assert.AreEqual(80, me.Mana, 1e-9);
+            Assert.AreEqual(100, me.Stamina, 1e-9);
+            Assert.AreEqual(80, other.Health, 1e-9);
+            Assert.IsTrue(sim.CooldownLeft(0, 0) > 8 && sim.CooldownFraction(0, 0) < 1);
+
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 1);
+            Assert.AreEqual(80, other.Health, 1e-9); // beklerken çıkmaz
+            Run(sim, 9);
+            double before = other.Health; // savaş bitince biraz can doldu
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 0.7);
+            Assert.AreEqual(before - 20, other.Health, 1);
+        }
+
+        [Test]
+        public void ClosedOrTooExpensiveAbilityDoesNotStart()
+        {
+            CombatSim sim = Duel();
+            sim.SetAbilities(0, new[] { new AbilitySlot(Cone(), open: false), new AbilitySlot(new AbilitySettings { ManaCost = 101, Damage = 5 }) });
+            for (int slot = -1; slot < 3; slot++)
+            {
+                Do(sim, 0, CombatAction.Ability, slot: slot);
+                sim.Step();
+                Assert.IsTrue(sim.Fighters[0].Phase == FighterPhase.Free);
+                Assert.IsFalse(sim.IsReady(0, slot));
+            }
+        }
+
+        [Test]
+        public void CancelledAbilityKeepsManaAndCooldown()
+        {
+            CombatSim sim = Duel(Cone());
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 0.3);
+            Do(sim, 0, CombatAction.Cancel);
+            Run(sim, 1);
+            Assert.AreEqual(100, sim.Fighters[0].Mana, 1e-9);
+            Assert.AreEqual(100, sim.Fighters[1].Health, 1e-9);
+            Assert.IsTrue(sim.IsReady(0, 0));
+        }
+
+        [Test]
+        public void RechargeAndPowerComeFromTheSlot()
+        {
+            CombatSim sim = Duel();
+            sim.SetAbilities(0, new[] { new AbilitySlot(Cone(), true, 1.5, 2) });
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 0.7);
+            Assert.AreEqual(70, sim.Fighters[1].Health, 1e-9);
+            Assert.LessOrEqual(sim.CooldownLeft(0, 0), 5);
+        }
+
+        [Test]
+        public void SwappingCharactersDoesNotResetCooldown()
+        {
+            AbilitySettings mine = Cone();
+            CombatSim sim = Duel(mine);
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 1);
+            sim.SetAbilities(0, new[] { new AbilitySlot(Cone()) });
+            Assert.IsTrue(sim.IsReady(0, 0));
+            sim.SetAbilities(0, new[] { new AbilitySlot(mine) });
+            Assert.IsFalse(sim.IsReady(0, 0));
+        }
+
+        // ---- darbe
+
+        [Test]
+        public void BlockAndDodgeWorkAgainstAbilities()
+        {
+            CombatSim sim = Duel(Cone());
+            Do(sim, 1, CombatAction.BlockDown, 180);
+            Run(sim, 0.4);
+            Do(sim, 0, CombatAction.Ability);
+            Assert.AreEqual(1, Run(sim, 0.7, CombatEventKind.Blocked));
+            Assert.AreEqual(100, sim.Fighters[1].Health, 1e-9);
+
+            sim = Duel(Cone());
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 0.45);
+            Do(sim, 1, CombatAction.Dodge, 90);
+            Run(sim, 0.5);
+            Assert.AreEqual(100, sim.Fighters[1].Health, 1e-9);
+        }
+
+        [Test]
+        public void ManyHitsLandOncePerBeat()
+        {
+            var spin = new AbilitySettings { Shape = AbilityShape.Circle, Damage = 5, Hits = 5, Strike = 2, Radius = 3, MoveScale = 0.5 };
+            CombatSim sim = Duel(spin);
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 0.6);
+            Assert.AreEqual(0.5, sim.MoveScale(0), 1e-9);
+            Assert.AreEqual(4, Run(sim, 2.5));
+            Assert.AreEqual(75, sim.Fighters[1].Health, 1e-9);
+        }
+
+        [Test]
+        public void ConeMissesBehindAndFar()
+        {
+            foreach (double z in new[] { -1.5, 5 })
+            {
+                CombatSim sim = DuelAt(z, Cone());
+                Do(sim, 0, CombatAction.Ability);
+                Assert.AreEqual(0, Run(sim, 1));
+            }
+        }
+
+        [Test]
+        public void AimedAbilityLandsWhereTheMouseIs()
+        {
+            foreach (double aim in new[] { 0.0, 30, 80, 135, 180, 260 })
+            {
+                CombatSim sim = Duel(new AbilitySettings { Shape = AbilityShape.Ground });
+                sim.Submit(new CombatCommand(sim.Tick, 0, CombatAction.Ability, aim, 0, 7));
+                double seconds = 0;
+                for (int i = 0; i < 90 && seconds == 0; i++)
+                {
+                    sim.Step();
+                    if (sim.Events.Any(e => e.Kind == CombatEventKind.AbilityCast)) seconds = i / (double)CombatSim.TicksPerSecond;
+                }
+                Assert.AreEqual(aim, sim.Fighters[0].ActionDirection, 1e-6);
+                Assert.AreEqual(7, sim.Fighters[0].AimDistance, 0);
+                Assert.AreEqual(aim <= 45 ? 0.5 : 0.5 + S.BackTurnTime, seconds, 0.02); // dönüş bedava değil
+            }
+        }
+
+        [Test]
+        public void DashMovesForwardOrBack()
+        {
+            foreach (double dash in new[] { 5.0, -5.0 })
+            {
+                CombatSim sim = Duel(new AbilitySettings { Shape = AbilityShape.Dash, Dash = dash, Strike = 0.25 });
+                Do(sim, 0, CombatAction.Ability, 90);
+                double moved = 0;
+                for (int i = 0; i < 60; i++)
+                {
+                    sim.Step();
+                    double speed = sim.ForcedSpeed(0);
+                    moved += speed / CombatSim.TicksPerSecond;
+                    if (speed > 0) Assert.AreEqual(dash > 0 ? 90 : 270, sim.ForcedDirection(0), 1e-9);
+                }
+                Assert.AreEqual(5, moved, 1e-6);
+                Assert.AreEqual(100, sim.Fighters[1].Health, 1e-9); // yarıçapı olmayan atılma vurmaz
+            }
+        }
+
+        [Test]
+        public void SafeAndUnstoppableAbilitiesResist()
+        {
+            CombatSim sim = Duel(new AbilitySettings { Shape = AbilityShape.Circle, Strike = 2, Damage = 1, Radius = 3, Safe = true });
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 0.6);
+            sim.Report(new RangedHit(RangedKind.HeavyArrow, 1, 0, 0, 3));
+            sim.Step();
+            Assert.AreEqual(100, sim.Fighters[0].Health, 1e-9);
+
+            sim = Duel(new AbilitySettings { Shape = AbilityShape.Self, Unstoppable = true });
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 0.2);
+            sim.Report(new RangedHit(RangedKind.HeavyArrow, 1, 0, 0, 3));
+            sim.Step();
+            Assert.IsTrue(sim.Fighters[0].Health < 100 && sim.Fighters[0].Phase == FighterPhase.Windup);
+        }
+
+        [Test]
+        public void ReportedAbilityHitUsesItsOwnNumbers()
+        {
+            var meteor = new AbilitySettings { Shape = AbilityShape.Ground, Type = DamageType.Spell, Damage = 40, Stagger = 0.5, Push = 2, CanBeBlocked = false, StartsFight = false };
+            CombatSim sim = Duel(meteor);
+            sim.SetStats(0, new FighterStats { SpellDamage = 1.5, MeleeDamage = 3 });
+            Do(sim, 1, CombatAction.BlockDown, 180);
+            Run(sim, 0.4);
+            sim.Report(new RangedHit(meteor, 1, 0, 1, 0, 0));
+            sim.Step();
+            Fighter target = sim.Fighters[1];
+            Assert.AreEqual(40, target.Health, 1e-9);
+            Assert.IsTrue(target.Phase == FighterPhase.Staggered);
+            Assert.AreEqual(0, sim.ForcedDirection(1), 1e-9);
+            Assert.IsFalse(target.InFight);
+        }
+
+        // ---- durdurulana kadar sürenler
+
+        private static AbilitySettings Endless(double mana, double health) => new AbilitySettings
+            { Shape = AbilityShape.Circle, Damage = 1, Hits = 2, Strike = 1, Radius = 3, ManaCost = 10, Cooldown = 5, Channel = true, ManaPerSecond = mana, HealthPerSecond = health };
+
+        [Test]
+        public void ChannelRunsUntilPressedAgainAndThenCoolsDown()
+        {
+            CombatSim sim = Duel(Endless(5, 0));
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 0.5);
+            Assert.AreEqual(16, Run(sim, 8));
+            Fighter me = sim.Fighters[0];
+            Assert.IsTrue(me.IsChannelling);
+            Assert.AreEqual(50, me.Mana, 0.2);
+            Assert.AreEqual(0, sim.CooldownLeft(0, 0), 0);
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 0.1);
+            Assert.IsTrue(!me.IsChannelling && me.Phase == FighterPhase.Recovery);
+            Assert.IsTrue(sim.CooldownLeft(0, 0) > 4.8);
+            Run(sim, 1);
+            Assert.IsTrue(me.Phase == FighterPhase.Free); // durduran basış yeniden başlatmaz
+        }
+
+        [Test]
+        public void FreeManaTurnsOffOnlyTheManaPrice()
+        {
+            var sim = new CombatSim(new CombatSettings { FreeMana = true });
+            sim.Add(0, 0, 0);
+            sim.Add(0, 2, 180);
+            sim.SetAbilities(0, new[] { new AbilitySlot(new AbilitySettings { ManaCost = 500, Damage = 5 }), new AbilitySlot(Endless(50, 0)), new AbilitySlot(Endless(0, 40)) });
+            Fighter me = sim.Fighters[0];
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 2);
+            Assert.AreEqual(100, me.Mana, 1e-9);
+            Assert.IsTrue(sim.CooldownLeft(0, 0) > 0); // bekleme süresi yine işler
+            Do(sim, 0, CombatAction.Ability, slot: 1);
+            Run(sim, 8);
+            Assert.IsTrue(me.IsChannelling);
+            Assert.AreEqual(100, me.Mana, 1e-9);
+            Do(sim, 0, CombatAction.Ability, slot: 1);
+            Run(sim, 1);
+            Do(sim, 0, CombatAction.Ability, slot: 2);
+            Run(sim, 4);
+            Assert.IsTrue(!me.IsChannelling && me.Health < 50); // can bedeli de işler
+        }
+
+        [Test]
+        public void ChannelStopsWhenItsPriceRunsOut()
+        {
+            CombatSim sim = Duel(Endless(30, 0));
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 4.5);
+            Assert.IsFalse(sim.Fighters[0].IsChannelling);
+            Assert.LessOrEqual(sim.Fighters[0].Mana, 0.6);
+
+            sim = Duel(Endless(0, 40));
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 4);
+            Assert.IsTrue(sim.Fighters[0].IsAlive && !sim.Fighters[0].IsChannelling);
+            Assert.AreEqual(1, sim.Fighters[0].Health, 0.7);
+        }
+
+        [Test]
+        public void HealthCostNeverKillsTheUser()
+        {
+            CombatSim sim = Duel(new AbilitySettings { Shape = AbilityShape.Self, ManaCost = 0, HealthCost = 60 });
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 1);
+            Assert.AreEqual(40, sim.Fighters[0].Health, 1.1);
+            Run(sim, 9);
+            Assert.IsFalse(sim.IsReady(0, 0));
+        }
+
+        // ---- süren etkiler
+
+        [Test]
+        public void BuffScalesAndEndsOnTime()
+        {
+            var shout = new AbilitySettings { Shape = AbilityShape.Self, SelfEffect = new AbilityEffect { Duration = 2, Damage = 1.2, MoveSpeed = 1.1 } };
+            CombatSim sim = Duel(shout);
+            sim.SetStats(0, new FighterStats { BuffPower = 1.5, MeleeDamage = 2 });
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 0.6);
+            Fighter me = sim.Fighters[0];
+            Assert.AreEqual(2.6, me.Stats.MeleeDamage, 1e-9);
+            Assert.AreEqual(1.15, me.Stats.MoveSpeed, 1e-9);
+            sim.SetStats(0, new FighterStats { BuffPower = 1.5 }); // ağaç değişse de etki sürer
+            Assert.AreEqual(1.3, me.Stats.MeleeDamage, 1e-9);
+            Run(sim, 2);
+            Assert.AreEqual(1, me.Stats.MeleeDamage, 1e-9);
+            Assert.AreEqual(0, me.Effects.Count);
+        }
+
+        [Test]
+        public void SlowRenewsInsteadOfStacking()
+        {
+            var ice = new AbilitySettings { Damage = 1, TargetEffect = new AbilityEffect { Duration = 1, MoveSpeed = 0.5 } };
+            CombatSim sim = Duel(ice);
+            for (int i = 0; i < 3; i++)
+            {
+                sim.Report(new RangedHit(ice, 1, 0, 1, 0, 0));
+                Run(sim, 0.5);
+            }
+            Assert.AreEqual(1, sim.Fighters[1].Effects.Count);
+            Assert.AreEqual(0.5, sim.MoveScale(1), 1e-9);
+            Run(sim, 0.6);
+            Assert.AreEqual(1, sim.MoveScale(1), 1e-9);
+        }
+
+        [Test]
+        public void VenomKillsOverTimeAndHealingStopsAtTheTop()
+        {
+            var venom = new AbilitySettings { Damage = 90, TargetEffect = new AbilityEffect { Duration = 4, DamagePerSecond = 5 } };
+            CombatSim sim = Duel(venom, new AbilitySettings { Shape = AbilityShape.Self, Heal = 20 });
+            sim.Report(new RangedHit(venom, 1, 0, 1, 0, 0));
+            Run(sim, 1);
+            Assert.AreEqual(5, sim.Fighters[1].Health, 0.2);
+            Assert.AreEqual(1, Run(sim, 2, CombatEventKind.Died));
+            Do(sim, 0, CombatAction.Ability, slot: 1);
+            Run(sim, 1);
+            Assert.AreEqual(100, sim.Fighters[0].Health, 1e-9);
+            sim.Revive(1);
+            Assert.AreEqual(0, sim.Fighters[1].Effects.Count);
+        }
+
+        [Test]
+        public void HealPowerRaisesHealing()
+        {
+            CombatSim sim = Duel(new AbilitySettings { Shape = AbilityShape.Self, Heal = 20 });
+            sim.SetStats(0, new FighterStats { HealPower = 1.5 });
+            sim.Report(new RangedHit(new AbilitySettings { Damage = 60, StartsFight = false }, 1, 1, 0, 0, 1));
+            sim.Step();
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 1);
+            Assert.AreEqual(70, sim.Fighters[0].Health, 1e-9);
+        }
+
+        // ---- dinlenme
+
+        [Test]
+        public void HealthAndManaReturnOnePerSecondOutsideCombat()
+        {
+            CombatSim sim = Duel(Cone());
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 1);
+            Run(sim, S.FightTime - 1);
+            Assert.AreEqual(80, sim.Fighters[1].Health, 1e-9); // savaş sürerken dolmaz
+            Assert.AreEqual(80, sim.Fighters[0].Mana, 1e-9);
+            Run(sim, 0.6);
+            double health = sim.Fighters[1].Health, mana = sim.Fighters[0].Mana;
+            Assert.IsTrue(sim.Fighters[0].IsResting && sim.Fighters[1].IsResting);
+            Run(sim, 10);
+            Assert.AreEqual(health + 10, sim.Fighters[1].Health, 1e-6);
+            Assert.AreEqual(mana + 10, sim.Fighters[0].Mana, 1e-6);
+            Run(sim, 60);
+            Assert.AreEqual(100, sim.Fighters[1].Health, 1e-9);
+            Assert.AreEqual(100, sim.Fighters[0].Mana, 1e-9);
+        }
+
+        [Test]
+        public void ArrowsInterruptRestWithoutStartingFight()
+        {
+            CombatSim sim = Duel();
+            Run(sim, 1);
+            Assert.IsTrue(sim.Fighters[1].IsResting);
+            sim.Report(new RangedHit(RangedKind.Arrow, 0, 1, 0, 0));
+            sim.Step();
+            Assert.IsFalse(sim.Fighters[1].IsResting);
+            Assert.IsFalse(sim.Fighters[1].InFight);
+            Assert.AreEqual(90, sim.Fighters[1].Health, 1e-9);
+        }
+
+        [Test]
+        public void SameCommandsGiveSameResult()
+        {
+            string Play()
+            {
+                CombatSim sim = Duel(Cone(), new AbilitySettings { Shape = AbilityShape.Circle, Damage = 7, Hits = 3, Strike = 1, Radius = 3, TargetEffect = new AbilityEffect { Duration = 2, DamagePerSecond = 3 } });
+                for (int i = 0; i < 1500; i++)
+                {
+                    if (i % 97 == 0) Do(sim, 0, CombatAction.Ability, i % 360, i / 97 % 2);
+                    if (i % 131 == 0) Do(sim, 1, CombatAction.Attack, 180);
+                    sim.Step();
+                }
+                return string.Join("|", sim.Fighters.Select(f => f.Health + " " + f.Mana + " " + f.Stamina + " " + f.Phase));
+            }
+            Assert.AreEqual(Play(), Play());
+        }
+
+        [Test]
+        public void BrokenCommandsAreRejected()
+        {
+            CombatSim sim = Duel(Cone());
+            Assert.IsFalse(sim.Submit(new CombatCommand(sim.Tick, 0, CombatAction.Ability, 0, 0, double.NaN)));
+            Assert.IsFalse(sim.Submit(new CombatCommand(sim.Tick + 1, 0, CombatAction.Ability)));
+            Assert.Throws<ArgumentNullException>(() => new AbilitySlot(null));
+        }
+
+        // ---- çalı, atılarak saldırı ve devrilen ağaçla birlikte
+
+        /// <summary>Vuran yetenek çalıdakini gösterir; kendine can basmak göstermez.</summary>
+        [TestCase(20, false)]
+        [TestCase(0, true)]
+        public void OnlyHarmfulAbilitiesRevealFromCover(double damage, bool stillHidden)
+        {
+            CombatSim sim = DuelAt(40, new AbilitySettings { Name = "Deneme", Shape = AbilityShape.Circle, Damage = damage, Heal = 20 - damage });
+            sim.SetCover(0, true);
+            sim.Step();
+            Assert.IsTrue(sim.Fighters[0].IsHidden);
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 0.2);
+            Assert.IsTrue(sim.Fighters[0].Casting != null);
+            Assert.AreEqual(stillHidden, sim.Fighters[0].IsHidden);
+        }
+
+        /// <summary>Koşu tuşu basılıyken yetenek kendi hareketini yapar, atılarak saldırıya dönmez.</summary>
+        [Test]
+        public void HeldRunKeyDoesNotTurnAnAbilityIntoADashAttack()
+        {
+            CombatSim sim = Duel(Cone());
+            Do(sim, 0, CombatAction.DashHold);
+            Do(sim, 0, CombatAction.Ability);
+            for (int i = 0; i < 120; i++)
+            {
+                sim.Step();
+                Assert.IsFalse(sim.Fighters[0].IsDashing);
+                Assert.AreEqual(0, sim.ForcedSpeed(0), 0);
+            }
+            Assert.AreEqual(100, sim.Fighters[0].Stamina, 1e-9);
+        }
+
+        /// <summary>Kaçınma mesafesi güçlendirmesi yeni dash'e de işler.</summary>
+        [Test]
+        public void DodgeDistanceStatStretchesTheDash()
+        {
+            CombatSim sim = DuelAt(40);
+            sim.SetStats(0, new FighterStats { DodgeDistance = 1.5 });
+            Do(sim, 0, CombatAction.Dodge);
+            double way = 0;
+            for (int i = 0; i < 90; i++) { sim.Step(); way += sim.ForcedSpeed(0) / CombatSim.TicksPerSecond; }
+            Assert.AreEqual(S.DodgeDistance * 1.5, way, 0.2);
+        }
+
+        /// <summary>Ağacın hasarı boyundan gelir: kesenin büyü gücü artırmaz, hedefin zırhı azaltır.</summary>
+        [Test]
+        public void FallingTreeIgnoresFellersPowerButNotArmour()
+        {
+            CombatSim sim = Duel();
+            sim.SetStats(0, new FighterStats { SpellDamage = 3 });
+            sim.SetStats(1, new FighterStats { DamageTaken = 0.5 });
+            sim.Report(new RangedHit(RangedKind.FallingTree, 0, 1, 0, 0, 30));
+            sim.Step();
+            Assert.AreEqual(85, sim.Fighters[1].Health, 1e-9);
+        }
+
+        /// <summary>Yaratıklara verilen hasar, dövüşçülere verilenin zırhtan önceki hâlidir.</summary>
+        [Test]
+        public void AbilityDamageForCreaturesUsesTheSameScale()
+        {
+            CombatSim sim = Duel(Cone());
+            sim.SetStats(0, new FighterStats { MeleeDamage = 1.5 });
+            Assert.AreEqual(sim.AbilityDamage(0, 0), sim.AbilityDamage(0, sim.Ability(0, 0).Ability, 1), 1e-9);
+            Assert.AreEqual(30, sim.AbilityDamage(0, 0), 1e-9);
+        }
+    }
+}

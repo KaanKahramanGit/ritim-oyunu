@@ -35,7 +35,7 @@ namespace RitimOyunu.Harita
         private int[] _agacEngel;                                       // ağacın engeli, yoksa -1
         private (int ag, int bas, int son)[] _agacDip; private readonly List<Mesh> _dipAg = new List<Mesh>(); // ağacın toprak yaması
         private Tree _kesilen; private bool _fTus, _kesDugme, _kesAni; private ChopState _kesHal;
-        private readonly List<AgacHal> _oynayan = new List<AgacHal>();  // sallanan, devrilen ya da yerde yatan ağaçlar
+        private readonly List<AgacHal> _oynayanAgac = new List<AgacHal>();  // sallanan, devrilen ya da yerde yatan ağaçlar
         private readonly List<(Tree a, float t)> _kutuk = new List<(Tree, float)>();
         private readonly List<Parcacik> _parcacik = new List<Parcacik>();
         private AudioClip _sesBalta, _sesCatirti, _sesDevrilme;
@@ -53,7 +53,7 @@ namespace RitimOyunu.Harita
                 foreach (int k in _v.Engeller(x, y)) { Vector4 q = _v.Engel(k); if (Mathf.Abs(q.x - x) < .02f && Mathf.Abs(q.y + .1f - y) < .02f) { e = k; break; } }
                 _agacEngel[i] = e; _orman.Add(x, y, e < 0 ? .4f : _v.Engel(e).z, Mathf.Abs(d[i * 6 + 3]), AgacTuru[(int)d[i * 6 + 4]]);
             }
-            _kesilen = null; _kesDugme = _fTus = _kesAni = false; _kesHal = ChopState.None; _oynayan.Clear(); _kutuk.Clear(); _parcacik.Clear();
+            _kesilen = null; _kesDugme = _fTus = _kesAni = false; _kesHal = ChopState.None; _oynayanAgac.Clear(); _kutuk.Clear(); _parcacik.Clear();
             _sesBalta = SesUret("Balta", .14f, 26, .9f, 210, 330, 520); _sesCatirti = SesUret("Catirti", .5f, 7, 1, 320, 470); _sesDevrilme = SesUret("Devrilme", .8f, 5, 1, 48, 71, 96);
         }
 
@@ -80,7 +80,7 @@ namespace RitimOyunu.Harita
         private void KesAdim()
         {
             if (_kesilen == null) return;
-            if (!_fTus && !_kesDugme || _tikL > .15f || _harita || Olu || !_sim.CanWork(Ben)) { KesBirak(); return; }
+            if (!_fTus && !_kesDugme || _tikL > .15f || SayfaAcik || Olu || !_sim.CanWork(Ben)) { KesBirak(); return; }
             Tree a = _kesilen;
             _kesHal = _orman.Chop(Ben, a, _x, _y, Benim.Stamina, out double bedel);
             if (_kesHal == ChopState.None) { KesBirak(); return; }
@@ -102,8 +102,8 @@ namespace RitimOyunu.Harita
         private void AgacOldu(ForestEvent o)
         {
             Tree a = o.Tree; float d = Uz(a.X - _x, a.Y - _y), ses = Mathf.Clamp01(1.05f - d / 60), uzak = Mathf.Clamp01(1.1f - d / 140); bool gorunur = Gorur(a.X, a.Y);
-            AgacHal h = _oynayan.Find(q => q.A == a);
-            if (h == null) { _oynayan.Add(h = new AgacHal { A = a }); _c.AgacGizle(a.Id, true); }
+            AgacHal h = _oynayanAgac.Find(q => q.A == a);
+            if (h == null) { _oynayanAgac.Add(h = new AgacHal { A = a }); _c.AgacGizle(a.Id, true); }
             switch (o.Kind)
             {
                 case ForestEventKind.Blow:
@@ -167,10 +167,10 @@ namespace RitimOyunu.Harita
         private void AgacDiz()
         {
             DizAgi O = _c.AgacCanli, D = _c.AgacDevrik; O.Temizle(); D.Temizle(); float simdi = _orman.Tick - 1 + (float)_dunyaSaati.Blend; float[] d = _v.Agaclar; Vector2 sag = new Vector2(Mathf.Cos(_aci), Mathf.Sin(_aci)), ileri = new Vector2(Mathf.Sin(_aci), -Mathf.Cos(_aci));
-            for (int i = _oynayan.Count - 1; i >= 0; i--)
+            for (int i = _oynayanAgac.Count - 1; i >= 0; i--)
             {
-                AgacHal h = _oynayan[i]; Tree a = h.A; int k = a.Id * 6;
-                if (a.State == TreeState.Standing && _t - h.Vurus > 1) { _oynayan.RemoveAt(i); _c.AgacGizle(a.Id, false); continue; } // yerine döner
+                AgacHal h = _oynayanAgac[i]; Tree a = h.A; int k = a.Id * 6;
+                if (a.State == TreeState.Standing && _t - h.Vurus > 1) { _oynayanAgac.RemoveAt(i); _c.AgacGizle(a.Id, false); continue; } // yerine döner
                 float yatis = 0, kirik = 0, ayrik = 0, gorunur = 1;
                 if (a.State == TreeState.Falling)
                 {
@@ -180,7 +180,7 @@ namespace RitimOyunu.Harita
                 if (a.State == TreeState.Down)
                 {
                     float s = _t - h.Yer; yatis = 1 - .035f * Mathf.Max(0, Mathf.Sin(s * 16)) * Mathf.Exp(-s * 9); kirik = 1; ayrik = 1 - Mathf.Exp(-s * 11);
-                    gorunur = 1 - Yum((s - YatmaSure) / SilinmeSure); if (gorunur <= 0) { _oynayan.RemoveAt(i); continue; } // çizimi bir daha gelmez
+                    gorunur = 1 - Yum((s - YatmaSure) / SilinmeSure); if (gorunur <= 0) { _oynayanAgac.RemoveAt(i); continue; } // çizimi bir daha gelmez
                 }
                 if (Mathf.Abs(a.X - _x) > YakinAgac || Mathf.Abs(a.Y - _y) > YakinAgac) continue;
                 float sars = a.State == TreeState.Standing ? Mathf.Sin((_t - h.Vurus) * 38) * Mathf.Exp(-(_t - h.Vurus) * 7) * (a.Size == TreeSize.Big ? .018f : .035f) : 0;
@@ -244,7 +244,7 @@ namespace RitimOyunu.Harita
             }
             Tree b = _kesilen ?? YakinAgacim(); int dik = 0; foreach (Tree a in _orman.Trees) if (a.State == TreeState.Standing) dik++;
             string s = b == null ? "ağaç yok" : $"{AgacYazi(b)} boy {b.Height:0.0} vuruş {b.BlowsDone}/{b.Blows}";
-            return $"{s}, hâl {_kesHal}, dik {dik}, oynayan {_oynayan.Count}, kütük {_kutuk.Count}, çanta {Liste(_canta)}, stamina {Benim.Stamina:0}, konum {_x:0.0} {_y:0.0}, geçer {_v.Gecer(_x, _y)}";
+            return $"{s}, hâl {_kesHal}, dik {dik}, oynayan {_oynayanAgac.Count}, kütük {_kutuk.Count}, çanta {Liste(_canta)}, stamina {Benim.Stamina:0}, konum {_x:0.0} {_y:0.0}, geçer {_v.Gecer(_x, _y)}";
         }
     }
 }

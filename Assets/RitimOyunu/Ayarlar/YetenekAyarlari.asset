@@ -1,0 +1,730 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d2c86ebabbdf451f1807598861ca018, type: 3}
+  m_Name: YetenekAyarlari
+  m_EditorClassIdentifier: RitimOyunu.Game.Skill.Unity::RitimOyunu.Game.Skill.Client.SkillTuning
+  skills:
+    StartPoints: 0
+    TrialPoints: 10
+    HealthPerStrength: 0.2
+    ManaPerIntelligence: 1
+    AttackSpeedPerDexterity: 0.1
+    GateNotable: Dengeli Yol
+    GateAttribute: 2
+    Stats:
+    - Stat: 0
+      Small: 3
+      Notable: 5
+      Min: 0
+      Max: 999
+    - Stat: 1
+      Small: 3
+      Notable: 5
+      Min: 0
+      Max: 999
+    - Stat: 2
+      Small: 3
+      Notable: 5
+      Min: 0
+      Max: 999
+    - Stat: 3
+      Small: 3
+      Notable: 8
+      Min: -60
+      Max: 150
+    - Stat: 4
+      Small: 3
+      Notable: 8
+      Min: -50
+      Max: 80
+    - Stat: 5
+      Small: 5
+      Notable: 15
+      Min: -50
+      Max: 300
+    - Stat: 6
+      Small: 3
+      Notable: 8
+      Min: -50
+      Max: 60
+    - Stat: 7
+      Small: 2
+      Notable: 5
+      Min: -40
+      Max: 40
+    - Stat: 8
+      Small: 2
+      Notable: 5
+      Min: -40
+      Max: 40
+    - Stat: 9
+      Small: 1
+      Notable: 3
+      Min: -30
+      Max: 25
+    - Stat: 10
+      Small: 2
+      Notable: 6
+      Min: -50
+      Max: 80
+    - Stat: 11
+      Small: 2
+      Notable: 6
+      Min: -50
+      Max: 80
+    - Stat: 12
+      Small: 2
+      Notable: 6
+      Min: -50
+      Max: 80
+    - Stat: 13
+      Small: 3
+      Notable: 8
+      Min: -50
+      Max: 100
+    - Stat: 14
+      Small: 4
+      Notable: 10
+      Min: -50
+      Max: 100
+    - Stat: 15
+      Small: 3
+      Notable: 8
+      Min: -50
+      Max: 60
+    - Stat: 16
+      Small: 2
+      Notable: 6
+      Min: -40
+      Max: 50
+    - Stat: 17
+      Small: 1
+      Notable: 3
+      Min: -50
+      Max: 40
+    - Stat: 18
+      Small: 3
+      Notable: 8
+      Min: -60
+      Max: 60
+    - Stat: 19
+      Small: 3
+      Notable: 8
+      Min: -60
+      Max: 60
+    - Stat: 20
+      Small: 3
+      Notable: 8
+      Min: -60
+      Max: 60
+    - Stat: 21
+      Small: 3
+      Notable: 8
+      Min: -60
+      Max: 60
+    - Stat: 22
+      Small: 3
+      Notable: 8
+      Min: -50
+      Max: 50
+    - Stat: 23
+      Small: 2
+      Notable: 6
+      Min: -30
+      Max: 40
+    - Stat: 24
+      Small: 3
+      Notable: 8
+      Min: -50
+      Max: 100
+    - Stat: 25
+      Small: 2
+      Notable: 6
+      Min: -50
+      Max: 80
+    - Stat: 26
+      Small: 3
+      Notable: 8
+      Min: -50
+      Max: 60
+    - Stat: 27
+      Small: 3
+      Notable: 10
+      Min: -50
+      Max: 100
+    - Stat: 28
+      Small: 4
+      Notable: 10
+      Min: -50
+      Max: 100
+    - Stat: 29
+      Small: 2
+      Notable: 6
+      Min: -50
+      Max: 60
+    - Stat: 30
+      Small: 2
+      Notable: 5
+      Min: -40
+      Max: 40
+    - Stat: 31
+      Small: 4
+      Notable: 10
+      Min: -50
+      Max: 80
+    Classes:
+    - Class: 1
+      Style: 0
+      Strength: 20
+      Dexterity: 5
+      Intelligence: 5
+      MainAttribute: 0
+      SecondAttribute: 1
+      FirstNotable:
+        Name: "Sa\u011Flam Duru\u015F"
+        Main: 17
+        Side: 3
+      SecondNotable:
+        Name: "Kale Duvar\u0131"
+        Main: 22
+        Side: 31
+      InnerLeft:
+        Name: "Kal\u0131n Deri"
+        Main: 3
+        Side: 17
+      InnerRight:
+        Name: "Kalkan Ustal\u0131\u011F\u0131"
+        Main: 22
+        Side: 6
+      MiddleLeft:
+        Name: Demirci Teri
+        Main: 17
+        Side: 27
+      MiddleRight:
+        Name: "Savunma Sanat\u0131"
+        Main: 29
+        Side: 30
+      OuterLeft:
+        Name: Element Siperi
+        Main: 19
+        Side: 20
+      OuterRight:
+        Name: "G\xFCrz Darbesi"
+        Main: 15
+        Side: 10
+      LeftKeystone:
+        Name: "Ya\u015Fayan Kale"
+        Effects:
+        - Stat: 17
+          Value: 20
+        - Stat: 22
+          Value: 25
+        - Stat: 9
+          Value: -15
+        - Stat: 7
+          Value: -15
+      RightKeystone:
+        Name: "Dev Kan\u0131"
+        Effects:
+        - Stat: 3
+          Value: 60
+        - Stat: 6
+          Value: -25
+        - Stat: 23
+          Value: -20
+      SharedKeystone:
+        Name: "Demir \u0130rade"
+        Effects:
+        - Stat: 15
+          Value: 30
+        - Stat: 4
+          Value: 30
+        - Stat: 31
+          Value: 25
+        - Stat: 9
+          Value: -12
+    - Class: 0
+      Style: 0
+      Strength: 15
+      Dexterity: 10
+      Intelligence: 5
+      MainAttribute: 0
+      SecondAttribute: 1
+      FirstNotable:
+        Name: "K\u0131l\u0131\xE7 E\u011Fitimi"
+        Main: 10
+        Side: 7
+      SecondNotable:
+        Name: "Sava\u015F Nefesi"
+        Main: 6
+        Side: 31
+      InnerLeft:
+        Name: "Sava\u015F\xE7\u0131 Bedeni"
+        Main: 3
+        Side: 17
+      InnerRight:
+        Name: "H\u0131zl\u0131 K\u0131l\u0131\xE7"
+        Main: 7
+        Side: 10
+      MiddleLeft:
+        Name: "Silah Ustas\u0131"
+        Main: 29
+        Side: 30
+      MiddleRight:
+        Name: "F\u0131rsat\xE7\u0131"
+        Main: 14
+        Side: 7
+      OuterLeft:
+        Name: "K\u0131r\u0131c\u0131"
+        Main: 15
+        Side: 10
+      OuterRight:
+        Name: Uzun Sefer
+        Main: 9
+        Side: 4
+      LeftKeystone:
+        Name: "Y\u0131k\u0131lmaz"
+        Effects:
+        - Stat: 3
+          Value: 40
+        - Stat: 17
+          Value: 12
+        - Stat: 9
+          Value: -15
+      RightKeystone:
+        Name: "Kan \xD6fkesi"
+        Effects:
+        - Stat: 10
+          Value: 30
+        - Stat: 7
+          Value: 15
+        - Stat: 29
+          Value: 15
+        - Stat: 17
+          Value: -25
+      SharedKeystone:
+        Name: "B\u0131\xE7ak F\u0131rt\u0131nas\u0131"
+        Effects:
+        - Stat: 7
+          Value: 30
+        - Stat: 10
+          Value: 10
+        - Stat: 4
+          Value: -30
+    - Class: 2
+      Style: 0
+      Strength: 5
+      Dexterity: 20
+      Intelligence: 5
+      MainAttribute: 1
+      SecondAttribute: 0
+      FirstNotable:
+        Name: "\xC7ift Han\xE7er"
+        Main: 7
+        Side: 10
+      SecondNotable:
+        Name: "Can Al\u0131c\u0131"
+        Main: 14
+        Side: 31
+      InnerLeft:
+        Name: "Keskin U\xE7"
+        Main: 10
+        Side: 14
+      InnerRight:
+        Name: "Hafif Ad\u0131m"
+        Main: 9
+        Side: 23
+      MiddleLeft:
+        Name: "G\xF6lge Sanat\u0131"
+        Main: 30
+        Side: 29
+      MiddleRight:
+        Name: "Takla Ustas\u0131"
+        Main: 23
+        Side: 6
+      OuterLeft:
+        Name: "S\u0131zma"
+        Main: 26
+        Side: 9
+      OuterRight:
+        Name: Panzehir
+        Main: 18
+        Side: 3
+      LeftKeystone:
+        Name: "Cam Han\xE7er"
+        Effects:
+        - Stat: 10
+          Value: 40
+        - Stat: 14
+          Value: 40
+        - Stat: 3
+          Value: -35
+      RightKeystone:
+        Name: "G\xF6lge Ad\u0131m"
+        Effects:
+        - Stat: 9
+          Value: 15
+        - Stat: 23
+          Value: 25
+        - Stat: 30
+          Value: 20
+        - Stat: 17
+          Value: -25
+      SharedKeystone:
+        Name: "Hayalet Avc\u0131"
+        Effects:
+        - Stat: 26
+          Value: 35
+        - Stat: 9
+          Value: 10
+        - Stat: 4
+          Value: -25
+    - Class: 3
+      Style: 1
+      Strength: 7
+      Dexterity: 18
+      Intelligence: 5
+      MainAttribute: 1
+      SecondAttribute: 2
+      FirstNotable:
+        Name: "Ni\u015Fanc\u0131"
+        Main: 11
+        Side: 7
+      SecondNotable:
+        Name: "\xC7evik Eller"
+        Main: 7
+        Side: 31
+      InnerLeft:
+        Name: "Orman Ko\u015Fusu"
+        Main: 9
+        Side: 4
+      InnerRight:
+        Name: Sivri Ok
+        Main: 11
+        Side: 15
+      MiddleLeft:
+        Name: Keskin Sezgi
+        Main: 30
+        Side: 29
+      MiddleRight:
+        Name: "Otac\u0131"
+        Main: 28
+        Side: 18
+      OuterLeft:
+        Name: "\u0130z S\xFCr\xFCc\xFC"
+        Main: 26
+        Side: 28
+      OuterRight:
+        Name: "Delici U\xE7"
+        Main: 15
+        Side: 11
+      LeftKeystone:
+        Name: "R\xFCzg\xE2r\u0131n O\u011Flu"
+        Effects:
+        - Stat: 9
+          Value: 15
+        - Stat: 7
+          Value: 15
+        - Stat: 3
+          Value: -30
+      RightKeystone:
+        Name: "Kartal G\xF6z\xFC"
+        Effects:
+        - Stat: 11
+          Value: 40
+        - Stat: 29
+          Value: 15
+        - Stat: 7
+          Value: -20
+      SharedKeystone:
+        Name: "Zehirli U\xE7"
+        Effects:
+        - Stat: 13
+          Value: 35
+        - Stat: 11
+          Value: 25
+        - Stat: 6
+          Value: -25
+    - Class: 6
+      Style: 3
+      Strength: 5
+      Dexterity: 12
+      Intelligence: 13
+      MainAttribute: 2
+      SecondAttribute: 1
+      FirstNotable:
+        Name: "G\xFC\xE7l\xFC Kar\u0131\u015F\u0131m"
+        Main: 13
+        Side: 16
+      SecondNotable:
+        Name: "Geni\u015F Bulut"
+        Main: 16
+        Side: 31
+      InnerLeft:
+        Name: "Ba\u011F\u0131\u015F\u0131kl\u0131k"
+        Main: 18
+        Side: 3
+      InnerRight:
+        Name: "Seri \u015Ei\u015Fe"
+        Main: 8
+        Side: 13
+      MiddleLeft:
+        Name: Bitki Bilgisi
+        Main: 28
+        Side: 18
+      MiddleRight:
+        Name: "Dam\u0131tma"
+        Main: 29
+        Side: 5
+      OuterLeft:
+        Name: "Tezg\xE2h Bilgisi"
+        Main: 27
+        Side: 28
+      OuterRight:
+        Name: "\u015Eifal\u0131 \u0130ksir"
+        Main: 24
+        Side: 25
+      LeftKeystone:
+        Name: "Filozof Ta\u015F\u0131"
+        Effects:
+        - Stat: 27
+          Value: 40
+        - Stat: 18
+          Value: 40
+        - Stat: 9
+          Value: -12
+      RightKeystone:
+        Name: "Veba Ustas\u0131"
+        Effects:
+        - Stat: 13
+          Value: 60
+        - Stat: 16
+          Value: 15
+        - Stat: 31
+          Value: 25
+        - Stat: 3
+          Value: -30
+      SharedKeystone:
+        Name: Yasak Bilgi
+        Effects:
+        - Stat: 12
+          Value: 30
+        - Stat: 13
+          Value: 30
+        - Stat: 3
+          Value: -40
+    - Class: 4
+      Style: 2
+      Strength: 5
+      Dexterity: 5
+      Intelligence: 20
+      MainAttribute: 2
+      SecondAttribute: 1
+      FirstNotable:
+        Name: Odaklanma
+        Main: 12
+        Side: 8
+      SecondNotable:
+        Name: "B\xFCy\xFC Seli"
+        Main: 8
+        Side: 31
+      InnerLeft:
+        Name: Mana Kuyusu
+        Main: 5
+        Side: 12
+      InnerRight:
+        Name: "Y\u0131k\u0131m"
+        Main: 12
+        Side: 16
+      MiddleLeft:
+        Name: "B\xFCy\xFC Bilgisi"
+        Main: 29
+        Side: 30
+      MiddleRight:
+        Name: "Element Kalkan\u0131"
+        Main: 21
+        Side: 19
+      OuterLeft:
+        Name: Buz Derisi
+        Main: 20
+        Side: 17
+      OuterRight:
+        Name: Patlama
+        Main: 16
+        Side: 12
+      LeftKeystone:
+        Name: "S\u0131n\u0131rs\u0131z G\xFC\xE7"
+        Effects:
+        - Stat: 12
+          Value: 45
+        - Stat: 5
+          Value: 50
+        - Stat: 3
+          Value: -35
+      RightKeystone:
+        Name: "Zaman B\xFCk\xFCm\xFC"
+        Effects:
+        - Stat: 8
+          Value: 30
+        - Stat: 30
+          Value: 25
+        - Stat: 12
+          Value: -20
+      SharedKeystone:
+        Name: Kadim Ses
+        Effects:
+        - Stat: 16
+          Value: 25
+        - Stat: 8
+          Value: 15
+        - Stat: 17
+          Value: -20
+    - Class: 5
+      Style: 2
+      Strength: 10
+      Dexterity: 5
+      Intelligence: 15
+      MainAttribute: 2
+      SecondAttribute: 0
+      FirstNotable:
+        Name: "Cesaret \xC7a\u011Fr\u0131s\u0131"
+        Main: 25
+        Side: 12
+      SecondNotable:
+        Name: "\u015Eifa Dalgas\u0131"
+        Main: 24
+        Side: 31
+      InnerLeft:
+        Name: "G\xFCr Ses"
+        Main: 16
+        Side: 12
+      InnerRight:
+        Name: "Dayan\u0131kl\u0131 Ci\u011Fer"
+        Main: 4
+        Side: 6
+      MiddleLeft:
+        Name: "Davul Ustas\u0131"
+        Main: 30
+        Side: 29
+      MiddleRight:
+        Name: "Yol Arkada\u015F\u0131"
+        Main: 26
+        Side: 25
+      OuterLeft:
+        Name: Koruyan Ezgi
+        Main: 24
+        Side: 21
+      OuterRight:
+        Name: "\xD6nc\xFC"
+        Main: 9
+        Side: 25
+      LeftKeystone:
+        Name: "Sava\u015F\u0131n Kalbi"
+        Effects:
+        - Stat: 25
+          Value: 40
+        - Stat: 16
+          Value: 20
+        - Stat: 30
+          Value: 15
+        - Stat: 12
+          Value: -30
+      RightKeystone:
+        Name: "Hayat \xC7emberi"
+        Effects:
+        - Stat: 24
+          Value: 50
+        - Stat: 6
+          Value: 30
+        - Stat: 8
+          Value: -20
+      SharedKeystone:
+        Name: Ortak Emek
+        Effects:
+        - Stat: 25
+          Value: 30
+        - Stat: 27
+          Value: 30
+        - Stat: 26
+          Value: 25
+        - Stat: 10
+          Value: -20
+        - Stat: 12
+          Value: -20
+    - Class: 7
+      Style: 0
+      Strength: 14
+      Dexterity: 5
+      Intelligence: 11
+      MainAttribute: 0
+      SecondAttribute: 2
+      FirstNotable:
+        Name: "\xC7eki\xE7 Eli"
+        Main: 10
+        Side: 15
+      SecondNotable:
+        Name: "Usta \u0130\u015Fi"
+        Main: 27
+        Side: 31
+      InnerLeft:
+        Name: "Tezg\xE2h D\xFCzeni"
+        Main: 27
+        Side: 4
+      InnerRight:
+        Name: "Deri \xD6nl\xFCk"
+        Main: 17
+        Side: 19
+      MiddleLeft:
+        Name: "Toplay\u0131c\u0131"
+        Main: 28
+        Side: 9
+      MiddleRight:
+        Name: "Alet Ustas\u0131"
+        Main: 29
+        Side: 30
+      OuterLeft:
+        Name: "Haz\u0131r \xC7anta"
+        Main: 26
+        Side: 28
+      OuterRight:
+        Name: "Ocak Ate\u015Fi"
+        Main: 19
+        Side: 3
+      LeftKeystone:
+        Name: "Seri \xDCretim"
+        Effects:
+        - Stat: 27
+          Value: 60
+        - Stat: 28
+          Value: 30
+        - Stat: 10
+          Value: -20
+      RightKeystone:
+        Name: "Y\xFCr\xFCyen \xD6rs"
+        Effects:
+        - Stat: 17
+          Value: 15
+        - Stat: 3
+          Value: 35
+        - Stat: 29
+          Value: 20
+        - Stat: 9
+          Value: -15
+      SharedKeystone:
+        Name: "Ta\u015F Oca\u011F\u0131"
+        Effects:
+        - Stat: 3
+          Value: 45
+        - Stat: 28
+          Value: 40
+        - Stat: 7
+          Value: -20

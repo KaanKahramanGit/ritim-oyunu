@@ -4,6 +4,7 @@ using System.IO;
 using RitimOyunu.Araclar;
 using RitimOyunu.Game.Combat.Client;
 using RitimOyunu.Game.Yaratik.Client;
+using RitimOyunu.Game.Skill.Client;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEditorInternal;
@@ -72,7 +73,9 @@ oyun.StartCoroutine(Calistir(oyun, File.ReadAllLines(yol)));
             kamera.AddComponent<AudioListener>();
             var c = kamera.AddComponent<Camera>(); c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = Color.black;
             new GameObject("Harita").AddComponent<HaritaOyun>().SetReferences(c, AssetDatabase.LoadAssetAtPath<CombatTuning>("Assets/RitimOyunu/Ayarlar/DovusAyarlari.asset"),
-                AssetDatabase.LoadAssetAtPath<CreatureTuning>("Assets/RitimOyunu/Ayarlar/YaratikAyarlari.asset"));
+                AssetDatabase.LoadAssetAtPath<CreatureTuning>("Assets/RitimOyunu/Ayarlar/YaratikAyarlari.asset"),
+                AssetDatabase.LoadAssetAtPath<SkillTuning>("Assets/RitimOyunu/Ayarlar/YetenekAyarlari.asset"),
+                AssetDatabase.LoadAssetAtPath<HeroTuning>("Assets/RitimOyunu/Ayarlar/KarakterYetenekleri.asset"));
             EditorSceneManager.SaveScene(sahne, SahneYolu);
         }
     }
