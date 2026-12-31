@@ -128,6 +128,23 @@ namespace RitimOyunu.Game.Combat.Tests
             Assert.IsTrue(shift == 500);
         }
 
+        /// <summary>Misafirin saati farklıdır; zehir vuruşunu kendi hesaplasa canı her pakette iner çıkar.</summary>
+        [Test]
+        public void GuestWaitsForTheHostToBePoisoned()
+        {
+            var venom = new AbilitySettings { TargetEffect = new AbilityEffect { Duration = 4, DamagePerSecond = 5, MoveSpeed = 0.5 } };
+            CombatSim host = Duel(), guest = Duel();
+            guest.IsMirror = true;
+            host.Report(new RangedHit(venom, 1, 1, 0, 0, 0));
+            host.Step();
+            var state = new FighterState();
+            host.Capture(0, state);
+            guest.Restore(0, state, 0, true);
+            for (int i = 0; i < 300; i++) guest.StepMirror(0);
+            Assert.AreEqual(100, guest.Fighters[0].Health, 1e-9);
+            Assert.AreEqual(0, guest.Fighters[0].Effects.Count);
+        }
+
         [Test]
         public void GuestNeverDecidesAHit()
         {

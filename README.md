@@ -35,6 +35,9 @@ Herkesin işi bu dalda birleşti; `s1-skill-tree` de içindedir. **Yeni işlere 
 
 En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/GUNLUK.md).
 
+- **Yetenek dengesi:** zehir oyunculara saniyede bir ve daha zayıf işler, üst üste binen bulutlar birikmez. Kasırga'da yürüme yavaşladı.
+  Koruyucunun ultisi Meydan Okuma (çevresindekileri üstüne çeker), Simyacının 2. yeteneği Uyku Gazı, Ustanınki Çark Tuzağı oldu.
+  İksirler sonra eşya olarak gelecek. Odadaki herkeste aynı sürüm olmalı.
 - **Online denemesi:** ana menüde "Arkadaşınla oyna". En çok 4 kişi aynı kampta oynar, sağ üstteki düğme PvP'yi açıp kapatır. Oda
   internette bir kodla ya da aynı ağda adresle kurulur. Toplama, ağaç
   kesme ve köy odada henüz kapalı. Ayrıntı `Docs/Online.md`. Ekip onayı bekliyor.

@@ -8,8 +8,6 @@ namespace RitimOyunu.Game.Combat.Sim
     {
         /// <summary>Yavaşlatma ve hasar azaltma hiçbir birleşimde bunun altına inmez.</summary>
         private const double MinScale = 0.2;
-        /// <summary>Zamanla işleyen hasarın görünme aralığı, tik.</summary>
-        private const int DamageBeat = TicksPerSecond / 2;
 
         /// <summary>Dövüşçünün tuşlarındaki yetenekler. Süren hamleyi ve beklemeleri değiştirmez.</summary>
         public void SetAbilities(int id, IReadOnlyList<AbilitySlot> slots)
@@ -96,7 +94,11 @@ namespace RitimOyunu.Game.Combat.Sim
             fighter.HitIndex = 0;
             Enter(fighter, FighterPhase.Strike, ToTicks(ability.Strike));
             fighter.IsChannelling = ability.Channel;
-            if (ability.Cleanses && fighter.EffectList.RemoveAll(e => e.Source != fighter.Id) > 0) Combine(fighter);
+            if (ability.Cleanses)
+            {
+                fighter.Gas.Clear();
+                if (fighter.EffectList.RemoveAll(e => e.Source != fighter.Id) > 0) Combine(fighter);
+            }
             if (ability.Heal > 0) HealBy(fighter, ability.Heal * fighter.CastingPower * fighter.Stats.HealPower);
             AddSelfEffect(fighter);
             Emit(CombatEventKind.AbilityCast, fighter);
@@ -184,22 +186,29 @@ namespace RitimOyunu.Game.Combat.Sim
             if (finisher) damage = Math.Max(damage, _settings.FinisherDamage * attacker.Stats.FinisherDamage);
             else if (target.Phase == FighterPhase.Exhausted) damage *= attacker.Stats.ExhaustedDamage;
             if (ability.Type != DamageType.Poison) AddVenom(attacker, target, damage);
-            damage *= ability.Type == DamageType.Poison ? target.Stats.PoisonTaken : target.Stats.DamageTaken * Taken(ability.Element, target);
-            target.Health = Math.Max(0, target.Health - damage);
+            bool gas = ability.Type == DamageType.Poison && ability.Hits > 1; // yerde duran zehir
+            if (gas) Breathe(attacker, target, ability, damage, ability.Interval);
+            else
+            {
+                damage *= ability.Type == DamageType.Poison ? target.Stats.PoisonTaken : target.Stats.DamageTaken * Taken(ability.Element, target);
+                target.Health = Math.Max(0, target.Health - damage);
+            }
             if (ability.StartsFight) target.RunReadyTick = Tick + ToTicks(_settings.RunBlockedTime);
             if (ability.StaminaDamage > 0) Spend(target, ability.StaminaDamage * attacker.Stats.StaminaDamage);
             AddEffect(target, ability.TargetEffect, ability.Name, attacker.Id, 1, hit.Power * attacker.Stats.PoisonDamage);
-            Emit(finisher ? CombatEventKind.Finisher : ability.Type == DamageType.Poison ? CombatEventKind.Poisoned : CombatEventKind.Hit, attacker, target);
+            if (!gas) Emit(finisher ? CombatEventKind.Finisher : ability.Type == DamageType.Poison ? CombatEventKind.Poisoned : CombatEventKind.Hit, attacker, target);
             if (ability.Stagger > 0) Stagger(target, ability.Stagger);
             PushAway(target, ability.Push, hit);
         }
 
-        /// <summary>Yalnız bu adımda sendeleyen itilir; darbeye dayanan yerinde kalır.</summary>
+        /// <summary>Yalnız bu adımda sendeleyen itilir ya da çekilir; darbeye dayanan yerinde kalır. Çekilen, atanın arkasına geçmez.</summary>
         private void PushAway(Fighter target, double distance, RangedHit hit)
         {
             if (target.Phase != FighterPhase.Staggered || target.PhaseStart != Tick) return;
-            target.PushDistance = distance;
-            target.PushDirection = Normalize(Math.Atan2(target.X - hit.FromX, target.Z - hit.FromZ) * 180 / Math.PI);
+            double dx = target.X - hit.FromX, dz = target.Z - hit.FromZ, away = Math.Atan2(dx, dz) * 180 / Math.PI;
+            bool pull = distance < 0;
+            target.PushDistance = pull ? Math.Min(-distance, Math.Max(0, Math.Sqrt(dx * dx + dz * dz) - _settings.PullGap)) : distance;
+            target.PushDirection = Normalize(pull ? away + 180 : away);
         }
 
         private static double DamageScale(DamageType type, Fighter attacker)
@@ -256,13 +265,38 @@ namespace RitimOyunu.Game.Combat.Sim
             Combine(fighter);
         }
 
+        /// <summary>
+        /// Gaza değdi. Hasar hemen değil sıradaki zehir vuruşunda işler: aynı oyuncunun üst üste binen bulutları ve bir vuruş
+        /// arasındaki dokunuşları tek sayılır, en serti geçerlidir.
+        /// </summary>
+        private void Breathe(Fighter attacker, Fighter target, object gas, double damage, double interval)
+        {
+            target.RevealTick = Tick;
+            damage *= Math.Max(1, _settings.PoisonBeat / Math.Max(1.0 / TicksPerSecond, interval));
+            int i = target.Gas.FindIndex(g => g.Source == attacker.Id && g.Gas == gas);
+            if (i < 0) target.Gas.Add((attacker.Id, gas, damage));
+            else if (damage > target.Gas[i].Damage) target.Gas[i] = (attacker.Id, gas, damage);
+        }
+
+        /// <summary>
+        /// Süren etkileri yürütür. Zehirlerin hepsi dünya saatinin aynı tikinde, tek hasar olarak işler; araya düşen tiklerde can
+        /// azalmaz. Misafirde zehir işlemez: canı oda sahibi bildirir.
+        /// </summary>
         private void AdvanceEffects(Fighter fighter)
         {
-            if (fighter.EffectList.Count == 0) return;
-            bool ended = false;
+            if (fighter.EffectList.Count == 0 && fighter.Gas.Count == 0) return;
+            int beat = Math.Max(1, ToTicks(_settings.PoisonBeat)), source = -1;
+            bool ended = false, bites = Tick % beat == 0 && !IsMirror && fighter.IsAlive;
+            double poison = 0;
             for (int i = fighter.EffectList.Count - 1; i >= 0; i--)
             {
                 ActiveEffect active = fighter.EffectList[i];
+                if (bites && active.Effect.DamagePerSecond > 0) // bittiği tik de sayılır; yoksa son vuruş kaybolabilir
+                {
+                    poison += active.Effect.DamagePerSecond * active.Power * beat / TicksPerSecond;
+                    source = active.Source;
+                    _fighters[source].LastHarmTick = Tick;
+                }
                 if (Tick >= active.EndTick || !fighter.IsAlive)
                 {
                     fighter.EffectList.RemoveAt(i);
@@ -270,11 +304,21 @@ namespace RitimOyunu.Game.Combat.Sim
                     continue;
                 }
                 if (active.Effect.HealPerSecond > 0) HealBy(fighter, active.Effect.HealPerSecond * active.Power / TicksPerSecond);
-                if (active.Effect.DamagePerSecond <= 0) continue;
-                fighter.Health = Math.Max(0, fighter.Health - active.Effect.DamagePerSecond * active.Power * fighter.Stats.PoisonTaken / TicksPerSecond);
-                fighter.LastHarmTick = _fighters[active.Source].LastHarmTick = Tick;
-                if ((Tick - active.StartTick) % DamageBeat == DamageBeat - 1)
-                    _events.Add(new CombatEvent(Tick, CombatEventKind.Poisoned, active.Source, fighter.Id));
+            }
+            if (bites)
+            {
+                foreach ((int Source, object Gas, double Damage) gas in fighter.Gas)
+                {
+                    poison += gas.Damage;
+                    source = gas.Source;
+                }
+                fighter.Gas.Clear();
+            }
+            if (source >= 0)
+            {
+                fighter.Health = Math.Max(0, fighter.Health - poison * _settings.PoisonOnPlayers * fighter.Stats.PoisonTaken);
+                fighter.LastHarmTick = Tick;
+                _events.Add(new CombatEvent(Tick, CombatEventKind.Poisoned, source, fighter.Id));
             }
             if (ended) Combine(fighter);
         }

@@ -81,7 +81,7 @@ namespace RitimOyunu.Harita
         private static Color[][] BeceriRenkleri => _beceriRenk ??= new[]
         {
             new[] { Celik, Ates, Celik, Ates }, new[] { Altin, Altin, Toprak, Altin }, new[] { Mor, Yesil, new Color(.62f, .62f, .68f), Mor }, new[] { Celik, Yesil, Turkuaz, Yesil },
-            new[] { Ates, Buz, Mor, Ates }, new[] { Davul, Yesil, Altin, Davul }, new[] { Zehir, Yesil, new Color(.8f, .6f, .2f), Zehir }, new[] { Toprak, Celik, Ates, Ates }
+            new[] { Ates, Buz, Mor, Ates }, new[] { Davul, Yesil, Altin, Davul }, new[] { Zehir, Zehir, new Color(.8f, .6f, .2f), Zehir }, new[] { Toprak, Celik, Ates, Ates }
         };
 
         private Color BeceriRenk(int kim, int tus) => BeceriRenkleri[KlasOf(kim)][Mathf.Clamp(tus, 0, 3)];
@@ -103,7 +103,7 @@ namespace RitimOyunu.Harita
                     break;
                 case AbilityShape.Circle:
                     if (a.Hits > 1) break; // sürerken çizilir
-                    HalkaEkle(y.x, y.y, .5f, r * 1.02f, .4f, .4f, renk);
+                    if (a.Push < 0) HalkaEkle(y.x, y.y, r * 1.02f, 1, .45f, .4f, renk); else HalkaEkle(y.x, y.y, .5f, r * 1.02f, .4f, .4f, renk);
                     BeceriPatlat(a, f.CastingPower, kim, y.x, y.y, r, .3f);
                     break;
                 case AbilityShape.Projectile:
@@ -205,7 +205,8 @@ namespace RitimOyunu.Harita
                 {
                     a.Vurus++; BeceriPatlat(a.Beceri, a.Guc, a.Sahip, a.X, a.Y, a.R, .15f); BeceriAlanVur(a.Beceri, a.Guc, a.Sahip, a.X, a.Y, a.R);
                     bool tek = a.Beceri.Hits == 1 || a.Beceri.Type == DamageType.Melee; AlanResmi(a.Beceri, a.X, a.Y, a.R, a.Vurus == 1);
-                    if (tek) { HalkaEkle(a.X, a.Y, .4f, a.R, .4f, .5f, a.Renk); Cal(_sesDarbe, .9f); }
+                    if (CarkMi(a.Beceri)) Cal(_sesDarbe, .3f);
+                    else if (tek) { HalkaEkle(a.X, a.Y, .4f, a.R, .4f, .5f, a.Renk); Cal(_sesDarbe, .9f); }
                 }
                 if (a.Vurus >= a.Beceri.Hits && a.T >= a.Beceri.Delay + (a.Beceri.Hits - 1) * a.Beceri.Interval + .3) _yerAlani.RemoveAt(i);
             }
@@ -301,6 +302,7 @@ namespace RitimOyunu.Harita
             {
                 Uyari(E, a.X, a.Y, a.R, p, a.Renk);
                 if (a.Beceri.Type == DamageType.Projectile) return;
+                if (CarkMi(a.Beceri)) { YereSer(Iz.Cark, a.X, a.Y, a.R * Mathf.Lerp(.35f, 1, p), a.T * 2, Isikli(Ak, isik, p)); return; } // kurulurken büyür
                 if (a.Beceri.Type == DamageType.Spell)
                 {
                     Vector3 iz = (ust * .9f + sag * .32f).normalized; // gökten eğik düşen kaya
@@ -467,6 +469,8 @@ namespace RitimOyunu.Harita
             if (a.SelfEffect.Duration > 0 && b.Length > 0) s.Add(("Sana, " + Say(a.SelfEffect.Duration) + " sn: " + b, 13, Yesil));
             if (a.TargetEffect.Duration > 0 && h.Length > 0) s.Add(("Değdiğine, " + Say(a.TargetEffect.Duration) + " sn: " + h, 13, Kagit));
             if (a.TargetEffect.DamagePerSecond > 0) s.Add(("Değdiğine " + Say(a.TargetEffect.Duration) + " sn boyunca saniyede " + Say(a.TargetEffect.DamagePerSecond * (a.Damage > 0 ? hasar / a.Damage : 1)) + " hasar", 13, Zehir));
+            if (a.TargetEffect.DamagePerSecond > 0 || a.Type == DamageType.Poison && a.Hits > 1)
+                s.Add(("Süren zehir oyunculara " + Say(dovusAyari.Combat.PoisonBeat) + " sn'de bir, %" + Say(dovusAyari.Combat.PoisonOnPlayers * 100) + " işler", 13, Zehir));
             if (!_kahraman.IsOpen(Ben, tus)) s.Add((Kahramanlar.UnlockLevels[tus] + ". seviyede açılır", 13, AgYetmez));
             else if (tus == HeroSettings.Ultimate) s.Add(("Derece " + _kahraman.UltimateRank(Ben) + " / " + _kahraman.MaxUltimateRank + ". Her " + Kahramanlar.LevelsPerUltimatePoint + " seviyede bir puan", 13, soluk));
             else if (tus == _kahraman.Kit(Ben).MasterySlot) s.Add((!_kahraman.CanChooseMastery(Ben) ? Kahramanlar.MasteryLevel + ". seviyede ustalaşır, iki yoldan birini seçersin" : _kahraman.Mastery(Ben) < 0 ? "Ustalaştı: aşağıdan birini seç" : "Seçimi değiştirmek için tıkla", 13, soluk));

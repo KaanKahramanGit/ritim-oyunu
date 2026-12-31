@@ -350,8 +350,8 @@ namespace RitimOyunu.Game.Combat.Tests
             var venom = new AbilitySettings { Damage = 90, TargetEffect = new AbilityEffect { Duration = 4, DamagePerSecond = 5 } };
             CombatSim sim = Duel(venom, new AbilitySettings { Shape = AbilityShape.Self, Heal = 20 });
             sim.Report(new RangedHit(venom, 1, 0, 1, 0, 0));
-            Run(sim, 1);
-            Assert.AreEqual(5, sim.Fighters[1].Health, 0.2);
+            Run(sim, 1.1);
+            Assert.AreEqual(10 - 5 * S.PoisonOnPlayers, sim.Fighters[1].Health, 1e-9);
             Assert.AreEqual(1, Run(sim, 2, CombatEventKind.Died));
             Do(sim, 0, CombatAction.Ability, slot: 1);
             Run(sim, 1);
@@ -426,7 +426,97 @@ namespace RitimOyunu.Game.Combat.Tests
             sim.SetStats(0, new FighterStats { PoisonDamage = 2 });
             sim.Report(new RangedHit(knife, 1, 0, 1, 0, 0));
             Run(sim, 4.5);
-            Assert.AreEqual(100 - 10 - 40, sim.Fighters[1].Health, 0.5);
+            Assert.AreEqual(100 - 10 - 40 * S.PoisonOnPlayers, sim.Fighters[1].Health, 1e-9);
+        }
+
+        // ---- oyuncuya işleyen zehir
+
+        /// <summary>Adım adım can kayıpları.</summary>
+        private static System.Collections.Generic.List<(int Tick, double Loss)> Losses(CombatSim sim, double seconds, Action<int> before = null)
+        {
+            var losses = new System.Collections.Generic.List<(int, double)>();
+            for (int i = 0; i < CombatSim.ToTicks(seconds); i++)
+            {
+                before?.Invoke(i);
+                double health = sim.Fighters[1].Health;
+                sim.Step();
+                if (sim.Fighters[1].Health < health) losses.Add((sim.Tick, health - sim.Fighters[1].Health));
+            }
+            return losses;
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(30)]
+        [TestCase(59)]
+        public void PoisonBitesOncePerBeatHoweverManyThereAre(int start)
+        {
+            var knife = new AbilitySettings { TargetEffect = new AbilityEffect { Duration = 4, DamagePerSecond = 4 } };
+            var acid = new AbilitySettings { TargetEffect = new AbilityEffect { Duration = 4, DamagePerSecond = 3 } };
+            CombatSim sim = Duel(knife);
+            for (int i = 0; i < start; i++) sim.Step();
+            sim.Report(new RangedHit(knife, 1, 0, 1, 0, 0));
+            sim.Report(new RangedHit(acid, 1, 0, 1, 0, 0));
+            var losses = Losses(sim, 6);
+            Assert.AreEqual(4, losses.Count); // hangi tikte başlarsa başlasın dört saniye dört vuruştur
+            for (int i = 0; i < 4; i++) Assert.AreEqual(7 * S.PoisonOnPlayers, losses[i].Loss, 1e-9);
+            for (int i = 1; i < 4; i++) Assert.AreEqual(CombatSim.ToTicks(S.PoisonBeat), losses[i].Tick - losses[i - 1].Tick);
+        }
+
+        [Test]
+        public void OverlappingCloudsOfOnePlayerCountOnce()
+        {
+            CombatSim sim = Duel();
+            var losses = Losses(sim, 3.05, i =>
+            {
+                if (i < 170 && i % 30 == 5) for (int k = 0; k < 3; k++) sim.Report(new RangedHit(RangedKind.Poison, 0, 1, 0, 0));
+                if (i < 170 && i % 30 == 20) sim.Report(new RangedHit(RangedKind.HeavyPoison, 0, 1, 0, 0));
+            });
+            Assert.AreEqual(3, losses.Count);
+            foreach ((int _, double loss) in losses) Assert.AreEqual(S.HeavyPoison.Damage / S.PoisonInterval * S.PoisonBeat * S.PoisonOnPlayers, loss, 1e-9);
+        }
+
+        [Test]
+        public void GasAbilitySlowsAtOnceButBitesOnTheBeat()
+        {
+            var plague = new AbilitySettings { Shape = AbilityShape.Ground, Type = DamageType.Poison, Damage = 6, Hits = 10, Interval = 0.5, CanBeBlocked = false, StartsFight = false,
+                TargetEffect = new AbilityEffect { Duration = 0.8, MoveSpeed = 0.8 } };
+            CombatSim sim = Duel(plague, new AbilitySettings { Shape = AbilityShape.Self, Cleanses = true });
+            Run(sim, 0.1);
+            sim.Report(new RangedHit(plague, 1, 0, 1, 0, 0));
+            sim.Step();
+            Assert.AreEqual(100, sim.Fighters[1].Health, 0);
+            Assert.AreEqual(0.8, sim.MoveScale(1), 1e-9);
+            Run(sim, 1);
+            Assert.AreEqual(100 - 12 * S.PoisonOnPlayers, sim.Fighters[1].Health, 1e-9);
+        }
+
+        [Test]
+        public void SinglePoisonBlastHitsAtOnceInFull()
+        {
+            var blast = new AbilitySettings { Shape = AbilityShape.Ground, Type = DamageType.Poison, Damage = 26, CanBeBlocked = false };
+            CombatSim sim = Duel(blast);
+            sim.Report(new RangedHit(blast, 1, 0, 1, 0, 0));
+            sim.Step();
+            Assert.AreEqual(74, sim.Fighters[1].Health, 1e-9);
+        }
+
+        // ---- çekme
+
+        [TestCase(5.0, 5.0 - 1.2)]
+        [TestCase(5.9, 4.5)]
+        [TestCase(1.0, 0.0)]
+        public void PullBringsTheTargetCloseButNotThrough(double distance, double moved)
+        {
+            var pull = new AbilitySettings { Shape = AbilityShape.Circle, Damage = 5, Radius = 6, Stagger = 0.8, Push = -4.5 };
+            CombatSim sim = DuelAt(distance, pull);
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 0.52);
+            Assert.AreEqual(FighterPhase.Staggered, sim.Fighters[1].Phase);
+            Assert.AreEqual(180, sim.ForcedDirection(1), 1e-6); // atan güneyinde duruyor
+            double way = 0;
+            for (int i = 0; i < 60; i++) { way += sim.Fighters[1].Phase == FighterPhase.Staggered ? sim.ForcedSpeed(1) / CombatSim.TicksPerSecond : 0; sim.Step(); }
+            Assert.AreEqual(moved, way, 0.25);
         }
 
         // ---- dinlenme

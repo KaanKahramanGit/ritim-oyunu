@@ -26,6 +26,7 @@ Bütün sayılar başlangıç değeridir; yetenekler ve ultiler deneme için se�
 - **Dash (Boşluk) ile:** hazırlıktaki ya da çıkan yetenek dash ile kesilmez; önce sağ tıkla iptal edilir. Yetenek biterken basılan dash hemen ardından çıkar. Koşu tuşu basılıyken yetenek atılarak saldırıya dönmez.
 - **Çalıda:** hasar veren yetenek karakteri görünür yapar; iyileştirme ve güçlendirme gizliliği bozmaz.
 - **Yaratıklara karşı:** her vuruş, dövüşçülere verdiğinin zırhtan önceki hasarı kadar vurur; atılan ya da dönen yetenek aynı vuruşta aynı yaratığa bir kez değer. Yavaşlatma ve zehir canı olan yaratıklara (Dikenli ve deneme kampı) işler; canı olmayan yalnız itilir.
+- **Süren zehir oyuncuya saniyede bir vurur** ve %70'i işler (`Poison Beat`, `Poison On Players`). Üstündeki bütün zehirler aynı anda, tek sayı olarak iner; bir oyuncunun üst üste binen bulutları tek bulut sayılır. Yavaşlatma hemen başlar. Tek seferlik patlamalar (Asit Şişesi'nin ilk vuruşu, Patlayıcı Asit) ve yaratıklara işleyen zehir değişmedi.
 - Sürekli yetenekler (Kasırga'nın ustalıkları, Kar Fırtınası, Sonsuz Ezgi) aynı tuşa yeniden basınca, can ya da mana bitince durur. Bekleme süresi durunca başlar. Canla dönen Kasırga son canı yemez.
 
 ## Yetenekler
@@ -33,13 +34,13 @@ Bütün sayılar başlangıç değeridir; yetenekler ve ultiler deneme için se�
 | Karakter | Pasif (her seviye) | 1 | 2 | 3 | 4 (ulti) |
 | --- | --- | --- | --- | --- | --- |
 | Savaşçı | yakın dövüş hasarı | Yarma | Atılma | Kasırga | Ezici Sıçrayış |
-| Koruyucu | zırh | Kalkan Darbesi | Siper | Yer Yarığı | Yıkılmaz Kale |
+| Koruyucu | zırh | Kalkan Darbesi | Siper | Yer Yarığı | Meydan Okuma |
 | Suikastçı | bitirici, hareket hızı | Gölge Hamlesi | Zehirli Bıçak | Duman | Gölge İnfazı |
 | Avcı | saldırı hızı | Üçlü Ok | Geri Sıçrama | Delici Ok | Ok Yağmuru |
 | Büyücü | büyü hasarı, mana | Alev Topu | Buz Halkası | Işınlanma | Meteor |
 | Savaş davulcusu | stamina dolma, dostlara güç | Şok Vuruşu | Şifa Vuruşu | Hızlı Tempo | Savaş Marşı |
-| Simyacı | zehir hasarı | Asit Şişesi | Şifa İksiri | Yapışkan Karışım | Veba Bulutu |
-| Usta | can, toplama hızı | Çekiç Savurma | Acil Tamir | Kıvılcım Bombası | Örs Darbesi |
+| Simyacı | zehir hasarı | Asit Şişesi | Uyku Gazı | Yapışkan Karışım | Veba Bulutu |
+| Usta | can, toplama hızı | Çekiç Savurma | Çark Tuzağı | Kıvılcım Bombası | Örs Darbesi |
 
 **Birbirine benzeyenler ayrıldı (31 Aralık 2026).** Suikastçının ultisi ile Savaşçının Kasırga'sı aynı dönüştü; Koruyucunun ve Ustanın yer vuruşları da öyle.
 
@@ -48,7 +49,12 @@ Bütün sayılar başlangıç değeridir; yetenekler ve ultiler deneme için se�
 | Gölge İnfazı (Suikastçı 4) | Kendisi silikleşir, gölge kopyaları 1,5 saniyede alanı beş kez biçer, zehir bırakır. Sürerken ona vurulamaz, hızlı yürür | Sürünün içine girip toplu hasar | Hazırlığı görülür, alandan çıkan kurtulur |
 | Duman (Suikastçı 3) | 4 saniye **görünmez** olur, hızlanır; vurunca, vurulunca ya da yetenek kullanınca biter. İlk vuruşu %25 güçlüdür | Yaratıklar izini kaybeder | Kaçış ya da arkadan giriş; duman yerini belli eder |
 | Yer Yarığı (Koruyucu 3) | Önünde 6 metrelik dar yarık, sersemletir ve yavaşlatır | Dizilenleri birlikte vurur | Kaçanı tutar, yana adım atan kurtulur |
-| Acil Tamir (Usta 2) | Can verirken zehri ve yavaşlatmayı da siler | Zehre karşı | Simyacı ve zehirci build'e karşı |
+| Meydan Okuma (Koruyucu 4) | Yıkılmaz Kale'nin yerine. 6 metre içindekileri üstüne çeker (en çok 4,5 m) ve sendeletir; kendi zehrini ve yavaşlatmasını siler, 6 saniye %40 az hasar alır ve sendelemez | Dağılan sürüyü toplar | Kaçanı ve okçuyu yanına getirir; bloklanabilir, hazırlığı 0,7 sn görünür |
+| Uyku Gazı (Simyacı 2) | Şifa İksiri'nin yerine. Çevresindeki 3,6 metreye gaz: 8 hasar, 4 saniye %30 zayıf vurur, %20 yavaş saldırır, %30 yavaş yürür | Yavaşlatır; yaratıklar henüz oyuncuya vurmadığı için gerisi boşta | Üstüne gelen yakın dövüşçüden kurtulma |
+| Çark Tuzağı (Usta 2) | Acil Tamir'in yerine. En çok 4 metre öteye çark kurar; 6 saniye, saniyede 7 hasar ve %45 yavaşlatma | Üstünde duran yaratığı öğütür | Dar yeri ve kaçış yolunu kapatır |
+
+**Can dolduran iki yetenek kalktı (31 Aralık 2026):** iksirler oyuna eşya olarak geleceği için Simyacının ve Ustanın iyileştirmesi değişti. Davulcunun Şifa Vuruşu duruyor.
+Kasırga ve iki ustalığında yürüme hızı normalin **%90'ı** oldu (önceden %120-130).
 
 Kasırga'da yalnız Savaşçı döner. Her karakterin izi kendine özgüdür: Suikastçı gölge, Koruyucu kalkan ve kale, Usta örs ve kıvılcım, davulcu davul halkası, Büyücü buz ve krater, Avcı ok, Simyacı asit.
 
@@ -84,7 +90,8 @@ Hasar, menzil, süre, mana ve beklemeler: `Ayarlar/KarakterYetenekleri.asset`.
 | `Harita/Resources/Harita/AtlasBeceri*.png` | her karakterin yetenek kareleri: 4 yetenek, 3 yön, 6 kare |
 | `Harita/Resources/Harita/AtlasEfekt.png`, `BeceriSimge.png` | efektler ve mermiler; simgeler |
 | `Tools/Harita/yetenek_paketle.ps1` | tek tek çizimleri yukarıdaki dokulara dizer |
+| `Tools/Harita/simge_birlestir.ps1` | Uyku Gazı ve Çark Tuzağı simgelerini eldeki efektlerden birleştirir; paketleyiciden sonra çalıştırılır |
 
-**Çizimler:** kareler, efektler ve simgeler yapay zekayla (Higgsfield) üretildi; karakterlerin eldeki çizimleri örnek verildi. Bir çizimi değiştirmek için yenisini aynı adla bir klasöre koyup paketleyiciyi çalıştırın; beklediği adlar dosyanın başında yazar. Ham çizimler depoda değildir.
+**Çizimler:** kareler, efektler ve simgeler yapay zekayla (Higgsfield) üretildi; karakterlerin eldeki çizimleri örnek verildi. Bir çizimi değiştirmek için yenisini aynı adla bir klasöre koyup paketleyiciyi çalıştırın; beklediği adlar dosyanın başında yazar. Ham çizimler depoda değildir. 31 Aralık'ta gelen üç yetenek eldeki çizimleri kullanır: Uyku Gazı şişe fırlatma karelerini, Çark Tuzağı ve Meydan Okuma yerlerine geldikleri yeteneğin karelerini.
 
 `harita-dene` komutları: `beceri seviye <kaç>`, `beceri ulti`, `beceri usta <0/1>`, `beceri bas <1-4>`, `beceri uzak <metre>`, `beceri kosu`, `beceri bak`.

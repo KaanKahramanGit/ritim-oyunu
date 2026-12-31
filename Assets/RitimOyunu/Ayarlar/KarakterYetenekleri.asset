@@ -173,7 +173,7 @@ MonoBehaviour:
         Channel: 0
         ManaPerSecond: 0
         HealthPerSecond: 0
-        MoveScale: 1.2
+        MoveScale: 0.9
         Unstoppable: 0
         Safe: 0
         Heal: 0
@@ -291,7 +291,7 @@ MonoBehaviour:
         Channel: 1
         ManaPerSecond: 0
         HealthPerSecond: 4
-        MoveScale: 1.3
+        MoveScale: 0.9
         Unstoppable: 0
         Safe: 0
         Heal: 0
@@ -349,7 +349,7 @@ MonoBehaviour:
         Channel: 1
         ManaPerSecond: 8
         HealthPerSecond: 0
-        MoveScale: 1.2
+        MoveScale: 0.9
         Unstoppable: 0
         Safe: 0
         Heal: 0
@@ -556,29 +556,29 @@ MonoBehaviour:
           DamagePerSecond: 0
           Unstoppable: 0
           Hidden: 0
-      - Name: "Y\u0131k\u0131lmaz Kale"
-        Description: "Can kazan\u0131r, bir s\xFCre yar\u0131 hasar al\u0131r ve sendelemez."
-        Shape: 0
+      - Name: Meydan Okuma
+        Description: "Kalkan\u0131n\u0131 yere vurur, \xE7evresindekileri \xFCst\xFCne \xE7eker ve sendeletir. Ard\u0131ndan bir s\xFCre daha az hasar al\u0131r ve sendelemez."
+        Shape: 2
         Type: 0
         Element: 0
-        Windup: 0.6
+        Windup: 0.7
         Strike: 0.1
-        Recovery: 0.4
+        Recovery: 0.5
         ManaCost: 50
         HealthCost: 0
-        Cooldown: 70
-        Damage: 0
+        Cooldown: 65
+        Damage: 20
         Hits: 1
         Interval: 0.5
-        Stagger: 0
+        Stagger: 0.8
         StaminaDamage: 0
-        Push: 0
+        Push: -4.5
         CanBeBlocked: 1
-        BlockedCost: 25
-        StartsFight: 0
+        BlockedCost: 45
+        StartsFight: 1
         Range: 2
         Arc: 90
-        Radius: 0
+        Radius: 6
         Count: 1
         Speed: 18
         Pierce: 0
@@ -590,14 +590,14 @@ MonoBehaviour:
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
-        Heal: 25
-        Cleanses: 0
+        Heal: 0
+        Cleanses: 1
         SelfEffect:
-          Duration: 8
+          Duration: 6
           MoveSpeed: 1
           AttackRate: 1
-          Damage: 1.15
-          DamageTaken: 0.5
+          Damage: 1
+          DamageTaken: 0.6
           StaminaRegen: 1
           HealPerSecond: 0
           DamagePerSecond: 0
@@ -2226,29 +2226,29 @@ MonoBehaviour:
           DamagePerSecond: 3
           Unstoppable: 0
           Hidden: 0
-      - Name: "\u015Eifa \u0130ksiri"
-        Description: "\u0130ksirini i\xE7er, can kazan\u0131r."
-        Shape: 0
+      - Name: "Uyku Gaz\u0131"
+        Description: "\u015Ei\u015Feyi aya\u011F\u0131n\u0131n dibinde k\u0131rar; \xE7evresindekiler uyu\u015Fur: zay\u0131f vurur, yava\u015F sald\u0131r\u0131r ve yava\u015F y\xFCr\xFCr."
+        Shape: 2
         Type: 3
         Element: 0
-        Windup: 0.7
+        Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
-        ManaCost: 30
+        ManaCost: 25
         HealthCost: 0
-        Cooldown: 18
-        Damage: 0
+        Cooldown: 16
+        Damage: 8
         Hits: 1
         Interval: 0.5
         Stagger: 0
         StaminaDamage: 0
         Push: 0
-        CanBeBlocked: 1
+        CanBeBlocked: 0
         BlockedCost: 25
         StartsFight: 0
         Range: 2
         Arc: 90
-        Radius: 0
+        Radius: 3.6
         Count: 1
         Speed: 18
         Pierce: 0
@@ -2260,7 +2260,7 @@ MonoBehaviour:
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
-        Heal: 22
+        Heal: 0
         Cleanses: 0
         SelfEffect:
           Duration: 0
@@ -2274,10 +2274,10 @@ MonoBehaviour:
           Unstoppable: 0
           Hidden: 0
         TargetEffect:
-          Duration: 0
-          MoveSpeed: 1
-          AttackRate: 1
-          Damage: 1
+          Duration: 4
+          MoveSpeed: 0.7
+          AttackRate: 0.8
+          Damage: 0.7
           DamageTaken: 1
           StaminaRegen: 1
           HealPerSecond: 0
@@ -2584,34 +2584,34 @@ MonoBehaviour:
           DamagePerSecond: 0
           Unstoppable: 0
           Hidden: 0
-      - Name: Acil Tamir
-        Description: "Z\u0131rh\u0131n\u0131 onar\u0131r: \xFCst\xFCndeki zehri ve yava\u015Flatmay\u0131 siler, daha az hasar al\u0131r ve can doldurur."
-        Shape: 0
+      - Name: "\xC7ark Tuza\u011F\u0131"
+        Description: "Diz \xE7\xF6k\xFCp yak\u0131n\u0131na di\u015Fli bir \xE7ark kurar. \xC7ark alt\u0131 saniye d\xF6ner, \xFCst\xFCndekileri keser ve yava\u015Flat\u0131r."
+        Shape: 5
         Type: 0
         Element: 0
-        Windup: 0.5
+        Windup: 0.6
         Strike: 0.1
         Recovery: 0.4
         ManaCost: 25
         HealthCost: 0
-        Cooldown: 18
-        Damage: 0
-        Hits: 1
-        Interval: 0.5
+        Cooldown: 16
+        Damage: 7
+        Hits: 6
+        Interval: 1
         Stagger: 0
         StaminaDamage: 0
         Push: 0
-        CanBeBlocked: 1
+        CanBeBlocked: 0
         BlockedCost: 25
         StartsFight: 0
-        Range: 2
+        Range: 4
         Arc: 90
-        Radius: 0
+        Radius: 2.2
         Count: 1
         Speed: 18
         Pierce: 0
         Dash: 0
-        Delay: 0
+        Delay: 0.6
         Channel: 0
         ManaPerSecond: 0
         HealthPerSecond: 0
@@ -2619,21 +2619,21 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
-        Cleanses: 1
+        Cleanses: 0
         SelfEffect:
-          Duration: 6
+          Duration: 0
           MoveSpeed: 1
           AttackRate: 1
           Damage: 1
-          DamageTaken: 0.7
+          DamageTaken: 1
           StaminaRegen: 1
-          HealPerSecond: 2
+          HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
           Hidden: 0
         TargetEffect:
-          Duration: 0
-          MoveSpeed: 1
+          Duration: 1.2
+          MoveSpeed: 0.55
           AttackRate: 1
           Damage: 1
           DamageTaken: 1

@@ -144,8 +144,11 @@ MonoBehaviour:
     HeavyPoisonDistance: 1.5
     PoisonInterval: 0.5
     PoisonTime: 3.2
+    PoisonBeat: 1
+    PoisonOnPlayers: 0.7
     VenomTime: 4
     VenomStacks: 5
+    PullGap: 1.2
     DiagonalAngle: 45
     DirectionChangeSpeed: 180
     WalkTurnTime: 0

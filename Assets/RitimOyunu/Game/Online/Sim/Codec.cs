@@ -47,7 +47,7 @@ namespace RitimOyunu.Game.Online.Sim
             _effects[a.SelfEffect] = _abilities.Count * 2;
             _effects[a.TargetEffect] = _abilities.Count * 2 + 1;
             _abilities.Add(a);
-            foreach (double v in new[] { (double)a.Shape, (double)a.Type, a.Windup, a.Strike, a.Recovery, a.Damage, a.Hits, a.Range, a.Radius, a.Cooldown, a.Dash, a.Speed, a.SelfEffect.Duration, a.TargetEffect.Duration })
+            foreach (double v in new[] { (double)a.Shape, (double)a.Type, a.Windup, a.Strike, a.Recovery, a.Damage, a.Hits, a.Range, a.Radius, a.Cooldown, a.Dash, a.Speed, a.Push, a.MoveScale, a.SelfEffect.Duration, a.TargetEffect.Duration })
                 unchecked { key = key * 31 + (int)Math.Round(v * 1000); }
         }
 

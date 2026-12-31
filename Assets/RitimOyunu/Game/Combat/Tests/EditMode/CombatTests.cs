@@ -553,8 +553,9 @@ namespace RitimOyunu.Game.Combat.Tests
             rig.Do(rig.B, CombatAction.BlockDown);
             rig.Step();
             rig.Sim.Report(new RangedHit(RangedKind.Poison, 0, 1, 0, 0));
-            rig.Step();
-            Assert.AreEqual(96, rig.B.Health, 0);
+            rig.Step(60);
+            Assert.AreEqual(94.4, rig.B.Health, 1e-9); // 4 hasarın bir saniyelik karşılığı 8, oyuncuya %70
+
             Assert.IsTrue(rig.B.IsBlocking);
             Assert.AreEqual(1, rig.Count(CombatEventKind.Poisoned));
             Assert.IsFalse(rig.B.InFight);

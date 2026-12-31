@@ -100,6 +100,7 @@ namespace RitimOyunu.Game.Combat.Sim
         {
             Fighter fighter = _fighters[id];
             fighter.EffectList.Clear();
+            fighter.Gas.Clear();
             Combine(fighter);
             fighter.Health = MaxHealth(id);
             fighter.Stamina = MaxStamina(id);
@@ -567,15 +568,19 @@ namespace RitimOyunu.Game.Combat.Sim
                     continue;
                 }
                 double damage = (hit.Damage > 0 ? hit.Damage : settings.Damage) * DamageScale(hit.Kind, attacker);
-                bool poison = hit.Kind == RangedKind.Poison || hit.Kind == RangedKind.HeavyPoison;
                 if (hit.Kind != RangedKind.FallingTree)
                 {
                     if (target.Phase == FighterPhase.Exhausted) damage *= attacker.Stats.ExhaustedDamage;
-                    if (!poison) AddVenom(attacker, target, damage);
+                    if (hit.Kind == RangedKind.Poison || hit.Kind == RangedKind.HeavyPoison)
+                    {
+                        Breathe(attacker, target, null, damage, _settings.PoisonInterval);
+                        continue;
+                    }
+                    AddVenom(attacker, target, damage);
                 }
-                target.Health = Math.Max(0, target.Health - damage * (poison ? target.Stats.PoisonTaken : target.Stats.DamageTaken * Taken(settings.Element, target)));
+                target.Health = Math.Max(0, target.Health - damage * target.Stats.DamageTaken * Taken(settings.Element, target));
                 if (settings.StaminaDamage > 0) Spend(target, settings.StaminaDamage * attacker.Stats.StaminaDamage);
-                Emit(poison ? CombatEventKind.Poisoned : CombatEventKind.Hit, attacker, target);
+                Emit(CombatEventKind.Hit, attacker, target);
                 if (settings.Stagger <= 0) continue;
                 Stagger(target, settings.Stagger);
                 PushAway(target, settings.Push, hit);

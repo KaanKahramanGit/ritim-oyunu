@@ -92,6 +92,10 @@ namespace RitimOyunu.Harita
         private void Vur(Yaratik m, float a, float b, float sure, double hasar, int sahip = Ben, DamageType tur = DamageType.Melee, AbilitySettings beceri = null, double guc = 1)
         {
             if (Misafir) return; // sonucu oda sahibi bildirir
+            if (beceri != null && beceri.Push < 0) // çeken yetenek: atanın yanına kadar gelir
+            {
+                sure = Mathf.Clamp(Uz(a, b) - ((float)dovusAyari.Combat.PullGap * Olcek + m.Govde), 0, (float)-beceri.Push * Olcek) / yaratikAyari.Creatures.PushSpeed; a = -a; b = -b;
+            }
             _yar.Hit(m.C, (float)hasar, a, b, sure); m.Vuruldu = true;
             if (m.C.MaxHealth <= 0 || !m.C.IsAlive) return;
             CombatSettings ayar = dovusAyari.Combat; FighterStats s = Guc(sahip);

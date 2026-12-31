@@ -69,6 +69,7 @@ namespace RitimOyunu.Game.Combat.Sim
         public double Interval = 0.5;
         public double Stagger;
         public double StaminaDamage;
+        /// <summary>Sendeleyeni ittiği uzaklık. Eksiyse atana doğru çeker.</summary>
         public double Push;
         public bool CanBeBlocked = true;
         public double BlockedCost = 25;

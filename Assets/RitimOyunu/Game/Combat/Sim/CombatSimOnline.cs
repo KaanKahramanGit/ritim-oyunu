@@ -37,6 +37,7 @@ namespace RitimOyunu.Game.Combat.Sim
             Fighter fighter = _fighters[id];
             fighter.IsPresent = false;
             fighter.EffectList.Clear();
+            fighter.Gas.Clear();
             Combine(fighter);
             fighter.AttackHeld = fighter.DashHeld = fighter.BlockHeld = fighter.FaceHeld = fighter.InFight = fighter.IsHidden = false;
             fighter.PressTick = Fighter.Never;

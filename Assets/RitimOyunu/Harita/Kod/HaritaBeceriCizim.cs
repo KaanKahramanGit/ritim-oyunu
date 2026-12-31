@@ -49,6 +49,9 @@ namespace RitimOyunu.Harita
         }
 
         // ------------------------------------------------------------------ karakterin yetenek kareleri
+        /// <summary>Karelerin hangi yeteneğe ait olduğu. Uyku Gazı, şişe fırlatma karelerini kullanır; dokudaki iksir içme kareleri boşta.</summary>
+        private int YetenekSirasi(Fighter f) => KlasOf(f.Id) == 6 && f.CastingSlot == 1 ? 0 : f.CastingSlot;
+
         /// <summary>Yetenek sürerken gösterilecek kare: 0-1 hazırlık, 2-3 darbe, 4-5 toparlanma. Yetenek yoksa -1.</summary>
         private int YetenekKaresi(Fighter f)
         {
@@ -61,7 +64,7 @@ namespace RitimOyunu.Harita
                 case FighterPhase.Recovery: k = p < .3f ? 3 : p < .75f ? 4 : 5; break;
                 default: return -1;
             }
-            return f.CastingSlot * 18 + k; // yön: +0 yan, +6 ön, +12 arka
+            return YetenekSirasi(f) * 18 + k; // yön: +0 yan, +6 ön, +12 arka
         }
 
         private void YetenekKareDiz(int klas, int kare, float x, float y, float z, int yon, bool sol) =>
@@ -113,7 +116,7 @@ namespace RitimOyunu.Harita
             }
         }
 
-        private static readonly Color Ak = Color.white, MorAk = new Color(.82f, .66f, 1), AltinAk = new Color(1, .86f, .5f), YesilAk = new Color(.68f, 1, .6f), KizilAk = new Color(1, .62f, .42f);
+        private static readonly Color Ak = Color.white, MorAk = new Color(.82f, .66f, 1), AltinAk = new Color(1, .86f, .5f), YesilAk = new Color(.68f, 1, .6f), KizilAk = new Color(1, .62f, .42f), UykuAk = new Color(.78f, .95f, .5f, .92f);
         private static readonly Color[] KlasIsik = { Ak, AltinAk, MorAk, YesilAk, new Color(.8f, .9f, 1), KizilAk, new Color(.85f, 1, .45f), new Color(1, .8f, .55f) };
 
         /// <summary>Yetenek çıktığı an. Her karakterin izi kendine özgüdür; aynı biçimdeki yetenekler bile benzemez.</summary>
@@ -136,6 +139,16 @@ namespace RitimOyunu.Harita
                     if (klas == 4) { IzOynat(Iz.Buz, x, y, r * .3f, r, .9f, Ak); Cevre(Film.Buz, 6, r * .68f, 1.9f, .6f, Ak); }
                     else if (klas == 5) { for (int i = 0; i < (ulti ? 3 : 2); i++) IzOynat(Iz.Ses, x, y, r * .15f, r, .6f, isik, i * .5f, i * .14f); FilmOynat(Film.Nota, x, y, ulti ? 4.2f : 3, .6f, Ak, 2.4f); if (ulti) Cevre(Film.Nota, 5, r * .62f, 2, .6f, Ak, 2, .08f); }
                     else if (klas == 7) { IzOynat(Iz.Ors, x, y, r * .55f, r * .95f, 2, Ak); FilmOynat(Film.Kivilcim, x, y, 3.6f, .7f, Ak); Cevre(Film.Kivilcim, 6, r * .75f, 1.8f, .6f, Ak, -1, .05f); }
+                    else if (klas == 1 && a.Push < 0) // kale dışarıdan kapanır: herkes içeri çekilir
+                    {
+                        IzOynat(Iz.Catlak, x, y, r * .4f, r * .6f, .9f, Ak, _t); IzOynat(Iz.Kale, x, y, r * 1.05f, 3.1f, .6f, Ak); IzOynat(Iz.Halka, x, y, r, 1.2f, .45f, AltinAk, _t);
+                        FilmOynat(Film.Kivilcim, x, y, 2.4f, .5f, AltinAk, 2.2f); Cevre(Film.Tas, 8, r * .72f, 1.7f, .6f, AltinAk, -1, .05f);
+                    }
+                    else if (klas == 6) // kırılan şişeden yayılan gaz
+                    {
+                        FilmOynat(Film.Asit, x, y, 2.2f, .5f, Ak); IzOynat(Iz.Duman, x, y, r * .3f, r, 1.3f, UykuAk, _t);
+                        Cevre(Film.Duman, 8, r * .7f, r * .36f, 1.3f, UykuAk); Cevre(Film.Duman, 4, r * .3f, r * .34f, 1.1f, UykuAk);
+                    }
                     else { IzOynat(Iz.Catlak, x, y, r * .5f, r, ulti ? 1.6f : 1.1f, Ak, _t); Cevre(Film.Duman, 7, r * .85f, 1.5f, .55f, new Color(.85f, .74f, .58f)); }
                     break;
                 case AbilityShape.Dash:
@@ -199,7 +212,7 @@ namespace RitimOyunu.Harita
                 {
                     float q = n * 2.4f + i * 2.094f, sx = Mathf.Sin(q), sy = Mathf.Cos(q), yan = (i - 1) * .22f * r, x = mx + sx * r * .92f * yol + sy * yan, y = my + sy * r * .92f * yol - sx * yan;
                     Vector2 e = EkranHarita(-sx, -sy); int yon = Mathf.Abs(e.x) >= Mathf.Abs(e.y) * .75f ? 0 : e.y > 0 ? 2 : 1;
-                    _c.Kopya.Ekle(x, y, AyakYuk(x, y, _v.Yukseklik(x, y)), -KarakterBoy * YetenekGenis, f.CastingSlot * 18 + (p < .5f ? 2 : 3) + yon * 6, YetenekSutun, YetenekPay, yon == 0 && e.x < 0);
+                    _c.Kopya.Ekle(x, y, AyakYuk(x, y, _v.Yukseklik(x, y)), -KarakterBoy * YetenekGenis, YetenekSirasi(f) * 18 + (p < .5f ? 2 : 3) + yon * 6, YetenekSutun, YetenekPay, yon == 0 && e.x < 0);
                 }
             }
         }
@@ -211,12 +224,16 @@ namespace RitimOyunu.Harita
             switch (KlasOf(f.Id)) { case 1: return e.Effect.Unstoppable ? Iz.Kale : Iz.Siper; case 5: return Iz.Nota; case 7: return Iz.Cark; default: return Iz.Aura; }
         }
 
+        /// <summary>Ustanın yere kurduğu çark: atılmaz, patlamaz, yerinde döner.</summary>
+        private static bool CarkMi(AbilitySettings a) => a.Shape == AbilityShape.Ground && a.Type == DamageType.Melee && a.Element == DamageElement.None;
+
         /// <summary>Yerdeki alanın bir vuruşu.</summary>
         private void AlanResmi(AbilitySettings a, float x, float y, float r, bool ilk)
         {
             bool tek = a.Hits == 1;
             if (a.Type == DamageType.Poison) { if (ilk) { FilmOynat(Film.Asit, x, y, r * .75f, .6f, a.Damage >= 3 ? Ak : AltinAk); if (tek) IzOynat(Iz.Asit, x, y, r * .6f, r, 1.2f, Ak, x + y); } }
             else if (a.Type == DamageType.Spell) { IzOynat(Iz.Krater, x, y, r * .7f, r * 1.02f, 2.6f, Ak, x); FilmOynat(Film.Meteor, x, y, r * .95f, 1.1f, Ak); for (int i = 0; i < 5; i++) FilmOynat(Film.Tas, x + Mathf.Sin(i * 1.257f) * r * .8f, y + Mathf.Cos(i * 1.257f) * r * .8f, 1.8f, .7f, Ak, -1, .04f * i); }
+            else if (CarkMi(a)) for (int i = 0; i < 3; i++) { float q = _t * 5 + i * 2.094f; FilmOynat(Film.Kivilcim, x + Mathf.Sin(q) * r * .75f, y + Mathf.Cos(q) * r * .75f, 1.4f, .45f, Ak, -1, i * .05f); }
             else if (a.Type == DamageType.Melee)
             {
                 float kx = x + (tek ? 0 : Mathf.Sin(_t * 9) * r * .35f), ky = y + (tek ? 0 : Mathf.Cos(_t * 9) * r * .35f);
@@ -239,6 +256,7 @@ namespace RitimOyunu.Harita
 
         private void AlanKalici(AbilitySettings a, float x, float y, float r, float t, float g, Vector3 sag, Vector3 ust, float isik)
         {
+            if (CarkMi(a)) { YereSer(Iz.Cark, x, y, r, t * 3.4f, Isikli(Ak, isik, g)); YereSer(Iz.Cark, x, y, r * .5f, -t * 6.8f, Isikli(Ak, isik, g), .5f); return; }
             if (a.Type != DamageType.Poison) return;
             if (a.Damage < 3) { YereSer(Iz.Bal, x, y, r, x, Isikli(Ak, isik, .95f * g)); return; }
             YereSer(Iz.Asit, x, y, r, y, Isikli(Ak, isik, .85f * g));

@@ -130,12 +130,19 @@ namespace RitimOyunu.Game.Combat.Sim
         public double HeavyPoisonDistance = 1.5;
         public double PoisonInterval = 0.5;
         public double PoisonTime = 3.2;
+        /// <summary>Oyuncunun üstündeki bütün zehirler bu aralıkla, tek seferde işler. Yaratıklara işleyen bundan etkilenmez.</summary>
+        public double PoisonBeat = 1;
+        /// <summary>Süren zehrin oyuncuya işleyen payı.</summary>
+        public double PoisonOnPlayers = 0.7;
 
         // Silaha bulaşan zehir: ağaçtan zehir hasarı alan herkesin darbesi zehirler
         /// <summary>Darbenin bıraktığı zehrin işleme süresi.</summary>
         public double VenomTime = 4;
         /// <summary>Üst üste binen zehir, tek darbeninkinin en çok bu katı olur.</summary>
         public double VenomStacks = 5;
+
+        /// <summary>Çeken darbe hedefi atanın bu kadar yakınında bırakır.</summary>
+        public double PullGap = 1.2;
 
         // Yön
         /// <summary>Sağ ve sol çaprazın yüzün baktığı yönden uzaklığı.</summary>

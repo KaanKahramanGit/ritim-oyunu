@@ -81,6 +81,8 @@ namespace RitimOyunu.Game.Combat.Sim
             IsBlocking || FaceHeld || Phase != FighterPhase.Free && Phase != FighterPhase.Exhausted;
 
         internal readonly List<ActiveEffect> EffectList = new List<ActiveEffect>();
+        /// <summary>İçinde durduğu gazlar: sıradaki zehir vuruşunda her birinden bir kez hasar alır.</summary>
+        internal readonly List<(int Source, object Gas, double Damage)> Gas = new List<(int, object, double)>();
         internal FighterStats BaseStats = new FighterStats();
         internal AbilitySlot[] Slots = System.Array.Empty<AbilitySlot>();
         /// <summary>Bekleyen yeteneklerin süresi. Tuşa değil yeteneğe bağlıdır; karakter değiştirip dönmek sıfırlamaz.</summary>

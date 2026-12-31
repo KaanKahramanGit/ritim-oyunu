@@ -86,11 +86,14 @@ namespace RitimOyunu.Game.Combat.Tests
             foreach (CombatSim sim in new[] { armour, resist })
             {
                 sim.Report(new RangedHit(RangedKind.Poison, 0, 1, 0, 0));
-                sim.Step();
+                Steps(sim, 61);
             }
-            Assert.AreEqual(96, armour.Fighters[1].Health, 1e-9);
-            Assert.AreEqual(98, resist.Fighters[1].Health, 1e-9);
+            Assert.AreEqual(100 - Touch, armour.Fighters[1].Health, 1e-9);
+            Assert.AreEqual(100 - Touch / 2, resist.Fighters[1].Health, 1e-9);
         }
+
+        /// <summary>Gaza bir kez değmenin hasarı: bir vuruşluk zehir, oyuncu payıyla.</summary>
+        private static readonly double Share = new CombatSettings().PoisonOnPlayers, Touch = 4 * 2 * Share;
 
         private static double After(CombatSim sim, RangedKind kind, double seconds)
         {
@@ -102,9 +105,9 @@ namespace RitimOyunu.Game.Combat.Tests
         [Test]
         public void VenomShareAddsPoisonToEveryHitButPoison()
         {
-            Assert.AreEqual(10 + 5, After(Duel(new FighterStats { VenomShare = 0.5 }), RangedKind.Arrow, 5), 0.1);
-            Assert.AreEqual(10 + 2.5, After(Duel(new FighterStats { VenomShare = 0.5 }, new FighterStats { PoisonTaken = 0.5 }), RangedKind.Arrow, 5), 0.1);
-            Assert.AreEqual(4, After(Duel(new FighterStats { VenomShare = 0.5 }), RangedKind.Poison, 5), 1e-9);
+            Assert.AreEqual(10 + 5 * Share, After(Duel(new FighterStats { VenomShare = 0.5 }), RangedKind.Arrow, 5), 0.1);
+            Assert.AreEqual(10 + 2.5 * Share, After(Duel(new FighterStats { VenomShare = 0.5 }, new FighterStats { PoisonTaken = 0.5 }), RangedKind.Arrow, 5), 0.1);
+            Assert.AreEqual(Touch, After(Duel(new FighterStats { VenomShare = 0.5 }), RangedKind.Poison, 5), 1e-9);
             Assert.AreEqual(20, After(Duel(new FighterStats { VenomShare = 0.5 }), RangedKind.FallingTree, 5), 1e-9);
         }
 
@@ -117,7 +120,7 @@ namespace RitimOyunu.Game.Combat.Tests
             Assert.AreEqual(1, sim.Fighters[1].Effects.Count);
             double before = sim.Fighters[1].Health;
             Steps(sim, 60);
-            Assert.AreEqual(5 * 0.4 / 4, before - sim.Fighters[1].Health, 0.02);
+            Assert.AreEqual(5 * 0.4 / 4 * Share, before - sim.Fighters[1].Health, 0.02);
         }
 
         [TestCase(RangedKind.Magic, 5.0)]

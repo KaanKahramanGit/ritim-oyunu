@@ -65,6 +65,7 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 - **Savaş üç durumda başlar:** oyuncu saldırınca veya karşılık verince; yakın dövüşte darbe yiyince ya da bloklayınca; pusuya düşünce.
 - **Uzakçı kimseyi savaşa zorlayamaz.** Ok hasar verir ve anlık sendeletir ama savaşı başlatmaz. Atan da yayı gererken yavaşlar; ıskalarsa rakibi elinden kaçırabilir. Kaçan oyuncu oku dodge ile boşa çıkarabilir; birden fazla uzakçıya karşı da cevap budur. Uzakçının zayıflığı, ondan rahat kaçılabilmesidir.
 - **Yetenekler eşyadan gelir**, ayrı bir yetenek ağacı yoktur. (**ÖNERİ, 31 Aralık 2026:** yalnız pasif güçlendirme veren ağaç kodda denenebilir, onay bekliyor: [Docs/Yetenek.md](Docs/Yetenek.md))
+- **ÖNERİ, 31 Aralık 2026: iksirler (pot).** Can doldurma yetenekten değil, taşınan ve biten bir eşyadan gelsin. Bu yüzden Simyacının ve Ustanın can veren yetenekleri kalktı. Kaç tane taşınır, içmek ne kadar sürer, savaşta içilir mi: **AÇIK**.
 - **Class sistemi olacak.** Class'lar meta gelişimle açılır; güç katmaz, çeşitlilik sunar. Her class'ın kendine özgü bir özelliği vardır.
 - **Silah yasağı yok, uzmanlık var.** Herkes her silahı kullanabilir; her class birden fazla silah türünde avantajlıdır. Uzman olmayan, silahın temel özelliklerinden kötü yararlanır ama yeteneklerini build'ine katarak o silahla da build kurabilir.
 - **Silah değiştirme:** savaşa girmeden önce yapılabilir, savaş sırasında yapılamaz.
@@ -102,7 +103,7 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 - **Beklemeyi bozan yetenekler:** yetenekler son an dengesini birçok yolla kırabilir. Hangileri olacağı build'ler tasarlanırken belirlenir; bloklanamayan, geciktirilebilen ve alan kaplayan saldırılar yalnızca ilk örneklerdir.
 - **Haritadaki ölçü:** 4,71 birimlik karakter 1,8 m sayılır; yürüyüş 2,6-3,7, koşu 5,4-6,5 m/sn (Kaan'ın hızları). Yukarıdaki 4 ve 6,5 m/sn eski tahmindir.
 - **Darbe yiyenin sendelemesi:** 0,3 sn. Kırılmış rakibe bitirici vuruş 30 hasar.
-- **Uzak saldırılar (başlangıç sayıları):** ok 10 hasar; büyü topu patladığı yerin 1,2 m çevresine 10; davul dalgası 2,5 m çevreye 8; zehir şişesi yerde 3,2 sn kalır, 1 m içinde durana 0,5 sn'de bir 4. Ok, büyü ve davul 0,15 sn sendeletir ve bloklanabilir (10-15 stamina, son anda basılırsa bedava). Zehri kalkan durdurmaz, içinden çıkmak gerekir. Dodge'un başında hiçbiri değmez.
+- **Uzak saldırılar (başlangıç sayıları):** ok 10 hasar; büyü topu patladığı yerin 1,2 m çevresine 10; davul dalgası 2,5 m çevreye 8; zehir şişesi yerde 3,2 sn kalır, 1 m içinde durana saniyede bir 5,6 (yaratığa 0,5 sn'de bir 4). Ok, büyü ve davul 0,15 sn sendeletir ve bloklanabilir (10-15 stamina, son anda basılırsa bedava). Zehri kalkan durdurmaz, içinden çıkmak gerekir. Dodge'un başında hiçbiri değmez.
 - **Ağır saldırı:** sol tık basılı tutulunca. Kuralları ve sayıları [Docs/Dovus.md](Docs/Dovus.md) bölüm 2'de.
 - **Savaşı başlatma:** ok, büyü ve zehir savaşı başlatmaz ve kaçanın koşusunu kesmez. Davul dalgası yakın mesafede olduğu için başlatır.
 - **Savaşta koşu:** saniyede 10 stamina; bitince kırılmaz, yalnız koşu kesilir.
