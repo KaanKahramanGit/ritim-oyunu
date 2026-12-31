@@ -7,8 +7,9 @@ Açık haritada geçen, köy kurma ve gerçek zamanlı dövüş üzerine bir ext
 
 ## Güncel dal: `b1-birlesik`
 
-Herkesin işi bu dalda birleşti. **Yeni işlere buradan dal açın.** Eski dallardan (`h1-harita`, `k7-dunya-saati`, `k8-koy`,
-`y3-dovus`) devam etmeyin; `k4-hareket`, `k6-kasaba` ve `h1-harita` silinen ritim kodunu hâlâ içerir.
+Herkesin işi bu dalda birleşti; `s1-skill-tree` de içindedir. **Yeni işlere buradan dal açın.** Öteki dallardan
+(`s1-skill-tree`, `h1-harita`, `k7-dunya-saati`, `k8-koy`, `y3-dovus`) devam etmeyin; `k4-hareket`, `k6-kasaba` ve
+`h1-harita` silinen ritim kodunu hâlâ içerir.
 
 `main` dalında oyun kodu yoktur; ekip onaylayınca gelecek.
 
@@ -16,17 +17,33 @@ Herkesin işi bu dalda birleşti. **Yeni işlere buradan dal açın.** Eski dall
 
 | Bölüm | Durum |
 | --- | --- |
-| Harita | 960 x 960 açık dünya: 14 bölge, gün döngüsü, savaş sisi, kaynak toplama, çıkışlar, yaratıklar. Serbest 360 derece yürüyüş |
+| Harita | 2400 x 2400 açık dünya, 42 bölge: ortada yeşil topraklar, çevresinde buz, yıldırım, ateş ve karanlık, aralarında karışımları. Gün döngüsü, kaynak toplama, çıkışlar, kamplar, mağara kapıları. Şimdi test modunda: sis kapalı, ışınlanma açık |
+| Ağaçlar | F basılı tutunca kesilir, devrilir, odun verir; yeri boşalır ve bina kurulabilir. Yedi tür, üç boy. Devrilen ağaç altındakine vurur |
+| Yaratıklar | Üç aile, 12 tür, her birinin kendi davranışı. Dikenli kesilmezse köyü bulup sürüsünü getirir. Şimdilik yalnız Dikenli ölür |
+| Saklanma | Çalıya giren görünmez olur; saldırınca, vurulunca ya da savaştayken görünür |
 | Karakterler | Sekiz karakter, her birinin kendi saldırısı |
-| Dövüş | Can, stamina, hafif ve ağır saldırı, saldırıyı iptal, blok, savuşturma, kaçınma. Şimdilik bir deneme rakibine karşı |
+| Dövüş | Can, stamina, hafif ve ağır saldırı, atılarak saldırı, saldırıyı iptal, blok, savuşturma, dash. Şimdilik bir deneme rakibine karşı |
+| Yetenek ağacı | P ile açılan ortak pasif ağaç: her karakter başka yerden başlar, 10 puandan sonra komşu karaktere geçilir. STR, DEX, INT. Ekip onayı bekliyor; puan şimdilik deneme düğmesinden |
+| Yetenekler | Her karaktere seviyeyle açılan bir pasif, üç yetenek ve ulti; mana harcar. 50. seviyede bir yetenek iki halden birine dönüşür. Ekip onayı bekliyor; seviye şimdilik deneme düğmesinden |
 | Köy | Haritaya binasız girilir. Oyuncu seçtiği yere **bir kez** ana bina kurar (seviye 0, 10 saniye). Çevresine maden ve bant kurar, cevher ana binaya akıp altın olur |
 | Ana bina çizimleri | 8 karakter için 4'er seviye. Şimdilik yalnız sergide (B tuşu); köydeki bina yer tutucudur |
-| Henüz yok | Seviye yükseltme, kule, duvar, yaratıkların canı, extraction kuralları, çok oyunculu |
+| Henüz yok | Seviye yükseltme, kule, duvar, Dikenli dışındaki yaratıkların canı, yaratıkların oyuncuya hasarı, bölgelerin hasar ve dirençleri, mağaraların içi, extraction kuralları, çok oyunculu |
 
-## Son değişiklikler (30 Aralık 2026)
+## Son değişiklikler (31 Aralık 2026)
 
 En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/GUNLUK.md).
 
+- **Yetenekler ile yeni harita birleşti.** Yetenekler yaratıklara da hasar verir. Saldıran yetenek çalıdakini görünür yapar,
+  iyileştiren yapmaz. Ağaçtaki hasar ve kaçınma mesafesi güçlendirmeleri yaratıklarda ve yeni dash'te de geçerlidir.
+- **Harita büyüdü:** dört element bölgesi, karışımları ve iki özel yer; yeni yapılar, kamplar, mağara kapıları. Bölgeler
+  şimdilik yalnız görüntü ve havadır.
+- **Ağaç kesme** eklendi (F basılı).
+- **Yaratıklar** canlandı: Boynuzlular, Kayıplar, Taşkanlar. Y tuşuyla hepsi yan yana görülür.
+- **Hareket değişti:** zıplama, takla ve eğilme kalktı, Boşluk dash oldu. Shift ile sol tık birlikte basılı tutulunca karakter
+  atılarak vurur. Çalıya giren kendiliğinden eğilir ve görünmez olur.
+- **Karakter yetenekleri** eklendi: 1-3 yetenek, 4 ulti, mana çubuğu ve ekranın altında yetenek çubuğu. Karakter seçimi F1-F8 oldu. Savaş dışında can ve mana yavaşça dolar. Her yeteneğin kendi hareket kareleri, efekti ve simgesi var. Yetenekler rahat denensin diye şimdilik mana gitmez (`DovusAyarlari` > Free Mana). Ayrıntı `Docs/Beceri.md`.
+- **Pasif yetenek ağacı** eklendi (P): 544 node, 24 büyük ve bedelli node, serbest geri alma. Ayrıntı `Docs/Yetenek.md`.
+- **Saldıran yerinde durur.** Vururken ya da ağır saldırıyı basılı tutarken WASD karakteri kaydırmaz.
 - **Ana bina çizimleri** eklendi: 32 bina, haritada B tuşuyla gezilir.
 - **Dövüş ile köy birleşti.** Tek dünya saati var. İnşa aracı seçiliyken sol tık inşa eder, sağ tık aracı bırakır; araç
   yokken sol tık saldırı, sağ tık bloktur.
@@ -55,11 +72,16 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 | WASD, Shift | yürü, koş |
 | Sol tık (basılı tut) | saldırı (ağır saldırı) |
 | Sağ tık | blok; saldırı hazırlığında iptal |
-| R, Boşluk | kaçın, zıpla |
+| Boşluk | dash |
+| Shift + sol tık (basılı tut) | atılarak saldırı |
 | Sağ alttaki menü | ana bina, maden, bant, yık |
-| F, M, B | kaynak topla, büyük harita, ana bina sergisi |
+| F | kaynak topla, çıkış yap; ağacın yanında basılı tutunca kes |
+| M, T | büyük harita ve ışınlanma, farenin olduğu yere ışınlan (test) |
+| B, Y | ana bina sergisi, yaratık sergisi; tekrar basınca base'e dön |
 | Q, E, tekerlek | kamerayı döndür, yakınlaş |
-| 1-8 | karakter seç |
+| P | yetenek ağacı |
+| 1, 2, 3, 4 | yetenekler; 4 ulti |
+| F1-F8 | karakter seç (deneme) |
 
 ## Belgeler
 
@@ -67,6 +89,8 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 | --- | --- |
 | `Docs/Harita.md` | Harita, karakter ve köyün kuralları; Kaan'ın kararları |
 | `Docs/Dovus.md` | Dövüşte olanlar, konuşulup eklenmeyenler, açık sorular |
+| `Docs/Beceri.md` | Karakter yetenekleri, seviye, mana, ustalık |
+| `Docs/Yetenek.md` | Pasif yetenek ağacı: kurallar, sayılar, açık sorular |
 | `TASARIM_TASLAK.md` | Oyunun bütün tasarımı (taslak) |
 | `CLAUDE.md` | Projede çalışan Claude oturumlarının kuralları |
 
@@ -88,13 +112,17 @@ bölümünü değiştirdi. Bunu yapan betik: `Tools/IsGunlugu`.
 | --- | --- |
 | `Assets/RitimOyunu/Harita` | Açık harita, karakterler; dövüşün ve köyün haritaya bağlandığı yer |
 | `Assets/RitimOyunu/Game/Combat` | Dövüş kuralları ve testleri |
+| `Assets/RitimOyunu/Game/Skill` | Pasif yetenek ağacı kuralları ve testleri |
+| `Assets/RitimOyunu/Game/Yaratik` | Yaratıkların davranış kuralları ve testleri |
+| `Assets/RitimOyunu/Game/Agac` | Ağaç kesme kuralları ve testleri |
 | `Assets/RitimOyunu/Game/Koy` | Köy: yer seçimi, ana bina, çizimler ve testleri |
 | `Assets/RitimOyunu/Game/Town` | Maden, bant ve altın kuralları, testleri |
 | `Assets/RitimOyunu/Game/Sim` | Ortak: dünya saati, hücre doluluğu, yürüyüş |
-| `Assets/RitimOyunu/Ayarlar` | Dövüş sayıları ve görüntü ayarları |
+| `Assets/RitimOyunu/Ayarlar` | Dövüş, yetenek ve yaratık sayıları, görüntü ayarları |
 | `Assets/RitimOyunu/Araclar` | Unity editöründe komut çalıştıran yardımcılar |
 | `Tools/TestKosucu` | Testleri Unity'siz çalıştırır |
-| `Tools/Harita`, `Tools/IsGunlugu` | Karakter paketleme betiği, iş günlüğü betiği |
+| `Tools/Harita` | Haritayı üreten ve çizimleri paketleyen betikler |
+| `Tools/IsGunlugu` | İş günlüğü betiği |
 
 ## Testler (Unity gerekmez, .NET 8 yeter)
 
