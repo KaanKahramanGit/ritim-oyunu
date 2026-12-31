@@ -43,7 +43,8 @@ namespace RitimOyunu.Harita
         private void BolgeKur()
         {
             var d = JsonUtility.FromJson<YapiDosya>(Resources.Load<TextAsset>("Harita/YapiVeri").text); _elementler = d.elementler;
-            _bolgeNesne = BolgeNesneOku(); YapilariKur(d.yapilar); BolgeNesneKur(); DipleriKur(d.yapilar);
+            _bolgeNesne = KampSusle(BolgeNesneOku()); if (SavasVar) d.yapilar = Array.FindAll(d.yapilar, y => SusKalir(_savasYeri, y.x, y.y));
+            YapilariKur(d.yapilar); BolgeNesneKur(); KampNesneKur(); DipleriKur(d.yapilar);
             _hava = new IzAgi(); Material m = SergiMalzeme("HaritaIz", null); m.SetFloat("_ZT", (float)UnityEngine.Rendering.CompareFunction.LessEqual); m.renderQueue = 2031;
             SergiNesne("Hava", _hava.Ag, m);
             var ek = gameObject.AddComponent<HaritaBolgeEk>(); ek.hideFlags = HideFlags.DontSave; ek.Son = HavaDiz;
@@ -76,7 +77,8 @@ namespace RitimOyunu.Harita
                 if (Dugme(new Rect(x, y, w, 36), p.ad, false, 13)) { Isinlan(p.x, p.y + p.r + 5); return; }
                 y += 41;
             }
-            y += 14; if (Dugme(new Rect(x, y, w, 36), "Base’ime dön", false, 13)) { _harita = false; BaseGit(); }
+            y += 14; if (Dugme(new Rect(x, y, w, 36), "Base’ime dön", false, 13)) { _harita = false; BaseGit(); return; }
+            y += 41; if (SavasVar && Dugme(new Rect(x, y, w, 36), "Kampa ışınlan", false, 13)) { _harita = false; KampGit(); }
         }
 
         // ------------------------------------------------------------------ yapılar

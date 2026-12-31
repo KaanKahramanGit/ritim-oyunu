@@ -35,6 +35,10 @@ Herkesin işi bu dalda birleşti; `s1-skill-tree` de içindedir. **Yeni işlere 
 
 En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/GUNLUK.md).
 
+- **Kamp:** N ile kapısının önüne gidilir, F ile açılınca savaş başlar. Dört dalga yaratık, sonra boss gelir; düşürdüğü anahtar arkadaki
+  sandığı açar. Boss'un vuracağı yer kızıl alanla görünür, çıkarak ya da dash atarak kurtulunur. Kapının önünde oyuncular dövüşebilir.
+- **Tecrübe:** yaratıklar yere sarı ışık topu bırakır, üstünden geçince alınır. En yüksek seviye 50'den 15'e indi.
+- **Deneme alanındaki yaratıklar** düğmeyle saldırmaya başlar. Odadaki herkeste aynı sürüm olmalı.
 - **İsabet, ağaç ve seviye canı:** düz giden oklar ve Zehirli Bıçak daha kolay isabet eder. Büyük ağaç node'ları artık can götürmez.
   Her seviye en çok cana 10 ekler.
 - **Yetenek dengesi:** zehir oyunculara saniyede bir ve daha zayıf işler, üst üste binen bulutlar birikmez. Kasırga'da yürüme yavaşladı.

@@ -15,7 +15,7 @@ namespace RitimOyunu.Game.Online.Sim
     /// </summary>
     public sealed class Codec
     {
-        private const int MaxCreatures = 400, MaxNotes = 64, MaxCommands = 64, MaxFrames = 64, MaxEffects = 64;
+        private const int MaxCreatures = 400, MaxNotes = 64, MaxCommands = 64, MaxFrames = 64, MaxEffects = 64, MaxOrbs = 100, MaxDangers = 100;
         /// <summary>Bundan eski tikler "hiç olmadı" diye gider; hiçbir kural bu kadar geriye bakmaz.</summary>
         private const int OldestTick = 60 * 60 * 5;
         private const int Never = int.MinValue / 2;
@@ -38,7 +38,7 @@ namespace RitimOyunu.Game.Online.Sim
                 foreach (AbilitySettings a in kit.Abilities) Add(a, ref key);
                 foreach (AbilitySettings a in kit.Masteries) Add(a, ref key);
             }
-            unchecked { SettingsKey = key * 31 + (int)Math.Round(heroes.HealthPerLevel * 1000); }
+            unchecked { SettingsKey = key * 31 + (int)Math.Round(heroes.HealthPerLevel * 1000) + heroes.MaxLevel * 7 + heroes.XpPerLevel * 101 + heroes.XpGrowth * 1009; }
         }
 
         private void Add(AbilitySettings a, ref int key)
@@ -128,49 +128,87 @@ namespace RitimOyunu.Game.Online.Sim
         {
             w.Clear();
             w.Byte((int)PacketKind.Snapshot);
-            w.Int(s.Tick); w.Int(s.Ack); w.Byte(s.You); w.Bool(s.Pvp); w.Byte(s.Family); w.Int(s.Day); w.Float(s.Hour);
+            w.Int(s.Tick); w.Int(s.Ack); w.Byte(s.You); w.Flags(s.Pvp, s.TrialFight); w.Byte(s.Family); w.Int(s.Day); w.Float(s.Hour);
             for (int i = 0; i < s.Players.Length; i++)
             {
                 PlayerState p = s.Players[i];
                 w.Flags(p.IsPresent, p.IsMoving, p.IsRunning, p.IsCrouching);
                 if (!p.IsPresent) continue;
-                w.Byte(p.Class); w.Int(p.Level); w.Float(p.X); w.Float(p.Y); w.Angle(p.Facing);
+                w.Byte(p.Class); w.Int(p.Level); w.Int(p.Xp); w.Float(p.X); w.Float(p.Y); w.Angle(p.Facing);
                 WriteFighter(w, s.Fighters[i], s.Tick, i == s.You);
             }
             int creatures = Math.Min(s.Creatures.Count, MaxCreatures), notes = Math.Min(s.Notes.Count, MaxNotes);
             w.Int(creatures);
             for (int i = 0; i < creatures; i++) WriteCreature(w, s.Creatures[i]);
+            WriteCamp(w, s);
             w.Int(notes);
             for (int i = 0; i < notes; i++)
             {
                 Note n = s.Notes[i];
                 w.Int(n.Number); w.Int(s.Tick - n.Tick); w.Byte((int)n.Kind); w.Byte(n.What); w.Int(n.A); w.Int(n.B);
-                if (n.Kind == NoteKind.Creature) { w.Float(n.X); w.Float(n.Y); }
+                if (HasPlace(n.Kind)) { w.Float(n.X); w.Float(n.Y); }
             }
         }
 
         public Snapshot ReadSnapshot(PacketReader r)
         {
-            var s = new Snapshot { Tick = r.Int(), Ack = r.Int(), You = r.Byte(), Pvp = r.Bool(), Family = r.Byte(), Day = r.Int(), Hour = r.Float() };
+            var s = new Snapshot { Tick = r.Int(), Ack = r.Int(), You = r.Byte() };
+            int room = r.Byte();
+            s.Pvp = (room & 1) != 0; s.TrialFight = (room & 2) != 0; s.Family = r.Byte(); s.Day = r.Int(); s.Hour = r.Float();
             if (s.You >= OnlineRules.MaxPlayers || s.Family > 2) throw new PacketException("Bozuk durum.");
             for (int i = 0; i < s.Players.Length; i++)
             {
                 int flags = r.Byte();
                 s.Fighters[i].IsPresent = (flags & 1) != 0;
                 if ((flags & 1) == 0) { s.Fighters[i].Phase = FighterPhase.Dead; continue; }
-                var p = new PlayerState { IsPresent = true, IsMoving = (flags & 2) != 0, IsRunning = (flags & 4) != 0, IsCrouching = (flags & 8) != 0, Class = r.Byte(), Level = r.Int(), X = r.Float(), Y = r.Float(), Facing = r.Angle() };
+                var p = new PlayerState { IsPresent = true, IsMoving = (flags & 2) != 0, IsRunning = (flags & 4) != 0, IsCrouching = (flags & 8) != 0, Class = r.Byte(), Level = r.Int(), Xp = r.Int(), X = r.Float(), Y = r.Float(), Facing = r.Angle() };
                 if (p.Class > 7) throw new PacketException("Böyle bir karakter yok.");
                 s.Players[i] = p;
                 ReadFighter(r, s.Fighters[i], s.Tick, i == s.You);
             }
             for (int i = r.Count(MaxCreatures); i > 0; i--) s.Creatures.Add(ReadCreature(r));
+            ReadCamp(r, s);
             for (int i = r.Count(MaxNotes); i > 0; i--)
             {
                 var n = new Note { Number = r.Int(), Tick = s.Tick - r.Int(), Kind = (NoteKind)r.Byte(), What = r.Byte(), A = r.Int(), B = r.Int() };
-                if (n.Kind == NoteKind.Creature) { n.X = r.Float(); n.Y = r.Float(); }
+                if (HasPlace(n.Kind)) { n.X = r.Float(); n.Y = r.Float(); }
                 s.Notes.Add(n);
             }
             return s;
+        }
+
+        private static bool HasPlace(NoteKind kind) => kind == NoteKind.Creature || kind == NoteKind.Camp;
+
+        private static void WriteCamp(PacketWriter w, Snapshot s)
+        {
+            CampState c = s.Camp;
+            w.Byte((int)c.Stage); w.Byte(c.Wave); w.Byte(c.Left); w.Int(c.KeyHolder); w.Bool(c.KeyOnGround); w.Int(c.Broken);
+            if (c.KeyOnGround) { w.Float(c.KeyX); w.Float(c.KeyY); }
+            int orbs = Math.Min(c.Orbs.Count, MaxOrbs), dangers = Math.Min(s.Dangers.Count, MaxDangers);
+            w.Int(orbs);
+            for (int i = 0; i < orbs; i++) { XpOrb o = c.Orbs[i]; w.Int(o.Id); w.Int(o.Amount); w.Float(o.X); w.Float(o.Y); }
+            w.Int(dangers);
+            for (int i = 0; i < dangers; i++)
+            {
+                DangerState d = s.Dangers[i];
+                w.Int(d.Id); w.Int(d.Creature); w.Byte(d.Attack); w.Int(d.Start); w.Int(d.Hit); w.Float(d.X); w.Float(d.Y); w.Angle(Math.Atan2(d.DirX, d.DirY) * 180 / Math.PI); w.Float(d.Radius);
+            }
+        }
+
+        private static void ReadCamp(PacketReader r, Snapshot s)
+        {
+            CampState c = s.Camp;
+            c.Stage = (CampStage)r.Byte(); c.Wave = r.Byte(); c.Left = r.Byte(); c.KeyHolder = r.Int(); c.KeyOnGround = r.Bool(); c.Broken = r.Int();
+            if (c.Stage > CampStage.Open || c.KeyHolder < -1 || c.KeyHolder >= OnlineRules.MaxPlayers) throw new PacketException("Bozuk kamp.");
+            if (c.KeyOnGround) { c.KeyX = r.Float(); c.KeyY = r.Float(); }
+            for (int i = r.Count(MaxOrbs); i > 0; i--) c.Orbs.Add(new XpOrb { Id = r.Int(), Amount = r.Int(), X = r.Float(), Y = r.Float() });
+            for (int i = r.Count(MaxDangers); i > 0; i--)
+            {
+                var d = new DangerState { Id = r.Int(), Creature = r.Int(), Attack = r.Byte(), Start = r.Int(), Hit = r.Int(), X = r.Float(), Y = r.Float() };
+                double way = r.Angle() * Math.PI / 180;
+                d.DirX = (float)Math.Sin(way); d.DirY = (float)Math.Cos(way); d.Radius = r.Float();
+                s.Dangers.Add(d);
+            }
         }
 
         private static void WriteTick(PacketWriter w, int tick, int now) => w.Int(tick < now - OldestTick ? -OldestTick - 1 : tick - now);

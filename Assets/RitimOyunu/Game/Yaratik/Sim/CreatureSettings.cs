@@ -88,6 +88,55 @@ namespace RitimOyunu.Game.Yaratik.Sim
         // Deneme kampı: her türün canı, Species sırasıyla. Boss sürüsünden çok daha dayanıklıdır.
         public float[] TrialHealth = { 40, 140, 90, 900, 60, 110, 90, 800, 35, 220, 160, 1200 };
 
+        // Saldıran yaratıklar
+        /// <summary>Deneme alanındakiler bu kadar yaklaşana saldırır.</summary>
+        public float TrialSight = 20;
+        /// <summary>Kampın boss'u canının bu payının altında saldırılarını AngryCooldown katı sürede tazeler ve daha çok daire düşürür.</summary>
+        public float AngryBelow = 0.5f, AngryCooldown = 0.65f;
+        /// <summary>Türlerin saldırıları, Species sırasıyla. İlki düz vuruş, ötekiler yetenek.</summary>
+        public CreatureArms[] Arms =
+        {
+            new CreatureArms { Speed = 8, Attacks = new[] {
+                Swing("Isırık", 4, 2.2f, 0.5f, 1.5f), Charge("Sıçrama", 7, 1, 9, 22, 0.7f, 6, 4, 9) } },
+            new CreatureArms { Speed = 5.5f, Attacks = new[] {
+                Swing("Tos", 8, 2.6f, 0.6f, 1.8f), Charge("Hücum", 16, 1.6f, 22, 26, 1, 7, 5, 20) } },
+            new CreatureArms { Speed = 7, Attacks = new[] {
+                Swing("Diken", 6, 2.4f, 0.55f, 1.6f), Rain("Diken Yağmuru", 8, 2.1f, 3, 3, 0.15f, 1, 5.5f, 22) } },
+            new CreatureArms { Speed = 5, Attacks = new[] {
+                Swing("Pençe", 14, 4, 0.8f, 2.4f, 130), Slam("Yer Sarsıntısı", 22, 8, 1.3f, 8, 7), Charge("Koca Hücum", 24, 2.8f, 30, 28, 1.2f, 12, 9, 30), Rain("Gök Taşları", 20, 4.6f, 4, 9, 0.25f, 1.5f, 11, 80) } },
+            new CreatureArms { Speed = 7.5f, Attacks = new[] {
+                Swing("Pençe", 6, 2.4f, 0.5f, 1.5f), Slam("Toprak Patlaması", 10, 4, 0.9f, 6, 3) } },
+            new CreatureArms { Speed = 5.5f, Attacks = new[] {
+                Swing("Dal", 8, 3, 0.7f, 1.9f), Rain("Kök", 11, 2.6f, 1, 0, 0, 0.9f, 5, 18) } },
+            new CreatureArms { Speed = 6, Attacks = new[] {
+                Swing("Çengel", 6, 2.4f, 0.6f, 1.7f), Rain("Kor", 8, 2.2f, 3, 4, 0.2f, 1, 6, 20) } },
+            new CreatureArms { Speed = 0, Attacks = new[] {
+                Swing("Kök Darbesi", 12, 4.5f, 0.8f, 2.4f, 160), Slam("Uğultu", 18, 9, 1.4f, 8, 8), Rain("Kök Yağmuru", 15, 3.6f, 5, 8, 0.2f, 1.3f, 7, 40) } },
+            new CreatureArms { Speed = 7.5f, Attacks = new[] {
+                Swing("Taş", 3, 2, 0.45f, 1.4f), Charge("Yuvarlanma", 7, 1, 14, 18, 0.7f, 5, 3, 13) } },
+            new CreatureArms { Speed = 4.5f, Attacks = new[] {
+                Swing("Yumruk", 12, 3, 0.8f, 2.2f), Slam("Taş Dalga", 16, 6, 1.1f, 7, 5) } },
+            new CreatureArms { Speed = 5.5f, Attacks = new[] {
+                Swing("Kazma", 9, 2.8f, 0.65f, 1.8f), Rain("Alttan Fırlama", 14, 3.4f, 1, 0, 0, 1, 6, 22) } },
+            new CreatureArms { Speed = 0, Attacks = new[] {
+                Swing("Köz", 14, 4.5f, 0.8f, 2.4f, 160), Slam("Alev Halkası", 22, 10, 1.4f, 9, 9), Rain("Lav Topları", 18, 4.2f, 5, 9, 0.2f, 1.4f, 7, 45) } }
+        };
+
+        private static CreatureAttack Swing(string name, float damage, float radius, float windup, float cooldown, float arc = 100) => new CreatureAttack
+        { Name = name, Shape = AttackShape.Swing, Damage = damage, Radius = radius, MaxRange = radius * 0.8f, Windup = windup, Cooldown = cooldown, Arc = arc };
+
+        private static CreatureAttack Slam(string name, float damage, float radius, float windup, float cooldown, float range) => new CreatureAttack
+        { Name = name, Shape = AttackShape.Slam, IsSkill = true, Damage = damage, Radius = radius, MaxRange = range, Windup = windup, Cooldown = cooldown, Rest = 0.8f };
+
+        private static CreatureAttack Charge(string name, float damage, float width, float length, float speed, float windup, float cooldown, float min, float max) => new CreatureAttack
+        { Name = name, Shape = AttackShape.Charge, IsSkill = true, Damage = damage, Radius = width, Length = length, Speed = speed, Windup = windup, Cooldown = cooldown, MinRange = min, MaxRange = max, Rest = 0.8f };
+
+        private static CreatureAttack Rain(string name, float damage, float radius, int count, float spread, float gap, float windup, float cooldown, float range) => new CreatureAttack
+        { Name = name, Shape = AttackShape.Rain, IsSkill = true, Damage = damage, Radius = radius, Count = count, Spread = spread, Gap = gap, Windup = windup, Cooldown = cooldown, MaxRange = range, Rest = 0.8f };
+
+        // Kamp
+        public CampSettings Camp = new CampSettings();
+
         public bool IsNight(float hour) => hour >= NightStart || hour < NightEnd;
     }
 }

@@ -164,11 +164,11 @@ namespace RitimOyunu.Harita
             if (t) m.SetTexture("_Atlas", t); return m;
         }
 
-        private void SergiNesne(string ad, Mesh ag, params Material[] m)
+        private GameObject SergiNesne(string ad, Mesh ag, params Material[] m)
         {
             var g = new GameObject(ad) { hideFlags = HideFlags.DontSave }; g.transform.SetParent(transform, false);
             g.AddComponent<MeshFilter>().sharedMesh = ag; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterials = m;
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; return g;
         }
 
         /// <summary>Sergi alanındaki ağaç, kaya, kaynak, kapı ve yaratıkları bu oturum için kaldırır. Harita verisi değişmez.</summary>

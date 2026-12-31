@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: KarakterYetenekleri
   m_EditorClassIdentifier: RitimOyunu.Game.Skill.Unity::RitimOyunu.Game.Skill.Client.HeroTuning
   heroes:
-    MaxLevel: 50
+    MaxLevel: 15
     UnlockLevels: 0200000004000000060000000a000000
-    LevelsPerUltimatePoint: 10
-    PowerPerLevel: 0.5
-    MasteryLevel: 50
-    PowerPerRank: 15
+    LevelsPerUltimatePoint: 1
+    PowerPerLevel: 1.75
+    MasteryLevel: 15
+    PowerPerRank: 12
     HealthPerLevel: 10
+    XpPerLevel: 20
+    XpGrowth: 10
     Kits:
     - Class: 0
       PassiveName: "Sava\u015F Tecr\xFCbesi"
       PassivePerLevel:
       - Stat: 10
-        Value: 0.5
+        Value: 1.75
       Abilities:
       - Name: Yarma
         Description: "\xD6n\xFCndekileri geni\u015F bir k\u0131l\u0131\xE7 darbesiyle bi\xE7er."
@@ -381,7 +383,7 @@ MonoBehaviour:
       PassiveName: "\xC7elik \u0130rade"
       PassivePerLevel:
       - Stat: 17
-        Value: 0.3
+        Value: 1
       Abilities:
       - Name: Kalkan Darbesi
         Description: "Kalkan\u0131yla iter ve uzun s\xFCre sendeletir. Bloklayan\u0131n staminas\u0131n\u0131 \xE7ok yer."
@@ -737,9 +739,9 @@ MonoBehaviour:
       PassiveName: "G\xF6lge Ustal\u0131\u011F\u0131"
       PassivePerLevel:
       - Stat: 14
-        Value: 0.8
+        Value: 2.75
       - Stat: 9
-        Value: 0.15
+        Value: 0.5
       Abilities:
       - Name: "G\xF6lge Hamlesi"
         Description: "Rakibin i\xE7inden ge\xE7erek keser. Ge\xE7erken hasar almaz."
@@ -1095,7 +1097,7 @@ MonoBehaviour:
       PassiveName: "Seri At\u0131\u015F"
       PassivePerLevel:
       - Stat: 7
-        Value: 0.5
+        Value: 1.75
       Abilities:
       - Name: "\xDC\xE7l\xFC Ok"
         Description: "Yelpaze gibi \xFC\xE7 ok atar."
@@ -1451,9 +1453,9 @@ MonoBehaviour:
       PassiveName: "B\xFCy\xFCl\xFC Zihin"
       PassivePerLevel:
       - Stat: 12
-        Value: 0.4
+        Value: 1.4
       - Stat: 5
-        Value: 1
+        Value: 3.5
       Abilities:
       - Name: Alev Topu
         Description: "De\u011Fdi\u011Fi yerde patlayan ate\u015F topu."
@@ -1809,9 +1811,9 @@ MonoBehaviour:
       PassiveName: Yorulmaz Kollar
       PassivePerLevel:
       - Stat: 6
-        Value: 0.5
+        Value: 1.75
       - Stat: 25
-        Value: 0.4
+        Value: 1.4
       Abilities:
       - Name: "\u015Eok Vuru\u015Fu"
         Description: "Davulun sesi \xE7evresindekileri geri iter."
@@ -2167,7 +2169,7 @@ MonoBehaviour:
       PassiveName: "K\u0131vaml\u0131 Zehir"
       PassivePerLevel:
       - Stat: 13
-        Value: 0.6
+        Value: 2
       Abilities:
       - Name: "Asit \u015Ei\u015Fesi"
         Description: "Se\xE7ti\u011Fi yerde patlar ve de\u011Fdi\u011Fini bir s\xFCre yakar."
@@ -2523,9 +2525,9 @@ MonoBehaviour:
       PassiveName: "\xD6rs Gibi"
       PassivePerLevel:
       - Stat: 3
-        Value: 0.6
+        Value: 2
       - Stat: 28
-        Value: 1
+        Value: 3.5
       Abilities:
       - Name: "\xC7eki\xE7 Savurma"
         Description: "\xC7ekicini geni\u015F savurur, de\u011Fdi\u011Fini iter."

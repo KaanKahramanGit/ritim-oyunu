@@ -233,6 +233,12 @@ namespace RitimOyunu.Harita
             foreach (Nokta q in _v.Isiklar) IsikEkle(uz, q.x, q.y, q.r, ti);
             foreach (Yaratik m in _v.Yaratiklar) // fener ve ocak
                 if (_yar.IsLampOn(m.C)) IsikEkle(uz, m.gx, m.gy, 9, ti); else if (m.C.Species == Species.Hearth && m.Var) IsikEkle(uz, m.gx, m.gy, m.b * 1.7f, ti);
+            if (_savas != null) // tecrübe topu: çok olsa da en yakın ikisi aydınlatır
+            {
+                int a1 = -1, a2 = -1; float d1 = 30, d2 = 30;
+                for (int j = 0; j < _savas.Orbs.Count; j++) { float d = Uz(_savas.Orbs[j].X - _x, _savas.Orbs[j].Y - _y); if (d < d1) { a2 = a1; d2 = d1; a1 = j; d1 = d; } else if (d < d2) { a2 = j; d2 = d; } }
+                if (a1 >= 0) IsikEkle(uz, _savas.Orbs[a1].X, _savas.Orbs[a1].Y, 5, 1); if (a2 >= 0) IsikEkle(uz, _savas.Orbs[a2].X, _savas.Orbs[a2].Y, 5, 1);
+            }
             Shader.SetGlobalVectorArray("_HLamba", _lamba);
         }
 
@@ -297,6 +303,7 @@ namespace RitimOyunu.Harita
         private string Eylem(out Kaynak kaynak, out Vector3 yer, out float sn)
         {
             kaynak = null; yer = default; sn = 0; float m = 5.2f;
+            string kamp = KampEylem(out _); if (kamp != null) return kamp;
             if (Online) return null; // toplama, ağaç ve çıkış odada henüz paylaşılmıyor
             foreach (Kaynak p in _v.Kaynaklar) { float d = Uz(p.x - _x, p.y - _y); if (d < m && p.mik > 0) { m = d; kaynak = p; } }
             if (kaynak != null) return _v.Turler[kaynak.tur].ad + " topla (F)";
@@ -311,7 +318,7 @@ namespace RitimOyunu.Harita
         /// <param name="tus">F tuşundan mı? Ekrandaki düğmeyle başlayan kesme tuş tutmayı beklemez.</param>
         private void EylemYap(bool tus = false)
         {
-            if (Eylem(out Kaynak k, out Vector3 yer, out float sn) == null) return;
+            if (KampEylemYap() || Eylem(out Kaynak k, out Vector3 yer, out float sn) == null) return;
             if (k == null && sn == 0) { KesBasla(YakinAgacim(), !tus); return; }
             if (k != null)
             {
@@ -393,7 +400,7 @@ namespace RitimOyunu.Harita
                 en = 0;
                 foreach (int i in _v.Engeller(X, Y)) { Vector4 e = _v.Engel(i); en = Mathf.Max(en, Ittir(ref X, ref Y, e.x, e.y, e.z)); }
                 foreach (Vector3 e in _yakinEngel) en = Mathf.Max(en, Ittir(ref X, ref Y, e.x, e.y, e.z));
-                en = Mathf.Max(en, KoyIttir(ref X, ref Y));
+                en = Mathf.Max(en, Mathf.Max(KoyIttir(ref X, ref Y), KampIttir(ref X, ref Y)));
                 if (en <= .01f) break;
             }
             if (en < .12f && _v.ZeminUygun(X, Y)) { _x = X; _y = Y; }
@@ -431,6 +438,7 @@ namespace RitimOyunu.Harita
                     Ekle(O, "cadir", X, Y, _v.Yukseklik(X, Y), -6.4f, i % 2 > 0);
                 }
             }
+            KampCanli(O);
             // adım tozu
             int ayak = Mathf.FloorToInt(_adim / Mathf.PI);
             if (_adim > 0 && ayak != _sonAyak) { _sonAyak = ayak; _toz.Add(new Vector3(_x + (ayak % 2 != 0 ? .45f : -.45f), _y + .1f, 0)); }

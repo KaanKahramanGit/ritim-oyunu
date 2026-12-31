@@ -6,7 +6,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
 {
     /// <summary>
     /// Yaratıkların yaşamı: üç aile, on iki tür. Boynuzlular kovalar, Kayıplar tuzak kurar, Taşkanlar yerini korur.
-    /// Dünya saatinin tikinde ilerler; rastgelelik seed'den gelir. Hiçbir yaratık hasar vermez.
+    /// Dünya saatinin tikinde ilerler; rastgelelik seed'den gelir. Yalnız kamptakiler
+    /// ve düğmesi açıkken deneme alanındakiler hasar verir (CreatureSim.Fight.cs); haritada gezenler vermez.
     /// Türlerin davranışı öteki dosyalardadır; burada ortak hareket, görüş, haber ve vurulma vardır.
     /// </summary>
     public sealed partial class CreatureSim
@@ -133,10 +134,12 @@ namespace RitimOyunu.Game.Yaratik.Sim
             foreach (Creature c in _creatures) { c.PrevX = c.X; c.PrevY = c.Y; c.IsMoving = false; c.IsStirring = false; }
             LeaveTrails();
             StepRaids();
+            StepZones();
             foreach (Creature c in _creatures)
             {
                 if (c.IsShow) { StepShow(c); continue; }
                 StepAfflictions(c);
+                if (c.IsCamp || c.IsTrial && TrialsFight) { StepFoe(c); continue; }
                 if (c.IsTrial) { StepTrial(c); continue; }
                 if (!c.IsAlive) { if (day > c.DeadDay && morning) Revive(c); continue; }
                 StepPush(c);
@@ -375,10 +378,10 @@ namespace RitimOyunu.Game.Yaratik.Sim
             float d = MathF.Sqrt(dirX * dirX + dirY * dirY);
             if (d < 0.001f) { dirX = 1; dirY = 0; d = 1; }
             Say(CreatureEventKind.Hit, c);
-            if (c.IsShow) return;
+            if (c.IsShow || c.IsCamp && c.Mood == Mood.Sleep) return; // Boss sırası gelene kadar uyandırılamaz
             if (c.Species != Species.Caller && c.Species != Species.Hearth) // Köklüler yerinden oynamaz
             { c.PushX = dirX / d; c.PushY = dirY / d; c.PushEnd = Tick + Ticks(pushSeconds); }
-            if (c.IsTrial) { Hurt(c, damage); return; }
+            if (c.IsTrial || c.IsCamp) { Hurt(c, damage); return; }
             RaidHit(c, damage);
             switch (c.Species)
             {
@@ -406,7 +409,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             if (c.Mood != Mood.Calm || Tick < c.LostSince || c.Species != Species.Cub && c.Species != Species.Scout && c.Species != Species.Lantern) return;
             foreach (Creature o in _creatures)
             {
-                if (o.Family == c.Family || !o.IsSolid || o.IsShow || o.IsTrial || o.Mood == Mood.Pile || Math.Abs(o.X - c.X) > 7 || Math.Abs(o.Y - c.Y) > 7) continue;
+                if (o.Family == c.Family || !o.IsSolid || o.IsShow || o.IsTrial || o.IsCamp || o.Mood == Mood.Pile || Math.Abs(o.X - c.X) > 7 || Math.Abs(o.Y - c.Y) > 7) continue;
                 Face(c, o.X, o.Y);
                 Say(CreatureEventKind.Growled, c);
                 float a = c.X - o.X, b = c.Y - o.Y, d = Math.Max(0.1f, MathF.Sqrt(a * a + b * b));

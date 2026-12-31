@@ -75,7 +75,7 @@ namespace RitimOyunu.Game.Skill.Tests
         }
 
         [Test]
-        public void UltimateGetsOnePointEveryTenLevels()
+        public void UltimateGetsOnePointEveryLevelAfterItOpens()
         {
             HeroSim sim = Hero(Warrior, 9);
             Assert.AreEqual(0, sim.UltimateRank(0));
@@ -83,17 +83,17 @@ namespace RitimOyunu.Game.Skill.Tests
             Do(sim, HeroAction.GainLevels, 1);
             Assert.AreEqual(1, sim.UltimateRank(0));
             Assert.AreEqual(0, sim.UltimatePoints(0));
-            Do(sim, HeroAction.GainLevels, 10);
+            Do(sim, HeroAction.GainLevels, 1);
             Assert.AreEqual(1, sim.UltimatePoints(0));
             Do(sim, HeroAction.RankUltimate);
             Do(sim, HeroAction.RankUltimate);
             Assert.AreEqual(2, sim.UltimateRank(0));
             Do(sim, HeroAction.GainLevels, 1000);
-            Assert.AreEqual(50, sim.Level(0));
-            Assert.AreEqual(3, sim.UltimatePoints(0));
+            Assert.AreEqual(15, sim.Level(0));
+            Assert.AreEqual(4, sim.UltimatePoints(0));
             for (int i = 0; i < 9; i++) Do(sim, HeroAction.RankUltimate);
-            Assert.AreEqual(5, sim.UltimateRank(0));
-            Assert.AreEqual(5, sim.MaxUltimateRank);
+            Assert.AreEqual(6, sim.UltimateRank(0));
+            Assert.AreEqual(6, sim.MaxUltimateRank);
             Do(sim, HeroAction.GainLevels, 1);
             Assert.AreEqual(0, sim.Changed.Count);
         }
@@ -101,7 +101,7 @@ namespace RitimOyunu.Game.Skill.Tests
         [Test]
         public void LastLevelLetsOneSkillBeMasteredInTwoWays()
         {
-            HeroSim sim = Hero(Warrior, 49);
+            HeroSim sim = Hero(Warrior, 14);
             Do(sim, HeroAction.ChooseMastery, 0);
             Assert.AreEqual(-1, sim.Mastery(0));
             Do(sim, HeroAction.GainLevels, 1);
@@ -134,17 +134,17 @@ namespace RitimOyunu.Game.Skill.Tests
         {
             HeroSim sim = Hero(Archer, 1);
             double one = Totals(sim)[SkillStat.AttackSpeed];
-            Do(sim, HeroAction.GainLevels, 19);
-            double twenty = Totals(sim)[SkillStat.AttackSpeed];
-            Assert.AreEqual(1.8 + 0.5, one, 1e-9);
-            Assert.AreEqual(1.8 + 10, twenty, 1e-9);
-            Assert.AreEqual(1 + twenty / 100, Totals(sim).ForFighter().AttackRate, 1e-9);
+            Do(sim, HeroAction.GainLevels, 9);
+            double ten = Totals(sim)[SkillStat.AttackSpeed];
+            Assert.AreEqual(1.8 + 1.75, one, 1e-9);
+            Assert.AreEqual(1.8 + 17.5, ten, 1e-9);
+            Assert.AreEqual(1 + ten / 100, Totals(sim).ForFighter().AttackRate, 1e-9);
         }
 
         [Test]
         public void PassiveAndTreeShareTheLimit()
         {
-            HeroSim sim = Hero(Archer, 50);
+            HeroSim sim = Hero(Archer, 15);
             SkillTotals t = Totals(sim, "Çevik Eller", "Rüzgârın Oğlu", "Bıçak Fırtınası");
             Assert.AreEqual(Skills.Rule(SkillStat.AttackSpeed).Max, t[SkillStat.AttackSpeed], 1e-9);
         }
@@ -170,21 +170,21 @@ namespace RitimOyunu.Game.Skill.Tests
         {
             HeroSim sim = Hero(Warrior, 2);
             Assert.AreEqual(1, sim.Slots(0, Totals(sim))[0].Power, 1e-9);
-            Do(sim, HeroAction.GainLevels, 20);
-            Assert.AreEqual(1.1, sim.Slots(0, Totals(sim))[0].Power, 1e-9);
+            Do(sim, HeroAction.GainLevels, 10);
+            Assert.AreEqual(1.175, sim.Slots(0, Totals(sim))[0].Power, 1e-9);
             double before = sim.Slots(0, Totals(sim))[3].Power;
             Do(sim, HeroAction.RankUltimate);
-            Assert.AreEqual(before + 0.15, sim.Slots(0, Totals(sim))[3].Power, 1e-9);
+            Assert.AreEqual(before + 0.12, sim.Slots(0, Totals(sim))[3].Power, 1e-9);
         }
 
         [Test]
         public void LevelBelongsToPlayerRankToClassAndNewRunResets()
         {
-            HeroSim sim = Hero(Warrior, 20);
+            HeroSim sim = Hero(Warrior, 11);
             sim.AddPlayer(Mage);
             Do(sim, HeroAction.RankUltimate);
             Do(sim, HeroAction.SelectClass, Mage);
-            Assert.AreEqual(20, sim.Level(0));
+            Assert.AreEqual(11, sim.Level(0));
             Assert.AreEqual(1, sim.UltimateRank(0));
             Assert.AreEqual(1, sim.Level(1));
             Do(sim, HeroAction.SelectClass, Warrior);
@@ -193,10 +193,48 @@ namespace RitimOyunu.Game.Skill.Tests
             Assert.AreEqual(0, sim.Changed.Count);
             Do(sim, HeroAction.NewRun);
             Assert.AreEqual(1, sim.Level(0));
-            Do(sim, HeroAction.GainLevels, 19);
+            Do(sim, HeroAction.GainLevels, 10);
             Assert.AreEqual(1, sim.UltimateRank(0));
             Assert.IsFalse(sim.Submit(new HeroCommand(sim.Tick + 1, 0, HeroAction.NewRun)));
             Assert.IsFalse(sim.Submit(new HeroCommand(sim.Tick, 5, HeroAction.NewRun)));
+        }
+
+        [Test]
+        public void XpFillsLevelsAndEachAsksForMore()
+        {
+            HeroSim sim = Hero(Warrior, 1);
+            Assert.AreEqual(20, sim.XpToNext(0));
+            Do(sim, HeroAction.GainXp, 19);
+            Assert.IsTrue(sim.Level(0) == 1 && sim.Xp(0) == 19 && sim.Changed.Count == 0);
+            Do(sim, HeroAction.GainXp, 3);
+            Assert.IsTrue(sim.Level(0) == 2 && sim.Xp(0) == 2 && sim.Changed.Count == 1);
+            Assert.AreEqual(30, sim.XpToNext(0));
+            Do(sim, HeroAction.GainXp, 28 + 40 + 5); // iki seviye birden
+            Assert.IsTrue(sim.Level(0) == 4 && sim.Xp(0) == 5);
+            Do(sim, HeroAction.GainXp, 0); Do(sim, HeroAction.GainXp, -50);
+            Assert.AreEqual(5, sim.Xp(0));
+            Do(sim, HeroAction.SelectClass, Mage); // tecrübe de oyuncunundur
+            Assert.AreEqual(5, sim.Xp(0));
+            Do(sim, HeroAction.GainXp, int.MaxValue);
+            Assert.IsTrue(sim.Level(0) == 15 && sim.Xp(0) == 0 && sim.XpToNext(0) == 0);
+            Do(sim, HeroAction.GainXp, 50);
+            Assert.AreEqual(0, sim.Changed.Count);
+            Do(sim, HeroAction.NewRun);
+            Assert.IsTrue(sim.Level(0) == 1 && sim.Xp(0) == 0);
+            Do(sim, HeroAction.GainXp, 1190); // başından sonuna kadar gereken
+            Assert.AreEqual(15, sim.Level(0));
+        }
+
+        [Test]
+        public void GuestTakesLevelFromTheRoomOwner()
+        {
+            HeroSim sim = Hero(Warrior, 3);
+            Assert.IsFalse(sim.Mirror(0, 3, 12));
+            Assert.AreEqual(12, sim.Xp(0));
+            Assert.IsTrue(sim.Mirror(0, 5, 1));
+            Assert.AreEqual(5, sim.Level(0));
+            sim.Mirror(0, 900, 0);
+            Assert.AreEqual(15, sim.Level(0));
         }
 
         [Test]
@@ -206,7 +244,7 @@ namespace RitimOyunu.Game.Skill.Tests
             {
                 Assert.AreEqual(0, Hero(kit.Class, 1).LevelHealth(0), 0);
                 Assert.AreEqual(10, Hero(kit.Class, 2).LevelHealth(0), 1e-9);
-                Assert.AreEqual(490, Hero(kit.Class, 50).LevelHealth(0), 1e-9);
+                Assert.AreEqual(140, Hero(kit.Class, 15).LevelHealth(0), 1e-9);
             }
             HeroSim sim = Hero(Warrior, 6);
             Do(sim, HeroAction.SelectClass, Mage); // seviye oyuncunundur

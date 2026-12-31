@@ -58,6 +58,14 @@ namespace RitimOyunu.Game.Agac.Sim
             return tree;
         }
 
+        /// <summary>Haritadan kaldırılan ağaç: kesilemez, devrilen ağaç çarpmaz. Numaralar değişmez.</summary>
+        public void Remove(Tree tree)
+        {
+            if (tree.State != TreeState.Standing) return;
+            tree.State = TreeState.Down;
+            if (_buckets.TryGetValue(Key(Cell(tree.X), Cell(tree.Y)), out List<Tree> bucket)) bucket.Remove(tree);
+        }
+
         /// <summary>Buradan kesilebilecek ağaç; yoksa null. Yakınlık eşitse yüzün baktığı ağaç seçilir.</summary>
         public Tree Nearest(float x, float y, float lookX, float lookY)
         {

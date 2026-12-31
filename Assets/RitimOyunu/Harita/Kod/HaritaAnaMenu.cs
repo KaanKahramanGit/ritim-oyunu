@@ -37,7 +37,9 @@ namespace RitimOyunu.Harita
             "Saldırının hazırlığında sağ tık vuruşu iptal eder. Karşındaki bunu bilmez.",
             "Ağır saldırı için sol tıkı basılı tut. Daralan halka kapanınca vurur.",
             "Başka karakterin dalına geçebilirsin: zehir alan Suikastçı'nın her vuruşu zehirler.",
-            "Deneme kampında vurduğun yaratıklar R ile baştan kurulur.",
+            "Deneme alanında vurduğun yaratıklar R ile baştan kurulur.",
+            "Yerdeki kızıl alan dolunca vurur: alandan çık ya da tam o anda dash at.",
+            "Yaratıkların bıraktığı sarı ışık toplarının üstünden geç: seviye onlarla atlanır.",
             "Dikenli seni görüp kaçarsa sürüsünü köyüne getirir. Kaçmadan kes.",
             "Ağacı kesince yeri boşalır, oraya bina kurabilirsin. Devrilen ağacın altında durma.",
             "Aldığın her yetenek puanını istediğin zaman bedava geri verebilirsin."
@@ -91,7 +93,7 @@ namespace RitimOyunu.Harita
             _ekran = Ekranlar.Oyun; _sayfa = Sayfalar.Kok; kamera.cullingMask = ~0; _sonMini = -1;
             if (_menuResim) { Resources.UnloadAsset(_menuResim); _menuResim = null; }
             if (kamp) KampGit();
-            else Mesaj((_sisYok ? "Test modu: bütün harita açık. M haritadan ışınlar, " : "Etrafı gez, sis açılsın. ") + "N deneme kampına götürür, Esc menüyü açar", 9);
+            else Mesaj((_sisYok ? "Test modu: bütün harita açık. M haritadan ışınlar, " : "Etrafı gez, sis açılsın. ") + "N kampa götürür, Esc menüyü açar", 9);
         }
 
         private void EscMenuAc()
@@ -217,8 +219,8 @@ namespace RitimOyunu.Harita
                 Yazi(new Rect(68, 96, 600, 80), OyunAdi, 62, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(72, 172, 600, 30), OyunAlti, 20, Kagit);
                 y = 262;
                 if (MenuSatiri(ref y, "Oyna")) OyunaGir(false);
-                if (KampVar && MenuSatiri(ref y, "Deneme kampında başla")) OyunaGir(true);
-                if (KampVar && MenuSatiri(ref y, "Arkadaşınla oyna")) SayfaSec(Sayfalar.Online);
+                if (SavasVar && MenuSatiri(ref y, "Kampın kapısında başla")) OyunaGir(true);
+                if (SavasVar && MenuSatiri(ref y, "Arkadaşınla oyna")) SayfaSec(Sayfalar.Online);
                 if (_menuNot.Length > 0) Yazi(new Rect(72, 212, 900, 26), _menuNot, 18, AgYetmez, TextAnchor.UpperLeft, true);
             }
             else
@@ -227,7 +229,8 @@ namespace RitimOyunu.Harita
                 Yazi(new Rect(68, 106, 600, 60), "Menü", 50, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(72, 166, 600, 30), "Dünya durmaz, karakterin hâlâ orada", 17, Kagit);
                 y = 238;
                 if (MenuSatiri(ref y, "Devam et")) EscMenuKapat();
-                if (KampVar && MenuSatiri(ref y, "Deneme kampına git")) { EscMenuKapat(); KampGit(); }
+                if (SavasVar && MenuSatiri(ref y, "Kampa ışınlan")) { EscMenuKapat(); KampGit(); }
+                if (KampVar && MenuSatiri(ref y, "Deneme alanına git")) { EscMenuKapat(); AlanGit(); }
             }
             if (MenuSatiri(ref y, "Karakter")) SayfaSec(Sayfalar.Karakter);
             if (MenuSatiri(ref y, "Ayarlar")) SayfaSec(Sayfalar.Ayarlar);
@@ -262,7 +265,7 @@ namespace RitimOyunu.Harita
                 KarakterSec(i); PlayerPrefs.SetInt(KarakterKaydi, i); PlayerPrefs.Save(); Cal(_sesTik, .6f);
             }
             float y = y0 + 2 * (k + 42) + 16;
-            if (_ekran == Ekranlar.AnaMenu) { if (MenuSatiri(ref y, "Bu karakterle başla")) { OyunaGir(false); return; } if (KampVar && MenuSatiri(ref y, "Deneme kampında başla")) { OyunaGir(true); return; } }
+            if (_ekran == Ekranlar.AnaMenu) { if (MenuSatiri(ref y, "Bu karakterle başla")) { OyunaGir(false); return; } if (SavasVar && MenuSatiri(ref y, "Kampın kapısında başla")) { OyunaGir(true); return; } }
             if (MenuSatiri(ref y, "Geri")) { SayfaSec(Sayfalar.Kok); return; }
 
             // sağda seçilenin tanıtımı; ana menüde kurallar henüz işlemediği için doğrudan ayarlardan okunur
@@ -290,7 +293,7 @@ namespace RitimOyunu.Harita
         };
         private static readonly (string tus, string ne)[] DenemeTuslari =
         {
-            ("N, R", "deneme kampına git, kampı yenile"), ("F1 - F8", "karakter değiştir"), ("T", "farenin olduğu yere ışınlan"), ("B, Y", "ana bina ve yaratık sergisi"), ("I", "deneme düğmeleri"), ("K", "öl, kalk")
+            ("N, R", "kampın kapısına git, yenile"), ("F1 - F8", "karakter değiştir"), ("T", "farenin olduğu yere ışınlan"), ("B, Y", "ana bina ve yaratık sergisi"), ("I", "deneme düğmeleri"), ("K", "öl, kalk")
         };
 
         private void NasilSayfasi()

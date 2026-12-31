@@ -6,7 +6,7 @@ klasöründe ve kendi sahnesindedir. Köyün kuralları `Game/Town` ve `Game/Koy
 ## Açmak
 
 Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play'deyken kurulur, öncesinde sahne boştur.
-Önce yükleme ekranı, sonra ana menü gelir; **Oyna** base'de, **Deneme kampında başla** kampta başlatır.
+Önce yükleme ekranı, sonra ana menü gelir; **Oyna** base'de, **Kampın kapısında başla** kampın önünde başlatır.
 
 | Tuş | İş |
 | --- | --- |
@@ -20,13 +20,13 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 | H, K | darbe al, öl / kalk (deneme) |
 | 1, 2, 3 / 4 | yetenekler / ulti ([Beceri.md](Beceri.md)) |
 | F1-F8 | karakter seç (deneme) |
-| F | topla, çıkış yap; ağacın yanında basılı tutunca keser |
+| F | topla, çıkış yap; kampın kapısını ve sandığını açar; ağacın yanında basılı tutunca keser |
 | Q, E, tekerlek | kamerayı döndür, yakınlaş; araç seçili ve imleç banttaysa tekerlek bandı çevirir |
 | M, I | büyük harita (tıklayınca ışınlanır, yanında bölge ve boss listesi), düğme paneli |
 | T | farenin olduğu yere ışınlan (test) |
 | P | pasif yetenek ağacı ([Yetenek.md](Yetenek.md)) |
 | Esc | açık sayfayı kapatır, inşa aracını bırakır; hiçbiri yoksa menüyü açar |
-| N, R | deneme kampına git, kampı yenile |
+| N, R | kampın kapısına git (oradayken basınca deneme alanına); deneme alanını ya da bitmiş kampı yenile |
 | B, Y | ana bina sergisi (32 çizim), yaratık sergisi (12 tür); tekrar basınca kampa dönülür |
 
 ## Neler var
@@ -87,7 +87,7 @@ Kurallar `Game/Yaratik`, sayılar `Ayarlar/YaratikAyarlari.asset`. Her aile kend
 
 **Baskın:** Dikenli seni görünce izler, köyünü bulursa kampına haber götürür. Sürü 30 saniye toplanır, köye yürür ve kuşatır;
 kuşatmada maden ve bant durur. On vuruş sürüyü dağıtır. Dikenli yolda öldürülürse baskın olmaz, kamp ertesi sabah yenisini yollar.
-Yaratıklar henüz oyuncunun canını azaltmaz; Dikenli dışındakiler ölmez.
+Haritada dolaşan yaratıklar henüz oyuncunun canını azaltmaz ve Dikenli dışındakiler ölmez. Kamptakiler saldırır ve ölür.
 
 ## Kod
 
@@ -106,7 +106,8 @@ Yaratıklar henüz oyuncunun canını azaltmaz; Dikenli dışındakiler ölmez.
 | `Kod/HaritaKoy.cs` | köyü haritaya bağlar: fare, inşa menüsü, çarpışma, sis |
 | `Kod/HaritaAnaMenu.cs` | yükleme ekranı, ana menü, karakter seçme, Esc menüsü |
 | `Kod/HaritaAyar.cs` | oyuncunun ayarları ve sayfası |
-| `Kod/HaritaKamp.cs` | deneme kampı, can çubukları, hasar sayıları |
+| `Kod/HaritaKamp.cs` | deneme alanı, can çubukları, hasar sayıları |
+| `Kod/HaritaKampSavas.cs` | kamp: yeri, çitleri, kapıları, saldırı uyarıları, tecrübe topları, anahtar, sandık |
 | `Kod/HaritaYetenek.cs` | pasif yetenek ağacının ekranı ve oyuna bağlantısı |
 | `Editor/HaritaMenu.cs` | sahne menüsü, doku ayarları, köprü komutları `sahne-harita` ve `harita-dene` |
 | `Resources/Harita` | dokular, harita verisi, gölgelendiriciler |
@@ -271,11 +272,32 @@ Oyunun adı, maden ve bandın inşaat süresi, ana binanın seviye 1 ve sonrası
 - [x] **İsim ve anlam:** Savaş davulcusu (karar 5) ve haritadaki "Ritim taşları" kalıyor. Klasör, ad alanı ve menülerdeki
   "RitimOyunu" oyunun adı seçilince değişecek.
 
-## Deneme kampı
+## Kamp
+
+31 Aralık 2026'da istendi ve eklendi, **ekip onayı bekliyor**. Base'e yakın, düz ve boş bir yere kurulur; yer yalnız haritaya bağlıdır.
+
+1. **Meydan:** kapının önü. **N** buraya getirir, kampta ölen burada kalkar. Çitin dışıdır, oyuncular burada birbiriyle dövüşebilir;
+   tek kişilikte deneme rakibi de burada bekler.
+2. **Kapı (F):** açılınca savaş başlar. Avluda çadırlar ve kırılabilen 8 kutu vardır; kutular biraz tecrübe bırakır.
+3. **Dört dalga:** önce 3 Yavru, sonra Tosvuran ve Dikenli de katılır, her dalga öncekinden güçlüdür.
+4. **Boss:** dalgalar bitince iç kapı açılır, Koca Boynuz uyanır. Yer sarsar, hücum eder, oyuncuların üstüne gök taşı düşürür.
+   Canının yarısından sonra hızlanır.
+5. **Anahtar ve sandık:** boss anahtar düşürür, üstünden geçen alır. Arkadaki sandık onunla açılır. Anahtarı taşıyan ölürse anahtar yere düşer.
+
+- **Saldırılar yerde görünür:** kızıl alan dolunca vurur. Alandan çıkan ya da o anda dash atan hasar yemez. Düz vuruş bloklanır, yetenek bloklanmaz.
+- **Tecrübe:** ölen yaratık, kutu ve sandık yere sarı ışık topları bırakır. Üstünden geçen alır; odada paylaşılmaz.
+- Yaratıklar çitin dışından vurulamaz, kapıdan çıkanın da peşini bırakır. Oklar ve yaratıklar çitten geçmez.
+- Kampta 20 saniye ayakta kimse kalmazsa kapı kapanır, kamp baştan kurulur. Biten kampı R, yarıdakini sağdaki düğme yeniler.
+- Kapı açılırken yakındaki her ek oyuncu yaratıkların canını %60 artırır.
+
+Kurallar `Game/Yaratik/Sim/CampSim.cs` ve `CreatureSim.Fight.cs`; dalgalar, saldırılar ve tecrübe `Ayarlar/YaratikAyarlari.asset` içinde Camp ve Arms.
+`harita-dene`: `kamp savas kapi|sandik|sifirla|kes|boss <hasar>|yer <doğu> <kuzey>`.
+
+## Deneme alanı
 
 Base'in yakınındaki en düz, en boş yere kurulur: bir ailenin bossu ve beş sıradan yaratığı. Üç aile arasında ekrandan geçilir,
-**R** ya da düğme kampı baştan kurar, **N** oraya götürür. Yerlerinde dururlar, itilince geri dönerler, saldırmazlar, baskına
-katılmazlar. Can çubuğu, uçan hasar sayıları ve saniyedeki hasar görünür. Canları: `YaratikAyarlari` > Trial Health.
+**R** ya da düğme baştan kurar, sağdaki **Deneme alanı** düğmesi oraya götürür. Yerlerinde dururlar, itilince geri dönerler, baskına
+katılmazlar. **Saldırıyorlar: açık / kapalı** düğmesi açılınca yaklaşanı hedef alır, düz vuruşlarını ve yeteneklerini kullanırlar; 12 türün hepsinin saldırısı var. Can çubuğu, uçan hasar sayıları ve saniyedeki hasar görünür. Canları: `YaratikAyarlari` > Trial Health.
 Kurallar `Game/Yaratik/Sim/CreatureSim.Trial.cs`, ekran `Harita/Kod/HaritaKamp.cs`.
 
 ## Menüler ve ayarlar
@@ -291,8 +313,9 @@ Kurallar `Game/Yaratik/Sim/CreatureSim.Trial.cs`, ekran `Harita/Kod/HaritaKamp.c
 
 ## Hâlâ açık
 
-- Yalnız Dikenli'nin canı var (36); öteki yaratıklar vurulunca itilir ve ailesine göre tepki verir. Yaratıklar oyuncuya hasar vermez.
-- Yavaşlatma ve zehir yalnız canı olanlara (Dikenli ve deneme kampı) işliyor.
+- Haritada dolaşanlardan yalnız Dikenli'nin canı var (36); ötekiler vurulunca itilir ve ailesine göre tepki verir, oyuncuya hasar vermez. Kamptaki kurallar onlara da gelsin mi?
+- Yavaşlatma ve zehir yalnız canı olanlara (Dikenli, kamp ve deneme alanı) işliyor.
+- Kampın sandığından şimdilik yalnız tecrübe çıkar. Eşya gelince ne çıksın? Haritada kaç kamp olsun?
 - Bölgelerin hasarı, dirençleri ve mağaraların içi yok.
 - Ok, büyü ve yaratıkların görüşü binaların içinden geçiyor; binaların canı yok. Dövüşle birlikte kararlaştırılacak.
 - İnşa ederken saldırıya uğrayınca araç kendiliğinden bırakılsın mı, yoksa sağ tıkla mı bırakılsın (şimdi böyle)?

@@ -1027,5 +1027,38 @@ namespace RitimOyunu.Game.Combat.Tests
             rig.Step();
             Assert.AreEqual(100.0, rig.B.Health, 1e-9);
         }
+
+        /// <summary>Yaratığın düz vuruşu bloklanır, yeteneği bloklanmaz; vuran yerine hedefin kendisi yazılır.</summary>
+        [Test]
+        public void CreatureBlowCanBeBlockedButItsSkillCannot()
+        {
+            foreach (bool skill in new[] { false, true })
+            {
+                var rig = new Rig();
+                rig.Do(rig.B, CombatAction.BlockDown);
+                rig.Step(30); // son an bloğu geçsin
+                rig.Sim.Report(new RangedHit(skill ? RangedKind.CreatureSkill : RangedKind.Creature, rig.B.Id, rig.B.Id, rig.B.X + Math.Sin(rig.B.Facing * Math.PI / 180), rig.B.Z + Math.Cos(rig.B.Facing * Math.PI / 180), 9));
+                rig.Step();
+                Assert.AreEqual(skill ? 91.0 : 100.0, rig.B.Health, 1e-9);
+                Assert.AreEqual(skill ? 0 : 1, rig.Count(CombatEventKind.Blocked));
+            }
+        }
+
+        [Test]
+        public void CreatureHitsPlayersOfTheSameTeamAndDashEscapes()
+        {
+            var rig = new Rig();
+            rig.Sim.SetTeam(0, 0); rig.Sim.SetTeam(1, 0);
+            rig.Sim.Report(new RangedHit(RangedKind.Creature, rig.B.Id, rig.B.Id, 0, 0, 9));
+            rig.Step();
+            Assert.AreEqual(91.0, rig.B.Health, 1e-9);
+            rig.Step(120);
+            double before = rig.B.Health;
+            rig.Do(rig.B, CombatAction.Dodge, 90);
+            rig.Step(2);
+            rig.Sim.Report(new RangedHit(RangedKind.CreatureSkill, rig.B.Id, rig.B.Id, 0, 0, 30));
+            rig.Step();
+            Assert.GreaterOrEqual(rig.B.Health, before);
+        }
     }
 }

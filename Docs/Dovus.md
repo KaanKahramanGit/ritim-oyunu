@@ -15,7 +15,7 @@ Bir şey eklenince ya da karar değişince bu dosya da aynı commit'te güncelle
 
 | Konu | Kural |
 | --- | --- |
-| Can ve stamina | İkisi de 100. Atlanan her seviye en çok cana 10 ekler (50. seviyede +490). Her hamle stamina harcar, hiçbiri geri verilmez; yürümek bedava. Dolu stamina yaklaşık 5-6 hamle. |
+| Can ve stamina | İkisi de 100. Atlanan her seviye en çok cana 10 ekler (15. seviyede +140). Her hamle stamina harcar, hiçbiri geri verilmez; yürümek bedava. Dolu stamina yaklaşık 5-6 hamle. |
 | Kırılma | Staminası biten 1 sn hiçbir şey yapamaz. O anda yediği darbe bitiricidir (30 hasar). |
 | Hafif saldırı | 0,5 sn hazırlık, 0,1 sn darbe, 0,4 sn toparlanma. 12 hasar, 20 stamina. Saldıran baştan sona yerinde durur: WASD ile kaymaz, darbede ileri atılmaz. Bu yüzden yürüyerek uzaklaşan rakip çoğu zaman vuruştan çıkar (0,4 m'den yakında değilse). |
 | Yön | Yüzün baktığı yön ve iki 45 derecelik çapraz. Yüz, yürünen yöndür; durunca son yön kalır. |
@@ -34,7 +34,8 @@ Bir şey eklenince ya da karar değişince bu dosya da aynı commit'te güncelle
 | Yetenekler ve mana | 1-3 yetenek, 4 ulti. Mana harcar (100), seviyeyle açılır. Hasar verenin en az 0,5 sn hazırlığı vardır, iptal edilir ve darbeyle kesilir. Yavaşlatma, zehir, can doldurma gibi süreli etkiler taşır. Ayrıntı: [Beceri.md](Beceri.md). |
 | Dinlenme | Savaş dışında saniyede 1 can ve 1 mana dolar. 6 sn hasar alıp vermemek gerekir; ok ve zehir de sayılır. |
 | Ekran | İki tarafın canı ve yalnız kendi stamina ve manan görünür. Rakibin yorgunluğu animasyondan (nefes, diz çökme) anlaşılır. "Feint'e kandın" gibi sonuç yazısı **yazılmaz**. |
-| Deneme rakibi | Base'in güneyinde Koruyucu: yaklaşınca saldırır, feint atar, savuşturur, 12 m uzaklaşınca bırakır. |
+| Deneme rakibi | Kampın önündeki meydanda (kampa yer yoksa base'in güneyinde) Koruyucu: yaklaşınca saldırır, feint atar, savuşturur, 12 m uzaklaşınca bırakır. |
+| Yaratıkların saldırısı | Kamptakiler ve düğmesi açıkken deneme alanındakiler saldırır. Vuracağı yer yerde görünür, dolunca vurur; alandan çıkan ya da o anda dash atan yemez. Düz vuruş bloklanır (12 stamina), yetenek bloklanmaz ve sendeletir. Yaratık darbesi de savaş başlatır. Ayrıntı: [Harita.md](Harita.md), "Kamp". |
 
 ## 2. Ağır saldırı (VAR)
 
@@ -96,7 +97,9 @@ Bloklanan ağır ok itmez. Deneme rakibi saldırılarının bir kısmını ağı
 - 2'ye 1'de kalanın elinde hangi araçlar olsun?
 - Gizlenen oyuncu, çalının dibine gelen rakibe de görünmez kalsın mı?
 - Bir oyuncuda kaç yetenek olsun? (Şimdi üç yetenek ve bir ulti deneniyor; eşyadan da gelirse sayı değişir.)
-- Seviye nasıl kazanılacak? Şimdi yalnız deneme düğmesi var.
+- Tecrübe topu yalnız alana gidiyor: takımda paylaşılsın mı, ölünce düşsün mü?
+- Yaratığın yeteneği son an bloğuyla karşılanabilsin mi? (Şimdi hiç bloklanmıyor.)
+- Kampın önündeki meydanda PvP serbest; kampın içinde de serbest kalsın mı? (Şimdi PvP düğmesi her yerde aynı işler.)
 - Pasif ağacın puanı nasıl kazanılacak ve ölünce ne olacak? ([Yetenek.md](Yetenek.md))
 - Class sistemi, "Avcı bir sınıf değil, seçilen bir yoldur" kararıyla nasıl bir arada durur?
 - Davulcu destek karakteri: iyileştirme nasıl çalışacak, şimdiki dalga hasarı kalsın mı?
@@ -109,6 +112,8 @@ Bloklanan ağır ok itmez. Deneme rakibi saldırılarının bir kısmını ağı
 ## 6. Konuşma notları
 
 Yeni fikir ve tartışmalar önce buraya tarihle yazılır, netleşince yukarıdaki bölümlere taşınır. En yenisi üstte.
+
+- **31 Aralık 2026** Kamp istendi ve eklendi: kapı F ile açılınca savaş başlar, dört dalga, sonra boss, düşen anahtarla açılan sandık. Boss yere işaretli alan saldırıları yapar, bunlardan dash ile çıkılır. Kapının önünde PvP serbest. Deneme alanındaki yaratıkların saldırısı düğmeyle açılır. Yaratıklar yere tecrübe topu bırakır, en yüksek seviye 50'den 15'e indi. Tasarımda koşu içi seviye yoktu; ekip onayı bekliyor. **Bakılacak:** dalgaların kalabalığı, boss'un canı (900) ve vuruşları yalnız hesapla kuruldu.
 
 - **31 Aralık 2026** İstendi ve eklendi: tutturması zor olan düz mermiler (okçunun vuruşları, Üçlü Ok, Delici Ok ve ustalıkları, Zehirli Bıçak) %50 daha geniş isabet eder (0,4 m yerine 0,6 m), hasarları aynı. Büyük ağaç node'larının bedeli artık can değil. Her seviye +10 en çok can verir. **Bakılacak:** can 50. seviyede altı katına çıkarken hasar bu kadar büyümüyor; yüksek seviyede dövüş uzar, sabit miktarlı iyileştirme ve dinlenme zayıf kalır. **Ekip onayı bekliyor.**
 - **31 Aralık 2026** Online denemesinden sonra istendi ve eklendi: zehir oyunculara çok seri ve çok sert vuruyordu; artık saniyede bir, tek sayı olarak ve %70 payla işler, aynı oyuncunun üst üste binen bulutları birikmez. Savaşçı Kasırga'da çok hızlıydı, artık normalin %90'ıyla yürür. Koruyucunun ultisi değişti: Meydan Okuma çevresindekileri üstüne çeker. Simyacının ve Ustanın can dolduran yetenekleri kalktı (Uyku Gazı, Çark Tuzağı geldi), çünkü **iksir (pot) oyuna eşya olarak gelecek**; henüz kodda yok. Üç yeni yeteneğin ne olacağı söylenmedi, bunlar denenecek seçimlerdir. **Açık:** iksirin sayısı, içme süresi, savaşta içilip içilmeyeceği; Davulcunun iyileştirmesi kalsın mı? Ekip onayı bekliyor.

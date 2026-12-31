@@ -7,12 +7,13 @@ Bütün sayılar başlangıç değeridir; yetenekler ve ultiler deneme için se�
 ## Kurallar
 
 - Yetenekler **1, 2, 3** tuşlarında, **ulti 4** tuşunda. Karakter seçimi **F1-F8** oldu (yalnız deneme için).
-- Bir koşuda en çok **50 seviye**. Seviye oyuncunundur; ulti derecesi ve ustalık seçimi karaktere özeldir.
+- Bir koşuda en çok **15 seviye** (31 Aralık 2026'da istek üzerine 50'den indi). Seviye oyuncunundur; ulti derecesi ve ustalık seçimi karaktere özeldir.
+- **Tecrübe:** yaratıkların, kutuların ve kampın sandığının yere bıraktığı sarı ışık toplarından gelir; üstünden geçen alır. 2. seviye 20, sonraki her seviye 10 fazla ister (`Xp Per Level`, `Xp Growth`). Bir kampın tamamı tek oyuncuyu 9. seviyeye getirir.
 - **Pasif** 1. seviyede açıktır ve her seviyede büyür. Yetenekler 2, 4 ve 6. seviyede, ulti 10. seviyede açılır.
-- Ulti 1. dereceyle gelir. 20, 30, 40 ve 50. seviyeler birer **ulti puanı** verir; her derece ultiyi %15 güçlendirir.
-- Atlanan her seviye en çok cana **+10** ekler (`Health Per Level`); 50. seviyede toplam +490. Canın doluluk oranı korunur. Ağacın can sınırına sayılmaz.
-- Açılan yetenek her seviyede %0,5 güçlenir. Pasif ağaçtaki "yetenek gücü", "yetenek bekleme hızı" ve "ulti gücü" node'ları ile karaktere uygun hasar node'ları da işler.
-- **Ustalık:** 50. seviyede her karakterin bir yeteneği iki yeni halden birine dönüşür. Seçim istenince değiştirilir.
+- Ulti 1. dereceyle gelir. 10. seviyeden sonraki her seviye bir **ulti puanı** verir; her derece ultiyi %12 güçlendirir.
+- Atlanan her seviye en çok cana **+10** ekler (`Health Per Level`); 15. seviyede toplam +140. Canın doluluk oranı korunur. Ağacın can sınırına sayılmaz.
+- Açılan yetenek her seviyede %1,75 güçlenir. Seviye sayısı azalınca pasifler de seviye başına büyütüldü: son seviyedeki güç eskisine yakın kaldı. Pasif ağaçtaki "yetenek gücü", "yetenek bekleme hızı" ve "ulti gücü" node'ları ile karaktere uygun hasar node'ları da işler.
+- **Ustalık:** 15. seviyede her karakterin bir yeteneği iki yeni halden birine dönüşür. Seçim istenince değiştirilir.
 - Çıkış yapınca ya da başka base'e geçince koşu yenilenir, seviye 1'e döner.
 
 **Mana ve dinlenme**
@@ -26,7 +27,7 @@ Bütün sayılar başlangıç değeridir; yetenekler ve ultiler deneme için se�
 - Yetenek tam imlece gider; imleç arkadaysa önce gövde döner (0,15 sn).
 - **Dash (Boşluk) ile:** hazırlıktaki ya da çıkan yetenek dash ile kesilmez; önce sağ tıkla iptal edilir. Yetenek biterken basılan dash hemen ardından çıkar. Koşu tuşu basılıyken yetenek atılarak saldırıya dönmez.
 - **Çalıda:** hasar veren yetenek karakteri görünür yapar; iyileştirme ve güçlendirme gizliliği bozmaz.
-- **Yaratıklara karşı:** her vuruş, dövüşçülere verdiğinin zırhtan önceki hasarı kadar vurur; atılan ya da dönen yetenek aynı vuruşta aynı yaratığa bir kez değer. Yavaşlatma ve zehir canı olan yaratıklara (Dikenli ve deneme kampı) işler; canı olmayan yalnız itilir.
+- **Yaratıklara karşı:** her vuruş, dövüşçülere verdiğinin zırhtan önceki hasarı kadar vurur; atılan ya da dönen yetenek aynı vuruşta aynı yaratığa bir kez değer. Yavaşlatma ve zehir canı olan yaratıklara (Dikenli, kamp ve deneme alanı) işler; canı olmayan yalnız itilir.
 - **Süren zehir oyuncuya saniyede bir vurur** ve %70'i işler (`Poison Beat`, `Poison On Players`). Üstündeki bütün zehirler aynı anda, tek sayı olarak iner; bir oyuncunun üst üste binen bulutları tek bulut sayılır. Yavaşlatma hemen başlar. Tek seferlik patlamalar (Asit Şişesi'nin ilk vuruşu, Patlayıcı Asit) ve yaratıklara işleyen zehir değişmedi.
 - Sürekli yetenekler (Kasırga'nın ustalıkları, Kar Fırtınası, Sonsuz Ezgi) aynı tuşa yeniden basınca, can ya da mana bitince durur. Bekleme süresi durunca başlar. Canla dönen Kasırga son canı yemez.
 
@@ -74,7 +75,7 @@ Hasar, menzil, süre, mana ve beklemeler: `Ayarlar/KarakterYetenekleri.asset`.
 
 ## AÇIK
 
-- **Seviye nasıl kazanılacak?** Yaratıklardan yalnız Dikenli'nin canı var, deneyim puanı yok. Şimdilik "+1 seviye" ve "+10 seviye" deneme düğmeleri var.
+- Tecrübe yalnız topu alana gidiyor. Takımda paylaşılsın mı, ölünce bir kısmı yere düşsün mü? "+1 seviye" ve "+5 seviye" deneme düğmeleri duruyor.
 - Seviye kazanınca ağaç puanı da gelsin mi?
 - Aktif yetenek karakterden mi, eşyadan mı, ikisinden mi gelsin?
 - Dostlara verilen güçler, takım kuralları gelene kadar yalnız davulcunun kendisine işler.

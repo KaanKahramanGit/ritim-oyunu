@@ -4,7 +4,8 @@ using System.Collections.Generic;
 namespace RitimOyunu.Game.Yaratik.Sim
 {
     /// <summary>
-    /// Deneme kampı: canı olan, itilen, zehirlenen ve yavaşlatılan yaratıklar. Oyuncuya saldırmaz, kamplara ve baskına karışmazlar.
+    /// Deneme kampı: canı olan, itilen, zehirlenen ve yavaşlatılan yaratıklar. Kamplara ve baskına karışmazlar;
+    /// oyuncuya yalnız düğmesi açıkken saldırırlar (CreatureSim.Fight.cs).
     /// Ölen, kamp yenilenene kadar yerde kalır.
     /// </summary>
     public sealed partial class CreatureSim
@@ -29,22 +30,16 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public void ShowTrials(Family family)
         {
             foreach (Creature c in _trials)
-                if (c.Family == family) ResetTrial(c); else { Remove(c); c.AfflictionList.Clear(); }
+                if (c.Family == family) ResetTrial(c); else Hide(c);
         }
 
-        private void ResetTrial(Creature c)
-        {
-            c.X = c.PrevX = c.SpotX; c.Y = c.PrevY = c.SpotY;
-            c.MaxHealth = c.Health = _set.TrialHealth[(int)c.Species];
-            c.Sink = 0; c.PushEnd = 0; c.Watching = -1; c.IsMoving = false;
-            c.AfflictionList.Clear();
-            Set(c, Mood.Calm);
-        }
+        private void ResetTrial(Creature c) => Settle(c, _set.TrialHealth[(int)c.Species]);
 
         private const float TrialRoam = 9;
-        /// <summary>Kampın yeri öteki yaratıklara kapalıdır; kamptakiler de yerlerinden çok uzağa itilmez.</summary>
+        /// <summary>Kampın yeri öteki yaratıklara kapalıdır; kamptakiler de yerlerinden çok uzağa itilmez. Saldıran daha geniş dolaşır.</summary>
         private bool Fits(Creature c, float x, float y) =>
-            c.IsTrial ? _world.IsGround(x, y) && Distance(x, y, c.SpotX, c.SpotY) < TrialRoam : _world.CanStand(x, y, Body);
+            c.IsCamp ? c.Clan.Area.Contains(x, y, Math.Min(2, c.Radius)) && c.Clan.Free(x, y, Math.Min(Body, c.Radius))
+            : c.IsTrial ? _world.IsGround(x, y) && Distance(x, y, c.SpotX, c.SpotY) < (TrialsFight ? _set.TrialSight + 6 : TrialRoam) : _world.CanStand(x, y, Body);
 
         private void StepTrial(Creature c)
         {
@@ -106,8 +101,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
             c.Health -= damage;
             if (c.Health > 0) return;
             c.Health = 0;
-            Set(c, Mood.Dead);
-            c.DeadDay = c.IsTrial ? int.MaxValue : Day;
+            Set(c, Mood.Dead); c.Attack = null; DropZones(c);
+            c.DeadDay = c.IsTrial || c.IsCamp ? int.MaxValue : Day;
             Say(CreatureEventKind.Died, c);
         }
     }

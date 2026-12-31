@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 namespace RitimOyunu.Game.Yaratik.Sim
 {
     /// <summary>Bir yaratığın ekranda görünen durumu; oda sahibinden misafirlere gider.</summary>
@@ -8,6 +11,13 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public Mood Mood;
         public bool IsMoving, IsStirring, IsAfflicted;
         public int Watching;
+    }
+
+    /// <summary>Yerdeki bir tehlikenin ağdan geçen hâli. Tikler, durumun çekildiği tike göredir.</summary>
+    public struct DangerState
+    {
+        public int Id, Creature, Attack, Start, Hit;
+        public float X, Y, DirX, DirY, Radius;
     }
 
     /// <summary>Online, misafir tarafı: yaratıklar burada düşünmez, oda sahibinden gelen durum gösterilir.</summary>
@@ -39,6 +49,28 @@ namespace RitimOyunu.Game.Yaratik.Sim
             c.AfflictionList.Clear();
             if (s.IsAfflicted) c.AfflictionList.Add(Shown);
         }
+
+        public void CaptureZones(List<DangerState> to)
+        {
+            to.Clear();
+            foreach (DangerZone z in _zones)
+                to.Add(new DangerState { Id = z.Id, Creature = z.Creature.Id, Attack = Array.IndexOf(_set.Arms[(int)z.Creature.Species].Attacks, z.Attack), Start = (int)(z.StartTick - Tick), Hit = (int)(z.HitTick - Tick), X = z.X, Y = z.Y, DirX = z.DirX, DirY = z.DirY, Radius = z.Radius });
+        }
+
+        /// <param name="late">Durum bu kadar tik geriden gelir.</param>
+        public void MirrorZones(IReadOnlyList<DangerState> from, int late = 0)
+        {
+            _zones.RemoveAll(z => { foreach (DangerState s in from) if (s.Id == z.Id) return false; return true; });
+            foreach (DangerState s in from)
+            {
+                if (s.Creature < 0 || s.Creature >= _creatures.Count || _zones.Exists(z => z.Id == s.Id)) continue;
+                CreatureAttack[] attacks = _set.Arms[(int)_creatures[s.Creature].Species].Attacks;
+                if (s.Attack < 0 || s.Attack >= attacks.Length) continue;
+                _zones.Add(new DangerZone { Id = s.Id, Creature = _creatures[s.Creature], Attack = attacks[s.Attack], X = s.X, Y = s.Y, DirX = s.DirX, DirY = s.DirY, Radius = s.Radius, StartTick = Tick + s.Start - late, HitTick = Tick + s.Hit - late });
+            }
+        }
+
+        public void MirrorTrialsFight(bool on) => TrialsFight = on;
 
         /// <param name="jump">Kampın yenilenmesi gibi: arada kaymaz.</param>
         public void MirrorPlace(Creature c, float x, float y, bool jump)

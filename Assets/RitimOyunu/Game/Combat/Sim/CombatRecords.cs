@@ -42,7 +42,7 @@ namespace RitimOyunu.Game.Combat.Sim
         }
     }
 
-    public enum RangedKind { Arrow, Magic, Drum, Poison, HeavyArrow, HeavyMagic, HeavyDrum, HeavyPoison, FallingTree }
+    public enum RangedKind { Arrow, Magic, Drum, Poison, HeavyArrow, HeavyMagic, HeavyDrum, HeavyPoison, FallingTree, Creature, CreatureSkill }
 
     /// <summary>Haritadaki bir merminin ya da alanın bir dövüşçüye değdiği. Sonucuna CombatSim karar verir.</summary>
     public readonly struct RangedHit
@@ -53,7 +53,7 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Etkinin geldiği yer; blok buraya bakıyorsa korur.</summary>
         public readonly double FromX;
         public readonly double FromZ;
-        /// <summary>Hasar her seferinde değişiyorsa (devrilen ağacın boyu) buradan gelir; 0 ise ayardaki geçerlidir.</summary>
+        /// <summary>Hasar her seferinde değişiyorsa (devrilen ağacın boyu, yaratığın saldırısı) buradan gelir; 0 ise ayardaki geçerlidir.</summary>
         public readonly double Damage;
         /// <summary>Doluysa Kind yerine bu yeteneğin sayıları geçerlidir.</summary>
         public readonly AbilitySettings Ability;

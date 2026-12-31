@@ -26,25 +26,28 @@ namespace RitimOyunu.Game.Skill.Sim
         public const int AbilityCount = 4;
         public const int Ultimate = AbilityCount - 1;
 
-        public int MaxLevel = 50;
+        public int MaxLevel = 15;
         /// <summary>Tuş sırasıyla, yeteneğin açıldığı seviye.</summary>
         public int[] UnlockLevels = { 2, 4, 6, 10 };
         /// <summary>Ulti ilk derecesiyle açılır; sonraki her bu kadar seviyede bir puan daha verir.</summary>
-        public int LevelsPerUltimatePoint = 10;
+        public int LevelsPerUltimatePoint = 1;
         /// <summary>Yetenek açıldıktan sonra her seviyenin eklediği güç, yüzde.</summary>
-        public double PowerPerLevel = 0.5;
+        public double PowerPerLevel = 1.75;
         /// <summary>Ustalık seçiminin açıldığı seviye.</summary>
-        public int MasteryLevel = 50;
+        public int MasteryLevel = 15;
         /// <summary>Ultinin her ek derecesinin eklediği güç, yüzde.</summary>
-        public double PowerPerRank = 15;
+        public double PowerPerRank = 12;
         /// <summary>Atlanan her seviyenin eklediği en çok can. Ağacın can sınırına sayılmaz.</summary>
         public double HealthPerLevel = 10;
+
+        /// <summary>1. seviyeden 2.'ye geçmek için gereken tecrübe ve her sonraki seviyenin buna eklediği.</summary>
+        public int XpPerLevel = 20, XpGrowth = 10;
 
         public HeroKit[] Kits =
         {
             new HeroKit // Savaşçı
             {
-                Class = 0, PassiveName = "Savaş Tecrübesi", PassivePerLevel = Per(SkillStat.MeleeDamage, 0.5),
+                Class = 0, PassiveName = "Savaş Tecrübesi", PassivePerLevel = Per(SkillStat.MeleeDamage, 1.75),
                 Abilities = new[]
                 {
                     new AbilitySettings { Name = "Yarma", Description = "Önündekileri geniş bir kılıç darbesiyle biçer.",
@@ -72,7 +75,7 @@ namespace RitimOyunu.Game.Skill.Sim
             },
             new HeroKit // Koruyucu
             {
-                Class = 1, PassiveName = "Çelik İrade", PassivePerLevel = Per(SkillStat.Armour, 0.3),
+                Class = 1, PassiveName = "Çelik İrade", PassivePerLevel = Per(SkillStat.Armour, 1),
                 Abilities = new[]
                 {
                     new AbilitySettings { Name = "Kalkan Darbesi", Description = "Kalkanıyla iter ve uzun süre sendeletir. Bloklayanın staminasını çok yer.",
@@ -100,7 +103,7 @@ namespace RitimOyunu.Game.Skill.Sim
             },
             new HeroKit // Suikastçı
             {
-                Class = 2, PassiveName = "Gölge Ustalığı", PassivePerLevel = Per(SkillStat.FinisherDamage, 0.8, SkillStat.MoveSpeed, 0.15),
+                Class = 2, PassiveName = "Gölge Ustalığı", PassivePerLevel = Per(SkillStat.FinisherDamage, 2.75, SkillStat.MoveSpeed, 0.5),
                 Abilities = new[]
                 {
                     new AbilitySettings { Name = "Gölge Hamlesi", Description = "Rakibin içinden geçerek keser. Geçerken hasar almaz.",
@@ -127,7 +130,7 @@ namespace RitimOyunu.Game.Skill.Sim
             },
             new HeroKit // Avcı
             {
-                Class = 3, PassiveName = "Seri Atış", PassivePerLevel = Per(SkillStat.AttackSpeed, 0.5),
+                Class = 3, PassiveName = "Seri Atış", PassivePerLevel = Per(SkillStat.AttackSpeed, 1.75),
                 Abilities = new[]
                 {
                     new AbilitySettings { Name = "Üçlü Ok", Description = "Yelpaze gibi üç ok atar.",
@@ -157,7 +160,7 @@ namespace RitimOyunu.Game.Skill.Sim
             },
             new HeroKit // Büyücü
             {
-                Class = 4, PassiveName = "Büyülü Zihin", PassivePerLevel = Per(SkillStat.SpellDamage, 0.4, SkillStat.MaxMana, 1),
+                Class = 4, PassiveName = "Büyülü Zihin", PassivePerLevel = Per(SkillStat.SpellDamage, 1.4, SkillStat.MaxMana, 3.5),
                 Abilities = new[]
                 {
                     new AbilitySettings { Name = "Alev Topu", Description = "Değdiği yerde patlayan ateş topu.",
@@ -186,7 +189,7 @@ namespace RitimOyunu.Game.Skill.Sim
             },
             new HeroKit // Savaş davulcusu
             {
-                Class = 5, PassiveName = "Yorulmaz Kollar", PassivePerLevel = Per(SkillStat.StaminaRegen, 0.5, SkillStat.AllyBuff, 0.4),
+                Class = 5, PassiveName = "Yorulmaz Kollar", PassivePerLevel = Per(SkillStat.StaminaRegen, 1.75, SkillStat.AllyBuff, 1.4),
                 Abilities = new[]
                 {
                     new AbilitySettings { Name = "Şok Vuruşu", Description = "Davulun sesi çevresindekileri geri iter.",
@@ -213,7 +216,7 @@ namespace RitimOyunu.Game.Skill.Sim
             },
             new HeroKit // Simyacı
             {
-                Class = 6, PassiveName = "Kıvamlı Zehir", PassivePerLevel = Per(SkillStat.PoisonDamage, 0.6),
+                Class = 6, PassiveName = "Kıvamlı Zehir", PassivePerLevel = Per(SkillStat.PoisonDamage, 2),
                 Abilities = new[]
                 {
                     new AbilitySettings { Name = "Asit Şişesi", Description = "Seçtiği yerde patlar ve değdiğini bir süre yakar.",
@@ -244,7 +247,7 @@ namespace RitimOyunu.Game.Skill.Sim
             },
             new HeroKit // Usta
             {
-                Class = 7, PassiveName = "Örs Gibi", PassivePerLevel = Per(SkillStat.MaxHealth, 0.6, SkillStat.GatherSpeed, 1),
+                Class = 7, PassiveName = "Örs Gibi", PassivePerLevel = Per(SkillStat.MaxHealth, 2, SkillStat.GatherSpeed, 3.5),
                 Abilities = new[]
                 {
                     new AbilitySettings { Name = "Çekiç Savurma", Description = "Çekicini geniş savurur, değdiğini iter.",

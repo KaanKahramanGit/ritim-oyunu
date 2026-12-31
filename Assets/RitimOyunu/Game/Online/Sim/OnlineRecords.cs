@@ -7,7 +7,7 @@ namespace RitimOyunu.Game.Online.Sim
     public static class OnlineRules
     {
         /// <summary>Paketlerin biçimi değişince artar; farklı sürümler birbirine bağlanmaz.</summary>
-        public const int Version = 1;
+        public const int Version = 2;
         /// <summary>Odayı kuran dahil.</summary>
         public const int MaxPlayers = 4;
         /// <summary>Oda sahibi kaç tikte bir durum yollar: saniyede 30.</summary>
@@ -22,7 +22,13 @@ namespace RitimOyunu.Game.Online.Sim
         SetPvp,
         /// <summary>Value: deneme kampındaki aile.</summary>
         ShowFamily,
-        RenewCamp
+        /// <summary>Deneme alanını yeniler.</summary>
+        RenewCamp,
+        /// <summary>Value: 1 ise deneme alanındaki yaratıklar oyunculara saldırır.</summary>
+        SetTrialFight,
+        OpenGate, OpenChest,
+        /// <summary>Kampı baştan kurar.</summary>
+        ResetCamp
     }
 
     public enum InputKind { Combat, Skill, Hero, Room }
@@ -58,27 +64,29 @@ namespace RitimOyunu.Game.Online.Sim
     {
         public bool IsPresent;
         public int Class, Level;
+        /// <summary>Bu seviyede biriken tecrübe.</summary>
+        public int Xp;
         public float X, Y;
         /// <summary>Yüzün yönü, derece.</summary>
         public double Facing;
         public bool IsMoving, IsRunning, IsCrouching;
     }
 
-    public enum NoteKind { Combat, Creature, Room }
+    public enum NoteKind { Combat, Creature, Room, Camp }
 
     /// <summary>Olan bir şey: darbe, ölüm, kükreme, odaya giriş. Kaybolmasın diye alındığı bildirilene kadar yinelenir.</summary>
     public struct Note
     {
         public int Number, Tick;
         public NoteKind Kind;
-        /// <summary>CombatEventKind, CreatureEventKind ya da RoomNote.</summary>
+        /// <summary>CombatEventKind, CreatureEventKind, RoomNote ya da CampEventKind.</summary>
         public int What;
-        /// <summary>Dövüşte vuran ve hedef, yaratıkta numarası, odada oyuncu ve değer.</summary>
+        /// <summary>Dövüşte vuran ve hedef, yaratıkta numarası, odada ve kampta oyuncu ve değer.</summary>
         public int A, B;
         public float X, Y;
     }
 
-    public enum RoomNote { Joined, Left, PvpChanged, CampRenewed }
+    public enum RoomNote { Joined, Left, PvpChanged, CampRenewed, TrialFightChanged }
 
     /// <summary>Oda sahibinin bir tikteki dünyası, bir misafire göre.</summary>
     public sealed class Snapshot
@@ -90,11 +98,16 @@ namespace RitimOyunu.Game.Online.Sim
         /// <summary>Bu misafirin numarası.</summary>
         public int You;
         public bool Pvp;
+        /// <summary>Deneme alanındaki yaratıklar saldırıyor.</summary>
+        public bool TrialFight;
         public int Family, Day;
         public float Hour;
         public readonly PlayerState[] Players = new PlayerState[OnlineRules.MaxPlayers];
         public readonly FighterState[] Fighters = NewFighters();
         public readonly List<CreatureState> Creatures = new List<CreatureState>();
+        public CampState Camp = new CampState();
+        /// <summary>Yaratıkların yerde uyarısı görünen saldırıları.</summary>
+        public readonly List<DangerState> Dangers = new List<DangerState>();
         public readonly List<Note> Notes = new List<Note>();
 
         /// <summary>
@@ -114,6 +127,7 @@ namespace RitimOyunu.Game.Online.Sim
                     e.Source = Local(e.Source, You);
                     f.Effects[i] = e;
                 }
+            if (Camp.KeyHolder >= 0) Camp.KeyHolder = Local(Camp.KeyHolder, You);
             for (int i = 0; i < Creatures.Count; i++)
             {
                 CreatureState c = Creatures[i];

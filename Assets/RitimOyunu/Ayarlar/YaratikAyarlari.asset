@@ -108,3 +108,497 @@ MonoBehaviour:
     - 220
     - 160
     - 1200
+    TrialSight: 20
+    AngryBelow: 0.5
+    AngryCooldown: 0.65
+    Arms:
+    - Speed: 8
+      Attacks:
+      - Name: "Is\u0131r\u0131k"
+        Shape: 0
+        IsSkill: 0
+        MinRange: 0
+        MaxRange: 1.7600001
+        Radius: 2.2
+        Arc: 100
+        Length: 0
+        Speed: 0
+        Windup: 0.5
+        Damage: 4
+        Cooldown: 1.5
+        Rest: 0.5
+        Count: 1
+        Spread: 0
+        Gap: 0
+      - Name: "S\u0131\xE7rama"
+        Shape: 3
+        IsSkill: 1
+        MinRange: 4
+        MaxRange: 9
+        Radius: 1
+        Arc: 100
+        Length: 9
+        Speed: 22
+        Windup: 0.7
+        Damage: 7
+        Cooldown: 6
+        Rest: 0.8
+        Count: 1
+        Spread: 0
+        Gap: 0
+    - Speed: 5.5
+      Attacks:
+      - Name: Tos
+        Shape: 0
+        IsSkill: 0
+        MinRange: 0
+        MaxRange: 2.08
+        Radius: 2.6
+        Arc: 100
+        Length: 0
+        Speed: 0
+        Windup: 0.6
+        Damage: 8
+        Cooldown: 1.8
+        Rest: 0.5
+        Count: 1
+        Spread: 0
+        Gap: 0
+      - Name: "H\xFCcum"
+        Shape: 3
+        IsSkill: 1
+        MinRange: 5
+        MaxRange: 20
+        Radius: 1.6
+        Arc: 100
+        Length: 22
+        Speed: 26
+        Windup: 1
+        Damage: 16
+        Cooldown: 7
+        Rest: 0.8
+        Count: 1
+        Spread: 0
+        Gap: 0
+    - Speed: 7
+      Attacks:
+      - Name: Diken
+        Shape: 0
+        IsSkill: 0
+        MinRange: 0
+        MaxRange: 1.9200001
+        Radius: 2.4
+        Arc: 100
+        Length: 0
+        Speed: 0
+        Windup: 0.55
+        Damage: 6
+        Cooldown: 1.6
+        Rest: 0.5
+        Count: 1
+        Spread: 0
+        Gap: 0
+      - Name: "Diken Ya\u011Fmuru"
+        Shape: 2
+        IsSkill: 1
+        MinRange: 0
+        MaxRange: 22
+        Radius: 2.1
+        Arc: 100
+        Length: 0
+        Speed: 0
+        Windup: 1
+        Damage: 8
+        Cooldown: 5.5
+        Rest: 0.8
+        Count: 3
+        Spread: 3
+        Gap: 0.15
+    - Speed: 5
+      Attacks:
+      - Name: "Pen\xE7e"
+        Shape: 0
+        IsSkill: 0
+        MinRange: 0
+        MaxRange: 3.2
+        Radius: 4
+        Arc: 130
+        Length: 0
+        Speed: 0
+        Windup: 0.8
+        Damage: 14
+        Cooldown: 2.4
+        Rest: 0.5
+        Count: 1
+        Spread: 0
+        Gap: 0
+      - Name: "Yer Sars\u0131nt\u0131s\u0131"
+        Shape: 1
+        IsSkill: 1
+        MinRange: 0
+        MaxRange: 7
+        Radius: 8
+        Arc: 100
+        Length: 0
+        Speed: 0
+        Windup: 1.3
+        Damage: 22
+        Cooldown: 8
+        Rest: 0.8
+        Count: 1
+        Spread: 0
+        Gap: 0
+      - Name: "Koca H\xFCcum"
+        Shape: 3
+        IsSkill: 1
+        MinRange: 9
+        MaxRange: 30
+        Radius: 2.8
+        Arc: 100
+        Length: 30
+        Speed: 28
+        Windup: 1.2
+        Damage: 24
+        Cooldown: 12
+        Rest: 0.8
+        Count: 1
+        Spread: 0
+        Gap: 0
+      - Name: "G\xF6k Ta\u015Flar\u0131"
+        Shape: 2
+        IsSkill: 1
+        MinRange: 0
+        MaxRange: 80
+        Radius: 4.6
+        Arc: 100
+        Length: 0
+        Speed: 0
+        Windup: 1.5
+        Damage: 20
+        Cooldown: 11
+        Rest: 0.8
+        Count: 4
+        Spread: 9
+        Gap: 0.25
+    - Speed: 7.5
+      Attacks:
+      - Name: "Pen\xE7e"
+        Shape: 0
+        IsSkill: 0
+        MinRange: 0
+        MaxRange: 1.9200001
+        Radius: 2.4
+        Arc: 100
+        Length: 0
+        Speed: 0
+        Windup: 0.5
+        Damage: 6
+        Cooldown: 1.5
+        Rest: 0.5
+        Count: 1
+        Spread: 0
+        Gap: 0
+      - Name: "Toprak Patlamas\u0131"
+        Shape: 1
+        IsSkill: 1
+        MinRange: 0
+        MaxRange: 3
+        Radius: 4
+        Arc: 100
+        Length: 0
+        Speed: 0
+        Windup: 0.9
+        Damage: 10
+        Cooldown: 6
+        Rest: 0.8
+        Count: 1
+        Spread: 0
+        Gap: 0
+    - Speed: 5.5
+      Attacks:
+      - Name: Dal
+        Shape: 0
+        IsSkill: 0
+        MinRange: 0
+        MaxRange: 2.4
+        Radius: 3
+        Arc: 100
+        Length: 0
+        Speed: 0
+        Windup: 0.7
+        Damage: 8
+        Cooldown: 1.9
+        Rest: 0.5
+        Count: 1
+        Spread: 0
+        Gap: 0
+      - Name: "K\xF6k"
+        Shape: 2
+        IsSkill: 1
+        MinRange: 0
+        MaxRange: 18
+        Radius: 2.6
+        Arc: 100
+        Length: 0
+        Speed: 0
+        Windup: 0.9
+        Damage: 11
+        Cooldown: 5
+        Rest: 0.8
+        Count: 1
+        Spread: 0
+        Gap: 0
+    - Speed: 6
+      Attacks:
+      - Name: "\xC7engel"
+        Shape: 0
+        IsSkill: 0
+        MinRange: 0
+        MaxRange: 1.9200001
+        Radius: 2.4
+        Arc: 100
+        Length: 0
+        Speed: 0
+        Windup: 0.6
+        Damage: 6
+        Cooldown: 1.7
+        Rest: 0.5
+        Count: 1
+        Spread: 0
+        Gap: 0
+      - Name: Kor
+        Shape: 2
+        IsSkill: 1
+        MinRange: 0
+        MaxRange: 20
+        Radius: 2.2
+        Arc: 100
+        Length: 0
+        Speed: 0
+        Windup: 1
+        Damage: 8
+        Cooldown: 6
+        Rest: 0.8
+        Count: 3
+        Spread: 4
+        Gap: 0.2
+    - Speed: 0
+      Attacks:
+      - Name: "K\xF6k Darbesi"
+        Shape: 0
+        IsSkill: 0
+        MinRange: 0
+        MaxRange: 3.6000001
+        Radius: 4.5
+        Arc: 160
+        Length: 0
+        Speed: 0
+        Windup: 0.8
+        Damage: 12
+        Cooldown: 2.4
+        Rest: 0.5
+        Count: 1
+        Spread: 0
+        Gap: 0
+      - Name: "U\u011Fultu"
+        Shape: 1
+        IsSkill: 1
+        MinRange: 0
+        MaxRange: 8
+        Radius: 9
+        Arc: 100
+        Length: 0
+        Speed: 0
+        Windup: 1.4
+        Damage: 18
+        Cooldown: 8
+        Rest: 0.8
+        Count: 1
+        Spread: 0
+        Gap: 0
+      - Name: "K\xF6k Ya\u011Fmuru"
+        Shape: 2
+        IsSkill: 1
+        MinRange: 0
+        MaxRange: 40
+        Radius: 3.6
+        Arc: 100
+        Length: 0
+        Speed: 0
+        Windup: 1.3
+        Damage: 15
+        Cooldown: 7
+        Rest: 0.8
+        Count: 5
+        Spread: 8
+        Gap: 0.2
+    - Speed: 7.5
+      Attacks:
+      - Name: "Ta\u015F"
+        Shape: 0
+        IsSkill: 0
+        MinRange: 0
+        MaxRange: 1.6
+        Radius: 2
+        Arc: 100
+        Length: 0
+        Speed: 0
+        Windup: 0.45
+        Damage: 3
+        Cooldown: 1.4
+        Rest: 0.5
+        Count: 1
+        Spread: 0
+        Gap: 0
+      - Name: Yuvarlanma
+        Shape: 3
+        IsSkill: 1
+        MinRange: 3
+        MaxRange: 13
+        Radius: 1
+        Arc: 100
+        Length: 14
+        Speed: 18
+        Windup: 0.7
+        Damage: 7
+        Cooldown: 5
+        Rest: 0.8
+        Count: 1
+        Spread: 0
+        Gap: 0
+    - Speed: 4.5
+      Attacks:
+      - Name: Yumruk
+        Shape: 0
+        IsSkill: 0
+        MinRange: 0
+        MaxRange: 2.4
+        Radius: 3
+        Arc: 100
+        Length: 0
+        Speed: 0
+        Windup: 0.8
+        Damage: 12
+        Cooldown: 2.2
+        Rest: 0.5
+        Count: 1
+        Spread: 0
+        Gap: 0
+      - Name: "Ta\u015F Dalga"
+        Shape: 1
+        IsSkill: 1
+        MinRange: 0
+        MaxRange: 5
+        Radius: 6
+        Arc: 100
+        Length: 0
+        Speed: 0
+        Windup: 1.1
+        Damage: 16
+        Cooldown: 7
+        Rest: 0.8
+        Count: 1
+        Spread: 0
+        Gap: 0
+    - Speed: 5.5
+      Attacks:
+      - Name: Kazma
+        Shape: 0
+        IsSkill: 0
+        MinRange: 0
+        MaxRange: 2.24
+        Radius: 2.8
+        Arc: 100
+        Length: 0
+        Speed: 0
+        Windup: 0.65
+        Damage: 9
+        Cooldown: 1.8
+        Rest: 0.5
+        Count: 1
+        Spread: 0
+        Gap: 0
+      - Name: "Alttan F\u0131rlama"
+        Shape: 2
+        IsSkill: 1
+        MinRange: 0
+        MaxRange: 22
+        Radius: 3.4
+        Arc: 100
+        Length: 0
+        Speed: 0
+        Windup: 1
+        Damage: 14
+        Cooldown: 6
+        Rest: 0.8
+        Count: 1
+        Spread: 0
+        Gap: 0
+    - Speed: 0
+      Attacks:
+      - Name: "K\xF6z"
+        Shape: 0
+        IsSkill: 0
+        MinRange: 0
+        MaxRange: 3.6000001
+        Radius: 4.5
+        Arc: 160
+        Length: 0
+        Speed: 0
+        Windup: 0.8
+        Damage: 14
+        Cooldown: 2.4
+        Rest: 0.5
+        Count: 1
+        Spread: 0
+        Gap: 0
+      - Name: "Alev Halkas\u0131"
+        Shape: 1
+        IsSkill: 1
+        MinRange: 0
+        MaxRange: 9
+        Radius: 10
+        Arc: 100
+        Length: 0
+        Speed: 0
+        Windup: 1.4
+        Damage: 22
+        Cooldown: 9
+        Rest: 0.8
+        Count: 1
+        Spread: 0
+        Gap: 0
+      - Name: "Lav Toplar\u0131"
+        Shape: 2
+        IsSkill: 1
+        MinRange: 0
+        MaxRange: 45
+        Radius: 4.2
+        Arc: 100
+        Length: 0
+        Speed: 0
+        Windup: 1.4
+        Damage: 18
+        Cooldown: 7
+        Rest: 0.8
+        Count: 5
+        Spread: 9
+        Gap: 0.2
+    Camp:
+      Waves:
+      - Creatures: 000000000000000000000000
+      - Creatures: 00000000000000000000000001000000
+      - Creatures: 0000000000000000010000000100000002000000
+      - Creatures: 000000000100000001000000010000000200000002000000
+      Boss: 3
+      WaveDelay: 2.5
+      HealthPerPlayer: 0.6
+      EmptyReset: 20
+      UseReach: 5
+      KeyReach: 2.6
+      Xp: 08000000140000000f000000780000000a0000000f0000000f0000007800000008000000190000001400000096000000
+      CrateXp: 5
+      ChestXp: 100
+      OrbSize: 20
+      OrbReach: 2.6
+      OrbDelay: 0.45

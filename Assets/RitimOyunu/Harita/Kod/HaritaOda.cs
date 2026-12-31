@@ -52,7 +52,7 @@ namespace RitimOyunu.Harita
         // ------------------------------------------------------------------ menü sayfası
         private void OnlineSayfasi()
         {
-            SayfaBasi("Arkadaşınla oyna", "En çok " + OnlineRules.MaxPlayers + " kişi. Herkes deneme kampında başlar; PvP kapalı başlar, sağ üstteki düğmeyle açılır."); float y = 150;
+            SayfaBasi("Arkadaşınla oyna", "En çok " + OnlineRules.MaxPlayers + " kişi. Herkes kampın kapısında başlar; PvP kapalı başlar, sağ üstteki düğmeyle açılır."); float y = 150;
             if (_odaMesgul)
             {
                 _yaziyor = false; Yazi(new Rect(70, y, 900, 30), _odaYazi, 22, Kagit); y += 56;

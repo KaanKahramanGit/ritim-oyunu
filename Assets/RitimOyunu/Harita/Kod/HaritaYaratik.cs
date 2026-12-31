@@ -70,14 +70,16 @@ namespace RitimOyunu.Harita
             }
             _yarKoy.Clear(); if (Koyum != null) _yarKoy.Add(new VillageSpot { X = (float)Koyum.Grid.CentreX, Y = (float)Koyum.Grid.CentreY });
             _yar.Step(_yarHedef, _yarKoy, IsikSaati, _gunNo); // "hep gece" seçiliyse yaratıklar için de gecedir
+            YaratikVurdu(); _savas.Step(_yarHedef);
             foreach (CreatureEvent o in _yar.Events) YaratikOldu(o);
-            _yar.ClearEvents(); YaratikGorsel();
+            foreach (CampEvent o in _savas.Events) SavasOldu(o);
+            _yar.ClearEvents(); _savas.ClearEvents(); YaratikGorsel();
         }
 
         /// <summary>Yaratıkların bu tikteki yeri ve izleri. Misafirde de çalışır.</summary>
         private void YaratikGorsel()
         {
-            KampAdim(); if (Koyum != null) Koyum.IsBesieged = _yar.IsBesieged(0);
+            KampAdim(); TehlikeIndi(); if (Koyum != null) Koyum.IsBesieged = _yar.IsBesieged(0);
             foreach (Yaratik m in _v.Yaratiklar)
             {
                 Creature c = m.C; m.x = c.X; m.y = c.Y; float yol = Uz(c.X - c.PrevX, c.Y - c.PrevY); m.hz += yol;
@@ -113,7 +115,13 @@ namespace RitimOyunu.Harita
                 if (o.Kind != CreatureEventKind.Died) return;
                 FilmOynat(Film.Duman, o.X, o.Y, 2.6f, .6f, Ak); Cal(_sesKirik, ses * .7f);
                 foreach (Creature t in _yar.Trials) if (t.IsAlive) return;
-                Mesaj("Kamp temizlendi, R ile yenile", 6); return;
+                Mesaj("Deneme alanı temizlendi, R ile yenile", 6); return;
+            }
+            if (c.IsCamp)
+            {
+                if (o.Kind == CreatureEventKind.Spawned) { FilmOynat(Film.Duman, o.X, o.Y, 2.4f, .6f, Ak); Cal(_sesBlok, ses * .5f); }
+                else if (o.Kind == CreatureEventKind.Died) { FilmOynat(Film.Duman, o.X, o.Y, 2.6f, .6f, Ak); Cal(_sesKirik, ses * .7f); }
+                return;
             }
             switch (o.Kind)
             {
@@ -148,7 +156,7 @@ namespace RitimOyunu.Harita
                 Yumusat(c.PrevX, c.PrevY, c.X, c.Y, k, out m.gx, out m.gy);
                 float d = Uz(m.gx - _x, m.gy - _y); if (d > 100) continue;
                 if (c.ShowsNotice) _bakan.Add(m);
-                else if (d < 17 && c.IsSolid && !c.IsShow && !c.IsTrial && c.Species != Species.Sentry && c.Mood != Mood.Pile) _yakinMob = true;
+                else if (d < 17 && c.IsSolid && !c.IsShow && !c.IsTrial && !c.IsCamp && c.Species != Species.Sentry && c.Mood != Mood.Pile) _yakinMob = true;
                 float yan = c.FaceX * ca + c.FaceY * sa; if (Mathf.Abs(yan) > .15f) m.f = yan < 0; // kamera dönünce de gittiği yana baksın
                 if (c.Sink >= .98f || !_sisYok && d >= _gorus * .93f) continue;
 
@@ -159,6 +167,7 @@ namespace RitimOyunu.Harita
                 {
                     case Mood.Windup: e = -on * .1f; X += Mathf.Sin(_t * 46) * .07f; break;
                     case Mood.Charge: e = on * .17f; break;
+                    case Mood.Strike: e = on * .2f; break;
                     case Mood.Flee: case Mood.Report: e += on * .09f; break;
                     case Mood.Stunned: e = Mathf.Sin(_t * 6) * .13f; break;
                     case Mood.Roar: b *= 1.04f + .035f * Mathf.Sin(_t * 30); e = -on * .05f; break;

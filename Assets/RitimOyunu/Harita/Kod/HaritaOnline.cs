@@ -43,10 +43,10 @@ namespace RitimOyunu.Harita
             _baglanti = hat; _kapat = null; _bagli = false; _selamAn = 0;
             hat.Connected += es => _bagli = true;
             hat.Disconnected += Koptu; hat.Received += PaketGeldi;
-            unchecked { _codec = new Codec(Kahramanlar, () => _sim.Venom, Mathf.RoundToInt(_kampYeri.x) * 7919 + Mathf.RoundToInt(_kampYeri.y) * 31 + _yar.Creatures.Count); }
+            unchecked { _codec = new Codec(Kahramanlar, () => _sim.Venom, Mathf.RoundToInt(_kampYeri.x) * 7919 + Mathf.RoundToInt(_kampYeri.y) * 31 + Mathf.RoundToInt(_savasYeri.x) * 1013 + Mathf.RoundToInt(_savasYeri.y) * 101 + _yar.Creatures.Count); }
         }
 
-        /// <summary>Oda başlıyor: herkes sıfırdan, deneme kampında.</summary>
+        /// <summary>Oda başlıyor: herkes sıfırdan, kampın kapısında.</summary>
         private void OdayaGir(int numara)
         {
             _odada = true; _numaram = numara; _pvp = false; _oluydum = false; _odaMesgul = false; _odaYazi = ""; Application.runInBackground = true; // arkaya atılan oyun odayı dondurmasın
@@ -55,7 +55,7 @@ namespace RitimOyunu.Harita
             foreach (Rakip r in _otekiler) { _sim.Leave(r.Id); r.Pesinde = false; r.Hat = null; }
             _yetenek.ResetPlayer(Ben, _secili); _kahraman.ResetPlayer(Ben, _secili); _sonSeviye = 1; GucUygula(Ben); _sim.SetRanged(Ben, Uzakci); _sim.Revive(Ben); TakimKur();
             _yarNo = new Dictionary<int, Yaratik>(); foreach (Yaratik m in _v.Yaratiklar) { m.SonGelen = -1; _yarNo[m.C.Id] = m; }
-            OyunaGir(true); KampAile(0);
+            _yar.SetTrialsFight(false); _savas.Restart(); OyunaGir(true); KampAile(0); OnlineDogus();
         }
 
         private void OnlineAl()
@@ -117,7 +117,7 @@ namespace RitimOyunu.Harita
         private void KonukGirdi(Rakip r, int es, int klas)
         {
             r.Hat = new Konuk { Es = es, SonNot = _notlar.Last }; r.Klas = klas; r.Seviye = 1; r.Yuruyor = r.Kosuyor = r.Cokmus = false;
-            YerBul(KampX(r.Id), KampY, out r.X, out r.Y); r.OncX = r.GX = r.X; r.OncY = r.GY = r.Y; r.Dx = 0; r.Dy = -1;
+            YerBul(MeydanX(r.Id), MeydanY, out r.X, out r.Y); r.OncX = r.GX = r.X; r.OncY = r.GY = r.Y; r.Dx = 0; r.Dy = -1;
             _yetenek.ResetPlayer(r.Id, klas); _kahraman.ResetPlayer(r.Id, klas);
             _sim.Join(r.Id, r.X / Olcek, -r.Y / Olcek, Derece(r.Dx, r.Dy), klas >= 3 && klas <= 6); GucUygula(r.Id); _sim.Revive(r.Id); TakimKur();
             _notlar.Add(_sim.Tick, NoteKind.Room, (int)RoomNote.Joined, r.Id); OdaOldu(RoomNote.Joined, r.Id, 0);
@@ -161,7 +161,7 @@ namespace RitimOyunu.Harita
                 case InputKind.Skill:
                     if ((SkillAction)c.Action == SkillAction.SelectClass && c.Value >= 0 && c.Value < 8) { r.Klas = c.Value; _sim.SetRanged(r.Id, c.Value >= 3 && c.Value <= 6); }
                     _yetenek.Submit(new SkillCommand(_yetenek.Tick, r.Id, (SkillAction)c.Action, c.Value)); break;
-                case InputKind.Hero: _kahraman.Submit(new HeroCommand(_kahraman.Tick, r.Id, (HeroAction)c.Action, c.Value)); break;
+                case InputKind.Hero when (HeroAction)c.Action != HeroAction.GainXp: _kahraman.Submit(new HeroCommand(_kahraman.Tick, r.Id, (HeroAction)c.Action, c.Value)); break;
                 case InputKind.Room: OdaUygula(r.Id, (RoomAction)c.Action, c.Value); break;
             }
         }
@@ -172,11 +172,12 @@ namespace RitimOyunu.Harita
             if (_sim.Tick % OnlineRules.SnapshotEvery != 0) return;
             bool var = false; int gerek = _notlar.Last; foreach (Rakip r in _otekiler) if (r.Hat != null) { var = true; gerek = Mathf.Min(gerek, r.Hat.SonNot); }
             _notlar.Forget(gerek); if (!var) return;
-            _durum.Tick = _sim.Tick; _durum.Pvp = _pvp; _durum.Family = _kampAile; _durum.Day = _gunNo; _durum.Hour = saat;
+            _durum.Tick = _sim.Tick; _durum.Pvp = _pvp; _durum.TrialFight = _yar.TrialsFight; _durum.Family = _kampAile; _durum.Day = _gunNo; _durum.Hour = saat;
             for (int i = 0; i < _durum.Players.Length; i++) _sim.Capture(i, _durum.Fighters[i]);
-            _durum.Players[Ben] = new PlayerState { IsPresent = true, Class = _secili, Level = _kahraman.Level(Ben), X = _x, Y = _y, Facing = Derece(_dx, _dy), IsMoving = Yuruyorum, IsRunning = _ad == "kosma", IsCrouching = _ad == "egilme" };
+            _durum.Players[Ben] = new PlayerState { IsPresent = true, Class = _secili, Level = _kahraman.Level(Ben), Xp = _kahraman.Xp(Ben), X = _x, Y = _y, Facing = Derece(_dx, _dy), IsMoving = Yuruyorum, IsRunning = _ad == "kosma", IsCrouching = _ad == "egilme" };
             foreach (Rakip r in _otekiler)
-                _durum.Players[r.Id] = new PlayerState { IsPresent = r.Hat != null, Class = r.Klas, Level = r.Seviye, X = r.X, Y = r.Y, Facing = Derece(r.Dx, r.Dy), IsMoving = r.Yuruyor, IsRunning = r.Kosuyor, IsCrouching = r.Cokmus };
+                _durum.Players[r.Id] = new PlayerState { IsPresent = r.Hat != null, Class = r.Klas, Level = r.Seviye, Xp = _kahraman.Xp(r.Id), X = r.X, Y = r.Y, Facing = Derece(r.Dx, r.Dy), IsMoving = r.Yuruyor, IsRunning = r.Kosuyor, IsCrouching = r.Cokmus };
+            _yar.CaptureZones(_durum.Dangers); _savas.Capture(_durum.Camp);
             _yarDurum.Clear(); foreach (Creature c in _yar.Creatures) _yarDurum.Add(CreatureSim.Capture(c));
             foreach (Rakip r in _otekiler)
             {
@@ -203,6 +204,7 @@ namespace RitimOyunu.Harita
                     if (!_odada) { OdayaGir(s.You); _x = s.Players[Ben].X; _y = s.Players[Ben].Y; _h = _v.Yukseklik(_x, _y); }
                     if (!_akis.Add(s)) return;
                     foreach (Note n in s.Notes) _alinanNot = Mathf.Max(_alinanNot, n.Number);
+                    _yar.MirrorZones(s.Dangers); // beklemeden: kaçacak kadar zaman kalsın
                     KendimiDuzelt(s); break;
             }
         }
@@ -243,12 +245,14 @@ namespace RitimOyunu.Harita
             if (_akis.Now != null) AraYerler(_akis.Now, _akis.Next ?? _akis.Now, (float)_akis.Between);
             foreach (Snapshot s in _gecen) foreach (Note n in s.Notes) if (n.Number > _islenenNot) { _islenenNot = n.Number; NotIsle(n); }
             foreach (CreatureEvent o in _yar.Events) YaratikOldu(o);
-            _yar.ClearEvents(); YaratikGorsel();
+            foreach (CampEvent o in _savas.Events) SavasOldu(o);
+            _yar.ClearEvents(); _savas.ClearEvents(); YaratikGorsel();
         }
 
         private void DurumUygula(Snapshot s)
         {
             if (saatAksin) saat = s.Hour; _gunNo = s.Day; _pvp = s.Pvp; if (_kampAile != s.Family) { _kampAile = s.Family; _olcBas = -1; _olcHasar = 0; }
+            _yar.MirrorTrialsFight(s.TrialFight); _savas.Mirror(s.Camp); if (_kahraman.Mirror(Ben, s.Players[Ben].Level, s.Players[Ben].Xp)) GucUygula(Ben);
             int kay = _sim.Tick - (int)Math.Round(_akis.View);
             foreach (Rakip r in _otekiler)
             {
@@ -296,6 +300,7 @@ namespace RitimOyunu.Harita
                     if (!_yarNo.TryGetValue(n.A, out Yaratik m)) return;
                     if ((CreatureEventKind)n.What == CreatureEventKind.Hit) m.Vuruldu = true;
                     _yar.MirrorEvent((CreatureEventKind)n.What, m.C, n.X, n.Y); break;
+                case NoteKind.Camp: if (n.A >= -1 && n.A < OnlineRules.MaxPlayers && n.What <= (int)CampEventKind.Reset) _savas.MirrorEvent(new CampEvent((CampEventKind)n.What, n.A, n.B, n.X, n.Y)); break;
                 case NoteKind.Room: if (n.A >= 0 && n.A < OnlineRules.MaxPlayers) OdaOldu((RoomNote)n.What, n.A, n.B); break;
             }
         }
@@ -303,7 +308,7 @@ namespace RitimOyunu.Harita
         // ------------------------------------------------------------------ oda
         private float KampX(int numara) => _kampYeri.center.x + (Online ? (numara - 1.5f) * 4 : 0); // herkes yan yana
         private float KampY => _kampYeri.yMax - 1;
-        private void OnlineDogus() { Git(KampX(_numaram), KampY); Bak(0, 1); _blokGitti = false; GorGuncelle(); }
+        private void OnlineDogus() { MeydanaDon(); _blokGitti = false; }
 
         /// <summary>Herkesi ilgilendiren düğmeler. Misafirinki oda sahibine gider, sonucu herkese birlikte gelir.</summary>
         private void OdaKomut(RoomAction ne, int deger = 0) { if (Misafir) KareYaz(InputKind.Room, (int)ne, deger); else OdaUygula(Ben, ne, deger); }
@@ -315,6 +320,10 @@ namespace RitimOyunu.Harita
             {
                 case RoomAction.SetPvp when Online && _pvp != (deger != 0): _pvp = deger != 0; TakimKur(); Not(RoomNote.PvpChanged, deger); break;
                 case RoomAction.ShowFamily when deger >= 0 && deger < 3: KampAile(deger); break;
+                case RoomAction.SetTrialFight when _yar.TrialsFight != (deger != 0): _yar.SetTrialsFight(deger != 0); Not(RoomNote.TrialFightChanged, deger); break;
+                case RoomAction.OpenGate: _savas.OpenGate(kim, _yarHedef); break; // olanı CampSim bildirir
+                case RoomAction.OpenChest: _savas.OpenChest(kim, _yarHedef); break;
+                case RoomAction.ResetCamp: _savas.Reset(kim); break;
                 case RoomAction.RenewCamp when KampVar: KampAile(_kampAile); Not(RoomNote.CampRenewed); break;
             }
         }
@@ -327,7 +336,8 @@ namespace RitimOyunu.Harita
                 case RoomNote.Joined: Mesaj(kim == Ben ? "Odadasın. PvP kapalı, sağ üstten açılır" : ad + " odaya girdi", 6); Cal(_sesTik, 1); break;
                 case RoomNote.Left: Mesaj(ad + " odadan çıktı", 6); break;
                 case RoomNote.PvpChanged: Mesaj(deger != 0 ? "PvP açıldı: artık birbirinize vurabilirsiniz" : "PvP kapandı: birbirinize zarar veremezsiniz", 6); Cal(_sesAgir, .7f); break;
-                case RoomNote.CampRenewed: KampDuman(); KampOlcumSil(); Mesaj("Deneme kampı yenilendi", 2.5f); break;
+                case RoomNote.CampRenewed: KampDuman(); KampOlcumSil(); Mesaj("Deneme alanı yenilendi", 2.5f); break;
+                case RoomNote.TrialFightChanged: Mesaj(deger != 0 ? "Deneme alanındaki yaratıklar artık saldırıyor" : "Deneme alanındaki yaratıklar saldırmıyor", 4); Cal(_sesAgir, .6f); break;
             }
         }
 

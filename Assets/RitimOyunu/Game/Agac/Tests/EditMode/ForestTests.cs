@@ -43,6 +43,17 @@ namespace RitimOyunu.Game.Agac.Tests
         }
 
         [Test]
+        public void RemovedTreeCannotBeChopped()
+        {
+            ForestSim sim = New();
+            Tree gone = sim.Add(10, 10, 0.5f, 10, TreeKind.Oak), stays = sim.Add(11.5f, 10, 0.5f, 10, TreeKind.Oak);
+            sim.Remove(gone);
+            Assert.IsFalse(sim.CanReach(gone, 10, 10));
+            Assert.AreEqual(stays, sim.Nearest(10, 10, 0, 1));
+            Assert.AreEqual(1, stays.Id);
+        }
+
+        [Test]
         public void TreeFallsAwayFromTheChopperAfterItsTime()
         {
             ForestSim sim = New();

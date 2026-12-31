@@ -551,7 +551,7 @@ namespace RitimOyunu.Game.Combat.Sim
             {
                 RangedHit hit = _ranged[i];
                 Fighter attacker = _fighters[hit.Attacker], target = _fighters[hit.Target];
-                if (!CanBeHit(target.Id) || hit.Kind != RangedKind.FallingTree && !CanHarm(attacker.Id, target.Id)) continue;
+                if (!CanBeHit(target.Id) || !IsNature(hit.Kind) && !CanHarm(attacker.Id, target.Id)) continue;
                 attacker.LastHarmTick = target.LastHarmTick = Tick;
                 if (hit.Ability != null)
                 {
@@ -563,12 +563,12 @@ namespace RitimOyunu.Game.Combat.Sim
                 if (_rangedOutcomes[i] != Outcome.Hit)
                 {
                     target.BlockMet = true;
-                    if (_rangedOutcomes[i] == Outcome.Blocked) Spend(target, settings.BlockedCost * attacker.Stats.StaminaDamage * target.Stats.BlockedCost);
+                    if (_rangedOutcomes[i] == Outcome.Blocked) Spend(target, settings.BlockedCost * (IsNature(hit.Kind) ? 1 : attacker.Stats.StaminaDamage) * target.Stats.BlockedCost);
                     Emit(_rangedOutcomes[i] == Outcome.Blocked ? CombatEventKind.Blocked : CombatEventKind.Deflected, attacker, target);
                     continue;
                 }
                 double damage = (hit.Damage > 0 ? hit.Damage : settings.Damage) * DamageScale(hit.Kind, attacker);
-                if (hit.Kind != RangedKind.FallingTree)
+                if (!IsNature(hit.Kind))
                 {
                     if (target.Phase == FighterPhase.Exhausted) damage *= attacker.Stats.ExhaustedDamage;
                     if (hit.Kind == RangedKind.Poison || hit.Kind == RangedKind.HeavyPoison)
@@ -588,6 +588,9 @@ namespace RitimOyunu.Game.Combat.Sim
             _ranged.Clear();
         }
 
+        /// <summary>Vuran bir oyuncu değildir: takım, oyuncunun gücü ve zehri karışmaz. Vuran yerine hedefin kendisi yazılabilir.</summary>
+        private static bool IsNature(RangedKind kind) => kind == RangedKind.FallingTree || kind == RangedKind.Creature || kind == RangedKind.CreatureSkill;
+
         private static double DamageScale(RangedKind kind, Fighter attacker)
         {
             switch (kind)
@@ -596,7 +599,9 @@ namespace RitimOyunu.Game.Combat.Sim
                 case RangedKind.HeavyArrow: return attacker.Stats.ProjectileDamage;
                 case RangedKind.Poison:
                 case RangedKind.HeavyPoison: return attacker.Stats.PoisonDamage;
-                case RangedKind.FallingTree: return 1; // ağaç, kesenin gücüyle vurmaz
+                case RangedKind.FallingTree: // ağaç, kesenin gücüyle vurmaz
+                case RangedKind.Creature:
+                case RangedKind.CreatureSkill: return 1;
                 default: return attacker.Stats.SpellDamage;
             }
         }
@@ -613,6 +618,8 @@ namespace RitimOyunu.Game.Combat.Sim
                 case RangedKind.HeavyDrum: return _settings.HeavyDrum;
                 case RangedKind.HeavyPoison: return _settings.HeavyPoison;
                 case RangedKind.FallingTree: return _settings.FallingTree;
+                case RangedKind.Creature: return _settings.Creature;
+                case RangedKind.CreatureSkill: return _settings.CreatureSkill;
                 default: return _settings.Poison;
             }
         }

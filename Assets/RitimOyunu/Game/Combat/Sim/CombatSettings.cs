@@ -127,6 +127,10 @@ namespace RitimOyunu.Game.Combat.Sim
         public RangedSettings HeavyPoison = new RangedSettings { Damage = 6, Radius = 1.6 };
         /// <summary>Devrilen ağaç: bloklanmaz, dash ile kaçılır. Hasarı ağacın boyundan gelir (ağaç ayarları).</summary>
         public RangedSettings FallingTree = new RangedSettings { Damage = 20, Stagger = 0.6, StartsFight = true, Push = 1 };
+        /// <summary>Yaratığın düz vuruşu. Hasarı yaratık ayarlarından gelir.</summary>
+        public RangedSettings Creature = new RangedSettings { Damage = 5, Stagger = 0.15, CanBeBlocked = true, BlockedCost = 12, StartsFight = true };
+        /// <summary>Yaratığın yerde uyarısı görünen yeteneği: bloklanmaz, alandan çıkarak ya da dash ile kaçılır.</summary>
+        public RangedSettings CreatureSkill = new RangedSettings { Damage = 15, Stagger = 0.4, StartsFight = true, Push = 1 };
         public double HeavyPoisonTime = 2;
         /// <summary>Gazın merkezinin atana uzaklığı.</summary>
         public double HeavyPoisonDistance = 1.5;
@@ -191,6 +195,8 @@ namespace RitimOyunu.Game.Combat.Sim
             copy.HeavyDrum = HeavyDrum.Clone();
             copy.HeavyPoison = HeavyPoison.Clone();
             copy.FallingTree = FallingTree.Clone();
+            copy.Creature = Creature.Clone();
+            copy.CreatureSkill = CreatureSkill.Clone();
             return copy;
         }
     }

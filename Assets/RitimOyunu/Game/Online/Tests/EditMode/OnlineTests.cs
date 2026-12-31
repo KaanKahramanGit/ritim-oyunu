@@ -59,10 +59,10 @@ namespace RitimOyunu.Game.Online.Tests
 
         private static Snapshot Sample(HeroSettings heroes, AbilityEffect venom)
         {
-            var s = new Snapshot { Tick = 5000, Ack = 4321, You = 1, Pvp = true, Family = 1, Day = 2, Hour = 13.5f };
+            var s = new Snapshot { Tick = 5000, Ack = 4321, You = 1, Pvp = true, TrialFight = true, Family = 1, Day = 2, Hour = 13.5f };
             for (int i = 0; i < 2; i++)
             {
-                s.Players[i] = new PlayerState { IsPresent = true, Class = 3 * i, Level = 7, X = 10 + i, Y = 20, Facing = 90, IsMoving = i == 0 };
+                s.Players[i] = new PlayerState { IsPresent = true, Class = 3 * i, Level = 7, Xp = 33 + i, X = 10 + i, Y = 20, Facing = 90, IsMoving = i == 0 };
                 FighterState f = s.Fighters[i];
                 f.IsPresent = true; f.Health = 80 - i; f.Stamina = 50; f.Mana = 30; f.Phase = FighterPhase.Windup; f.PhaseStart = 4990; f.PhaseEnd = 5010; f.Team = i;
                 f.Casting = heroes.Kits[i].Abilities[2]; f.CastingSlot = 2; f.CastingPower = 1.25; f.CastingKey = f.Casting;
@@ -73,6 +73,10 @@ namespace RitimOyunu.Game.Online.Tests
             }
             s.Creatures.Add(new CreatureState { Id = 12, X = 5, Y = 6, FaceX = 0.6f, FaceY = 0.8f, Mood = Mood.Charge, Health = 40, MaxHealth = 60, Taken = 20, IsMoving = true, Watching = 1 });
             s.Creatures.Add(new CreatureState { Id = 13, Mood = Mood.Dead, MaxHealth = 60, Taken = 60, Watching = -1 });
+            s.Camp.Stage = CampStage.Key; s.Camp.Wave = 4; s.Camp.KeyHolder = 1; s.Camp.Broken = 5;
+            s.Camp.Orbs.Add(new XpOrb { Id = 7, Amount = 20, X = 3, Y = 4 });
+            s.Dangers.Add(new DangerState { Id = 3, Creature = 12, Attack = 1, Start = -10, Hit = 25, X = 8, Y = 9, DirX = 0.6f, DirY = 0.8f, Radius = 4.5f });
+            s.Notes.Add(new Note { Number = 92, Tick = 5000, Kind = NoteKind.Camp, What = (int)CampEventKind.OrbTaken, A = 1, B = 20, X = 3, Y = 4 });
             s.Notes.Add(new Note { Number = 90, Tick = 4998, Kind = NoteKind.Combat, What = (int)CombatEventKind.Hit, A = 0, B = 1 });
             s.Notes.Add(new Note { Number = 91, Tick = 4999, Kind = NoteKind.Creature, What = 1, A = 12, X = 3, Y = 4 });
             return s;
@@ -101,7 +105,12 @@ namespace RitimOyunu.Game.Online.Tests
             Assert.AreEqual(0, other.Cooldowns.Count); // başkasının beklemesi gitmez
             Assert.IsTrue(s.Creatures[0].Id == 12 && s.Creatures[0].Mood == Mood.Charge && s.Creatures[0].Watching == 1 && s.Creatures[1].Mood == Mood.Dead);
             Assert.AreEqual(0.6, s.Creatures[0].FaceX, 0.001);
-            Assert.IsTrue(s.Notes.Count == 2 && s.Notes[0].Tick == 4998 && s.Notes[1].Y == 4);
+            Assert.IsTrue(s.Notes.Count == 3 && s.Notes[1].Tick == 4998 && s.Notes[2].Y == 4 && s.Notes[0].X == 3 && s.Notes[0].B == 20);
+            Assert.IsTrue(s.TrialFight && s.Players[1].Xp == 34);
+            Assert.IsTrue(s.Camp.Stage == CampStage.Key && s.Camp.Wave == 4 && s.Camp.KeyHolder == 1 && !s.Camp.KeyOnGround && s.Camp.Broken == 5);
+            Assert.IsTrue(s.Camp.Orbs.Count == 1 && s.Camp.Orbs[0].Id == 7 && s.Camp.Orbs[0].Amount == 20 && s.Camp.Orbs[0].Y == 4);
+            Assert.IsTrue(s.Dangers.Count == 1 && s.Dangers[0].Creature == 12 && s.Dangers[0].Attack == 1 && s.Dangers[0].Start == -10 && s.Dangers[0].Hit == 25 && s.Dangers[0].Radius == 4.5f);
+            Assert.AreEqual(0.8, s.Dangers[0].DirY, 0.001);
         }
 
         /// <summary>Misafir kendini 0, oda sahibini kendi numarasında görür; vuran ve hedef de buna göre döner.</summary>
@@ -112,7 +121,7 @@ namespace RitimOyunu.Game.Online.Tests
             Snapshot s = Sample(new HeroSettings(), venom);
             s.MakeLocal();
             Assert.IsTrue(s.Players[0].X == 11 && s.Players[1].X == 10 && s.Fighters[0].Cooldowns[0].EndTick == 5300);
-            Assert.IsTrue(s.Notes[0].A == 1 && s.Notes[0].B == 0 && s.Notes[1].A == 12);
+            Assert.IsTrue(s.Notes[1].A == 1 && s.Notes[1].B == 0 && s.Notes[2].A == 12 && s.Notes[0].A == 0 && s.Camp.KeyHolder == 0);
             Assert.IsTrue(s.Creatures[0].Watching == 0 && s.Fighters[0].Effects[0].Source == 1);
             Assert.IsTrue(Snapshot.Local(2, 1) == 2 && Snapshot.Local(0, 3) == 3 && Snapshot.Local(3, 3) == 0);
         }

@@ -5,7 +5,7 @@ Kullanıcı isteğiyle 31 Aralık 2026'da eklendi; **ekip onayı bekliyor**. Tas
 
 ## Nasıl oynanır?
 
-Ana menü > **Arkadaşınla oyna**. En çok 4 kişi. Herkes deneme kampında, seçtiği karakterle ve 1. seviyeden başlar.
+Ana menü > **Arkadaşınla oyna**. En çok 4 kişi. Herkes kampın kapısının önünde, seçtiği karakterle ve 1. seviyeden başlar.
 
 | Yol | Ne lazım |
 | --- | --- |
@@ -14,8 +14,9 @@ Ana menü > **Arkadaşınla oyna**. En çok 4 kişi. Herkes deneme kampında, se
 
 - **PvP düğmesi** küçük haritanın solundadır, kapalı başlar, odadaki herkes açıp kapatabilir. Kapalıyken oyuncular birbirine zarar
   veremez, vuruşlar dostun içinden geçer. Yaratıklara herkes vurur.
-- Kampın ailesi ve yenilenmesi (R) ortaktır.
-- Ölen 3 saniye sonra kampta kalkar.
+- Kamp ortaktır: kapı, dalgalar, boss, anahtar, sandık ve tecrübe topları herkeste aynıdır. Topu ve anahtarı üstünden geçen alır.
+- Deneme alanının ailesi, yenilenmesi (R) ve yaratıkların saldırı düğmesi de ortaktır.
+- Ölen 3 saniye sonra kampın kapısının önünde kalkar.
 - Odayı kuran çıkarsa oda kapanır.
 - Herkesin oyun sürümü ve yetenek ayarları aynı olmalıdır; değilse oyun söyler.
 
@@ -23,9 +24,9 @@ Ana menü > **Arkadaşınla oyna**. En çok 4 kişi. Herkes deneme kampında, se
 
 | Paylaşılıyor | Henüz değil |
 | --- | --- |
-| Oyuncuların yeri, hareketi, karakteri, seviyesi | Kaynak toplama ve çıkış (odada kapalı) |
+| Oyuncuların yeri, hareketi, karakteri, seviyesi, tecrübesi | Kaynak toplama ve çıkış (odada kapalı) |
 | Saldırı, blok, dash, yetenekler, can, stamina, etkiler | Ağaç kesme (odada kapalı) |
-| Bütün haritadaki yaratıklar, kamp, hasar sayıları | Köy ve bina (odada kapalı) |
+| Bütün haritadaki yaratıklar, saldırıları, kamp, hasar sayıları | Köy ve bina (odada kapalı) |
 | Saat ve gün | Savaş sisi, "hep gündüz" gibi görünüş ayarları: herkesin kendisinindir |
 
 ## Nasıl çalışır?

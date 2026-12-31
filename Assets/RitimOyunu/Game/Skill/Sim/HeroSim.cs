@@ -6,7 +6,7 @@ namespace RitimOyunu.Game.Skill.Sim
 {
     public enum HeroAction
     {
-        /// <summary>Value: kaç seviye. Seviyenin nasıl kazanılacağı kararlaştırılmadı; şimdilik deneme düğmesi verir.</summary>
+        /// <summary>Value: kaç seviye. Yalnız deneme düğmesi verir; oyunda seviye GainXp ile gelir.</summary>
         GainLevels,
         /// <summary>Boş ulti puanını harcar.</summary>
         RankUltimate,
@@ -15,7 +15,9 @@ namespace RitimOyunu.Game.Skill.Sim
         /// <summary>Value: karakter. Seviye oyuncunundur, ulti derecesi ve ustalık karakterindir.</summary>
         SelectClass,
         /// <summary>Yeni koşu: herkes yine 1. seviyeden başlar.</summary>
-        NewRun
+        NewRun,
+        /// <summary>Value: toplanan tecrübe. Oyuncunun tuşu değildir, tecrübe topunu alınca kurallar yollar.</summary>
+        GainXp
     }
 
     /// <summary>Bir oyuncunun seviye girdisi. Ağdan da aynı biçimde gelecek.</summary>
@@ -42,6 +44,7 @@ namespace RitimOyunu.Game.Skill.Sim
         {
             public int Class;
             public int Level = 1;
+            public int Xp; // bu seviyede biriken
             public readonly Dictionary<int, int> ExtraRanks = new Dictionary<int, int>();
             public readonly Dictionary<int, int> Masteries = new Dictionary<int, int>();
         }
@@ -54,6 +57,7 @@ namespace RitimOyunu.Game.Skill.Sim
         public HeroSim(HeroSettings settings)
         {
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+            if (settings.XpPerLevel <= 0) throw new ArgumentException("İlk seviye tecrübe istemeli.", nameof(settings));
             if (settings.UnlockLevels.Length != HeroSettings.AbilityCount) throw new ArgumentException("Her yetenek tuşunun bir açılma seviyesi olmalı.", nameof(settings));
             foreach (HeroKit kit in settings.Kits)
                 if (kit.Abilities.Length != HeroSettings.AbilityCount) throw new ArgumentException("Her karakterin dört yeteneği olmalı: " + kit.PassiveName, nameof(settings));
@@ -83,6 +87,21 @@ namespace RitimOyunu.Game.Skill.Sim
 
         public HeroKit Kit(int player) => _settings.KitOf(_players[player].Class);
         public int Level(int player) => _players[player].Level;
+        /// <summary>Bu seviyede biriken tecrübe; son seviyede 0.</summary>
+        public int Xp(int player) => _players[player].Xp;
+        /// <summary>Sıradaki seviye için gereken; son seviyede 0.</summary>
+        public int XpToNext(int player) => Level(player) >= _settings.MaxLevel ? 0 : _settings.XpPerLevel + (Level(player) - 1) * _settings.XpGrowth;
+
+        /// <summary>Online, misafir: seviyeyi ve tecrübeyi oda sahibi söyler. Seviye değiştiyse true.</summary>
+        public bool Mirror(int player, int level, int xp)
+        {
+            Player p = _players[player];
+            bool changed = p.Level != level;
+            p.Level = Math.Max(1, Math.Min(_settings.MaxLevel, level));
+            p.Xp = xp;
+            return changed;
+        }
+
         public bool IsOpen(int player, int slot) => Level(player) >= _settings.UnlockLevels[slot];
 
         /// <summary>Ultinin derecesi: açılmadıysa 0, açılınca 1.</summary>
@@ -176,7 +195,19 @@ namespace RitimOyunu.Game.Skill.Sim
                 case HeroAction.GainLevels:
                     if (command.Value <= 0 || player.Level >= _settings.MaxLevel) return false;
                     player.Level = (int)Math.Min(_settings.MaxLevel, (long)player.Level + command.Value);
+                    if (player.Level == _settings.MaxLevel) player.Xp = 0;
                     return true;
+                case HeroAction.GainXp:
+                    if (command.Value <= 0 || player.Level >= _settings.MaxLevel) return false;
+                    player.Xp = (int)Math.Min(int.MaxValue / 2, (long)player.Xp + command.Value);
+                    int before = player.Level;
+                    while (player.Level < _settings.MaxLevel && player.Xp >= XpToNext(command.Player))
+                    {
+                        player.Xp -= XpToNext(command.Player);
+                        player.Level++;
+                    }
+                    if (player.Level >= _settings.MaxLevel) player.Xp = 0;
+                    return player.Level != before;
                 case HeroAction.RankUltimate:
                     if (UltimatePoints(command.Player) <= 0) return false;
                     player.ExtraRanks[player.Class] = UltimateRank(command.Player);
@@ -190,7 +221,7 @@ namespace RitimOyunu.Game.Skill.Sim
                     player.Class = command.Value;
                     return true;
                 case HeroAction.NewRun:
-                    player.Level = 1;
+                    player.Level = 1; player.Xp = 0;
                     player.ExtraRanks.Clear();
                     player.Masteries.Clear();
                     return true;

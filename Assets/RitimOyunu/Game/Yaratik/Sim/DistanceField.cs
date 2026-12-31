@@ -32,9 +32,11 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public int Nearest { get; private set; } = -1;
 
         /// <param name="seedRadius">Hedefin ortası dolu olabilir (ana bina); bu yarıçaptaki boş kareler başlangıçtır.</param>
-        public DistanceField(ICreatureWorld world, float x, float y, float radius, float seedRadius)
+        public DistanceField(ICreatureWorld world, float x, float y, float radius, float seedRadius) : this(world.CanStand, x, y, radius, seedRadius) { }
+
+        public DistanceField(Func<float, float, float, bool> canStand, float x, float y, float radius, float seedRadius)
         {
-            _canStand = world.CanStand;
+            _canStand = canStand;
             _size = (int)Math.Ceiling(radius / CellSize) * 2 + 1;
             _left = (int)Math.Floor(x / CellSize) - _size / 2;
             _top = (int)Math.Floor(y / CellSize) - _size / 2;

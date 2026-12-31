@@ -75,7 +75,8 @@ namespace RitimOyunu.Harita
 
         private void RakipEveDon()
         {
-            Yer b = _v.Bazlar[_ben]; YerBul(b.x + 1, b.y + 20, out _rakip.EvX, out _rakip.EvY);
+            Yer b = _v.Bazlar[_ben]; bool kampta = SavasVar && (_ekran == Ekranlar.Yukleme || Savasda); // kapının önündeki düzlükte, yolun kenarında
+            YerBul(kampta ? _savas.Plan.GateX + 17 : b.x + 1, kampta ? _savas.Plan.GateY + 12 : b.y + 20, out _rakip.EvX, out _rakip.EvY);
             _rakip.X = _rakip.OncX = _rakip.GX = _rakip.EvX; _rakip.Y = _rakip.OncY = _rakip.GY = _rakip.EvY; _rakip.Pesinde = false;
         }
 
@@ -202,15 +203,15 @@ namespace RitimOyunu.Harita
                 if (_sim.Fighters[r.Id].CombatOwnsFacing) { Vector2 d = Yonu(Donuyor(_sim.Fighters[r.Id]) ? _sim.Tick * 14.0 : Gorunus(_sim.Fighters[r.Id])); r.Dx = d.x; r.Dy = d.y; }
         }
 
-        /// <summary>Ölen bir süre sonra kalkar: sen base'inde, rakip kendi yerinde, odadakiler kampta.</summary>
+        /// <summary>Ölen bir süre sonra kalkar: sen base'inde, rakip kendi yerinde, kampta ölen kapısının önünde.</summary>
         private void Kaldir()
         {
-            if (Misafir) { if (_oluydum && Benim.IsAlive) OnlineDogus(); _oluydum = !Benim.IsAlive; return; } // kararı oda sahibi verir
+            if (Misafir) { if (_oluydum && Benim.IsAlive) Dogus(OnlineDogus); _oluydum = !Benim.IsAlive; return; } // kararı oda sahibi verir
             foreach (Fighter f in _sim.Fighters)
             {
                 if (!f.IsPresent || f.IsAlive || _sim.Tick - f.PhaseStart < CombatSim.ToTicks(dovusAyari.Dummy.RespawnTime)) continue;
                 _sim.Revive(f.Id);
-                if (Online) { if (f.Id == Ben) OnlineDogus(); } else if (f.Id == Oteki) RakipEveDon(); else { Basla(); _blokGitti = false; _sayacVar = false; }
+                if (Online) { if (f.Id == Ben) Dogus(OnlineDogus); } else if (f.Id == Oteki) RakipEveDon(); else { Dogus(Basla); _sayacVar = false; }
             }
         }
 

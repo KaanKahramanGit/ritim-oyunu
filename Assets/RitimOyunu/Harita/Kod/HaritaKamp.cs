@@ -7,8 +7,8 @@ using UnityEngine;
 namespace RitimOyunu.Harita
 {
     /// <summary>
-    /// Deneme kampı: base'inin yakınında bir ailenin bossu ve sıradan yaratıkları. Hasar yerler, canları farklıdır, R ile yenilenirler.
-    /// Kurallar CreatureSim.Trial.cs'dedir; burada yeri, can çubukları, uçan hasar sayıları ve hasar ölçümü var.
+    /// Deneme alanı: base'inin yakınında bir ailenin bossu ve sıradan yaratıkları. Hasar yerler, canları farklıdır, R ile yenilenirler;
+    /// düğmesi açılınca saldırırlar. Kurallar CreatureSim.Trial.cs ve CreatureSim.Fight.cs'dedir; burada yeri, can çubukları, uçan hasar sayıları ve hasar ölçümü var.
     /// </summary>
     public sealed partial class HaritaOyun
     {
@@ -29,8 +29,13 @@ namespace RitimOyunu.Harita
         // ------------------------------------------------------------------ kurulum
         private void KampKur()
         {
+            _savas = null; DenemeAlaniKur(); SavasKampKur();
+        }
+
+        private void DenemeAlaniKur()
+        {
             _kamp.Clear(); _sayilar.Clear(); _canlar.Clear(); _olcBas = -1; _olcHasar = 0;
-            if (!KampYeriBul(out _kampYeri)) { Debug.LogWarning("Harita: deneme kampına yer bulunamadı"); return; }
+            if (!KampYeriBul(out _kampYeri)) { _kampYeri = default; Debug.LogWarning("Harita: deneme alanına yer bulunamadı"); return; }
             AlaniBosalt(_kampYeri);
             Vector2 o = _kampYeri.center; var hepsi = new List<Yaratik>(_v.Yaratiklar);
             for (int aile = 0; aile < 3; aile++)
@@ -74,17 +79,21 @@ namespace RitimOyunu.Harita
 
         private void KampAile(int aile) { _kampAile = aile; _yar.ShowTrials((Family)aile); KampOlcumSil(); foreach (Yaratik m in _kamp) m.Yerles(); }
 
-        /// <summary>Kampı baştan kurar. Uzaktan da çalışır; odada herkes yenileyebilir.</summary>
-        private void KampYenile() { if (KampVar) OdaKomut(RoomAction.RenewCamp); }
+        /// <summary>R: deneme alanını yeniler, bitmiş kamptaysa kampı baştan kurar. Odada herkes yenileyebilir.</summary>
+        private void KampYenile()
+        {
+            if (Savasda) { if (_savas.Stage == CampStage.Open) OdaKomut(RoomAction.ResetCamp); else if (_savas.Stage != CampStage.Closed) Mesaj("Kampı yarıda baştan kurmak için sağdaki düğmeye bas", 3); }
+            else if (KampVar) OdaKomut(RoomAction.RenewCamp);
+        }
 
         private void KampDuman() { foreach (Yaratik m in _kamp) if (m.C.IsAlive) FilmOynat(Film.Duman, m.x, m.y, m.b * .5f, .5f, Ak); }
 
         private void KampOlcumSil() { _olcHasar = 0; _olcBas = -1; foreach (Yaratik m in _kamp) m.Yazilan = m.C.Taken; }
 
-        public void KampGit()
+        public void AlanGit()
         {
             if (!KampVar) return;
-            Git(KampX(_numaram), KampY); _hUz = Mathf.Max(_hUz, 130); Bak(0, 1); GorGuncelle(); Mesaj("Deneme kampı: istediğin gibi vur, R ile yenile", 6);
+            Git(KampX(_numaram), KampY); _hUz = Mathf.Max(_hUz, 130); Bak(0, 1); GorGuncelle(); Mesaj("Deneme alanı: istediğin gibi vur, R ile yenile. Yaratıkların saldırısını sağdaki düğme açar", 7);
         }
 
         // ------------------------------------------------------------------ yaratığa vurma
@@ -92,6 +101,7 @@ namespace RitimOyunu.Harita
         private void Vur(Yaratik m, float a, float b, float sure, double hasar, int sahip = Ben, DamageType tur = DamageType.Melee, AbilitySettings beceri = null, double guc = 1)
         {
             if (Misafir) return; // sonucu oda sahibi bildirir
+            Vector2 atan = Yeri(sahip); if (_savas != null && !_savas.CanHurt(m.C, atan.x, atan.y)) return; // çitin dışından avlanılmaz
             if (beceri != null && beceri.Push < 0) // çeken yetenek: atanın yanına kadar gelir
             {
                 sure = Mathf.Clamp(Uz(a, b) - ((float)dovusAyari.Combat.PullGap * Olcek + m.Govde), 0, (float)-beceri.Push * Olcek) / yaratikAyari.Creatures.PushSpeed; a = -a; b = -b;
@@ -145,10 +155,10 @@ namespace RitimOyunu.Harita
         {
             foreach (Yaratik m in _v.Yaratiklar)
             {
-                Creature c = m.C; if (c.MaxHealth <= 0 || !c.IsSolid || !c.IsTrial && c.Health >= c.MaxHealth || Mathf.Abs(m.gx - _x) > 60 || Mathf.Abs(m.gy - _y) > 60 || !Gorur(m.gx, m.gy)) continue;
+                Creature c = m.C; if (c.MaxHealth <= 0 || !c.IsSolid || !c.IsTrial && !c.IsCamp && c.Health >= c.MaxHealth || c.IsCamp && c.Mood == Mood.Sleep || Mathf.Abs(m.gx - _x) > 60 || Mathf.Abs(m.gy - _y) > 60 || !Gorur(m.gx, m.gy)) continue;
                 bool boss = (int)c.Species % 4 == 3; Vector2 p = Ekran(m.gx, m.gy, _v.Yukseklik(m.gx, m.gy) + m.Tepe + .5f); float en = boss ? 150 : 70;
                 Cubuk(new Rect(p.x - en / 2, p.y - 10, en, boss ? 13 : 8), c.Health / c.MaxHealth, c.Afflictions.Count > 0 ? new Color(.52f, .66f, .16f) : Kan);
-                if (!c.IsTrial) continue;
+                if (!c.IsTrial && !(c.IsCamp && boss)) continue;
                 Yazi(new Rect(p.x - 110, p.y - (boss ? 48 : 27), 220, 18), m.Tur.ad, boss ? 17 : 12, boss ? Altin : Kagit, TextAnchor.UpperCenter, boss);
                 if (boss) Yazi(new Rect(p.x - 110, p.y - 28, 220, 16), Mathf.CeilToInt(c.Health) + " / " + Say(c.MaxHealth), 12, Color.white, TextAnchor.UpperCenter, true);
             }
@@ -158,22 +168,25 @@ namespace RitimOyunu.Harita
                 Yazi(new Rect(p.x - 60 + s.Yan, p.y - 16, 120, 30), s.Yazi, s.Boy, new Color(s.Renk.r, s.Renk.g, s.Renk.b, a), TextAnchor.MiddleCenter, true);
             }
             if (Event.current.type == EventType.Repaint) for (int i = _sayilar.Count - 1; i >= 0; i--) if ((_sayilar[i].T += Time.unscaledDeltaTime) > .95f) _sayilar.RemoveAt(i);
-            if (!KampVar) return;
             float x = _gen - 184, y = 232;
-            if (!Kampta) { if (Dugme(new Rect(x, y, 172, 34), "Deneme kampı (N)")) KampGit(); return; }
-            var r = new Rect(x, y, 172, 206); _alan.Add(r); Kutu(r, new Color(.08f, .067f, .055f, .86f)); Cerceve(r, Kagit);
-            Yazi(new Rect(x, y + 6, 172, 20), "Deneme kampı", 16, Altin, TextAnchor.UpperCenter, true);
+            if (Savasda) { SavasPanel(x, y); return; }
+            if (SavasVar) { if (Dugme(new Rect(x, y, 172, 34), "Kampa git (N)")) KampGit(); y += 40; }
+            if (!KampVar) return;
+            if (!Kampta) { if (Dugme(new Rect(x, y, 172, 34), "Deneme alanı")) AlanGit(); return; }
+            var r = new Rect(x, y, 172, 246); _alan.Add(r); Kutu(r, new Color(.08f, .067f, .055f, .86f)); Cerceve(r, Kagit);
+            Yazi(new Rect(x, y + 6, 172, 20), "Deneme alanı", 16, Altin, TextAnchor.UpperCenter, true);
             for (int i = 0; i < 3; i++) if (Dugme(new Rect(x + 10, y + 32 + i * 30, 152, 26), AileAd[i], _kampAile == i, 13)) OdaKomut(RoomAction.ShowFamily, i);
             float sure = _olcBas < 0 ? 0 : Mathf.Max(1, _olcSon - _olcBas);
             Yazi(new Rect(x + 12, y + 124, 150, 18), "Toplam hasar  " + System.Math.Round(_olcHasar), 13, Kagit); Yazi(new Rect(x + 12, y + 142, 150, 18), "Saniyede  " + (sure > 0 ? System.Math.Round(_olcHasar / sure, 1) : 0), 13, Kagit);
-            if (Dugme(new Rect(x + 10, y + 166, 152, 32), "Kampı yenile (R)", false, 14)) KampYenile();
+            if (Dugme(new Rect(x + 10, y + 166, 152, 32), "Yenile (R)", false, 14)) OdaKomut(RoomAction.RenewCamp);
+            if (Dugme(new Rect(x + 10, y + 204, 152, 34), _yar.TrialsFight ? "Saldırıyorlar: açık" : "Saldırıyorlar: kapalı", _yar.TrialsFight, 13)) OdaKomut(RoomAction.SetTrialFight, _yar.TrialsFight ? 0 : 1);
         }
 
-        // ------------------------------------------------------------------ editör denemesi: "kamp git|yenile|aile <n>|bak"
+        // ------------------------------------------------------------------ editör denemesi: "kamp git|alan|yenile|aile <n>|saldir <0-1>|savas ..."
         private string KampDene(string[] p)
         {
-            switch (p.Length > 1 ? p[1] : "") { case "git": KampGit(); break; case "yenile": KampYenile(); break; case "aile": OdaKomut(RoomAction.ShowFamily, int.Parse(p[2])); break; }
-            var s = new List<string>(); foreach (Yaratik m in _kamp) if (m.C.IsAlive) s.Add($"{m.Tur.ad} {m.C.Health:0.0}/{m.C.MaxHealth:0} etki {m.C.Afflictions.Count} uzak {Uz(m.x - _x, m.y - _y):0.0}");
+            switch (p.Length > 1 ? p[1] : "") { case "git": _kampaGeldi = _t; KampGit(); break; case "alan": AlanGit(); break; case "saldir": OdaKomut(RoomAction.SetTrialFight, int.Parse(p[2])); break; case "savas": return SavasDene(p); case "yenile": KampYenile(); break; case "aile": OdaKomut(RoomAction.ShowFamily, int.Parse(p[2])); break; }
+            var s = new List<string>(); foreach (Yaratik m in _kamp) if (m.C.IsAlive) s.Add($"{m.Tur.ad} {m.C.Health:0.0}/{m.C.MaxHealth:0} {m.C.Mood} etki {m.C.Afflictions.Count} uzak {Uz(m.x - _x, m.y - _y):0.0}");
             return $"kamp {_kampYeri} ben {_x:0} {_y:0} hasar {_olcHasar:0.0}: {string.Join("; ", s)}";
         }
     }

@@ -217,8 +217,8 @@ namespace RitimOyunu.Harita
             }
             if (Dugme(new Rect(20, 323, 152, 32), "Gece kenar ışığı", _kenar, 13)) { _kenar = !_kenar; AyarYaz(); }
             if (Dugme(new Rect(20, 361, 152, 32), Agacim.Free > 0 ? "Yetenekler (P): " + Agacim.Free : "Yetenekler (P)", Agacim.Free > 0, 13)) AgacAcKapa();
-            if (Dugme(new Rect(20, 399, 74, 32), "+1 seviye", false, 13)) SeviyeKomut(HeroAction.GainLevels, 1); // deneme: seviyenin nasıl kazanılacağı kararlaştırılmadı
-            if (Dugme(new Rect(98, 399, 74, 32), "+10 seviye", false, 13)) SeviyeKomut(HeroAction.GainLevels, 10);
+            if (Dugme(new Rect(20, 399, 74, 32), "+1 seviye", false, 13)) SeviyeKomut(HeroAction.GainLevels, 1); // deneme: oyunda tecrübe toplarıyla gelir
+            if (Dugme(new Rect(98, 399, 74, 32), "+5 seviye", false, 13)) SeviyeKomut(HeroAction.GainLevels, 5);
         }
 
         // ---- alttaki düğmeler ("i") ----
