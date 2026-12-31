@@ -69,6 +69,7 @@ MonoBehaviour:
       Radius: 0.4
       StaminaDamage: 0
       Push: 0
+      Element: 0
     Magic:
       Damage: 10
       Stagger: 0.15
@@ -78,6 +79,7 @@ MonoBehaviour:
       Radius: 1.2
       StaminaDamage: 0
       Push: 0
+      Element: 2
     Drum:
       Damage: 8
       Stagger: 0.15
@@ -87,6 +89,7 @@ MonoBehaviour:
       Radius: 2.5
       StaminaDamage: 0
       Push: 0
+      Element: 3
     Poison:
       Damage: 4
       Stagger: 0
@@ -96,6 +99,7 @@ MonoBehaviour:
       Radius: 1
       StaminaDamage: 0
       Push: 0
+      Element: 0
     HeavyArrow:
       Damage: 14
       Stagger: 0.3
@@ -105,6 +109,7 @@ MonoBehaviour:
       Radius: 0.4
       StaminaDamage: 30
       Push: 2.5
+      Element: 0
     HeavyMagic:
       Damage: 16
       Stagger: 0.3
@@ -114,6 +119,7 @@ MonoBehaviour:
       Radius: 2.2
       StaminaDamage: 0
       Push: 0
+      Element: 2
     HeavyDrum:
       Damage: 10
       Stagger: 0.3
@@ -123,6 +129,7 @@ MonoBehaviour:
       Radius: 3.5
       StaminaDamage: 0
       Push: 1.5
+      Element: 3
     HeavyPoison:
       Damage: 6
       Stagger: 0
@@ -132,10 +139,13 @@ MonoBehaviour:
       Radius: 1.6
       StaminaDamage: 0
       Push: 0
+      Element: 0
     HeavyPoisonTime: 2
     HeavyPoisonDistance: 1.5
     PoisonInterval: 0.5
     PoisonTime: 3.2
+    VenomTime: 4
+    VenomStacks: 5
     DiagonalAngle: 45
     DirectionChangeSpeed: 180
     WalkTurnTime: 0

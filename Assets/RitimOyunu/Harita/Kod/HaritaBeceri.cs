@@ -17,7 +17,7 @@ namespace RitimOyunu.Harita
         [SerializeField] private HeroTuning karakterAyari;
 
         private sealed class YerAlani { public AbilitySettings Beceri; public double Guc; public int Sahip, Vurus; public float X, Y, X0, Y0, R, T; public Color Renk; }
-        private sealed class Golge { public float X, Y, T; public Color Renk; }
+        private sealed class Golge { public float X, Y, T; public Color Renk; public int Klas = -1, Kare; public bool Sol; }
 
         private const float GolgeSure = .35f;
         private HeroSim _kahraman; private SkillTotals _gucum;
@@ -65,8 +65,11 @@ namespace RitimOyunu.Harita
             Komut(Ben, CombatAction.Ability, Nisan(), tus);
         }
 
-        /// <summary>Kılıçla ya da hançerle dönülen yetenekler: gövde de döner.</summary>
-        private static bool Donuyor(Fighter f) => CokVuran(f) && f.Casting.Type == DamageType.Melee;
+        private int KlasOf(int kim) => kim == Ben ? _secili : RakipKlas;
+        /// <summary>Savaşçının kasırgası: gövde de döner. Öteki karakterlerin çok vuran yetenekleri dönmez.</summary>
+        private bool Donuyor(Fighter f) => CokVuran(f) && KlasOf(f.Id) == 0;
+        /// <summary>Suikastçının ultisi: kendisi silikleşir, gölge kopyaları alanı biçer.</summary>
+        private bool GolgeInfazi(Fighter f) => CokVuran(f) && KlasOf(f.Id) == 2;
         private static bool CokVuran(Fighter f) => f.Phase == FighterPhase.Strike && f.Casting != null && f.Casting.Shape == AbilityShape.Circle && f.Casting.Hits > 1;
 
         // ------------------------------------------------------------------ renkler
@@ -94,7 +97,7 @@ namespace RitimOyunu.Harita
             switch (a.Shape)
             {
                 case AbilityShape.Cone:
-                    if (kim == Ben) Savur(boy, Mathf.Cos((float)a.Arc * .5f * Mathf.Deg2Rad), .3f, _sim.AbilityDamage(kim, a, f.CastingPower));
+                    if (kim == Ben) Savur(boy, Mathf.Cos((float)a.Arc * .5f * Mathf.Deg2Rad), .3f, _sim.AbilityDamage(kim, a, f.CastingPower), a.Type, a, f.CastingPower);
                     break;
                 case AbilityShape.Circle:
                     if (a.Hits > 1) break; // sürerken çizilir
@@ -147,12 +150,12 @@ namespace RitimOyunu.Harita
         {
             m.Vurulan.Add(~y.C.Id);
             if (m.Beceri.Radius > 0) return true; // patlayınca vurur
-            if (m.Beceri.Damage > 0) Vur(y, m.Dx, m.Dy, .2f, _sim.AbilityDamage(m.Sahip, m.Beceri, m.Guc));
+            if (m.Beceri.Damage > 0) Vur(y, m.Dx, m.Dy, .2f, _sim.AbilityDamage(m.Sahip, m.Beceri, m.Guc), m.Sahip, m.Beceri.Type, m.Beceri, m.Guc);
             return !m.Beceri.Pierce;
         }
 
         /// <summary>Alandaki yaratıklara vurur. Hasarsız yetenek (iyileştirme, güçlendirme) onları ürkütmez.</summary>
-        private void BeceriPatlat(AbilitySettings a, double guc, int sahip, float x, float y, float r, float sure) { if (a.Damage > 0) Patlat(x, y, r, sure, _sim.AbilityDamage(sahip, a, guc)); }
+        private void BeceriPatlat(AbilitySettings a, double guc, int sahip, float x, float y, float r, float sure) { if (a.Damage > 0) Patlat(x, y, r, sure, _sim.AbilityDamage(sahip, a, guc), sahip, a.Type, a, guc); }
 
         /// <summary>Atılırken ve dönerken değilen yaratıklar: her vuruşta her yaratığa bir kez, dövüşçülerdeki kuralın aynısı.</summary>
         private void BeceriYaratikTara(Fighter f, float x, float y, float r)
@@ -165,7 +168,7 @@ namespace RitimOyunu.Harita
             foreach (Yaratik m in _v.Yaratiklar)
             {
                 float dx = m.x - x, dy = m.y - y;
-                if (m.Var && Uz(dx, dy) < r + m.Govde && kimler.Add(m.C.Id)) Vur(m, dx, dy, .2f, _sim.AbilityDamage(f.Id, a, f.CastingPower));
+                if (m.Var && Uz(dx, dy) < r + m.Govde && kimler.Add(m.C.Id)) Vur(m, dx, dy, .2f, _sim.AbilityDamage(f.Id, a, f.CastingPower), f.Id, a.Type, a, f.CastingPower);
             }
         }
 
@@ -173,7 +176,7 @@ namespace RitimOyunu.Harita
         {
             float r = (float)m.Beceri.Radius * Olcek * Alan(m.Sahip);
             BeceriPatlat(m.Beceri, m.Guc, m.Sahip, m.X, m.Y, r, .3f); BeceriAlanVur(m.Beceri, m.Guc, m.Sahip, m.X - m.Dx * .5f, m.Y - m.Dy * .5f, r);
-            FilmOynat(Film.Patlama, m.X, m.Y, r * 1.1f, .6f, Ak); IzOynat(Iz.Catlak, m.X, m.Y, r * .4f, r * .8f, 1.2f, Ak, m.X); Cal(_sesDarbe, .5f);
+            FilmOynat(Film.Patlama, m.X, m.Y, r * 1.1f, .6f, Ak); IzOynat(m.Beceri.Element == DamageElement.Fire ? Iz.Yanik : Iz.Catlak, m.X, m.Y, r * .4f, r * .85f, 1.8f, Ak, m.X); Cal(_sesDarbe, .5f);
         }
 
         /// <summary>Her tikte: atılanın izi, dönenin savurması ve yerdeki alanların vuruşları.</summary>
@@ -187,7 +190,8 @@ namespace RitimOyunu.Harita
                 _atilan[kim] = atilir ? f.CastingSlot : -1;
                 if (f.Phase != FighterPhase.Strike || f.Casting == null) continue;
                 Vector2 y = Yeri(kim); float r = (float)f.Casting.Radius * Olcek * Alan(kim);
-                if (f.Casting.Dash != 0) { _golge.Add(new Golge { X = y.x, Y = y.y, Renk = BeceriRenk(kim, f.CastingSlot) }); }
+                if (f.Casting.Dash != 0) AtilmaIzi(kim, f, y);
+                if (GolgeInfazi(f)) InfazVurusu(f, y, r);
                 if (f.Casting.Dash != 0 || CokVuran(f)) BeceriYaratikTara(f, y.x, y.y, r);
             }
             for (int i = _golge.Count - 1; i >= 0; i--) if ((_golge[i].T += _dt) >= GolgeSure) _golge.RemoveAt(i);
@@ -251,7 +255,7 @@ namespace RitimOyunu.Harita
                 else if (CokVuran(f)) DonusDiz(E, a, kim == Ben ? _secili : RakipKlas, x, y, r, c, sag, ust, isik);
             }
 
-            foreach (Golge g in _golge) { float k = 1 - g.T / GolgeSure; Vector3 o = Dunya(g.X, g.Y, _v.Yukseklik(g.X, g.Y) + 1.9f); E.Daire(o, sag, ust, 1.1f * k + .1f, Alfa(g.Renk, .06f * k)); E.Daire(o - ust * .9f, sag, ust, .8f * k, Alfa(g.Renk, .14f * k)); }
+            foreach (Golge g in _golge) { if (g.Klas >= 0) continue; float k = 1 - g.T / GolgeSure; Vector3 o = Dunya(g.X, g.Y, _v.Yukseklik(g.X, g.Y) + 1.9f); E.Daire(o, sag, ust, 1.1f * k + .1f, Alfa(g.Renk, .06f * k)); E.Daire(o - ust * .9f, sag, ust, .8f * k, Alfa(g.Renk, .14f * k)); }
             OynayanDiz(sag, ust, isik);
             foreach (YerAlani a in _yerAlani) AlanDiz(E, a, sag, ust, isik);
         }
@@ -265,7 +269,13 @@ namespace RitimOyunu.Harita
                 bool kendi = e.Source == f.Id; AbilityEffect a = e.Effect;
                 Color c = !kendi ? a.DamagePerSecond > 0 ? Zehir : Buz : a.HealPerSecond > 0 ? Yesil : a.DamageTaken < 1 ? Altin : a.Damage > 1 ? Ates : Turkuaz;
                 float sonu = Mathf.Clamp01((e.EndTick - _sim.Tick) / 30f), don = _t * (kendi ? 2.2f : -1.2f);
-                if (kendi) { YereSer(Iz.Aura, x, y, r + .75f, don * .4f, Alfa(Color.Lerp(c, Color.white, .3f), .8f * sonu)); r += .5f; continue; }
+                if (kendi)
+                {
+                    Iz iz = AuraIzi(f, e); float buyuk = iz == Iz.Kale ? 1.9f : iz == Iz.Duman ? 1.5f : 1.1f;
+                    if (iz == Iz.Aura) YereSer(iz, x, y, r + .75f, don * .4f, Alfa(Color.Lerp(c, Color.white, .3f), .8f * sonu));
+                    else YereSer(iz, x, y, r + buyuk, iz == Iz.Kale || iz == Iz.Siper ? 0 : don * .25f, Alfa(Ak, .92f * sonu));
+                    r += .5f; continue;
+                }
                 for (int i = 0; i < 3; i++) YerSerit(E, x, y, r, r + .2f, don + i * 2.094f, don + i * 2.094f + 1.4f, Alfa(c, .75f * sonu), 8);
                 r += .32f;
             }
@@ -274,7 +284,7 @@ namespace RitimOyunu.Harita
         private void DonusDiz(IzAgi E, AbilitySettings a, int klas, float x, float y, float r, Color c, Vector3 sag, Vector3 ust, float isik)
         {
             DonusResmi(a, klas, x, y, r, isik);
-            if (a.Type == DamageType.Melee) return;
+            if (a.Element != DamageElement.Cold) return;
             for (int i = 0; i < 34; i++) // kar: çevrede dönen taneler
             {
                 float q = i * 2.4f + _t * (2.4f - i % 5 * .25f), u = r * Mathf.Sqrt((i + .5f) / 34), px = x + Mathf.Cos(q) * u, py = y + Mathf.Sin(q) * u;
@@ -447,6 +457,10 @@ namespace RitimOyunu.Harita
                 Yuzde("hasar", e.Damage); Yuzde("saldırı hızı", e.AttackRate); Yuzde("hareket hızı", e.MoveSpeed); Yuzde("alınan hasar", e.DamageTaken); Yuzde("stamina dolması", e.StaminaRegen);
                 if (e.Unstoppable) m += (m.Length > 0 ? ", " : "") + "sendelemez"; return m;
             }
+            if (a.Element != DamageElement.None) s.Add(("Element: " + (a.Element == DamageElement.Fire ? "ateş" : a.Element == DamageElement.Cold ? "buz" : "yıldırım"), 13, a.Element == DamageElement.Fire ? Ates : a.Element == DamageElement.Cold ? Buz : Altin));
+            if (a.SelfEffect.Hidden) s.Add((Say(a.SelfEffect.Duration) + " sn görünmezsin; vurunca ya da yetenek kullanınca biter", 13, Mor));
+            if (a.Safe) s.Add(("Sürerken sana vurulamaz", 13, Altin));
+            if (a.Cleanses) s.Add(("Üstündeki zehri ve yavaşlatmayı siler", 13, Yesil));
             string b = Etki(a.SelfEffect, st.BuffPower), h = Etki(a.TargetEffect, 1);
             if (a.SelfEffect.Duration > 0 && b.Length > 0) s.Add(("Sana, " + Say(a.SelfEffect.Duration) + " sn: " + b, 13, Yesil));
             if (a.TargetEffect.Duration > 0 && h.Length > 0) s.Add(("Değdiğine, " + Say(a.TargetEffect.Duration) + " sn: " + h, 13, Kagit));

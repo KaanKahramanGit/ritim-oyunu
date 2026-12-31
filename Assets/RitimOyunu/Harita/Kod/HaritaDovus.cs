@@ -168,7 +168,7 @@ namespace RitimOyunu.Harita
             YaratikAdim(); SaldiriIlerle(); KoyAdim(); AgacAdim();
             _sim.Step();
             foreach (CombatEvent o in _sim.Events) Oldu(o);
-            Esitle(); Kaldir();
+            DovusSayi(); Esitle(); Kaldir();
         }
 
         /// <summary>Kuralların kararını görünüşe geçirir.</summary>

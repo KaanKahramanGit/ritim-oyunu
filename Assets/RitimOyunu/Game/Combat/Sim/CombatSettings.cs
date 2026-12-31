@@ -20,6 +20,8 @@ namespace RitimOyunu.Game.Combat.Sim
         public double StaminaDamage;
         /// <summary>İsabet edince ittiği uzaklık, metre. Bloklanınca itmez.</summary>
         public double Push;
+        /// <summary>Hangi direncin azalttığı. Zırh da ayrıca işler.</summary>
+        public DamageElement Element;
 
         public RangedSettings Clone() => (RangedSettings)MemberwiseClone();
     }
@@ -112,13 +114,13 @@ namespace RitimOyunu.Game.Combat.Sim
 
         // Uzak saldırılar
         public RangedSettings Arrow = new RangedSettings { Damage = 10, Stagger = 0.15, CanBeBlocked = true, BlockedCost = 10, Radius = 0.4 };
-        public RangedSettings Magic = new RangedSettings { Damage = 10, Stagger = 0.15, CanBeBlocked = true, BlockedCost = 15, Radius = 1.2 };
-        public RangedSettings Drum = new RangedSettings { Damage = 8, Stagger = 0.15, CanBeBlocked = true, BlockedCost = 15, StartsFight = true, Radius = 2.5 };
+        public RangedSettings Magic = new RangedSettings { Element = DamageElement.Cold, Damage = 10, Stagger = 0.15, CanBeBlocked = true, BlockedCost = 15, Radius = 1.2 };
+        public RangedSettings Drum = new RangedSettings { Element = DamageElement.Lightning, Damage = 8, Stagger = 0.15, CanBeBlocked = true, BlockedCost = 15, StartsFight = true, Radius = 2.5 };
         /// <summary>Yerdeki zehrin tek dokunuşu.</summary>
         public RangedSettings Poison = new RangedSettings { Damage = 4, Radius = 1 };
         public RangedSettings HeavyArrow = new RangedSettings { Damage = 14, Stagger = 0.3, CanBeBlocked = true, BlockedCost = 30, Radius = 0.4, StaminaDamage = 30, Push = 2.5 };
-        public RangedSettings HeavyMagic = new RangedSettings { Damage = 16, Stagger = 0.3, CanBeBlocked = true, BlockedCost = 30, Radius = 2.2 };
-        public RangedSettings HeavyDrum = new RangedSettings { Damage = 10, Stagger = 0.3, CanBeBlocked = true, BlockedCost = 25, StartsFight = true, Radius = 3.5, Push = 1.5 };
+        public RangedSettings HeavyMagic = new RangedSettings { Element = DamageElement.Cold, Damage = 16, Stagger = 0.3, CanBeBlocked = true, BlockedCost = 30, Radius = 2.2 };
+        public RangedSettings HeavyDrum = new RangedSettings { Element = DamageElement.Lightning, Damage = 10, Stagger = 0.3, CanBeBlocked = true, BlockedCost = 25, StartsFight = true, Radius = 3.5, Push = 1.5 };
         /// <summary>Öne boşaltılan gazın tek dokunuşu.</summary>
         public RangedSettings HeavyPoison = new RangedSettings { Damage = 6, Radius = 1.6 };
         /// <summary>Devrilen ağaç: bloklanmaz, dash ile kaçılır. Hasarı ağacın boyundan gelir (ağaç ayarları).</summary>
@@ -128,6 +130,12 @@ namespace RitimOyunu.Game.Combat.Sim
         public double HeavyPoisonDistance = 1.5;
         public double PoisonInterval = 0.5;
         public double PoisonTime = 3.2;
+
+        // Silaha bulaşan zehir: ağaçtan zehir hasarı alan herkesin darbesi zehirler
+        /// <summary>Darbenin bıraktığı zehrin işleme süresi.</summary>
+        public double VenomTime = 4;
+        /// <summary>Üst üste binen zehir, tek darbeninkinin en çok bu katı olur.</summary>
+        public double VenomStacks = 5;
 
         // Yön
         /// <summary>Sağ ve sol çaprazın yüzün baktığı yönden uzaklığı.</summary>

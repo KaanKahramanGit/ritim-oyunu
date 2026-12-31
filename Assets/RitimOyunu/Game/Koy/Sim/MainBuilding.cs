@@ -13,13 +13,13 @@ namespace RitimOyunu.Game.Koy.Sim
         private static readonly double[] BuildSeconds = { 10 };
 
         private readonly long _ticks;
-        private long _done;
+        private double _done;
 
         public int Level { get; }
         public bool IsDone => _done >= _ticks;
         /// <summary>0-1.</summary>
-        public double Progress => (double)_done / _ticks;
-        public double SecondsLeft => (double)(_ticks - _done) / WorldClock.TicksPerSecond;
+        public double Progress => _done / _ticks;
+        public double SecondsLeft => (_ticks - _done) / WorldClock.TicksPerSecond;
 
         public MainBuilding(int level)
         {
@@ -29,9 +29,10 @@ namespace RitimOyunu.Game.Koy.Sim
         }
 
         /// <summary>Dünya saatinin bir tiki.</summary>
-        public void Tick()
+        /// <param name="speed">İnşa edenin hızı: 1,5 ise süre üçte bir kısalır.</param>
+        public void Tick(double speed = 1)
         {
-            if (!IsDone) _done++;
+            if (!IsDone) _done = Math.Min(_ticks, _done + speed);
         }
     }
 }

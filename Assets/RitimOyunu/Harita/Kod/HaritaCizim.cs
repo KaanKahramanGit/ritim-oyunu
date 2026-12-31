@@ -118,9 +118,9 @@ namespace RitimOyunu.Harita
         public readonly DizAgi Canli = new DizAgi(), Yaratik = new DizAgi(), YaratikYuru = new DizAgi(), Gomulu = new DizAgi(), Oyuncu = new DizAgi(), Leke = new DizAgi(), AgacCanli = new DizAgi(), AgacDevrik = new DizAgi();
         public readonly DizAgi[] Dizili; public readonly IzAgi Iz = new IzAgi(), Efekt = new IzAgi();
         /// <summary>Karakterlerin yetenek kareleri (karakter başına bir ağ) ve resimli efektler.</summary>
-        public readonly DizAgi[] Yetenek; public readonly EfektAgi Resimli = new EfektAgi(); private readonly Material[] _matYetenek;
+        public readonly DizAgi[] Yetenek; public readonly DizAgi Kopya = new DizAgi(); private readonly Material _matKopya; private readonly Texture2D[] _beceriDoku; public readonly EfektAgi Resimli = new EfektAgi(); private readonly Material[] _matYetenek;
         public readonly Material MatOyuncu; private readonly Material _golgeOyuncu; private readonly Material[] _matDizili; private readonly Texture2D[] _klas;
-        public readonly Texture2D KucukHarita, Simgeler, Yuzler, BeceriSimge;
+        public readonly Texture2D KucukHarita, Simgeler, Yuzler, BeceriSimge, AgacGorsel, AgacZemin, Portreler;
         private readonly Texture2D _zemin, _yuk, _kesif;
         private readonly Transform _kok;
         private readonly List<Object> _sil = new List<Object>();
@@ -132,7 +132,7 @@ namespace RitimOyunu.Harita
             _kok = kok;
             Texture2D nesne = Doku("AtlasNesne"), agac = Doku("AtlasAgac"); int kn = v.KlasAni.Length;
             _klas = new Texture2D[kn]; for (int i = 0; i < kn; i++) _klas[i] = Doku(v.KlasAni[i].atlas);
-            KucukHarita = Doku("KucukHarita"); Simgeler = Doku("Simgeler"); Yuzler = Doku("Yuzler"); BeceriSimge = Doku("BeceriSimge");
+            KucukHarita = Doku("KucukHarita"); Simgeler = Doku("Simgeler"); Yuzler = Doku("Yuzler"); BeceriSimge = Doku("BeceriSimge"); AgacGorsel = Doku("AgacGorsel"); AgacZemin = Doku("AgacZemin"); Portreler = Doku("Portreler");
 
             _zemin = new Texture2D(HaritaVeri.N, HaritaVeri.N, TextureFormat.RGBA32, false, true) { filterMode = FilterMode.Point };
             _zemin.LoadRawTextureData(v.Zemin); _zemin.Apply(false, true);
@@ -168,13 +168,14 @@ namespace RitimOyunu.Harita
                 Nesne("Dizili " + v.KlasAni[i].id, Dizili[i].Ag, _matDizili[i], Malzeme("HaritaGolge", _klas[i]));
             }
             Nesne("Oyuncu", Oyuncu.Ag, MatOyuncu, _golgeOyuncu);
-            Yetenek = new DizAgi[kn]; _matYetenek = new Material[kn];
+            Yetenek = new DizAgi[kn]; _matYetenek = new Material[kn]; _beceriDoku = new Texture2D[kn];
             for (int i = 0; i < kn; i++)
             {
                 Texture2D t = Doku(v.KlasAni[i].atlas.Replace("Atlas", "AtlasBeceri"));
-                Yetenek[i] = new DizAgi(); _sil.Add(Yetenek[i].Ag); _matYetenek[i] = Karakter(t);
+                _beceriDoku[i] = t; Yetenek[i] = new DizAgi(); _sil.Add(Yetenek[i].Ag); _matYetenek[i] = Karakter(t);
                 Nesne("Yetenek " + v.KlasAni[i].id, Yetenek[i].Ag, _matYetenek[i], Malzeme("HaritaGolge", t));
             }
+            _matKopya = Karakter(_beceriDoku[0]); _matKopya.SetFloat("_Kop", 1); _matKopya.SetFloat("_GizU", .45f); _sil.Add(Kopya.Ag); Nesne("Golge kopyalar", Kopya.Ag, _matKopya);
             Nesne("TemasGolgesi", Leke.Ag, leke);
             Material mIz = Malzeme("HaritaIz", null), mEfekt = Malzeme("HaritaIz", null);
             mEfekt.SetFloat("_ZT", (float)CompareFunction.LessEqual); mEfekt.renderQueue = 2030; // efektler ağaçların arkasında kalabilir
@@ -276,6 +277,8 @@ namespace RitimOyunu.Harita
         public void KesifYaz(byte[] f) { _kesif.LoadRawTextureData(f); _kesif.Apply(false); }
         public void KlasSec(int i) { MatOyuncu.SetTexture("_Atlas", _klas[i]); _golgeOyuncu.SetTexture("_Atlas", _klas[i]); }
         public void KenarIsigi(bool a) { MatOyuncu.SetFloat("_RimU", a ? 1 : 0); foreach (Material m in _matDizili) m.SetFloat("_RimU", a ? 1 : 0); foreach (Material m in _matYetenek) m.SetFloat("_RimU", a ? 1 : 0); }
+        /// <summary>Gölge kopyalar hangi karakterin yetenek çizimlerinden çıksın.</summary>
+        public void KopyaSec(int klas) => _matKopya.SetTexture("_Atlas", _beceriDoku[klas]);
         public void Gizlilik(int klas, float g) { MatOyuncu.SetFloat("_GizU", g); for (int i = 0; i < _matYetenek.Length; i++) _matYetenek[i].SetFloat("_GizU", i == klas ? g : 0); }
 
         public void Sil() { foreach (Object o in _sil) if (o) Object.Destroy(o); }

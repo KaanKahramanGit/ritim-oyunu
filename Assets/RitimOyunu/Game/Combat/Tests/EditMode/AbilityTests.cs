@@ -372,6 +372,63 @@ namespace RitimOyunu.Game.Combat.Tests
             Assert.AreEqual(70, sim.Fighters[0].Health, 1e-9);
         }
 
+        [Test]
+        public void SmokeHidesUntilTheFirstStrike()
+        {
+            var smoke = new AbilitySettings { Shape = AbilityShape.Self, SelfEffect = new AbilityEffect { Duration = 4, Hidden = true } };
+            CombatSim sim = Duel(smoke, Cone());
+            sim.Report(new RangedHit(RangedKind.Drum, 1, 0, 0, 1)); // savaş sürerken de kaybolur
+            sim.Step();
+            Fighter me = sim.Fighters[0];
+            Run(sim, 0.5);
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 1.2);
+            Assert.IsTrue(me.IsHidden);
+            Do(sim, 0, CombatAction.Ability, slot: 1);
+            Run(sim, 0.1);
+            Assert.IsFalse(me.IsHidden);
+
+            sim = Duel(smoke);
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 1);
+            Assert.IsTrue(sim.Fighters[0].IsHidden);
+            sim.Report(new RangedHit(RangedKind.Arrow, 1, 0, 0, 1));
+            Run(sim, 0.1);
+            Assert.IsFalse(sim.Fighters[0].IsHidden);
+
+            sim = Duel(smoke);
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 5);
+            Assert.IsFalse(sim.Fighters[0].IsHidden);
+        }
+
+        [Test]
+        public void CleansingRemovesOnlyWhatOthersGave()
+        {
+            var ice = new AbilitySettings { Damage = 1, TargetEffect = new AbilityEffect { Duration = 9, MoveSpeed = 0.5 } };
+            var speed = new AbilitySettings { Shape = AbilityShape.Self, SelfEffect = new AbilityEffect { Duration = 9, MoveSpeed = 1.2 } };
+            CombatSim sim = Duel(speed, new AbilitySettings { Shape = AbilityShape.Self, Cleanses = true });
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 1.2);
+            sim.Report(new RangedHit(ice, 1, 1, 0, 0, 1));
+            Run(sim, 0.5);
+            Assert.AreEqual(0.6, sim.MoveScale(0), 1e-9);
+            Do(sim, 0, CombatAction.Ability, slot: 1);
+            Run(sim, 1.2);
+            Assert.AreEqual(1.2, sim.MoveScale(0), 1e-9);
+        }
+
+        [Test]
+        public void PoisonedStrikeUsesPoisonDamageForItsVenom()
+        {
+            var knife = new AbilitySettings { Damage = 10, TargetEffect = new AbilityEffect { Duration = 4, DamagePerSecond = 5 } };
+            CombatSim sim = Duel(knife);
+            sim.SetStats(0, new FighterStats { PoisonDamage = 2 });
+            sim.Report(new RangedHit(knife, 1, 0, 1, 0, 0));
+            Run(sim, 4.5);
+            Assert.AreEqual(100 - 10 - 40, sim.Fighters[1].Health, 0.5);
+        }
+
         // ---- dinlenme
 
         [Test]

@@ -18,6 +18,8 @@ MonoBehaviour:
     HealthPerStrength: 0.2
     ManaPerIntelligence: 1
     AttackSpeedPerDexterity: 0.1
+    OtherStyleShare: 50
+    MaxDamageBonus: 120
     GateNotable: Dengeli Yol
     GateAttribute: 2
     Stats:
@@ -252,6 +254,29 @@ MonoBehaviour:
           Value: 25
         - Stat: 9
           Value: -12
+      Crown:
+        Name: Sancaktar
+        Main: 25
+        Side: 3
+      FarLeft:
+        Name: "Dikenli Z\u0131rh"
+        Main: 10
+        Side: 17
+      FarRight:
+        Name: "F\u0131rt\u0131na Siperi"
+        Main: 21
+        Side: 18
+      CrownKeystone:
+        Name: "Alt\u0131n Bur\xE7"
+        Effects:
+        - Stat: 22
+          Value: 25
+        - Stat: 29
+          Value: 20
+        - Stat: 3
+          Value: 20
+        - Stat: 7
+          Value: -15
     - Class: 0
       Style: 0
       Strength: 15
@@ -320,6 +345,29 @@ MonoBehaviour:
           Value: 10
         - Stat: 4
           Value: -30
+      Crown:
+        Name: "Cenk Ustas\u0131"
+        Main: 10
+        Side: 29
+      FarLeft:
+        Name: "Kanl\u0131 Zafer"
+        Main: 14
+        Side: 3
+      FarRight:
+        Name: "Zehirli K\u0131l\u0131\xE7"
+        Main: 13
+        Side: 10
+      CrownKeystone:
+        Name: "Sava\u015F Lordu"
+        Effects:
+        - Stat: 29
+          Value: 25
+        - Stat: 31
+          Value: 30
+        - Stat: 10
+          Value: 15
+        - Stat: 6
+          Value: -20
     - Class: 2
       Style: 0
       Strength: 5
@@ -388,6 +436,29 @@ MonoBehaviour:
           Value: 10
         - Stat: 4
           Value: -25
+      Crown:
+        Name: Engerek
+        Main: 13
+        Side: 29
+      FarLeft:
+        Name: "Zehirli Han\xE7er"
+        Main: 13
+        Side: 7
+      FarRight:
+        Name: "K\xF6r Nokta"
+        Main: 14
+        Side: 23
+      CrownKeystone:
+        Name: "Y\u0131lan Di\u015Fi"
+        Effects:
+        - Stat: 13
+          Value: 45
+        - Stat: 7
+          Value: 12
+        - Stat: 29
+          Value: 10
+        - Stat: 3
+          Value: -25
     - Class: 3
       Style: 1
       Strength: 7
@@ -454,6 +525,29 @@ MonoBehaviour:
           Value: 25
         - Stat: 6
           Value: -25
+      Crown:
+        Name: "Av\u0131n \u0130zi"
+        Main: 11
+        Side: 9
+      FarLeft:
+        Name: Engerek Oku
+        Main: 13
+        Side: 11
+      FarRight:
+        Name: "Buzlu U\xE7"
+        Main: 12
+        Side: 20
+      CrownKeystone:
+        Name: Orman Ruhu
+        Effects:
+        - Stat: 11
+          Value: 25
+        - Stat: 13
+          Value: 25
+        - Stat: 28
+          Value: 30
+        - Stat: 17
+          Value: -15
     - Class: 6
       Style: 3
       Strength: 5
@@ -522,6 +616,29 @@ MonoBehaviour:
           Value: 30
         - Stat: 3
           Value: -40
+      Crown:
+        Name: Kimyager
+        Main: 29
+        Side: 16
+      FarLeft:
+        Name: "Yan\u0131c\u0131 Kar\u0131\u015F\u0131m"
+        Main: 12
+        Side: 19
+      FarRight:
+        Name: Keskin Asit
+        Main: 13
+        Side: 15
+      CrownKeystone:
+        Name: Bitmeyen Kazan
+        Effects:
+        - Stat: 30
+          Value: 25
+        - Stat: 24
+          Value: 30
+        - Stat: 16
+          Value: 15
+        - Stat: 9
+          Value: -12
     - Class: 4
       Style: 2
       Strength: 5
@@ -588,6 +705,31 @@ MonoBehaviour:
           Value: 15
         - Stat: 17
           Value: -20
+      Crown:
+        Name: "Ba\u015Fb\xFCy\xFCc\xFC"
+        Main: 12
+        Side: 30
+      FarLeft:
+        Name: Zehirli Sis
+        Main: 13
+        Side: 12
+      FarRight:
+        Name: "Kan B\xFCy\xFCs\xFC"
+        Main: 12
+        Side: 3
+      CrownKeystone:
+        Name: "\xDC\xE7 Element"
+        Effects:
+        - Stat: 12
+          Value: 30
+        - Stat: 19
+          Value: 25
+        - Stat: 20
+          Value: 25
+        - Stat: 21
+          Value: 25
+        - Stat: 4
+          Value: -30
     - Class: 5
       Style: 2
       Strength: 10
@@ -660,6 +802,29 @@ MonoBehaviour:
           Value: -20
         - Stat: 12
           Value: -20
+      Crown:
+        Name: "Sava\u015F Sesi"
+        Main: 12
+        Side: 25
+      FarLeft:
+        Name: "G\xF6k G\xFCr\xFClt\xFCs\xFC"
+        Main: 21
+        Side: 16
+      FarRight:
+        Name: "Kabile D\xF6v\xFC\u015F\xFC"
+        Main: 10
+        Side: 6
+      CrownKeystone:
+        Name: "Aslan G\xFCrlemesi"
+        Effects:
+        - Stat: 16
+          Value: 25
+        - Stat: 12
+          Value: 20
+        - Stat: 15
+          Value: 20
+        - Stat: 9
+          Value: -12
     - Class: 7
       Style: 0
       Strength: 14
@@ -728,3 +893,26 @@ MonoBehaviour:
           Value: 40
         - Stat: 7
           Value: -20
+      Crown:
+        Name: "Ba\u015F Demirci"
+        Main: 27
+        Side: 29
+      FarLeft:
+        Name: "K\u0131zg\u0131n Demir"
+        Main: 10
+        Side: 19
+      FarRight:
+        Name: "Barut Ustas\u0131"
+        Main: 16
+        Side: 30
+      CrownKeystone:
+        Name: Demir Dev
+        Effects:
+        - Stat: 10
+          Value: 30
+        - Stat: 19
+          Value: 30
+        - Stat: 3
+          Value: 25
+        - Stat: 23
+          Value: -25

@@ -21,6 +21,83 @@ namespace RitimOyunu.Game.Yaratik.Tests
             return rig;
         }
 
+        // ---- Deneme kampı ----
+
+        /// <summary>Bir ailenin dört türü yan yana; oyuncu yakınlarında.</summary>
+        private static CreatureRig TrialCamp(out Creature small, out Creature boss)
+        {
+            var rig = new CreatureRig();
+            for (int i = 0; i < 12; i++) rig.Sim.AddTrial((Species)i, 400 + i % 4 * 6, 400, 0.7f);
+            rig.Sim.ShowTrials(Family.Horned);
+            small = rig.Sim.Trials[0]; boss = rig.Sim.Trials[3];
+            rig.Player(405, 412);
+            return rig;
+        }
+
+        [Test]
+        public void TrialCampShowsOneFamilyWithDifferentHealth()
+        {
+            CreatureRig rig = TrialCamp(out Creature small, out Creature boss);
+            rig.Run(1);
+            foreach (Creature c in rig.Sim.Trials) Assert.AreEqual(c.Family == Family.Horned, c.IsAlive);
+            var pools = new HashSet<float>();
+            foreach (Creature c in rig.Sim.Trials) if (c.IsAlive) Assert.IsTrue(pools.Add(c.MaxHealth));
+            Assert.GreaterOrEqual(boss.MaxHealth, small.MaxHealth * 10);
+            Assert.AreEqual(12, rig.Set.TrialHealth.Length);
+        }
+
+        [Test]
+        public void TrialCreatureTakesDamageDiesAndComesBackOnlyWithReset()
+        {
+            CreatureRig rig = TrialCamp(out Creature small, out Creature boss);
+            rig.Run(0.1f);
+            rig.Sim.Hit(small, 15, 1, 0, 0.2f); rig.Sim.Hit(boss, 15, 1, 0, 0.2f);
+            Assert.AreEqual(small.MaxHealth - 15, small.Health); Assert.AreEqual(boss.MaxHealth - 15, boss.Health);
+            rig.Sim.Hit(small, 1000, 1, 0, 0.2f); rig.Run(0.1f);
+            Assert.IsFalse(small.IsAlive); Assert.IsTrue(rig.Saw(CreatureEventKind.Died));
+            Assert.AreEqual(small.MaxHealth, small.Taken); // Fazlası sayılmaz
+            rig.Day = 3; rig.Hour = 12; rig.Run(1);
+            Assert.IsFalse(small.IsAlive);
+            rig.Sim.ShowTrials(Family.Horned);
+            Assert.IsTrue(small.IsAlive); Assert.AreEqual(small.MaxHealth, small.Health); Assert.AreEqual(boss.MaxHealth, boss.Health);
+        }
+
+        [Test]
+        public void TrialCreatureIsPushedAndWalksBackSlowerWhenSlowed()
+        {
+            float Back(float pace)
+            {
+                CreatureRig rig = TrialCamp(out Creature small, out _);
+                rig.Run(0.1f); rig.Sim.Hit(small, 1, -1, 0, 0.4f); rig.Run(0.4f);
+                Assert.IsTrue(400 - small.X > 3);
+                rig.Sim.Afflict(small, "Yavaş", 0, pace, 20);
+                return rig.Until(() => 400 - small.X < 1, 20);
+            }
+            float free = Back(1), slowed = Back(0.5f);
+            Assert.IsTrue(free > 0); Assert.IsTrue(slowed > free * 1.6f);
+        }
+
+        [Test]
+        public void PoisonHurtsOverTimeAndStacksOnlyWhenAsked()
+        {
+            CreatureRig rig = TrialCamp(out Creature small, out Creature boss);
+            rig.Sim.Afflict(boss, "Zehir", 10, 1, 2); rig.Sim.Afflict(boss, "Zehir", 10, 1, 2); // Yenilenir, toplanmaz
+            for (int i = 0; i < 9; i++) rig.Sim.Afflict(small, "Birikir", 1, 1, 2, 5);
+            rig.Run(3);
+            Assert.IsTrue(Math.Abs(boss.MaxHealth - boss.Health - 20) < 0.5f);
+            Assert.IsTrue(Math.Abs(small.MaxHealth - small.Health - 10) < 0.5f);
+            Assert.AreEqual(0, boss.Afflictions.Count);
+        }
+
+        [Test]
+        public void WildCreatureWithoutHealthIgnoresPoison()
+        {
+            var rig = new CreatureRig();
+            Creature ram = rig.Camp(Family.Horned, 400, 400, Species.Rammer).Members[0];
+            rig.Sim.Afflict(ram, "Zehir", 100, 0.5f, 5); rig.Run(2);
+            Assert.IsTrue(ram.IsAlive); Assert.AreEqual(0, ram.Afflictions.Count);
+        }
+
         // ---- Gözcü ve baskın ----
 
         [Test]

@@ -87,6 +87,11 @@ namespace RitimOyunu.Game.Skill.Sim
         public BigSkill RightKeystone;
         /// <summary>Bu dilim ile sağındaki dilimin ortak büyük node'u.</summary>
         public BigSkill SharedKeystone;
+        /// <summary>Dış kuşak: dilimin tepesindeki orta node, iki yanındaki karma kümeler ve karakterin tacı.</summary>
+        public SkillTheme Crown;
+        public SkillTheme FarLeft;
+        public SkillTheme FarRight;
+        public BigSkill CrownKeystone;
     }
 
     /// <summary>Pasif ağacın bütün sayıları ve adları. Hepsi başlangıç değeridir. Yüzdeler 100 üzerindendir.</summary>
@@ -103,6 +108,11 @@ namespace RitimOyunu.Game.Skill.Sim
         public double ManaPerIntelligence = 1;
         /// <summary>Yüzde. Büyü hızına işlemez.</summary>
         public double AttackSpeedPerDexterity = 0.1;
+
+        /// <summary>Başka türün hasar ya da hız güçlendirmesinin karaktere işleyen payı, yüzde.</summary>
+        public double OtherStyleShare = 50;
+        /// <summary>Paylarla birlikte bir hasar türünün çıkabileceği en çok artış, yüzde.</summary>
+        public double MaxDamageBonus = 120;
 
         public string GateNotable = "Dengeli Yol";
         /// <summary>Geçit node'unda iki komşu niteliğin her birinden.</summary>
@@ -161,7 +171,11 @@ namespace RitimOyunu.Game.Skill.Sim
                 OuterRight = new SkillTheme("Gürz Darbesi", StaminaDamage, MeleeDamage),
                 LeftKeystone = new BigSkill("Yaşayan Kale", Armour, 20, BlockCost, 25, MoveSpeed, -15, AttackSpeed, -15),
                 RightKeystone = new BigSkill("Dev Kanı", MaxHealth, 60, StaminaRegen, -25, DodgeDistance, -20),
-                SharedKeystone = new BigSkill("Demir İrade", StaminaDamage, 30, MaxStamina, 30, UltimatePower, 25, MoveSpeed, -12)
+                SharedKeystone = new BigSkill("Demir İrade", StaminaDamage, 30, MaxStamina, 30, UltimatePower, 25, MoveSpeed, -12),
+                Crown = new SkillTheme("Sancaktar", AllyBuff, MaxHealth),
+                FarLeft = new SkillTheme("Dikenli Zırh", MeleeDamage, Armour),
+                FarRight = new SkillTheme("Fırtına Siperi", LightningResist, PoisonResist),
+                CrownKeystone = new BigSkill("Altın Burç", BlockCost, 25, SkillPower, 20, MaxHealth, 20, AttackSpeed, -15)
             },
             new ClassSkills // Savaşçı
             {
@@ -177,7 +191,11 @@ namespace RitimOyunu.Game.Skill.Sim
                 OuterRight = new SkillTheme("Uzun Sefer", MoveSpeed, MaxStamina),
                 LeftKeystone = new BigSkill("Yıkılmaz", MaxHealth, 40, Armour, 12, MoveSpeed, -15),
                 RightKeystone = new BigSkill("Kan Öfkesi", MeleeDamage, 30, AttackSpeed, 15, SkillPower, 15, Armour, -25),
-                SharedKeystone = new BigSkill("Bıçak Fırtınası", AttackSpeed, 30, MeleeDamage, 10, MaxStamina, -30)
+                SharedKeystone = new BigSkill("Bıçak Fırtınası", AttackSpeed, 30, MeleeDamage, 10, MaxStamina, -30),
+                Crown = new SkillTheme("Cenk Ustası", MeleeDamage, SkillPower),
+                FarLeft = new SkillTheme("Kanlı Zafer", FinisherDamage, MaxHealth),
+                FarRight = new SkillTheme("Zehirli Kılıç", PoisonDamage, MeleeDamage),
+                CrownKeystone = new BigSkill("Savaş Lordu", SkillPower, 25, UltimatePower, 30, MeleeDamage, 15, StaminaRegen, -20)
             },
             new ClassSkills // Suikastçı
             {
@@ -193,7 +211,11 @@ namespace RitimOyunu.Game.Skill.Sim
                 OuterRight = new SkillTheme("Panzehir", PoisonResist, MaxHealth),
                 LeftKeystone = new BigSkill("Cam Hançer", MeleeDamage, 40, FinisherDamage, 40, MaxHealth, -35),
                 RightKeystone = new BigSkill("Gölge Adım", MoveSpeed, 15, DodgeDistance, 25, SkillRecharge, 20, Armour, -25),
-                SharedKeystone = new BigSkill("Hayalet Avcı", ExtractionSpeed, 35, MoveSpeed, 10, MaxStamina, -25)
+                SharedKeystone = new BigSkill("Hayalet Avcı", ExtractionSpeed, 35, MoveSpeed, 10, MaxStamina, -25),
+                Crown = new SkillTheme("Engerek", PoisonDamage, SkillPower),
+                FarLeft = new SkillTheme("Zehirli Hançer", PoisonDamage, AttackSpeed),
+                FarRight = new SkillTheme("Kör Nokta", FinisherDamage, DodgeDistance),
+                CrownKeystone = new BigSkill("Yılan Dişi", PoisonDamage, 45, AttackSpeed, 12, SkillPower, 10, MaxHealth, -25)
             },
             new ClassSkills // Avcı
             {
@@ -209,7 +231,11 @@ namespace RitimOyunu.Game.Skill.Sim
                 OuterRight = new SkillTheme("Delici Uç", StaminaDamage, ProjectileDamage),
                 LeftKeystone = new BigSkill("Rüzgârın Oğlu", MoveSpeed, 15, AttackSpeed, 15, MaxHealth, -30),
                 RightKeystone = new BigSkill("Kartal Gözü", ProjectileDamage, 40, SkillPower, 15, AttackSpeed, -20),
-                SharedKeystone = new BigSkill("Zehirli Uç", PoisonDamage, 35, ProjectileDamage, 25, StaminaRegen, -25)
+                SharedKeystone = new BigSkill("Zehirli Uç", PoisonDamage, 35, ProjectileDamage, 25, StaminaRegen, -25),
+                Crown = new SkillTheme("Avın İzi", ProjectileDamage, MoveSpeed),
+                FarLeft = new SkillTheme("Engerek Oku", PoisonDamage, ProjectileDamage),
+                FarRight = new SkillTheme("Buzlu Uç", SpellDamage, ColdResist),
+                CrownKeystone = new BigSkill("Orman Ruhu", ProjectileDamage, 25, PoisonDamage, 25, GatherSpeed, 30, Armour, -15)
             },
             new ClassSkills // Simyacı
             {
@@ -225,7 +251,11 @@ namespace RitimOyunu.Game.Skill.Sim
                 OuterRight = new SkillTheme("Şifalı İksir", HealPower, AllyBuff),
                 LeftKeystone = new BigSkill("Filozof Taşı", CraftSpeed, 40, PoisonResist, 40, MoveSpeed, -12),
                 RightKeystone = new BigSkill("Veba Ustası", PoisonDamage, 60, AreaSize, 15, UltimatePower, 25, MaxHealth, -30),
-                SharedKeystone = new BigSkill("Yasak Bilgi", SpellDamage, 30, PoisonDamage, 30, MaxHealth, -40)
+                SharedKeystone = new BigSkill("Yasak Bilgi", SpellDamage, 30, PoisonDamage, 30, MaxHealth, -40),
+                Crown = new SkillTheme("Kimyager", SkillPower, AreaSize),
+                FarLeft = new SkillTheme("Yanıcı Karışım", SpellDamage, FireResist),
+                FarRight = new SkillTheme("Keskin Asit", PoisonDamage, StaminaDamage),
+                CrownKeystone = new BigSkill("Bitmeyen Kazan", SkillRecharge, 25, HealPower, 30, AreaSize, 15, MoveSpeed, -12)
             },
             new ClassSkills // Büyücü
             {
@@ -241,7 +271,11 @@ namespace RitimOyunu.Game.Skill.Sim
                 OuterRight = new SkillTheme("Patlama", AreaSize, SpellDamage),
                 LeftKeystone = new BigSkill("Sınırsız Güç", SpellDamage, 45, MaxMana, 50, MaxHealth, -35),
                 RightKeystone = new BigSkill("Zaman Bükümü", CastSpeed, 30, SkillRecharge, 25, SpellDamage, -20),
-                SharedKeystone = new BigSkill("Kadim Ses", AreaSize, 25, CastSpeed, 15, Armour, -20)
+                SharedKeystone = new BigSkill("Kadim Ses", AreaSize, 25, CastSpeed, 15, Armour, -20),
+                Crown = new SkillTheme("Başbüyücü", SpellDamage, SkillRecharge),
+                FarLeft = new SkillTheme("Zehirli Sis", PoisonDamage, SpellDamage),
+                FarRight = new SkillTheme("Kan Büyüsü", SpellDamage, MaxHealth),
+                CrownKeystone = new BigSkill("Üç Element", SpellDamage, 30, FireResist, 25, ColdResist, 25, LightningResist, 25, MaxStamina, -30)
             },
             new ClassSkills // Savaş davulcusu
             {
@@ -257,7 +291,11 @@ namespace RitimOyunu.Game.Skill.Sim
                 OuterRight = new SkillTheme("Öncü", MoveSpeed, AllyBuff),
                 LeftKeystone = new BigSkill("Savaşın Kalbi", AllyBuff, 40, AreaSize, 20, SkillRecharge, 15, SpellDamage, -30),
                 RightKeystone = new BigSkill("Hayat Çemberi", HealPower, 50, StaminaRegen, 30, CastSpeed, -20),
-                SharedKeystone = new BigSkill("Ortak Emek", AllyBuff, 30, CraftSpeed, 30, ExtractionSpeed, 25, MeleeDamage, -20, SpellDamage, -20)
+                SharedKeystone = new BigSkill("Ortak Emek", AllyBuff, 30, CraftSpeed, 30, ExtractionSpeed, 25, MeleeDamage, -20, SpellDamage, -20),
+                Crown = new SkillTheme("Savaş Sesi", SpellDamage, AllyBuff),
+                FarLeft = new SkillTheme("Gök Gürültüsü", LightningResist, AreaSize),
+                FarRight = new SkillTheme("Kabile Dövüşü", MeleeDamage, StaminaRegen),
+                CrownKeystone = new BigSkill("Aslan Gürlemesi", AreaSize, 25, SpellDamage, 20, StaminaDamage, 20, MoveSpeed, -12)
             },
             new ClassSkills // Usta
             {
@@ -273,7 +311,11 @@ namespace RitimOyunu.Game.Skill.Sim
                 OuterRight = new SkillTheme("Ocak Ateşi", FireResist, MaxHealth),
                 LeftKeystone = new BigSkill("Seri Üretim", CraftSpeed, 60, GatherSpeed, 30, MeleeDamage, -20),
                 RightKeystone = new BigSkill("Yürüyen Örs", Armour, 15, MaxHealth, 35, SkillPower, 20, MoveSpeed, -15),
-                SharedKeystone = new BigSkill("Taş Ocağı", MaxHealth, 45, GatherSpeed, 40, AttackSpeed, -20)
+                SharedKeystone = new BigSkill("Taş Ocağı", MaxHealth, 45, GatherSpeed, 40, AttackSpeed, -20),
+                Crown = new SkillTheme("Baş Demirci", CraftSpeed, SkillPower),
+                FarLeft = new SkillTheme("Kızgın Demir", MeleeDamage, FireResist),
+                FarRight = new SkillTheme("Barut Ustası", AreaSize, SkillRecharge),
+                CrownKeystone = new BigSkill("Demir Dev", MeleeDamage, 30, FireResist, 30, MaxHealth, 25, DodgeDistance, -25)
             }
         };
 

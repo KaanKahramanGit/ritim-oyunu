@@ -85,7 +85,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
         private void Settle(Creature c)
         {
             Clan clan = c.Clan;
-            c.Health = c.Species == Species.Scout ? _set.ScoutHealth : 1;
+            c.MaxHealth = c.Species == Species.Scout ? _set.ScoutHealth : 0;
+            c.Health = Math.Max(1, c.MaxHealth); c.AfflictionList.Clear();
             c.Sink = 0;
             switch (c.Species)
             {
@@ -135,6 +136,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
             foreach (Creature c in _creatures)
             {
                 if (c.IsShow) { StepShow(c); continue; }
+                StepAfflictions(c);
+                if (c.IsTrial) { StepTrial(c); continue; }
                 if (!c.IsAlive) { if (day > c.DeadDay && morning) Revive(c); continue; }
                 StepPush(c);
                 if (!IsActive(c)) { c.Watching = -1; continue; }
@@ -248,12 +251,12 @@ namespace RitimOyunu.Game.Yaratik.Sim
         private bool Advance(Creature c, float dx, float dy, float speed, bool avoid = true)
         {
             float step = speed * _step;
-            bool stuck = !_world.CanStand(c.X, c.Y, Body); // Üstüne bina kurulduysa dışarı çıkabilsin
+            bool stuck = !Fits(c, c.X, c.Y); // Üstüne bina kurulduysa dışarı çıkabilsin
             for (int k = 0; k < (avoid ? 6 : 1); k++)
             {
                 float angle = (k + 1) / 2 * 0.55f * (k % 2 == 0 ? -c.Side : c.Side), cos = MathF.Cos(angle), sin = MathF.Sin(angle);
                 float x = c.X + (dx * cos - dy * sin) * step, y = c.Y + (dx * sin + dy * cos) * step;
-                if (!(stuck ? _world.IsGround(x, y) : _world.CanStand(x, y, Body)) || Bumps(c, x, y)) continue;
+                if (!(stuck ? _world.IsGround(x, y) : Fits(c, x, y)) || Bumps(c, x, y)) continue;
                 if (k > 0) c.Side = k % 2 == 0 ? -c.Side : c.Side;
                 c.X = x; c.Y = y;
                 c.IsMoving = true;
@@ -365,7 +368,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
 
         // ---- Vurulma ----
 
-        /// <summary>Oyuncunun darbesi: iter, türüne göre tepki doğurur. Yalnız gözcünün canı vardır.</summary>
+        /// <summary>Oyuncunun darbesi: iter, türüne göre tepki doğurur. Yalnız gözcünün ve deneme kampındakilerin canı vardır.</summary>
         public void Hit(Creature c, float damage, float dirX, float dirY, float pushSeconds)
         {
             if (!c.IsSolid) return;
@@ -375,16 +378,11 @@ namespace RitimOyunu.Game.Yaratik.Sim
             if (c.IsShow) return;
             if (c.Species != Species.Caller && c.Species != Species.Hearth) // Köklüler yerinden oynamaz
             { c.PushX = dirX / d; c.PushY = dirY / d; c.PushEnd = Tick + Ticks(pushSeconds); }
+            if (c.IsTrial) { Hurt(c, damage); return; }
             RaidHit(c, damage);
             switch (c.Species)
             {
-                case Species.Scout:
-                    c.Health -= damage;
-                    if (c.Health > 0) break;
-                    Set(c, Mood.Dead);
-                    c.DeadDay = Day;
-                    Say(CreatureEventKind.Died, c);
-                    break;
+                case Species.Scout: Hurt(c, damage); break;
                 case Species.Cub: if (c.Clan.Raid == RaidState.None) Scare(c); break;
                 case Species.Rammer:
                     if (c.Mood == Mood.Windup) { Set(c, Mood.Calm); c.Cooldown = Tick + Ticks(_set.RamCooldown / 2); }
@@ -397,7 +395,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         {
             if (Tick >= c.PushEnd) return;
             float s = _set.PushSpeed * _step, x = c.X + c.PushX * s, y = c.Y + c.PushY * s;
-            if (_world.CanStand(x, y, Body)) { c.X = x; c.Y = y; }
+            if (Fits(c, x, y)) { c.X = x; c.Y = y; }
         }
 
         // ---- Aileler karşılaşınca ----
@@ -408,7 +406,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             if (c.Mood != Mood.Calm || Tick < c.LostSince || c.Species != Species.Cub && c.Species != Species.Scout && c.Species != Species.Lantern) return;
             foreach (Creature o in _creatures)
             {
-                if (o.Family == c.Family || !o.IsSolid || o.IsShow || o.Mood == Mood.Pile || Math.Abs(o.X - c.X) > 7 || Math.Abs(o.Y - c.Y) > 7) continue;
+                if (o.Family == c.Family || !o.IsSolid || o.IsShow || o.IsTrial || o.Mood == Mood.Pile || Math.Abs(o.X - c.X) > 7 || Math.Abs(o.Y - c.Y) > 7) continue;
                 Face(c, o.X, o.Y);
                 Say(CreatureEventKind.Growled, c);
                 float a = c.X - o.X, b = c.Y - o.Y, d = Math.Max(0.1f, MathF.Sqrt(a * a + b * b));

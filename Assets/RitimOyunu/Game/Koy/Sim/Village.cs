@@ -21,6 +21,8 @@ namespace RitimOyunu.Game.Koy.Sim
         public MainBuilding Main { get; } = new MainBuilding(0);
         /// <summary>Çevresini yaratık sürüsü sardı: maden ve bantlar durur, inşaat sürer. Haritanın kuralları her tik söyler.</summary>
         public bool IsBesieged { get; set; }
+        /// <summary>Köyün sahibinin inşa hızı (pasif ağaçtaki craft hızı). Haritanın kuralları söyler.</summary>
+        public double BuildSpeed { get; set; } = 1;
 
         internal Village(VillageGrid grid, TownMap map, TownSettings town)
         {
@@ -38,7 +40,7 @@ namespace RitimOyunu.Game.Koy.Sim
 
         internal void Tick()
         {
-            Main.Tick();
+            Main.Tick(BuildSpeed);
             Town.IsOpen = Main.IsDone;
             if (!IsBesieged) Town.Tick();
         }

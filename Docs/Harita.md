@@ -24,6 +24,7 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 | M, I | büyük harita (tıklayınca ışınlanır, yanında bölge ve boss listesi), düğme paneli |
 | T | farenin olduğu yere ışınlan (test) |
 | P | pasif yetenek ağacı ([Yetenek.md](Yetenek.md)) |
+| N, R | deneme kampına git, kampı yenile |
 | B, Y | ana bina sergisi (32 çizim), yaratık sergisi (12 tür); tekrar basınca kampa dönülür |
 
 ## Neler var
@@ -101,6 +102,7 @@ Yaratıklar henüz oyuncunun canını azaltmaz; Dikenli dışındakiler ölmez.
 | `Kod/HaritaBina.cs` | ana bina sergisi (yalnız ön izleme, kural içermez) |
 | `Kod/HaritaArayuz.cs` | deneme arayüzü (IMGUI) |
 | `Kod/HaritaKoy.cs` | köyü haritaya bağlar: fare, inşa menüsü, çarpışma, sis |
+| `Kod/HaritaKamp.cs` | deneme kampı, can çubukları, hasar sayıları |
 | `Kod/HaritaYetenek.cs` | pasif yetenek ağacının ekranı ve oyuna bağlantısı |
 | `Editor/HaritaMenu.cs` | sahne menüsü, doku ayarları, köprü komutları `sahne-harita` ve `harita-dene` |
 | `Resources/Harita` | dokular, harita verisi, gölgelendiriciler |
@@ -265,10 +267,17 @@ Oyunun adı, maden ve bandın inşaat süresi, ana binanın seviye 1 ve sonrası
 - [x] **İsim ve anlam:** Savaş davulcusu (karar 5) ve haritadaki "Ritim taşları" kalıyor. Klasör, ad alanı ve menülerdeki
   "RitimOyunu" oyunun adı seçilince değişecek.
 
+## Deneme kampı
+
+Base'in yakınındaki en düz, en boş yere kurulur: bir ailenin bossu ve beş sıradan yaratığı. Üç aile arasında ekrandan geçilir,
+**R** ya da düğme kampı baştan kurar, **N** oraya götürür. Yerlerinde dururlar, itilince geri dönerler, saldırmazlar, baskına
+katılmazlar. Can çubuğu, uçan hasar sayıları ve saniyedeki hasar görünür. Canları: `YaratikAyarlari` > Trial Health.
+Kurallar `Game/Yaratik/Sim/CreatureSim.Trial.cs`, ekran `Harita/Kod/HaritaKamp.cs`.
+
 ## Hâlâ açık
 
 - Yalnız Dikenli'nin canı var (36); öteki yaratıklar vurulunca itilir ve ailesine göre tepki verir. Yaratıklar oyuncuya hasar vermez.
-- Yavaşlatma ve zehir gibi süreli yetenek etkileri yaratıklara işlemiyor, yalnız darbe hasarı işliyor.
+- Yavaşlatma ve zehir yalnız canı olanlara (Dikenli ve deneme kampı) işliyor.
 - Bölgelerin hasarı, dirençleri ve mağaraların içi yok.
 - Ok, büyü ve yaratıkların görüşü binaların içinden geçiyor; binaların canı yok. Dövüşle birlikte kararlaştırılacak.
 - İnşa ederken saldırıya uğrayınca araç kendiliğinden bırakılsın mı, yoksa sağ tıkla mı bırakılsın (şimdi böyle)?

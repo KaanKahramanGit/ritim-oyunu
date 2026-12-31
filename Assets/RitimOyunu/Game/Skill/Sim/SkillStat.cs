@@ -47,17 +47,11 @@ namespace RitimOyunu.Game.Skill.Sim
         UltimatePower
     }
 
-    /// <summary>Karakterin temel saldırısının türü. Hangi hasar ve hız güçlendirmesinin işlediğini belirler.</summary>
+    /// <summary>
+    /// Karakterin temel saldırısının türü. Kendi türünün hasar ve hız güçlendirmesi tam işler, ötekilerinki bir payıyla:
+    /// hiçbir node hiçbir karaktere boş değildir.
+    /// </summary>
     public enum AttackStyle { Melee, Projectile, Spell, Poison }
-
-    public enum SkillUse
-    {
-        Active,
-        /// <summary>Bağlı olduğu sistem oyunda henüz yok; değer hesaplanır ama bir şeyi değiştirmez.</summary>
-        NotYet,
-        /// <summary>Çalışıyor ama bu karakterin saldırısına işlemiyor.</summary>
-        OtherStyle
-    }
 
     [Serializable]
     public struct SkillAmount
@@ -81,28 +75,33 @@ namespace RitimOyunu.Game.Skill.Sim
         /// <summary>Puan olarak eklenenler; ötekiler yüzdedir.</summary>
         public static bool IsFlat(SkillStat stat) => stat <= SkillStat.MaxMana;
 
-        /// <summary>Büyü ve iksir atanlar saldırı hızından değil, büyü hızından yararlanır.</summary>
+        /// <summary>Büyü ve iksir atanlara büyü hızı tam, saldırı hızı payıyla işler; ötekilerde tersi.</summary>
         public static bool IsCaster(AttackStyle style) => style == AttackStyle.Spell || style == AttackStyle.Poison;
 
-        public static SkillUse Use(SkillStat stat, AttackStyle style)
+        /// <summary>Bu türde saldıranın hasarını doğrudan artıran özellik.</summary>
+        public static SkillStat DamageOf(AttackStyle style)
         {
-            bool works;
+            switch (style)
+            {
+                case AttackStyle.Projectile: return SkillStat.ProjectileDamage;
+                case AttackStyle.Spell: return SkillStat.SpellDamage;
+                case AttackStyle.Poison: return SkillStat.PoisonDamage;
+                default: return SkillStat.MeleeDamage;
+            }
+        }
+
+        /// <summary>Özellik bu karaktere payıyla mı işliyor? Zehir ayrıdır: başkasının darbesini zehirli yapar.</summary>
+        public static bool IsShared(SkillStat stat, AttackStyle style)
+        {
             switch (stat)
             {
-                case SkillStat.FireResist:
-                case SkillStat.ColdResist:
-                case SkillStat.LightningResist:
-                case SkillStat.CraftSpeed: return SkillUse.NotYet;
-                case SkillStat.AttackSpeed: works = !IsCaster(style); break;
-                case SkillStat.CastSpeed: works = IsCaster(style); break;
+                case SkillStat.AttackSpeed: return IsCaster(style);
+                case SkillStat.CastSpeed: return !IsCaster(style);
                 case SkillStat.MeleeDamage:
-                case SkillStat.FinisherDamage: works = style == AttackStyle.Melee; break;
-                case SkillStat.ProjectileDamage: works = style == AttackStyle.Projectile; break;
-                case SkillStat.SpellDamage: works = style == AttackStyle.Spell; break;
-                case SkillStat.PoisonDamage: works = style == AttackStyle.Poison; break;
-                default: works = true; break;
+                case SkillStat.ProjectileDamage:
+                case SkillStat.SpellDamage: return stat != DamageOf(style);
+                default: return false;
             }
-            return works ? SkillUse.Active : SkillUse.OtherStyle;
         }
     }
 }

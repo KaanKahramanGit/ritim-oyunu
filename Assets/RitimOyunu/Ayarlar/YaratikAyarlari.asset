@@ -95,3 +95,16 @@ MonoBehaviour:
     DiggerRumble: 0.9
     DiggerUp: 3.5
     DiggerCooldown: 8
+    TrialHealth:
+    - 40
+    - 140
+    - 90
+    - 900
+    - 60
+    - 110
+    - 90
+    - 800
+    - 35
+    - 220
+    - 160
+    - 1200

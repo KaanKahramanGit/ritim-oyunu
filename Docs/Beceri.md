@@ -25,7 +25,7 @@ Bütün sayılar başlangıç değeridir; yetenekler ve ultiler deneme için se�
 - Yetenek tam imlece gider; imleç arkadaysa önce gövde döner (0,15 sn).
 - **Dash (Boşluk) ile:** hazırlıktaki ya da çıkan yetenek dash ile kesilmez; önce sağ tıkla iptal edilir. Yetenek biterken basılan dash hemen ardından çıkar. Koşu tuşu basılıyken yetenek atılarak saldırıya dönmez.
 - **Çalıda:** hasar veren yetenek karakteri görünür yapar; iyileştirme ve güçlendirme gizliliği bozmaz.
-- **Yaratıklara karşı:** her vuruş, dövüşçülere verdiğinin zırhtan önceki hasarı kadar vurur; atılan ya da dönen yetenek aynı vuruşta aynı yaratığa bir kez değer. Yavaşlatma ve zehir gibi süreli etkiler yaratıklara henüz işlemez.
+- **Yaratıklara karşı:** her vuruş, dövüşçülere verdiğinin zırhtan önceki hasarı kadar vurur; atılan ya da dönen yetenek aynı vuruşta aynı yaratığa bir kez değer. Yavaşlatma ve zehir canı olan yaratıklara (Dikenli ve deneme kampı) işler; canı olmayan yalnız itilir.
 - Sürekli yetenekler (Kasırga'nın ustalıkları, Kar Fırtınası, Sonsuz Ezgi) aynı tuşa yeniden basınca, can ya da mana bitince durur. Bekleme süresi durunca başlar. Canla dönen Kasırga son canı yemez.
 
 ## Yetenekler
@@ -33,13 +33,24 @@ Bütün sayılar başlangıç değeridir; yetenekler ve ultiler deneme için se�
 | Karakter | Pasif (her seviye) | 1 | 2 | 3 | 4 (ulti) |
 | --- | --- | --- | --- | --- | --- |
 | Savaşçı | yakın dövüş hasarı | Yarma | Atılma | Kasırga | Ezici Sıçrayış |
-| Koruyucu | zırh | Kalkan Darbesi | Siper | Yer Sarsıntısı | Yıkılmaz Kale |
-| Suikastçı | bitirici, hareket hızı | Gölge Hamlesi | Zehirli Bıçak | Duman | Ölüm Dansı |
+| Koruyucu | zırh | Kalkan Darbesi | Siper | Yer Yarığı | Yıkılmaz Kale |
+| Suikastçı | bitirici, hareket hızı | Gölge Hamlesi | Zehirli Bıçak | Duman | Gölge İnfazı |
 | Avcı | saldırı hızı | Üçlü Ok | Geri Sıçrama | Delici Ok | Ok Yağmuru |
 | Büyücü | büyü hasarı, mana | Alev Topu | Buz Halkası | Işınlanma | Meteor |
 | Savaş davulcusu | stamina dolma, dostlara güç | Şok Vuruşu | Şifa Vuruşu | Hızlı Tempo | Savaş Marşı |
 | Simyacı | zehir hasarı | Asit Şişesi | Şifa İksiri | Yapışkan Karışım | Veba Bulutu |
 | Usta | can, toplama hızı | Çekiç Savurma | Acil Tamir | Kıvılcım Bombası | Örs Darbesi |
+
+**Birbirine benzeyenler ayrıldı (31 Aralık 2026).** Suikastçının ultisi ile Savaşçının Kasırga'sı aynı dönüştü; Koruyucunun ve Ustanın yer vuruşları da öyle.
+
+| Yetenek | Yeni hali | PvE | PvP |
+| --- | --- | --- | --- |
+| Gölge İnfazı (Suikastçı 4) | Kendisi silikleşir, gölge kopyaları 1,5 saniyede alanı beş kez biçer, zehir bırakır. Sürerken ona vurulamaz, hızlı yürür | Sürünün içine girip toplu hasar | Hazırlığı görülür, alandan çıkan kurtulur |
+| Duman (Suikastçı 3) | 4 saniye **görünmez** olur, hızlanır; vurunca, vurulunca ya da yetenek kullanınca biter. İlk vuruşu %25 güçlüdür | Yaratıklar izini kaybeder | Kaçış ya da arkadan giriş; duman yerini belli eder |
+| Yer Yarığı (Koruyucu 3) | Önünde 6 metrelik dar yarık, sersemletir ve yavaşlatır | Dizilenleri birlikte vurur | Kaçanı tutar, yana adım atan kurtulur |
+| Acil Tamir (Usta 2) | Can verirken zehri ve yavaşlatmayı da siler | Zehre karşı | Simyacı ve zehirci build'e karşı |
+
+Kasırga'da yalnız Savaşçı döner. Her karakterin izi kendine özgüdür: Suikastçı gölge, Koruyucu kalkan ve kale, Usta örs ve kıvılcım, davulcu davul halkası, Büyücü buz ve krater, Avcı ok, Simyacı asit.
 
 | Karakter | Ustalaşan | Seçenek 1 | Seçenek 2 |
 | --- | --- | --- | --- |

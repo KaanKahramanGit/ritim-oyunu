@@ -67,8 +67,8 @@ namespace RitimOyunu.Game.Skill.Tests
         public void BigNodesGiveMuchAndTakeSomething()
         {
             SkillNode[] big = Tree.Nodes.Where(n => n.Kind == SkillNodeKind.Keystone).ToArray();
-            Assert.AreEqual(24, big.Length);
-            Assert.AreEqual(24, big.Select(n => n.Name).Distinct().Count());
+            Assert.AreEqual(32, big.Length);
+            Assert.AreEqual(32, big.Select(n => n.Name).Distinct().Count());
             foreach (SkillNode node in big)
             {
                 Assert.IsTrue(node.Effects.Any(e => e.Value < 0));
@@ -212,16 +212,52 @@ namespace RitimOyunu.Game.Skill.Tests
         }
 
         [Test]
-        public void SpeedDependsOnAttackStyle()
+        public void SpeedUsesOwnKindFullyAndTheOtherByItsShare()
         {
             SkillBuild mage = Build(Mage, 60), warrior = Build(Warrior, 60);
             mage.Take(Find("Zaman Bükümü"));
             warrior.Take(Find("Bıçak Fırtınası"));
-            Assert.AreEqual(mage.Totals.Scale(SkillStat.CastSpeed), mage.Totals.ForFighter().AttackRate, 0);
-            Assert.AreEqual(warrior.Totals.Scale(SkillStat.AttackSpeed), warrior.Totals.ForFighter().AttackRate, 0);
-            Assert.AreEqual(SkillUse.OtherStyle, SkillRules.Use(SkillStat.MeleeDamage, AttackStyle.Projectile));
-            Assert.AreEqual(SkillUse.NotYet, SkillRules.Use(SkillStat.FireResist, AttackStyle.Spell));
-            Assert.AreEqual(SkillUse.Active, SkillRules.Use(SkillStat.PoisonDamage, AttackStyle.Poison));
+            double share = Settings.OtherStyleShare / 100;
+            Assert.AreEqual(1 + (mage.Totals[SkillStat.CastSpeed] + mage.Totals[SkillStat.AttackSpeed] * share) / 100, mage.Totals.ForFighter().AttackRate, 1e-9);
+            Assert.AreEqual(1 + (warrior.Totals[SkillStat.AttackSpeed] + warrior.Totals[SkillStat.CastSpeed] * share) / 100, warrior.Totals.ForFighter().AttackRate, 1e-9);
+        }
+
+        [Test]
+        public void EveryGoodStatChangesSomethingForEveryClass()
+        {
+            // Dövüş dışındakiler haritada işler: toplama, çıkış, inşa; yetenek gücü ve beklemesi tuşlarda
+            var outside = new[] { SkillStat.GatherSpeed, SkillStat.ExtractionSpeed, SkillStat.CraftSpeed, SkillStat.SkillPower, SkillStat.SkillRecharge, SkillStat.UltimatePower };
+            foreach (ClassSkills c in Settings.Classes)
+            {
+                SkillTotals bare = Build(c.Class, 0).Totals;
+                string Numbers(SkillTotals t) => string.Join(" ", typeof(FighterStats).GetFields().Select(f => f.GetValue(t.ForFighter())));
+                foreach (SkillStat stat in Enum.GetValues(typeof(SkillStat)))
+                {
+                    if (SkillRules.IsAttribute(stat) || outside.Contains(stat)) continue;
+                    SkillTotals more = bare.With(new[] { new SkillAmount(stat, 10) }, Settings);
+                    Assert.IsTrue(Numbers(bare) != Numbers(more));
+                }
+            }
+        }
+
+        [Test]
+        public void PoisonNodesMakeAnAssassinPoisonous()
+        {
+            SkillBuild build = Build(Assassin, 100);
+            Assert.AreEqual(0, build.Totals.ForFighter().VenomShare, 0);
+            build.Take(Find("Veba Ustası")); // Simyacı'nın dilimi
+            Assert.GreaterOrEqual(build.Totals.ForFighter().VenomShare, 0.6);
+            Assert.AreEqual(0, Build(Alchemist, 0).Totals.With(new[] { new SkillAmount(SkillStat.PoisonDamage, 50) }, Settings).ForFighter().VenomShare, 0);
+        }
+
+        [Test]
+        public void SharedDamageHasACeiling()
+        {
+            var all = new[] { SkillStat.MeleeDamage, SkillStat.ProjectileDamage, SkillStat.SpellDamage }.Select(s => new SkillAmount(s, 500)).ToArray();
+            foreach (ClassSkills c in Settings.Classes)
+                Assert.AreEqual(Settings.MaxDamageBonus, Build(c.Class, 0).Totals.With(all, Settings).DamageBonus(c.Style), 1e-9);
+            SkillTotals half = Build(Warrior, 0).Totals.With(new[] { new SkillAmount(SkillStat.SpellDamage, 20) }, Settings);
+            Assert.AreEqual(10, half.DamageBonus(AttackStyle.Melee), 1e-9);
         }
 
         // ---- komutlar

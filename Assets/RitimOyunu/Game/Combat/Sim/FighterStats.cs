@@ -27,9 +27,17 @@ namespace RitimOyunu.Game.Combat.Sim
         public double StaminaDamage = 1;
         /// <summary>Patlama, dalga ve gazın yarıçapı.</summary>
         public double AreaSize = 1;
+        /// <summary>Kırılmış rakibe değen ok, büyü ve zehrin çarpanı. Yakın dövüşünki FinisherDamage'dır.</summary>
+        public double ExhaustedDamage = 1;
+        /// <summary>Zehirli olmayan her darbenin hasarının bu payı, ayrıca zehir olarak zamanla işler.</summary>
+        public double VenomShare;
         /// <summary>Zehir dışındaki hasarı alırken.</summary>
         public double DamageTaken = 1;
         public double PoisonTaken = 1;
+        /// <summary>Ateşli darbede DamageTaken ile çarpılır.</summary>
+        public double FireTaken = 1;
+        public double ColdTaken = 1;
+        public double LightningTaken = 1;
         /// <summary>Normal blokta karşıladığı darbenin kendisine harcattığı stamina.</summary>
         public double BlockedCost = 1;
         public double DodgeDistance = 1;

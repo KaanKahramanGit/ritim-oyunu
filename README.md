@@ -19,7 +19,7 @@ Herkesin işi bu dalda birleşti; `s1-skill-tree` de içindedir. **Yeni işlere 
 | --- | --- |
 | Harita | 2400 x 2400 açık dünya, 42 bölge: ortada yeşil topraklar, çevresinde buz, yıldırım, ateş ve karanlık, aralarında karışımları. Gün döngüsü, kaynak toplama, çıkışlar, kamplar, mağara kapıları. Şimdi test modunda: sis kapalı, ışınlanma açık |
 | Ağaçlar | F basılı tutunca kesilir, devrilir, odun verir; yeri boşalır ve bina kurulabilir. Yedi tür, üç boy. Devrilen ağaç altındakine vurur |
-| Yaratıklar | Üç aile, 12 tür, her birinin kendi davranışı. Dikenli kesilmezse köyü bulup sürüsünü getirir. Şimdilik yalnız Dikenli ölür |
+| Yaratıklar | Üç aile, 12 tür, her birinin kendi davranışı. Dikenli kesilmezse köyü bulup sürüsünü getirir. Haritada yalnız Dikenli ölür; deneme kampındakilerin hepsinin canı var |
 | Saklanma | Çalıya giren görünmez olur; saldırınca, vurulunca ya da savaştayken görünür |
 | Karakterler | Sekiz karakter, her birinin kendi saldırısı |
 | Dövüş | Can, stamina, hafif ve ağır saldırı, atılarak saldırı, saldırıyı iptal, blok, savuşturma, dash. Şimdilik bir deneme rakibine karşı |
@@ -33,6 +33,12 @@ Herkesin işi bu dalda birleşti; `s1-skill-tree` de içindedir. **Yeni işlere 
 
 En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/GUNLUK.md).
 
+- **Deneme kampı:** base'in yakınında bir boss ve beş yaratık durur. N götürür, R yeniler; hasar sayıları ve saniyedeki hasar görünür.
+- **Yetenekler ayrıştı:** her karakterin izi ve efekti kendine özgü. Suikastçının ultisi artık Gölge İnfazı, Duman onu görünmez yapar;
+  Koruyucu yeri yarar. Yetenek adları ve sayıları `Docs/Beceri.md` dosyasında.
+- **Yetenek ağacı büyüdü ve yeniden çizildi:** 784 node, 32 resimli büyük node, ortada karakterin portresi. Başka karakterin
+  dalından alınan her şey işe yarar: zehir alan Suikastçı'nın her vuruşu zehirler.
+
 - **Yetenekler ile yeni harita birleşti.** Yetenekler yaratıklara da hasar verir. Saldıran yetenek çalıdakini görünür yapar,
   iyileştiren yapmaz. Ağaçtaki hasar ve kaçınma mesafesi güçlendirmeleri yaratıklarda ve yeni dash'te de geçerlidir.
 - **Harita büyüdü:** dört element bölgesi, karışımları ve iki özel yer; yeni yapılar, kamplar, mağara kapıları. Bölgeler
@@ -42,7 +48,7 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 - **Hareket değişti:** zıplama, takla ve eğilme kalktı, Boşluk dash oldu. Shift ile sol tık birlikte basılı tutulunca karakter
   atılarak vurur. Çalıya giren kendiliğinden eğilir ve görünmez olur.
 - **Karakter yetenekleri** eklendi: 1-3 yetenek, 4 ulti, mana çubuğu ve ekranın altında yetenek çubuğu. Karakter seçimi F1-F8 oldu. Savaş dışında can ve mana yavaşça dolar. Her yeteneğin kendi hareket kareleri, efekti ve simgesi var. Yetenekler rahat denensin diye şimdilik mana gitmez (`DovusAyarlari` > Free Mana). Ayrıntı `Docs/Beceri.md`.
-- **Pasif yetenek ağacı** eklendi (P): 544 node, 24 büyük ve bedelli node, serbest geri alma. Ayrıntı `Docs/Yetenek.md`.
+- **Pasif yetenek ağacı** eklendi (P): büyük ve bedelli node'lar, serbest geri alma. Ayrıntı `Docs/Yetenek.md`.
 - **Saldıran yerinde durur.** Vururken ya da ağır saldırıyı basılı tutarken WASD karakteri kaydırmaz.
 - **Ana bina çizimleri** eklendi: 32 bina, haritada B tuşuyla gezilir.
 - **Dövüş ile köy birleşti.** Tek dünya saati var. İnşa aracı seçiliyken sol tık inşa eder, sağ tık aracı bırakır; araç

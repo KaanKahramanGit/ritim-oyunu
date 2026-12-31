@@ -5,7 +5,13 @@
 #   <karakter>_<0-3>.png  6 sütun, 3 satır (yan, ön, arka); 0-1 hazırlık, 2-3 darbe, 4-5 toparlanma; 5. sütun ayakta duruş
 #   fx_*.png              yerdeki izler (tek resim) ve 3 x 3 kareli efektler; sırası aşağıda
 #   simge_<karakter>.png  yan yana 5 simge (pasif, 1, 2, 3, ulti); simge_usta1/2.png: 8'er ustalık simgesi (4 x 2)
-# Çıktı: AtlasBeceri<Ad>.png, AtlasEfekt.png, BeceriSimge.png. Dizilişi HaritaBeceriCizim.cs okur; biri değişirse öteki de değişmeli.
+#   fx2_*.png             ikinci takım izler ve kareli efektler
+#   a_ks1-4.png           büyük pasiflerin madalyonları (4 x 2); a_ic1/2.png: özellik simgeleri (4 x 4, SkillStat sırasıyla)
+#   a_cer.png             ağacın çerçeveleri (4 x 2: büyük, orta, küçük, geçit; üstte sönük, altta alınmış)
+#   por_<karakter>.png    ağacın ortasındaki portre; a_zemin, a_menu, a_yukle.png: ağacın, menünün ve yüklemenin arka planı
+# Çıktı: AtlasBeceri<Ad>.png, AtlasEfekt.png, BeceriSimge.png (dizilişi HaritaBeceriCizim.cs okur); AgacGorsel.png, Portreler.jpg,
+# AgacZemin.jpg, MenuResim.jpg, YukleResim.jpg (HaritaYetenekCizim.cs ve HaritaMenu.cs okur). Biri değişirse öteki de değişmeli.
+# -yalniz govde | efekt | agac: yalnız o bölüm
 param([Parameter(Mandatory)][string]$kaynak, [string]$cikti = "", [string]$yalniz = '')
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
 using System;using System.Collections.Generic;using System.Drawing;using System.Drawing.Drawing2D;using System.Drawing.Imaging;using System.IO;using System.Runtime.InteropServices;
@@ -57,10 +63,10 @@ public static class Paket{
   return not;}
  // yerdeki izler 512'lik, kareli efektler 256'lık hücreler
  public static string Efekt(string kaynak,string[] iz,string[] kare,string cikti){var not="";
-  using(var A=Bos(3072,2048))using(var g=Firca(A)){
-   for(int i=0;i<iz.Length;i++)using(var k=new Bitmap(Path.Combine(kaynak,iz[i]+".png")))Ciz(g,k,new RectangleF(i%6*512+3,i/6*512+3,506,506),new RectangleF(0,0,k.Width,k.Height));
+  using(var A=Bos(3072,4096))using(var g=Firca(A)){
+   for(int i=0;i<iz.Length;i++)using(var k=new Bitmap(Path.Combine(kaynak,iz[i]+".png")))Ciz(g,k,new RectangleF((i<8?i:i-8)%6*512+3,(i<8?i/6:4+(i-8)/6)*512+3,506,506),new RectangleF(0,0,k.Width,k.Height));
    for(int n=0;n<kare.Length;n++)using(var k=new Bitmap(Path.Combine(kaynak,kare[n]+".png"))){var H=Bul(Oku(k,PixelFormat.Format32bppArgb),k.Width,k.Height,3,3);bool nesne=kare[n]=="fx_mermi";
-    for(int f=0;f<9;f++){int c=n*9+f,r=c<16?2+c/8:4+(c-16)/12,q=c<16?4+c%8:(c-16)%12;var u=H[f];if(u.X1<0){not+=" "+kare[n]+" kare "+f+" boş;";continue;}
+    for(int f=0;f<9;f++){int c=n<7?n*9+f:(n-7)*9+f,r=n>=7?12+c/12:c<16?2+c/8:4+(c-16)/12,q=n>=7?c%12:c<16?4+c%8:(c-16)%12;var u=H[f];if(u.X1<0){not+=" "+kare[n]+" kare "+f+" boş;";continue;}
      float w=k.Width/3f,h=k.Height/3f;RectangleF R=nesne?new RectangleF(u.X0-4,u.Y0-4,u.X1-u.X0+8,u.Y1-u.Y0+8):new RectangleF(f%3*w,f/3*h,w,h);float o=(B-8)/Math.Max(R.Width,R.Height);
      g.SetClip(new Rectangle(q*B+2,r*B+2,B-4,B-4));Ciz(g,k,new RectangleF(q*B+B/2f-R.Width*o/2,r*B+B/2f-R.Height*o/2,R.Width*o,R.Height*o),R);g.ResetClip();}}
    Yaz(A,cikti);}
@@ -74,6 +80,30 @@ public static class Paket{
    for(int c=0;c<usta.Length;c++){int K=c;koy(usta[c],2,4,i=>(5+i%2)*8+K*4+i/2);}
    A.Save(cikti,ImageFormat.Png);}
   return not;}
+ // ağacın dokusu 2048 x 2048: 32 madalyon (256, 8 x 4), 32 simge (128, 16 x 2), 8 çerçeve (256), büyük çerçevenin iki hali (512)
+ public const float Delik=.48f; // çerçevenin deliğinin yarıçapı, hücrenin yarısına göre
+ public static string Agac(string kaynak,string cikti){var not="";
+  using(var A=Bos(2048,2048))using(var g=Firca(A)){
+   Action<string,int,int,int,Func<int,Point>> koy=(ad,sat,sut,S,yer)=>{using(var k=new Bitmap(Path.Combine(kaynak,ad+".png"))){var H=Bul(Oku(k,PixelFormat.Format32bppArgb),k.Width,k.Height,sat,sut);
+     for(int i=0;i<H.Length;i++){var u=H[i];if(u.X1<0){not+=" "+ad+" "+i+" boş;";continue;}float w=u.X1-u.X0+1,h=u.Y1-u.Y0+1,o=(S-4)/Math.Max(w,h);var n=yer(i);
+      Ciz(g,k,new RectangleF(n.X+S/2f-w*o/2,n.Y+S/2f-h*o/2,w*o,h*o),new RectangleF(u.X0,u.Y0,w,h));}}};
+   for(int c=0;c<4;c++){int K=c;koy("a_ks"+(c+1),2,4,256,i=>new Point((K*8+i)%8*256,(K*8+i)/8*256));}
+   for(int c=0;c<2;c++){int K=c;koy("a_ic"+(c+1),4,4,128,i=>new Point(i*128,1024+K*128));}
+   using(var k=new Bitmap(Path.Combine(kaynak,"a_cer.png"))){int w=k.Width,h=k.Height;var p=Oku(k,PixelFormat.Format32bppArgb);
+    for(int i=0;i<8;i++){ // ortadaki delik: hücrenin ortasından yayılan boşluk
+     int s0=(int)((i%4+.5f)*w/4)+(int)((i/4+.5f)*h/2)*w;long tx=0,ty=0;int n=0;var et=new HashSet<int>{s0};var q=new Stack<int>();q.Push(s0);
+     while(q.Count>0){int c=q.Pop(),x=c%w,y=c/w;tx+=x;ty+=y;n++;if(n>w*h/12)break;foreach(int t in new[]{c+1,c-1,c+w,c-w})if(t>=0&&t<w*h&&p[t*4+3]<100&&et.Add(t))q.Push(t);}
+     float ox=tx/(float)n,oy=ty/(float)n,r=(float)Math.Sqrt(n/Math.PI);not+=string.Format(" [çerçeve {0} delik {1:0}]",i,r);
+     Action<float,float,float> ciz=(X,Y,S)=>{float o=S/2*Delik/r,yr=S/2/o;var hc=new RectangleF(X+S/2+(i%4*w/4f-ox)*o,Y+S/2+(i/4*h/2f-oy)*o,w/4f*o,h/2f*o);g.SetClip(RectangleF.Intersect(hc,new RectangleF(X+1,Y+1,S-2,S-2))); // komşu çerçevenin ucu girmesin
+      Ciz(g,k,new RectangleF(X,Y,S,S),new RectangleF(ox-yr,oy-yr,yr*2,yr*2));g.ResetClip();};
+     ciz(i*256,1280,256);if(i%4==0)ciz(i/4*512,1536,512);}}
+   Yaz(A,cikti);}
+  return not;}
+ static void Jpg(Bitmap b,string yol,long kalite){foreach(var c in ImageCodecInfo.GetImageEncoders())if(c.MimeType=="image/jpeg")using(var e=new EncoderParameters(1)){e.Param[0]=new EncoderParameter(System.Drawing.Imaging.Encoder.Quality,kalite);b.Save(yol,c,e);}}
+ public static void Portre(string kaynak,string[] karakter,string cikti){using(var A=new Bitmap(2048,1024,PixelFormat.Format24bppRgb)){using(var g=Firca(A))
+   for(int i=0;i<karakter.Length;i++)using(var k=new Bitmap(Path.Combine(kaynak,"por_"+karakter[i]+".png")))Ciz(g,k,new RectangleF(i%4*512,i/4*512,512,512),new RectangleF(2,2,k.Width-4,k.Height-4));Jpg(A,cikti,92);}}
+ public static void Zemin(string kaynak,string cikti){using(var k=new Bitmap(kaynak))using(var A=new Bitmap(1920,1080,PixelFormat.Format24bppRgb)){float h=k.Width*9/16f,w=k.Width;if(h>k.Height){h=k.Height;w=h*16/9;}
+   using(var g=Firca(A))Ciz(g,k,new RectangleF(-1,-1,1922,1082),new RectangleF((k.Width-w)/2,(k.Height-h)/2,w,h));Jpg(A,cikti,90);}}
 }
 '@
 if (-not $cikti) { $cikti = Join-Path $PSScriptRoot "..\..\Assets\RitimOyunu\Harita\Resources\Harita" }
@@ -86,7 +116,14 @@ if (-not $yalniz -or $yalniz -eq 'govde') {
     }
 }
 if (-not $yalniz -or $yalniz -eq 'efekt') {
-    "Efekt :" + [Paket]::Efekt($kaynak, @('fx_halka', 'fx_yay', 'fx_catlak', 'fx_buz', 'fx_ses', 'fx_asit', 'fx_bal', 'fx_aura'),
-        @('fx_patlama', 'fx_kare_asit', 'fx_kare_duman', 'fx_kare_sifa', 'fx_kare_buz', 'fx_kare_veba', 'fx_mermi'), "$cikti\AtlasEfekt.png")
+    "Efekt :" + [Paket]::Efekt($kaynak, @('fx_halka', 'fx_yay', 'fx_catlak', 'fx_buz', 'fx_ses', 'fx_asit', 'fx_bal', 'fx_aura',
+        'fx2_golge', 'fx2_ors', 'fx2_kalkan', 'fx2_cekic', 'fx2_kale', 'fx2_siper', 'fx2_duman', 'fx2_nota', 'fx2_cark', 'fx2_krater', 'fx2_yanik', 'fx2_diken'),
+        @('fx_patlama', 'fx_kare_asit', 'fx_kare_duman', 'fx_kare_sifa', 'fx_kare_buz', 'fx_kare_veba', 'fx_mermi',
+        'fx2_kare_golge', 'fx2_kare_kivilcim', 'fx2_kare_tas', 'fx2_kare_meteor', 'fx2_kare_nota'), "$cikti\AtlasEfekt.png")
     "Simge :" + [Paket]::Simge($kaynak, [string[]]$v.klaslar.id, @('simge_usta1', 'simge_usta2'), "$cikti\BeceriSimge.png")
+}
+if (-not $yalniz -or $yalniz -eq 'agac') {
+    "Ağaç :" + [Paket]::Agac($kaynak, "$cikti\AgacGorsel.png")
+    [Paket]::Portre($kaynak, [string[]]$v.klaslar.id, "$cikti\Portreler.jpg")
+    [Paket]::Zemin("$kaynak\a_zemin.png", "$cikti\AgacZemin.jpg"); [Paket]::Zemin("$kaynak\a_menu.png", "$cikti\MenuResim.jpg"); [Paket]::Zemin("$kaynak\a_yukle.png", "$cikti\YukleResim.jpg")
 }

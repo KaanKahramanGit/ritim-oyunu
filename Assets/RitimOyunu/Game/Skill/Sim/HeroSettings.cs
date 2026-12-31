@@ -78,9 +78,9 @@ namespace RitimOyunu.Game.Skill.Sim
                     new AbilitySettings { Name = "Siper", Description = "Bir süre çok daha az hasar alır ama yavaşlar.",
                         Shape = AbilityShape.Self, ManaCost = 25, Cooldown = 16, StartsFight = false,
                         SelfEffect = new AbilityEffect { Duration = 5, DamageTaken = 0.6, MoveSpeed = 0.85 } },
-                    new AbilitySettings { Name = "Yer Sarsıntısı", Description = "Yere vurur, çevresindekileri yavaşlatır.",
-                        Shape = AbilityShape.Circle, ManaCost = 25, Cooldown = 12, Windup = 0.7, Damage = 15, Stagger = 0.3, Radius = 3.5,
-                        TargetEffect = new AbilityEffect { Duration = 3, MoveSpeed = 0.6 } },
+                    new AbilitySettings { Name = "Yer Yarığı", Description = "Gürzünü yere indirir; önünde uzun bir yarık açılır, üstündekiler yavaşlar.",
+                        Shape = AbilityShape.Cone, ManaCost = 25, Cooldown = 12, Windup = 0.7, Damage = 18, Stagger = 0.4, Range = 6, Arc = 40,
+                        TargetEffect = new AbilityEffect { Duration = 3, MoveSpeed = 0.55 } },
                     new AbilitySettings { Name = "Yıkılmaz Kale", Description = "Can kazanır, bir süre yarı hasar alır ve sendelemez.",
                         Shape = AbilityShape.Self, ManaCost = 50, Cooldown = 70, Windup = 0.6, StartsFight = false, Heal = 25,
                         SelfEffect = new AbilityEffect { Duration = 8, DamageTaken = 0.5, Damage = 1.15, Unstoppable = true } }
@@ -106,12 +106,13 @@ namespace RitimOyunu.Game.Skill.Sim
                     new AbilitySettings { Name = "Zehirli Bıçak", Description = "Bıçak fırlatır; değdiğini bir süre zehirler.",
                         Shape = AbilityShape.Projectile, ManaCost = 15, Cooldown = 8, StartsFight = false, Damage = 8, Stagger = 0.15, BlockedCost = 10, Range = 10, Speed = 20,
                         TargetEffect = new AbilityEffect { Duration = 4, DamagePerSecond = 4 } },
-                    new AbilitySettings { Name = "Duman", Description = "Bir süre hızlanır ve daha az hasar alır.",
-                        Shape = AbilityShape.Self, ManaCost = 25, Cooldown = 16, StartsFight = false,
-                        SelfEffect = new AbilityEffect { Duration = 4, MoveSpeed = 1.35, DamageTaken = 0.75 } },
-                    new AbilitySettings { Name = "Ölüm Dansı", Description = "Çevresindekilerin arasında dans eder, dört kez keser. Sürerken hasar almaz.",
-                        Shape = AbilityShape.Circle, ManaCost = 50, Cooldown = 60, Windup = 0.6, Strike = 1.2, Recovery = 0.6, Damage = 14, Hits = 4,
-                        Stagger = 0.2, BlockedCost = 12, Radius = 2.5, MoveScale = 0.8, Safe = true, Unstoppable = true }
+                    new AbilitySettings { Name = "Duman", Description = "Dumanda kaybolur: görünmez ve hızlısın. Vurunca ya da darbe yiyince görünürsün; ilk vuruşun daha serttir.",
+                        Shape = AbilityShape.Self, ManaCost = 25, Cooldown = 18, Windup = 0.3, StartsFight = false,
+                        SelfEffect = new AbilityEffect { Duration = 4, MoveSpeed = 1.3, Damage = 1.25, Hidden = true } },
+                    new AbilitySettings { Name = "Gölge İnfazı", Description = "Gölgeye karışır, dokunulmaz olur; gölgeleri çevresindekileri beş kez keser ve zehirler. Sürerken hızlı yürürsün.",
+                        Shape = AbilityShape.Circle, ManaCost = 50, Cooldown = 60, Windup = 0.6, Strike = 1.5, Recovery = 0.5, Damage = 10, Hits = 5,
+                        Stagger = 0.2, BlockedCost = 12, Radius = 3.2, MoveScale = 1.4, Safe = true, Unstoppable = true,
+                        TargetEffect = new AbilityEffect { Duration = 4, DamagePerSecond = 4 } }
                 },
                 MasterySlot = 0,
                 Masteries = new[]
@@ -158,26 +159,26 @@ namespace RitimOyunu.Game.Skill.Sim
                 Abilities = new[]
                 {
                     new AbilitySettings { Name = "Alev Topu", Description = "Değdiği yerde patlayan ateş topu.",
-                        Shape = AbilityShape.Projectile, Type = DamageType.Spell, ManaCost = 20, Cooldown = 6, StartsFight = false,
+                        Shape = AbilityShape.Projectile, Element = DamageElement.Fire, Type = DamageType.Spell, ManaCost = 20, Cooldown = 6, StartsFight = false,
                         Damage = 20, Stagger = 0.3, Range = 13, Radius = 2, Speed = 13 },
                     new AbilitySettings { Name = "Buz Halkası", Description = "Çevresindekileri dondurup yarı hıza düşürür.",
-                        Shape = AbilityShape.Circle, Type = DamageType.Spell, ManaCost = 25, Cooldown = 12, StartsFight = false,
+                        Shape = AbilityShape.Circle, Element = DamageElement.Cold, Type = DamageType.Spell, ManaCost = 25, Cooldown = 12, StartsFight = false,
                         Damage = 10, Stagger = 0.2, Radius = 3.5, TargetEffect = new AbilityEffect { Duration = 3, MoveSpeed = 0.5 } },
                     new AbilitySettings { Name = "Işınlanma", Description = "Farenin yönüne bir anda geçer.",
                         Shape = AbilityShape.Dash, Type = DamageType.Spell, ManaCost = 25, Cooldown = 14, Windup = 0.25, Strike = 0.1, Recovery = 0.2,
                         StartsFight = false, Dash = 6, Safe = true },
                     new AbilitySettings { Name = "Meteor", Description = "Seçtiği yere gökten kaya düşer. Bloklanamaz ama düşeceği yer görünür.",
-                        Shape = AbilityShape.Ground, Type = DamageType.Spell, ManaCost = 60, Cooldown = 70, Windup = 0.8, StartsFight = false,
+                        Shape = AbilityShape.Ground, Element = DamageElement.Fire, Type = DamageType.Spell, ManaCost = 60, Cooldown = 70, Windup = 0.8, StartsFight = false,
                         Damage = 50, Stagger = 0.8, Push = 2, CanBeBlocked = false, Range = 14, Radius = 4, Delay = 1.2 }
                 },
                 MasterySlot = 1,
                 Masteries = new[]
                 {
                     new AbilitySettings { Name = "Kar Fırtınası", Description = "Sen durdurana kadar çevrende fırtına kopar, seninle yürür. Mananı yer.",
-                        Shape = AbilityShape.Circle, Type = DamageType.Spell, ManaCost = 15, Cooldown = 12, StartsFight = false, Strike = 2, Damage = 5, Hits = 4,
+                        Shape = AbilityShape.Circle, Element = DamageElement.Cold, Type = DamageType.Spell, ManaCost = 15, Cooldown = 12, StartsFight = false, Strike = 2, Damage = 5, Hits = 4,
                         BlockedCost = 5, Radius = 4, MoveScale = 0.7, Channel = true, ManaPerSecond = 9, TargetEffect = new AbilityEffect { Duration = 1, MoveSpeed = 0.6 } },
                     new AbilitySettings { Name = "Buz Hapsi", Description = "Çevrendekileri neredeyse yerine çiviler.",
-                        Shape = AbilityShape.Circle, Type = DamageType.Spell, ManaCost = 30, Cooldown = 12, StartsFight = false,
+                        Shape = AbilityShape.Circle, Element = DamageElement.Cold, Type = DamageType.Spell, ManaCost = 30, Cooldown = 12, StartsFight = false,
                         Damage = 16, Stagger = 0.2, Radius = 3.5, TargetEffect = new AbilityEffect { Duration = 2.5, MoveSpeed = 0.2 } }
                 }
             },
@@ -187,7 +188,7 @@ namespace RitimOyunu.Game.Skill.Sim
                 Abilities = new[]
                 {
                     new AbilitySettings { Name = "Şok Vuruşu", Description = "Davulun sesi çevresindekileri geri iter.",
-                        Shape = AbilityShape.Circle, Type = DamageType.Spell, ManaCost = 20, Cooldown = 8, Damage = 12, Stagger = 0.4, Push = 2.5, Radius = 3.2 },
+                        Shape = AbilityShape.Circle, Element = DamageElement.Lightning, Type = DamageType.Spell, ManaCost = 20, Cooldown = 8, Damage = 12, Stagger = 0.4, Push = 2.5, Radius = 3.2 },
                     new AbilitySettings { Name = "Şifa Vuruşu", Description = "Altı saniye boyunca can doldurur.",
                         Shape = AbilityShape.Self, ManaCost = 30, Cooldown = 18, StartsFight = false,
                         SelfEffect = new AbilityEffect { Duration = 6, HealPerSecond = 4 } },
@@ -195,7 +196,7 @@ namespace RitimOyunu.Game.Skill.Sim
                         Shape = AbilityShape.Self, ManaCost = 25, Cooldown = 18, StartsFight = false,
                         SelfEffect = new AbilityEffect { Duration = 8, MoveSpeed = 1.15, AttackRate = 1.2, StaminaRegen = 1.3 } },
                     new AbilitySettings { Name = "Savaş Marşı", Description = "Çevresindekileri sarsar; bir süre güçlenir, korunur ve can doldurur.",
-                        Shape = AbilityShape.Circle, Type = DamageType.Spell, ManaCost = 55, Cooldown = 70, Windup = 0.8, Damage = 20, Stagger = 0.6, Radius = 5,
+                        Shape = AbilityShape.Circle, Element = DamageElement.Lightning, Type = DamageType.Spell, ManaCost = 55, Cooldown = 70, Windup = 0.8, Damage = 20, Stagger = 0.6, Radius = 5,
                         SelfEffect = new AbilityEffect { Duration = 10, Damage = 1.25, DamageTaken = 0.75, HealPerSecond = 2 } }
                 },
                 MasterySlot = 1,
@@ -245,11 +246,11 @@ namespace RitimOyunu.Game.Skill.Sim
                 {
                     new AbilitySettings { Name = "Çekiç Savurma", Description = "Çekicini geniş savurur, değdiğini iter.",
                         Shape = AbilityShape.Cone, ManaCost = 20, Cooldown = 7, Windup = 0.6, Damage = 18, Stagger = 0.5, Push = 2, Range = 2.6, Arc = 120 },
-                    new AbilitySettings { Name = "Acil Tamir", Description = "Zırhını onarır: daha az hasar alır ve can doldurur.",
-                        Shape = AbilityShape.Self, ManaCost = 25, Cooldown = 18, StartsFight = false,
+                    new AbilitySettings { Name = "Acil Tamir", Description = "Zırhını onarır: üstündeki zehri ve yavaşlatmayı siler, daha az hasar alır ve can doldurur.",
+                        Shape = AbilityShape.Self, Cleanses = true, ManaCost = 25, Cooldown = 18, StartsFight = false,
                         SelfEffect = new AbilityEffect { Duration = 6, DamageTaken = 0.7, HealPerSecond = 2 } },
                     new AbilitySettings { Name = "Kıvılcım Bombası", Description = "Seçtiği yere bomba atar.",
-                        Shape = AbilityShape.Ground, ManaCost = 25, Cooldown = 11, StartsFight = false,
+                        Shape = AbilityShape.Ground, Element = DamageElement.Fire, ManaCost = 25, Cooldown = 11, StartsFight = false,
                         Damage = 20, Stagger = 0.4, Range = 10, Radius = 2.5, Delay = 0.8 },
                     new AbilitySettings { Name = "Örs Darbesi", Description = "Bütün gücüyle yere vurur; çevresindekileri devirir ve yorar.",
                         Shape = AbilityShape.Circle, ManaCost = 50, Cooldown = 65, Windup = 0.9, Recovery = 0.7, Damage = 40, Stagger = 1, Push = 3,
@@ -259,10 +260,10 @@ namespace RitimOyunu.Game.Skill.Sim
                 Masteries = new[]
                 {
                     new AbilitySettings { Name = "Küme Bombası", Description = "Aynı yerde art arda dört kez patlar.",
-                        Shape = AbilityShape.Ground, ManaCost = 30, Cooldown = 11, StartsFight = false,
+                        Shape = AbilityShape.Ground, Element = DamageElement.Fire, ManaCost = 30, Cooldown = 11, StartsFight = false,
                         Damage = 10, Hits = 4, Interval = 0.35, Stagger = 0.15, BlockedCost = 12, Range = 10, Radius = 3, Delay = 0.8 },
                     new AbilitySettings { Name = "Ağır Bomba", Description = "Geç patlar ama devirir ve uzağa savurur.",
-                        Shape = AbilityShape.Ground, ManaCost = 30, Cooldown = 11, StartsFight = false,
+                        Shape = AbilityShape.Ground, Element = DamageElement.Fire, ManaCost = 30, Cooldown = 11, StartsFight = false,
                         Damage = 36, Stagger = 0.8, Push = 3, BlockedCost = 45, Range = 10, Radius = 3, Delay = 1.2 }
                 }
             }

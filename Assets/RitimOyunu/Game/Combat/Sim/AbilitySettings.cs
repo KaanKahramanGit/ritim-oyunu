@@ -21,6 +21,9 @@ namespace RitimOyunu.Game.Combat.Sim
     /// <summary>Hangi hasar güçlendirmesinin işlediği.</summary>
     public enum DamageType { Melee, Projectile, Spell, Poison }
 
+    /// <summary>Hangi direncin azalttığı.</summary>
+    public enum DamageElement { None, Fire, Cold, Lightning }
+
     /// <summary>Bir süre süren etki. Çarpanlarda 1 değişiklik yok demektir; Duration 0 ise etki yoktur.</summary>
     [Serializable]
     public sealed class AbilityEffect
@@ -35,6 +38,8 @@ namespace RitimOyunu.Game.Combat.Sim
         public double DamagePerSecond;
         /// <summary>Darbe yer ama sendelemez, itilmez.</summary>
         public bool Unstoppable;
+        /// <summary>Açıkta da görünmez. Vurunca, saldırınca ya da darbe yiyince biter; etkinin kalanı sürer.</summary>
+        public bool Hidden;
     }
 
     /// <summary>
@@ -48,6 +53,7 @@ namespace RitimOyunu.Game.Combat.Sim
         public string Description = "";
         public AbilityShape Shape;
         public DamageType Type;
+        public DamageElement Element;
 
         public double Windup = 0.5;
         public double Strike = 0.1;
@@ -101,6 +107,8 @@ namespace RitimOyunu.Game.Combat.Sim
         public bool Safe;
         /// <summary>Çıktığı anda kendine verdiği can.</summary>
         public double Heal;
+        /// <summary>Çıktığı anda başkasının verdiği zehir ve yavaşlatmaları siler.</summary>
+        public bool Cleanses;
         public AbilityEffect SelfEffect = new AbilityEffect();
         public AbilityEffect TargetEffect = new AbilityEffect();
 

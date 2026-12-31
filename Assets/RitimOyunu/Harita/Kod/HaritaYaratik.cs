@@ -65,7 +65,7 @@ namespace RitimOyunu.Harita
             _yar.Step(_yarHedef, _yarKoy, IsikSaati, _gunNo); // "hep gece" seçiliyse yaratıklar için de gecedir
             foreach (CreatureEvent o in _yar.Events) YaratikOldu(o);
             _yar.ClearEvents();
-            if (Koyum != null) Koyum.IsBesieged = _yar.IsBesieged(0);
+            KampAdim(); if (Koyum != null) Koyum.IsBesieged = _yar.IsBesieged(0);
             foreach (Yaratik m in _v.Yaratiklar)
             {
                 Creature c = m.C; m.x = c.X; m.y = c.Y; float yol = Uz(c.X - c.PrevX, c.Y - c.PrevY); m.hz += yol;
@@ -95,6 +95,13 @@ namespace RitimOyunu.Harita
                 case CreatureEventKind.Called: Cember(8, .6f, Turkuaz); Cember(6, .5f, Turkuaz, .2f); Cal(_sesKukre, ses * .6f); break;
             }
             if (c.IsShow) return;
+            if (c.IsTrial)
+            {
+                if (o.Kind != CreatureEventKind.Died) return;
+                FilmOynat(Film.Duman, o.X, o.Y, 2.6f, .6f, Ak); Cal(_sesKirik, ses * .7f);
+                foreach (Creature t in _yar.Trials) if (t.IsAlive) return;
+                Mesaj("Kamp temizlendi, R ile yenile", 6); return;
+            }
             switch (o.Kind)
             {
                 case CreatureEventKind.Noticed when c.Species == Species.Scout: Mesaj("Dikenli seni gördü. Kesmezsen köyünü bulup sürüsünü getirir", 6); break;
@@ -117,8 +124,6 @@ namespace RitimOyunu.Harita
                 : k.Raid == RaidState.Marching ? "Sürü köyüne geliyor" + vur : "Köyün kuşatma altında, üretim durdu" + vur;
         }
 
-        private void Vur(Yaratik m, float a, float b, float sure, double hasar) => _yar.Hit(m.C, (float)hasar, a, b, sure);
-
         // ------------------------------------------------------------------ görüntü
         private void YaratikDiz()
         {
@@ -130,7 +135,7 @@ namespace RitimOyunu.Harita
                 Yumusat(c.PrevX, c.PrevY, c.X, c.Y, k, out m.gx, out m.gy);
                 float d = Uz(m.gx - _x, m.gy - _y); if (d > 100) continue;
                 if (c.ShowsNotice) _bakan.Add(m);
-                else if (d < 17 && c.IsSolid && !c.IsShow && c.Species != Species.Sentry && c.Mood != Mood.Pile) _yakinMob = true;
+                else if (d < 17 && c.IsSolid && !c.IsShow && !c.IsTrial && c.Species != Species.Sentry && c.Mood != Mood.Pile) _yakinMob = true;
                 float yan = c.FaceX * ca + c.FaceY * sa; if (Mathf.Abs(yan) > .15f) m.f = yan < 0; // kamera dönünce de gittiği yana baksın
                 if (c.Sink >= .98f || !_sisYok && d >= _gorus * .93f) continue;
 

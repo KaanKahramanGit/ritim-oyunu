@@ -30,6 +30,7 @@ MonoBehaviour:
         Description: "\xD6n\xFCndekileri geni\u015F bir k\u0131l\u0131\xE7 darbesiyle bi\xE7er."
         Shape: 1
         Type: 0
+        Element: 0
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -60,6 +61,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -70,6 +72,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -80,10 +83,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: "At\u0131lma"
         Description: "\u0130leri at\u0131l\u0131r, yolundakilere vurur."
         Shape: 3
         Type: 0
+        Element: 0
         Windup: 0.5
         Strike: 0.25
         Recovery: 0.4
@@ -114,6 +119,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -124,6 +130,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -134,10 +141,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: "Kas\u0131rga"
         Description: "K\u0131l\u0131c\u0131n\u0131 a\xE7\u0131p d\xF6ner; d\xF6nerken y\xFCr\xFCr ve \xE7evresindekilere art arda vurur."
         Shape: 2
         Type: 0
+        Element: 0
         Windup: 0.5
         Strike: 2.5
         Recovery: 0.4
@@ -168,6 +177,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -178,6 +188,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -188,10 +199,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: "Ezici S\u0131\xE7ray\u0131\u015F"
         Description: "S\u0131\xE7ray\u0131p yolundakileri ezer, ard\u0131ndan bir s\xFCre daha sert ve h\u0131zl\u0131 vurur."
         Shape: 3
         Type: 0
+        Element: 0
         Windup: 0.7
         Strike: 0.4
         Recovery: 0.5
@@ -222,6 +235,7 @@ MonoBehaviour:
         Unstoppable: 1
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 8
           MoveSpeed: 1
@@ -232,6 +246,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -242,12 +257,14 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       MasterySlot: 2
       Masteries:
       - Name: "Kan Kas\u0131rgas\u0131"
         Description: "Sen durdurana kadar d\xF6ner. D\xF6nerken can\u0131n\u0131 yer."
         Shape: 2
         Type: 0
+        Element: 0
         Windup: 0.5
         Strike: 2.5
         Recovery: 0.4
@@ -278,6 +295,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -288,6 +306,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -298,10 +317,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: "Bitmeyen Kas\u0131rga"
         Description: "Sen durdurana kadar d\xF6ner. D\xF6nerken manan\u0131 yer."
         Shape: 2
         Type: 0
+        Element: 0
         Windup: 0.5
         Strike: 2.5
         Recovery: 0.4
@@ -332,6 +353,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -342,6 +364,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -352,6 +375,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
     - Class: 1
       PassiveName: "\xC7elik \u0130rade"
       PassivePerLevel:
@@ -362,6 +386,7 @@ MonoBehaviour:
         Description: "Kalkan\u0131yla iter ve uzun s\xFCre sendeletir. Bloklayan\u0131n staminas\u0131n\u0131 \xE7ok yer."
         Shape: 1
         Type: 0
+        Element: 0
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -392,6 +417,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -402,6 +428,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -412,10 +439,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: Siper
         Description: "Bir s\xFCre \xE7ok daha az hasar al\u0131r ama yava\u015Flar."
         Shape: 0
         Type: 0
+        Element: 0
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -446,6 +475,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 5
           MoveSpeed: 0.85
@@ -456,6 +486,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -466,28 +497,30 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
-      - Name: "Yer Sars\u0131nt\u0131s\u0131"
-        Description: "Yere vurur, \xE7evresindekileri yava\u015Flat\u0131r."
-        Shape: 2
+          Hidden: 0
+      - Name: "Yer Yar\u0131\u011F\u0131"
+        Description: "G\xFCrz\xFCn\xFC yere indirir; \xF6n\xFCnde uzun bir yar\u0131k a\xE7\u0131l\u0131r, \xFCst\xFCndekiler yava\u015Flar."
+        Shape: 1
         Type: 0
+        Element: 0
         Windup: 0.7
         Strike: 0.1
         Recovery: 0.4
         ManaCost: 25
         HealthCost: 0
         Cooldown: 12
-        Damage: 15
+        Damage: 18
         Hits: 1
         Interval: 0.5
-        Stagger: 0.3
+        Stagger: 0.4
         StaminaDamage: 0
         Push: 0
         CanBeBlocked: 1
         BlockedCost: 25
         StartsFight: 1
-        Range: 2
-        Arc: 90
-        Radius: 3.5
+        Range: 6
+        Arc: 40
+        Radius: 0
         Count: 1
         Speed: 18
         Pierce: 0
@@ -500,6 +533,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -510,9 +544,10 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 3
-          MoveSpeed: 0.6
+          MoveSpeed: 0.55
           AttackRate: 1
           Damage: 1
           DamageTaken: 1
@@ -520,10 +555,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: "Y\u0131k\u0131lmaz Kale"
         Description: "Can kazan\u0131r, bir s\xFCre yar\u0131 hasar al\u0131r ve sendelemez."
         Shape: 0
         Type: 0
+        Element: 0
         Windup: 0.6
         Strike: 0.1
         Recovery: 0.4
@@ -554,6 +591,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 25
+        Cleanses: 0
         SelfEffect:
           Duration: 8
           MoveSpeed: 1
@@ -564,6 +602,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 1
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -574,12 +613,14 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       MasterySlot: 1
       Masteries:
       - Name: Kale Siperi
         Description: "Daha uzun ve daha sa\u011Flam bir siper, ama a\u011F\u0131r y\xFCr\xFCrs\xFCn."
         Shape: 0
         Type: 0
+        Element: 0
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -610,6 +651,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 7
           MoveSpeed: 0.6
@@ -620,6 +662,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -630,10 +673,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: "Y\xFCr\xFCyen Siper"
         Description: "Yava\u015Flatmayan siper: h\u0131zlan\u0131r ve sendelemezsin."
         Shape: 0
         Type: 0
+        Element: 0
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -664,6 +709,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 5
           MoveSpeed: 1.15
@@ -674,6 +720,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 1
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -684,6 +731,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
     - Class: 2
       PassiveName: "G\xF6lge Ustal\u0131\u011F\u0131"
       PassivePerLevel:
@@ -696,6 +744,7 @@ MonoBehaviour:
         Description: "Rakibin i\xE7inden ge\xE7erek keser. Ge\xE7erken hasar almaz."
         Shape: 3
         Type: 0
+        Element: 0
         Windup: 0.5
         Strike: 0.2
         Recovery: 0.4
@@ -726,6 +775,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 1
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -736,6 +786,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -746,10 +797,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: "Zehirli B\u0131\xE7ak"
         Description: "B\u0131\xE7ak f\u0131rlat\u0131r; de\u011Fdi\u011Fini bir s\xFCre zehirler."
         Shape: 4
         Type: 0
+        Element: 0
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -780,6 +833,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -790,6 +844,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 4
           MoveSpeed: 1
@@ -800,16 +855,18 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 4
           Unstoppable: 0
+          Hidden: 0
       - Name: Duman
-        Description: "Bir s\xFCre h\u0131zlan\u0131r ve daha az hasar al\u0131r."
+        Description: "Dumanda kaybolur: g\xF6r\xFCnmez ve h\u0131zl\u0131s\u0131n. Vurunca ya da darbe yiyince g\xF6r\xFCn\xFCrs\xFCn; ilk vuru\u015Fun daha serttir."
         Shape: 0
         Type: 0
-        Windup: 0.5
+        Element: 0
+        Windup: 0.3
         Strike: 0.1
         Recovery: 0.4
         ManaCost: 25
         HealthCost: 0
-        Cooldown: 16
+        Cooldown: 18
         Damage: 0
         Hits: 1
         Interval: 0.5
@@ -834,16 +891,18 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 4
-          MoveSpeed: 1.35
+          MoveSpeed: 1.3
           AttackRate: 1
-          Damage: 1
-          DamageTaken: 0.75
+          Damage: 1.25
+          DamageTaken: 1
           StaminaRegen: 1
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 1
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -854,18 +913,20 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
-      - Name: "\xD6l\xFCm Dans\u0131"
-        Description: "\xC7evresindekilerin aras\u0131nda dans eder, d\xF6rt kez keser. S\xFCrerken hasar almaz."
+          Hidden: 0
+      - Name: "G\xF6lge \u0130nfaz\u0131"
+        Description: "G\xF6lgeye kar\u0131\u015F\u0131r, dokunulmaz olur; g\xF6lgeleri \xE7evresindekileri be\u015F kez keser ve zehirler. S\xFCrerken h\u0131zl\u0131 y\xFCr\xFCrs\xFCn."
         Shape: 2
         Type: 0
+        Element: 0
         Windup: 0.6
-        Strike: 1.2
-        Recovery: 0.6
+        Strike: 1.5
+        Recovery: 0.5
         ManaCost: 50
         HealthCost: 0
         Cooldown: 60
-        Damage: 14
-        Hits: 4
+        Damage: 10
+        Hits: 5
         Interval: 0.5
         Stagger: 0.2
         StaminaDamage: 0
@@ -875,7 +936,7 @@ MonoBehaviour:
         StartsFight: 1
         Range: 2
         Arc: 90
-        Radius: 2.5
+        Radius: 3.2
         Count: 1
         Speed: 18
         Pierce: 0
@@ -884,10 +945,11 @@ MonoBehaviour:
         Channel: 0
         ManaPerSecond: 0
         HealthPerSecond: 0
-        MoveScale: 0.8
+        MoveScale: 1.4
         Unstoppable: 1
         Safe: 1
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -898,22 +960,25 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
-          Duration: 0
+          Duration: 4
           MoveSpeed: 1
           AttackRate: 1
           Damage: 1
           DamageTaken: 1
           StaminaRegen: 1
           HealPerSecond: 0
-          DamagePerSecond: 0
+          DamagePerSecond: 4
           Unstoppable: 0
+          Hidden: 0
       MasterySlot: 0
       Masteries:
       - Name: Kan Hamlesi
         Description: "Mana yerine canla \xF6denir ve \xE7ok daha sert keser."
         Shape: 3
         Type: 0
+        Element: 0
         Windup: 0.5
         Strike: 0.2
         Recovery: 0.4
@@ -944,6 +1009,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 1
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -954,6 +1020,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -964,10 +1031,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: Seri Hamle
         Description: "Neredeyse beklemeden yeniden at\u0131l\u0131rs\u0131n, ama \xE7ok mana yer."
         Shape: 3
         Type: 0
+        Element: 0
         Windup: 0.5
         Strike: 0.2
         Recovery: 0.4
@@ -998,6 +1067,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 1
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1008,6 +1078,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1018,6 +1089,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
     - Class: 3
       PassiveName: "Seri At\u0131\u015F"
       PassivePerLevel:
@@ -1028,6 +1100,7 @@ MonoBehaviour:
         Description: "Yelpaze gibi \xFC\xE7 ok atar."
         Shape: 4
         Type: 1
+        Element: 0
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -1058,6 +1131,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1068,6 +1142,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1078,10 +1153,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: "Geri S\u0131\xE7rama"
         Description: "Fareye bakarak geri s\u0131\xE7rar ve k\u0131sa s\xFCre h\u0131zlan\u0131r."
         Shape: 3
         Type: 1
+        Element: 0
         Windup: 0.15
         Strike: 0.25
         Recovery: 0.2
@@ -1112,6 +1189,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 3
           MoveSpeed: 1.2
@@ -1122,6 +1200,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1132,10 +1211,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: Delici Ok
         Description: "Uzun gerilen ok herkesin i\xE7inden ge\xE7er."
         Shape: 4
         Type: 1
+        Element: 0
         Windup: 0.8
         Strike: 0.1
         Recovery: 0.4
@@ -1166,6 +1247,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1176,6 +1258,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1186,10 +1269,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: "Ok Ya\u011Fmuru"
         Description: "Se\xE7ti\u011Fi yere \xFC\xE7 saniye ok ya\u011Fd\u0131r\u0131r, alt\u0131ndakiler yava\u015Flar."
         Shape: 5
         Type: 1
+        Element: 0
         Windup: 0.7
         Strike: 0.1
         Recovery: 0.4
@@ -1220,6 +1305,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1230,6 +1316,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0.8
           MoveSpeed: 0.7
@@ -1240,12 +1327,14 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       MasterySlot: 0
       Masteries:
       - Name: "Be\u015Fli Ok"
         Description: "Daha geni\u015F yelpazeyle be\u015F ok atar."
         Shape: 4
         Type: 1
+        Element: 0
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -1276,6 +1365,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1286,6 +1376,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1296,10 +1387,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: "Delici \xDC\xE7l\xFC"
         Description: "Dar a\xE7\u0131l\u0131 \xFC\xE7 ok, de\u011Fdi\u011Finin i\xE7inden ge\xE7ip uza\u011Fa gider."
         Shape: 4
         Type: 1
+        Element: 0
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -1330,6 +1423,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1340,6 +1434,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1350,6 +1445,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
     - Class: 4
       PassiveName: "B\xFCy\xFCl\xFC Zihin"
       PassivePerLevel:
@@ -1362,6 +1458,7 @@ MonoBehaviour:
         Description: "De\u011Fdi\u011Fi yerde patlayan ate\u015F topu."
         Shape: 4
         Type: 2
+        Element: 1
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -1392,6 +1489,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1402,6 +1500,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1412,10 +1511,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: "Buz Halkas\u0131"
         Description: "\xC7evresindekileri dondurup yar\u0131 h\u0131za d\xFC\u015F\xFCr\xFCr."
         Shape: 2
         Type: 2
+        Element: 2
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -1446,6 +1547,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1456,6 +1558,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 3
           MoveSpeed: 0.5
@@ -1466,10 +1569,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: "I\u015F\u0131nlanma"
         Description: "Farenin y\xF6n\xFCne bir anda ge\xE7er."
         Shape: 3
         Type: 2
+        Element: 0
         Windup: 0.25
         Strike: 0.1
         Recovery: 0.2
@@ -1500,6 +1605,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 1
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1510,6 +1616,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1520,10 +1627,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: Meteor
         Description: "Se\xE7ti\u011Fi yere g\xF6kten kaya d\xFC\u015Fer. Bloklanamaz ama d\xFC\u015Fece\u011Fi yer g\xF6r\xFCn\xFCr."
         Shape: 5
         Type: 2
+        Element: 1
         Windup: 0.8
         Strike: 0.1
         Recovery: 0.4
@@ -1554,6 +1663,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1564,6 +1674,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1574,12 +1685,14 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       MasterySlot: 1
       Masteries:
       - Name: "Kar F\u0131rt\u0131nas\u0131"
         Description: "Sen durdurana kadar \xE7evrende f\u0131rt\u0131na kopar, seninle y\xFCr\xFCr. Manan\u0131 yer."
         Shape: 2
         Type: 2
+        Element: 2
         Windup: 0.5
         Strike: 2
         Recovery: 0.4
@@ -1610,6 +1723,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1620,6 +1734,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 1
           MoveSpeed: 0.6
@@ -1630,10 +1745,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: Buz Hapsi
         Description: "\xC7evrendekileri neredeyse yerine \xE7iviler."
         Shape: 2
         Type: 2
+        Element: 2
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -1664,6 +1781,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1674,6 +1792,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 2.5
           MoveSpeed: 0.2
@@ -1684,6 +1803,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
     - Class: 5
       PassiveName: Yorulmaz Kollar
       PassivePerLevel:
@@ -1696,6 +1816,7 @@ MonoBehaviour:
         Description: "Davulun sesi \xE7evresindekileri geri iter."
         Shape: 2
         Type: 2
+        Element: 3
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -1726,6 +1847,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1736,6 +1858,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1746,10 +1869,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: "\u015Eifa Vuru\u015Fu"
         Description: "Alt\u0131 saniye boyunca can doldurur."
         Shape: 0
         Type: 0
+        Element: 0
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -1780,6 +1905,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 6
           MoveSpeed: 1
@@ -1790,6 +1916,7 @@ MonoBehaviour:
           HealPerSecond: 4
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1800,10 +1927,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: "H\u0131zl\u0131 Tempo"
         Description: "Bir s\xFCre daha h\u0131zl\u0131 y\xFCr\xFCr, vurur ve soluklan\u0131r."
         Shape: 0
         Type: 0
+        Element: 0
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -1834,6 +1963,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 8
           MoveSpeed: 1.15
@@ -1844,6 +1974,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1854,10 +1985,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: "Sava\u015F Mar\u015F\u0131"
         Description: "\xC7evresindekileri sarsar; bir s\xFCre g\xFC\xE7lenir, korunur ve can doldurur."
         Shape: 2
         Type: 2
+        Element: 3
         Windup: 0.8
         Strike: 0.1
         Recovery: 0.4
@@ -1888,6 +2021,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 10
           MoveSpeed: 1
@@ -1898,6 +2032,7 @@ MonoBehaviour:
           HealPerSecond: 2
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1908,12 +2043,14 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       MasterySlot: 1
       Masteries:
       - Name: Sonsuz Ezgi
         Description: "Sen durdurana kadar \xE7alar ve can doldurur. Manan\u0131 yer, a\u011F\u0131r y\xFCr\xFCrs\xFCn."
         Shape: 0
         Type: 0
+        Element: 0
         Windup: 0.5
         Strike: 1
         Recovery: 0.4
@@ -1944,6 +2081,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 1.2
           MoveSpeed: 1
@@ -1954,6 +2092,7 @@ MonoBehaviour:
           HealPerSecond: 6
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1964,10 +2103,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: "B\xFCy\xFCk \u015Eifa"
         Description: "Can\u0131 zamana yaymadan, tek vuru\u015Fta verir."
         Shape: 0
         Type: 0
+        Element: 0
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -1998,6 +2139,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 32
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2008,6 +2150,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2018,6 +2161,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
     - Class: 6
       PassiveName: "K\u0131vaml\u0131 Zehir"
       PassivePerLevel:
@@ -2028,6 +2172,7 @@ MonoBehaviour:
         Description: "Se\xE7ti\u011Fi yerde patlar ve de\u011Fdi\u011Fini bir s\xFCre yakar."
         Shape: 5
         Type: 3
+        Element: 0
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -2058,6 +2203,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2068,6 +2214,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 4
           MoveSpeed: 1
@@ -2078,10 +2225,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 3
           Unstoppable: 0
+          Hidden: 0
       - Name: "\u015Eifa \u0130ksiri"
         Description: "\u0130ksirini i\xE7er, can kazan\u0131r."
         Shape: 0
         Type: 3
+        Element: 0
         Windup: 0.7
         Strike: 0.1
         Recovery: 0.4
@@ -2112,6 +2261,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 22
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2122,6 +2272,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2132,10 +2283,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: "Yap\u0131\u015Fkan Kar\u0131\u015F\u0131m"
         Description: "Yeri \xFC\xE7 saniye yap\u0131\u015Fkan yapar, \xFCst\xFCndekiler yar\u0131 h\u0131zda y\xFCr\xFCr."
         Shape: 5
         Type: 3
+        Element: 0
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -2166,6 +2319,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2176,6 +2330,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0.8
           MoveSpeed: 0.5
@@ -2186,10 +2341,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: Veba Bulutu
         Description: "Se\xE7ti\u011Fi yeri be\u015F saniye boyunca zehirli buluta bo\u011Far."
         Shape: 5
         Type: 3
+        Element: 0
         Windup: 0.7
         Strike: 0.1
         Recovery: 0.4
@@ -2220,6 +2377,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2230,6 +2388,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0.8
           MoveSpeed: 0.8
@@ -2240,12 +2399,14 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       MasterySlot: 0
       Masteries:
       - Name: "Asit G\xF6l\xFC"
         Description: "\u015Ei\u015Fe patlad\u0131\u011F\u0131 yerde d\xF6rt saniye asit b\u0131rak\u0131r."
         Shape: 5
         Type: 3
+        Element: 0
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -2276,6 +2437,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2286,6 +2448,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2296,10 +2459,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: "Patlay\u0131c\u0131 Asit"
         Description: "Tek ve b\xFCy\xFCk bir patlama; sendeletir ve iter."
         Shape: 5
         Type: 3
+        Element: 0
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -2330,6 +2495,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2340,6 +2506,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2350,6 +2517,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
     - Class: 7
       PassiveName: "\xD6rs Gibi"
       PassivePerLevel:
@@ -2362,6 +2530,7 @@ MonoBehaviour:
         Description: "\xC7ekicini geni\u015F savurur, de\u011Fdi\u011Fini iter."
         Shape: 1
         Type: 0
+        Element: 0
         Windup: 0.6
         Strike: 0.1
         Recovery: 0.4
@@ -2392,6 +2561,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2402,6 +2572,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2412,10 +2583,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: Acil Tamir
-        Description: "Z\u0131rh\u0131n\u0131 onar\u0131r: daha az hasar al\u0131r ve can doldurur."
+        Description: "Z\u0131rh\u0131n\u0131 onar\u0131r: \xFCst\xFCndeki zehri ve yava\u015Flatmay\u0131 siler, daha az hasar al\u0131r ve can doldurur."
         Shape: 0
         Type: 0
+        Element: 0
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -2446,6 +2619,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 1
         SelfEffect:
           Duration: 6
           MoveSpeed: 1
@@ -2456,6 +2630,7 @@ MonoBehaviour:
           HealPerSecond: 2
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2466,10 +2641,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: "K\u0131v\u0131lc\u0131m Bombas\u0131"
         Description: "Se\xE7ti\u011Fi yere bomba atar."
         Shape: 5
         Type: 0
+        Element: 1
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -2500,6 +2677,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2510,6 +2688,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2520,10 +2699,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: "\xD6rs Darbesi"
         Description: "B\xFCt\xFCn g\xFCc\xFCyle yere vurur; \xE7evresindekileri devirir ve yorar."
         Shape: 2
         Type: 0
+        Element: 0
         Windup: 0.9
         Strike: 0.1
         Recovery: 0.7
@@ -2554,6 +2735,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2564,6 +2746,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2574,12 +2757,14 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       MasterySlot: 2
       Masteries:
       - Name: "K\xFCme Bombas\u0131"
         Description: "Ayn\u0131 yerde art arda d\xF6rt kez patlar."
         Shape: 5
         Type: 0
+        Element: 1
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -2610,6 +2795,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2620,6 +2806,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2630,10 +2817,12 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
       - Name: "A\u011F\u0131r Bomba"
         Description: "Ge\xE7 patlar ama devirir ve uza\u011Fa savurur."
         Shape: 5
         Type: 0
+        Element: 1
         Windup: 0.5
         Strike: 0.1
         Recovery: 0.4
@@ -2664,6 +2853,7 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        Cleanses: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2674,6 +2864,7 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0
         TargetEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2684,3 +2875,4 @@ MonoBehaviour:
           HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
+          Hidden: 0

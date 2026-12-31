@@ -53,10 +53,11 @@ namespace RitimOyunu.Game.Skill.Sim
         /// <summary>Başlangıçtan komşuya geçide kadar harcanan puan.</summary>
         public const int GateDepth = 10;
         /// <summary>En uzak node'un ortaya uzaklığı.</summary>
-        public const double Radius = 12.4;
+        public const double Radius = 15.7 + CentreGap;
         /// <summary>Ortadaki karakter resminin yarıçapı.</summary>
-        public const double CentreRadius = 1.4;
-        private const double ClusterRadius = 0.42;
+        public const double CentreRadius = 2.3;
+        private const double CentreGap = 0.9; // ortadaki portreye yer açmak için bütün halkalar bu kadar dışarıda
+        private const double ClusterRadius = 0.5, InnerClusterRadius = 0.46;
 
         private readonly List<SkillNode> _nodes = new List<SkillNode>();
         private readonly int[] _starts;
@@ -81,7 +82,7 @@ namespace RitimOyunu.Game.Skill.Sim
         public int StartOf(int sector) => _starts[sector];
 
         /// <summary>Dilimin kenarına uzanan iki yolun ucu.</summary>
-        private struct Arms { public int Inner, Outer; }
+        private struct Arms { public int Inner, Outer, Far; }
 
         private void BuildSector(int sector, out Arms left, out Arms right)
         {
@@ -94,8 +95,8 @@ namespace RitimOyunu.Game.Skill.Sim
             int b = Small(sector, 2.4, 12, c.InnerRight.Main, start);
             b = Small(sector, 3.1, 13, c.SecondAttribute, b);
             b = Small(sector, 3.8, 12, c.InnerRight.Main, b);
-            Cluster(sector, 4.65, -15, c.InnerLeft, a);
-            Cluster(sector, 4.65, 15, c.InnerRight, b);
+            Cluster(sector, 4.75, -14.5, c.InnerLeft, a, InnerClusterRadius);
+            Cluster(sector, 4.75, 14.5, c.InnerRight, b, InnerClusterRadius);
 
             int middle = Notable(sector, 4.5, 0, c.FirstNotable, a);
             Link(middle, b);
@@ -107,6 +108,33 @@ namespace RitimOyunu.Game.Skill.Sim
 
             left = Side(sector, -1, c, c.MiddleLeft, c.OuterLeft, c.LeftKeystone, middle, outer);
             right = Side(sector, 1, c, c.MiddleRight, c.OuterRight, c.RightKeystone, middle, outer);
+            BuildCrown(sector, c, outer, ref left, ref right);
+        }
+
+        /// <summary>Dış kuşak: dilimin tepesindeki taç, iki yana inen kollar ve karma kümeler.</summary>
+        private void BuildCrown(int sector, ClassSkills c, int outer, ref Arms left, ref Arms right)
+        {
+            int up = Small(sector, 9.9, 0, c.MainAttribute, outer);
+            up = Small(sector, 10.9, 0, c.Crown.Main, up);
+            up = Small(sector, 11.9, 0, c.Crown.Main, up);
+            up = Small(sector, 12.95, 0, c.MainAttribute, up);
+            int crown = Notable(sector, 13.9, 0, c.Crown, up);
+            int k = Small(sector, 14.7, 0, c.CrownKeystone.Effects[0].Stat, crown);
+            Link(Add(SkillNodeKind.Keystone, sector, 15.7, 0, c.CrownKeystone.Name, c.CrownKeystone.Effects), k);
+            left.Far = FarSide(sector, -1, c.SecondAttribute, c.FarLeft, crown, left.Outer);
+            right.Far = FarSide(sector, 1, c.SecondAttribute, c.FarRight, crown, right.Outer);
+        }
+
+        private int FarSide(int sector, int side, SkillStat attribute, SkillTheme theme, int crown, int outer)
+        {
+            int f = Small(sector, 10.6, side * 18, theme.Side, outer);
+            f = Small(sector, 11.6, side * 18.2, theme.Main, f);
+            int far = Small(sector, 12.65, side * 17.6, attribute, f);
+            int anchor = Small(sector, 13.15, side * 13.5, theme.Main, far);
+            int arm = Small(sector, 13.75, side * 4.4, attribute, crown);
+            Link(Small(sector, 13.5, side * 9, theme.Main, arm), anchor);
+            Cluster(sector, 14.45, side * 13.5, theme, anchor);
+            return far;
         }
 
         /// <summary>Dilimin bir yarısı: iki yanal yol, iki küme ve bir büyük node.</summary>
@@ -114,7 +142,7 @@ namespace RitimOyunu.Game.Skill.Sim
         {
             int count = _settings.Classes.Length;
             SkillStat neighbour = _settings.Classes[(sector + side + count) % count].MainAttribute;
-            Arms arms;
+            var arms = new Arms();
 
             int d = Small(sector, 6.55, side * 6.5, middleTheme.Main, middle);
             d = Small(sector, 6.75, side * 11.5, c.SecondAttribute, d);
@@ -131,7 +159,7 @@ namespace RitimOyunu.Game.Skill.Sim
             return arms;
         }
 
-        /// <summary>Dilim ile sağındakinin arasındaki iki geçit ve ortak büyük node.</summary>
+        /// <summary>Dilim ile sağındakinin arasındaki üç geçit ve ortak büyük node.</summary>
         private void BuildBorder(int sector, Arms from, Arms to)
         {
             ClassSkills here = _settings.Classes[sector], next = _settings.Classes[(sector + 1) % _settings.Classes.Length];
@@ -139,7 +167,7 @@ namespace RitimOyunu.Game.Skill.Sim
             Link(gate, from.Inner);
             Link(gate, to.Inner);
             int inner = Small(sector, 6, _half, here.SecondAttribute, gate);
-            Link(Add(SkillNodeKind.Notable, sector, 5.2, _half, _settings.GateNotable,
+            Link(Add(SkillNodeKind.Notable, sector, 5.4, _half, _settings.GateNotable,
                 Notable(SkillStat.Strength), Notable(SkillStat.Dexterity), Notable(SkillStat.Intelligence)), inner);
 
             gate = Gate(sector, 9.6, here, next);
@@ -148,6 +176,10 @@ namespace RitimOyunu.Game.Skill.Sim
             int k = Small(sector, 10.5, _half, here.SharedKeystone.Effects[0].Stat, gate);
             k = Small(sector, 11.4, _half, here.SharedKeystone.Effects[1].Stat, k);
             Link(Add(SkillNodeKind.Keystone, sector, 12.4, _half, here.SharedKeystone.Name, here.SharedKeystone.Effects), k);
+
+            gate = Gate(sector, 14.1, here, next);
+            Link(gate, from.Far);
+            Link(gate, to.Far);
         }
 
         private int Gate(int sector, double radius, ClassSkills here, ClassSkills next)
@@ -159,12 +191,12 @@ namespace RitimOyunu.Game.Skill.Sim
         }
 
         /// <summary>Dört küçük node'luk halka; ortasındaki orta node'a halkanın uzak ucundan girilir.</summary>
-        private void Cluster(int sector, double radius, double angle, SkillTheme theme, int anchor)
+        private void Cluster(int sector, double radius, double angle, SkillTheme theme, int anchor, double size = ClusterRadius)
         {
             Place(sector, radius, angle, out double cx, out double cy);
             double dx = _nodes[anchor].X - cx, dy = _nodes[anchor].Y - cy, length = Math.Sqrt(dx * dx + dy * dy);
-            dx *= ClusterRadius / length;
-            dy *= ClusterRadius / length;
+            dx *= size / length;
+            dy *= size / length;
             int entry = AddAt(SkillNodeKind.Small, sector, cx + dx, cy + dy, "", Small(theme.Main));
             int one = AddAt(SkillNodeKind.Small, sector, cx - dy, cy + dx, "", Small(theme.Main));
             int two = AddAt(SkillNodeKind.Small, sector, cx + dy, cy - dx, "", Small(theme.Side));
@@ -211,8 +243,8 @@ namespace RitimOyunu.Game.Skill.Sim
         private void Place(int sector, double radius, double angle, out double x, out double y)
         {
             double radians = (sector * 2 * _half + angle) * Math.PI / 180;
-            x = Math.Sin(radians) * radius;
-            y = Math.Cos(radians) * radius;
+            x = Math.Sin(radians) * (radius + CentreGap);
+            y = Math.Cos(radians) * (radius + CentreGap);
         }
 
         private void Link(int a, int b)

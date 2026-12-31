@@ -96,6 +96,7 @@ namespace RitimOyunu.Game.Combat.Sim
             fighter.HitIndex = 0;
             Enter(fighter, FighterPhase.Strike, ToTicks(ability.Strike));
             fighter.IsChannelling = ability.Channel;
+            if (ability.Cleanses && fighter.EffectList.RemoveAll(e => e.Source != fighter.Id) > 0) Combine(fighter);
             if (ability.Heal > 0) HealBy(fighter, ability.Heal * fighter.CastingPower * fighter.Stats.HealPower);
             AddSelfEffect(fighter);
             Emit(CombatEventKind.AbilityCast, fighter);
@@ -181,11 +182,13 @@ namespace RitimOyunu.Game.Combat.Sim
             bool finisher = ability.Type == DamageType.Melee && ability.StrikesNearby && target.Phase == FighterPhase.Exhausted;
             double scale = hit.Power * DamageScale(ability.Type, attacker), damage = ability.Damage * scale;
             if (finisher) damage = Math.Max(damage, _settings.FinisherDamage * attacker.Stats.FinisherDamage);
-            damage *= ability.Type == DamageType.Poison ? target.Stats.PoisonTaken : target.Stats.DamageTaken;
+            else if (target.Phase == FighterPhase.Exhausted) damage *= attacker.Stats.ExhaustedDamage;
+            if (ability.Type != DamageType.Poison) AddVenom(attacker, target, damage);
+            damage *= ability.Type == DamageType.Poison ? target.Stats.PoisonTaken : target.Stats.DamageTaken * Taken(ability.Element, target);
             target.Health = Math.Max(0, target.Health - damage);
             if (ability.StartsFight) target.RunReadyTick = Tick + ToTicks(_settings.RunBlockedTime);
             if (ability.StaminaDamage > 0) Spend(target, ability.StaminaDamage * attacker.Stats.StaminaDamage);
-            AddEffect(target, ability.TargetEffect, ability.Name, attacker.Id, 1, scale);
+            AddEffect(target, ability.TargetEffect, ability.Name, attacker.Id, 1, hit.Power * attacker.Stats.PoisonDamage);
             Emit(finisher ? CombatEventKind.Finisher : ability.Type == DamageType.Poison ? CombatEventKind.Poisoned : CombatEventKind.Hit, attacker, target);
             if (ability.Stagger > 0) Stagger(target, ability.Stagger);
             PushAway(target, ability.Push, hit);
@@ -217,14 +220,35 @@ namespace RitimOyunu.Game.Combat.Sim
             return false;
         }
 
+        private static double Taken(DamageElement element, Fighter target)
+        {
+            switch (element)
+            {
+                case DamageElement.Fire: return target.Stats.FireTaken;
+                case DamageElement.Cold: return target.Stats.ColdTaken;
+                case DamageElement.Lightning: return target.Stats.LightningTaken;
+                default: return 1;
+            }
+        }
+
         // ---- süren etkiler
+
+        /// <summary>Darbenin bıraktığı zehir. Üst üste biner ama tek darbeninkinin VenomStacks katını geçmez.</summary>
+        private void AddVenom(Fighter attacker, Fighter target, double damage)
+        {
+            double add = damage * attacker.Stats.VenomShare / _settings.VenomTime;
+            if (add <= 0) return;
+            ActiveEffect old = target.EffectList.Find(e => e.Effect == _venom && e.Source == attacker.Id);
+            double now = old == null ? 0 : old.Power;
+            AddEffect(target, _venom, "Zehir", attacker.Id, 1, Math.Min(now + add, Math.Max(now, add * _settings.VenomStacks)));
+        }
 
         /// <summary>Aynı etki üst üste binmez, süresi yenilenir.</summary>
         private void AddEffect(Fighter fighter, AbilityEffect effect, string name, int source, double scale, double power)
         {
             if (effect == null || effect.Duration <= 0 || !fighter.IsAlive) return;
-            ActiveEffect active = fighter.EffectList.Find(e => e.Effect == effect);
-            if (active == null || active.Source != source) fighter.EffectList.Add(active = new ActiveEffect(effect, name, source));
+            ActiveEffect active = fighter.EffectList.Find(e => e.Effect == effect && e.Source == source);
+            if (active == null) fighter.EffectList.Add(active = new ActiveEffect(effect, name, source));
             active.Scale = scale;
             active.Power = power;
             active.StartTick = Tick;

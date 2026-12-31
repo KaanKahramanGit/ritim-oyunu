@@ -1,3 +1,4 @@
+using RitimOyunu.Game.Skill.Sim;
 using RitimOyunu.Game.Koy.Client;
 using RitimOyunu.Game.Koy.Sim;
 using RitimOyunu.Game.Sim;
@@ -69,7 +70,7 @@ namespace RitimOyunu.Harita
             Vector2 ben = KoyBen; SiteVerdict s = _koyler.Check(x, y, ben.x, ben.y, Govde, out harita);
             if (s != SiteVerdict.Ok) return s;
             float X = (float)VillageWorld.Snap(x), Y = (float)VillageWorld.Snap(y);
-            bool bos = Gorur(X, Y);
+            bool bos = Gorur(X, Y) && !(KampVar && Icinde(_kampYeri, X, Y, 6));
             foreach (Yaratik m in _v.Yaratiklar) if (m.Var && Mathf.Abs(m.x - X) < 4 && Mathf.Abs(m.y - Y) < 4) bos = false; // Binanın içinde kalırdı
             if (Rakibim.IsAlive && Mathf.Abs(_rakip.X - X) < 4 && Mathf.Abs(_rakip.Y - Y) < 4) bos = false;
             if (bos) return s;
@@ -131,6 +132,7 @@ namespace RitimOyunu.Harita
         private void KoyAdim()
         {
             if (Koyum == null) return;
+            Koyum.BuildSpeed = Gucum == null ? 1 : Gucum.Scale(SkillStat.CraftSpeed); // ağaçtaki craft ve inşa hızı
             Koyum.SetVisitor(_x, _y, Govde); _koyler.Tick();
         }
 

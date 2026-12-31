@@ -39,6 +39,7 @@ namespace RitimOyunu.Game.Combat.Sim
         private readonly List<Outcome> _rangedOutcomes = new List<Outcome>();
         private readonly List<Fighter> _baited = new List<Fighter>();
         private CombatSettings _settings;
+        private AbilityEffect _venom;
 
         public CombatSim(CombatSettings settings) { Apply(settings); }
 
@@ -56,6 +57,7 @@ namespace RitimOyunu.Game.Combat.Sim
             if (settings.MaxHealth <= 0 || settings.MaxStamina <= 0)
                 throw new ArgumentException("Can ve stamina sıfırdan büyük olmalı.", nameof(settings));
             _settings = settings.Clone();
+            if (_venom == null || _venom.Duration != settings.VenomTime) _venom = new AbilityEffect { Duration = settings.VenomTime, DamagePerSecond = 1 };
         }
 
         public static int ToTicks(double seconds) =>
@@ -559,9 +561,16 @@ namespace RitimOyunu.Game.Combat.Sim
                     Emit(_rangedOutcomes[i] == Outcome.Blocked ? CombatEventKind.Blocked : CombatEventKind.Deflected, attacker, target);
                     continue;
                 }
-                target.Health = Math.Max(0, target.Health - (hit.Damage > 0 ? hit.Damage : settings.Damage) * DamageScale(hit.Kind, attacker, target));
+                double damage = (hit.Damage > 0 ? hit.Damage : settings.Damage) * DamageScale(hit.Kind, attacker);
+                bool poison = hit.Kind == RangedKind.Poison || hit.Kind == RangedKind.HeavyPoison;
+                if (hit.Kind != RangedKind.FallingTree)
+                {
+                    if (target.Phase == FighterPhase.Exhausted) damage *= attacker.Stats.ExhaustedDamage;
+                    if (!poison) AddVenom(attacker, target, damage);
+                }
+                target.Health = Math.Max(0, target.Health - damage * (poison ? target.Stats.PoisonTaken : target.Stats.DamageTaken * Taken(settings.Element, target)));
                 if (settings.StaminaDamage > 0) Spend(target, settings.StaminaDamage * attacker.Stats.StaminaDamage);
-                Emit(hit.Kind == RangedKind.Poison || hit.Kind == RangedKind.HeavyPoison ? CombatEventKind.Poisoned : CombatEventKind.Hit, attacker, target);
+                Emit(poison ? CombatEventKind.Poisoned : CombatEventKind.Hit, attacker, target);
                 if (settings.Stagger <= 0) continue;
                 Stagger(target, settings.Stagger);
                 PushAway(target, settings.Push, hit);
@@ -569,16 +578,16 @@ namespace RitimOyunu.Game.Combat.Sim
             _ranged.Clear();
         }
 
-        private static double DamageScale(RangedKind kind, Fighter attacker, Fighter target)
+        private static double DamageScale(RangedKind kind, Fighter attacker)
         {
             switch (kind)
             {
                 case RangedKind.Arrow:
-                case RangedKind.HeavyArrow: return attacker.Stats.ProjectileDamage * target.Stats.DamageTaken;
+                case RangedKind.HeavyArrow: return attacker.Stats.ProjectileDamage;
                 case RangedKind.Poison:
-                case RangedKind.HeavyPoison: return attacker.Stats.PoisonDamage * target.Stats.PoisonTaken;
-                case RangedKind.FallingTree: return target.Stats.DamageTaken; // ağaç, kesenin gücüyle vurmaz
-                default: return attacker.Stats.SpellDamage * target.Stats.DamageTaken;
+                case RangedKind.HeavyPoison: return attacker.Stats.PoisonDamage;
+                case RangedKind.FallingTree: return 1; // ağaç, kesenin gücüyle vurmaz
+                default: return attacker.Stats.SpellDamage;
             }
         }
 
@@ -603,6 +612,7 @@ namespace RitimOyunu.Game.Combat.Sim
             bool finisher = target.Phase == FighterPhase.Exhausted;
             double damage = (attacker.IsHeavy ? _settings.HeavyDamage : _settings.AttackDamage) * attacker.Stats.MeleeDamage;
             if (finisher) damage = Math.Max(damage, _settings.FinisherDamage * attacker.Stats.FinisherDamage);
+            AddVenom(attacker, target, damage);
             target.Health = Math.Max(0, target.Health - damage * target.Stats.DamageTaken);
             target.RunReadyTick = Tick + ToTicks(_settings.RunBlockedTime);
             Emit(finisher ? CombatEventKind.Finisher : CombatEventKind.Hit, attacker, target);
@@ -642,7 +652,7 @@ namespace RitimOyunu.Game.Combat.Sim
         private void Finish(Fighter fighter)
         {
             fighter.InFight = fighter.IsAlive && Tick - fighter.LastFightTick < ToTicks(_settings.FightTime);
-            fighter.IsHidden = fighter.InCover && fighter.IsAlive && !fighter.InFight && Tick - fighter.RevealTick >= ToTicks(_settings.RevealTime);
+            fighter.IsHidden = fighter.IsAlive && (IsVanished(fighter) || fighter.InCover && !fighter.InFight && Tick - fighter.RevealTick >= ToTicks(_settings.RevealTime));
             if (!fighter.IsAlive) return;
             Rest(fighter);
             // Son staminayla basılan blok, son an penceresi bitene kadar korur
@@ -659,6 +669,14 @@ namespace RitimOyunu.Game.Combat.Sim
             double perTick = _settings.RegenPerSecond / TicksPerSecond * fighter.Stats.StaminaRegen;
             if (fighter.IsBlocking) perTick *= _settings.BlockRegenScale;
             fighter.Stamina = Math.Min(MaxStamina(fighter.Id), fighter.Stamina + perTick);
+        }
+
+        /// <summary>Gizleyen bir etkinin altında ve etki başladığından beri ne saldırdı ne darbe yedi.</summary>
+        private static bool IsVanished(Fighter fighter)
+        {
+            foreach (ActiveEffect active in fighter.EffectList)
+                if (active.Effect.Hidden && fighter.RevealTick <= active.StartTick) return true;
+            return false;
         }
 
         private bool PressedAtLastMoment(Fighter fighter) =>

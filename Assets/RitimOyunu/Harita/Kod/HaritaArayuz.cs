@@ -72,7 +72,7 @@ namespace RitimOyunu.Harita
             _alan.Clear();
             if (Event.current.type == EventType.Repaint && _t - _sonMini > .3f) { _sonMini = _t; SisCiz(); }
             if (_agac) { AgacEkrani(); return; }
-            if (_harita) BuyukHarita(); else { Isaretler(); KoyInsaat(); DovusArayuz(); AgacArayuz(); KucukHarita(); Bilgi(); Karakterler(); KoyMenu(); BeceriArayuz(); }
+            if (_harita) BuyukHarita(); else { Isaretler(); KoyInsaat(); DovusArayuz(); KampArayuz(); AgacArayuz(); KucukHarita(); Bilgi(); Karakterler(); KoyMenu(); BeceriArayuz(); }
             Panel();
         }
 
@@ -85,7 +85,7 @@ namespace RitimOyunu.Harita
             string ne = Neresi(); if (ne.Length > 0) { Yazi(r, ne, 17, Altin, TextAnchor.UpperCenter); r.y += 24; }
             if (_mesaj.Length > 0) { Yazi(r, _mesaj, 17, new Color32(233, 224, 198, 255), TextAnchor.UpperCenter); r.y += 24; }
             string bas = BaskinYazi(); if (bas.Length > 0) { Yazi(r, bas, 17, new Color32(255, 138, 74, 255), TextAnchor.UpperCenter, true); r.y += 24; }
-            string d = _bakan.Count > 0 ? "Yaratıklar seni gördü" : _gizli ? "Çalıdasın, görünmüyorsun" : Benim.InCover ? "Çalıdasın ama görünüyorsun" : _yakinMob ? "Saklanıyorsun, seni göremiyorlar" : "";
+            string d = _bakan.Count > 0 ? "Yaratıklar seni gördü" : _gizli ? Benim.InCover ? "Çalıdasın, görünmüyorsun" : "Dumanın içindesin, görünmüyorsun" : Benim.InCover ? "Çalıdasın ama görünüyorsun" : _yakinMob ? "Saklanıyorsun, seni göremiyorlar" : "";
             if (d.Length > 0) Yazi(r, d, 17, _bakan.Count > 0 ? new Color32(255, 138, 74, 255) : new Color32(169, 211, 160, 255), TextAnchor.UpperCenter);
             Yazi(new Rect(12, 10, 200, 20), "Çanta", 15, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(12, 29, 300, 20), Liste(_canta), 14, Kagit);
             Yazi(new Rect(12, 50, 200, 20), "Base deposu", 15, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(12, 69, 300, 20), Liste(_depo), 14, Kagit);

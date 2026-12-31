@@ -85,6 +85,9 @@ namespace RitimOyunu.Game.Yaratik.Sim
         // Oyucu
         public float DiggerSense = 28, DiggerSpeed = 7.5f, DiggerGap = 5.5f, DiggerRumble = 0.9f, DiggerUp = 3.5f, DiggerCooldown = 8;
 
+        // Deneme kampı: her türün canı, Species sırasıyla. Boss sürüsünden çok daha dayanıklıdır.
+        public float[] TrialHealth = { 40, 140, 90, 900, 60, 110, 90, 800, 35, 220, 160, 1200 };
+
         public bool IsNight(float hour) => hour >= NightStart || hour < NightEnd;
     }
 }

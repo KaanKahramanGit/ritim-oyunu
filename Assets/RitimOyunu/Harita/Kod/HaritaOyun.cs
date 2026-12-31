@@ -52,7 +52,7 @@ namespace RitimOyunu.Harita
         // görüş ve sis
         private readonly byte[] _sis = new byte[SisN * SisN];
         private float _gorus = 30, _sonAn, _sonSim, _sonBuyu;
-        private bool _sisYok = true, _dizili, _kenar = true, _harita;
+        private bool _sisYok = true, _dizili, _kenar = true, _harita, _hasarSayi = true;
         // kaynak ve çıkış
         private readonly int[] _canta = new int[16], _depo = new int[16];
         private float _sayac, _toplaAn; private bool _sayacVar; private Vector3 _sayacYer;
@@ -87,7 +87,7 @@ namespace RitimOyunu.Harita
                 _hat = Instantiate(u); _hat.hideFlags = HideFlags.DontSave; _hat.msaaSampleCount = 4;
                 QualitySettings.renderPipeline = _hat;
             }
-            Basla(); SisIsle(); GorGuncelle(); DovusKur(); YaratikKur(); AgacKur(); YetenekKur();
+            Basla(); SisIsle(); GorGuncelle(); DovusKur(); YaratikKur(); KampKur(); AgacKur(); YetenekKur();
             Mesaj(_sisYok ? "Test modu: bütün harita açık. M: haritadan ışınlan, T: farenin olduğu yere ışınlan" : "Turuncu base ile başladın. Etrafı gez, sis açılsın.", 8);
         }
 
@@ -142,6 +142,8 @@ namespace RitimOyunu.Harita
                 for (int i = 0; i < 8; i++) if (sayi[i].wasPressedThisFrame) KarakterSec(i);
                 _kosTus = k.leftShiftKey.isPressed || k.rightShiftKey.isPressed;
                 if (k.spaceKey.wasPressedThisFrame) DodgeBas(sx, sy);
+                if (k.rKey.wasPressedThisFrame && !SayfaAcik) KampYenile();
+                if (k.nKey.wasPressedThisFrame && !SayfaAcik) KampGit();
                 if (k.hKey.wasPressedThisFrame) HareketYap("darbe-alma");
                 if (k.kKey.wasPressedThisFrame) HareketYap("olme");
             }
@@ -428,7 +430,7 @@ namespace RitimOyunu.Harita
                 Ekle(O, "toz", q.x, q.y, _v.Yukseklik(q.x, q.y) + q.z * .8f, -(.55f + q.z * 2.4f) * (q.z > .24f ? 1 - (q.z - .24f) * 5 : 1), false);
             }
             _gizli = Benim.IsHidden; AgacDiz();
-            _gizG += ((_gizli ? 1 : 0) - _gizG) * Mathf.Min(1, _dt * 8);
+            _gizG += ((_gizli || GolgeInfazi(Benim) ? 1 : 0) - _gizG) * Mathf.Min(1, _dt * 8);
             O.Yaz();
         }
 
@@ -439,7 +441,7 @@ namespace RitimOyunu.Harita
 
         private void KarakterDiz()
         {
-            _c.KenarIsigi(_kenar && _gece > .62f); foreach (DizAgi a in _c.Yetenek) a.Temizle();
+            _c.KenarIsigi(_kenar && _gece > .62f); foreach (DizAgi a in _c.Yetenek) a.Temizle(); _c.Kopya.Temizle();
             for (int i = 0; i < 8; i++)
             {
                 DizAgi d = _c.Dizili[i]; d.Temizle(); Vector2 y = DizYer(i); if (i == RakipKlas) RakipDiz(d);
@@ -456,7 +458,7 @@ namespace RitimOyunu.Harita
             int yetenek = YetenekKaresi(Benim);
             if (yetenek >= 0) YetenekKareDiz(_secili, yetenek, _x, _y, AyakYuk(_x, _y, _h), _yon, _yon == 0 && _sol);
             else _c.Oyuncu.Ekle(_x, _y, AyakYuk(_x, _y, _h), -KarakterBoy, KareNo(), 16, .0605f, _yon == 0 && _sol, Egim());
-            _c.Oyuncu.Yaz(); _c.Gizlilik(_secili, _gizG); foreach (DizAgi a in _c.Yetenek) a.Yaz();
+            _c.Oyuncu.Yaz(); _c.Gizlilik(_secili, _gizG); foreach (DizAgi a in _c.Yetenek) a.Yaz(); KopyaDiz(); _c.Kopya.Yaz();
         }
 
         /// <summary>Ayak altındaki temas gölgesi.</summary>
@@ -505,6 +507,7 @@ namespace RitimOyunu.Harita
                 case "agac": return AgacDene(p);
                 case "yetenek": return YetenekDene(p);
                 case "beceri": return BeceriDene(p);
+                case "kamp": return KampDene(p);
             }
             return $"konum {_x:0.0} {_y:0.0} yuk {_h:0.0} hareket {_ad} yon {_yon} sol {_sol} gorus {_gorus:0.0} fps {1 / Mathf.Max(.0001f, Time.smoothDeltaTime):0} mesaj {_mesaj} gizli {_gizli} saat {saat:0.00} isik {_isik} gece {_gece:0.00} bakan {_bakan.Count}";
         }

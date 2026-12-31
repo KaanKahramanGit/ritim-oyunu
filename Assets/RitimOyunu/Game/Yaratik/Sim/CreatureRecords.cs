@@ -67,6 +67,14 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public long MoodStart { get; internal set; }
         public long MoodEnd { get; internal set; }
         public float Health { get; internal set; } = 1;
+        /// <summary>0 ise canı yoktur: vurulunca yalnız tepki verir. Şimdilik gözcünün ve deneme kampındakilerin canı var.</summary>
+        public float MaxHealth { get; internal set; }
+        /// <summary>Başından beri yediği hasar; sayıları ekranda göstermek için.</summary>
+        public float Taken { get; internal set; }
+        /// <summary>Üstünde süren zehir ve yavaşlatmalar.</summary>
+        public IReadOnlyList<Affliction> Afflictions => AfflictionList;
+        /// <summary>Deneme kampındaki örnek: canı vardır, yerinde durur, oyuna karışmaz.</summary>
+        public bool IsTrial { get; internal set; }
         /// <summary>0: yerin üstünde, 1: bütünüyle gömülü.</summary>
         public float Sink { get; internal set; }
         /// <summary>Sürprizin işareti: toprak kıpırdar ya da dallar titrer.</summary>
@@ -80,8 +88,9 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <summary>Vurulabilir ve yolu kapatır.</summary>
         public bool IsSolid => IsAlive && Sink < 0.8f;
         /// <summary>Oyuncunun peşinde olduğu ekranda gösterilebilir; pusudakiler ele verilmez.</summary>
-        public bool ShowsNotice => !IsShow && IsSolid && Watching >= 0 && Species != Species.Sentry && Mood != Mood.Pile && Mood != Mood.Sleep;
+        public bool ShowsNotice => !IsShow && !IsTrial && IsSolid && Watching >= 0 && Species != Species.Sentry && Mood != Mood.Pile && Mood != Mood.Sleep;
 
+        internal readonly List<Affliction> AfflictionList = new List<Affliction>();
         internal float SpotX, SpotY;            // Kamptaki kendi yeri: nöbet yeri, yuvası, yığını
         internal float GoalX, GoalY; internal bool HasGoal;
         internal float DirX, DirY, Travelled;
@@ -90,6 +99,17 @@ namespace RitimOyunu.Game.Yaratik.Sim
         internal int Blocked, Side = 1, Target = -1, DeadDay, PathAt;
         internal bool ClearHome;
         internal DistanceField Chase; internal long ChaseSince = -1; // Geride kalan gözcünün yolu
+    }
+
+    /// <summary>Yaratığın üstünde süren etki.</summary>
+    public sealed class Affliction
+    {
+        public string Name { get; internal set; }
+        /// <summary>Saniyedeki hasar.</summary>
+        public float PerSecond { get; internal set; }
+        /// <summary>Hareket hızının çarpanı.</summary>
+        public float Pace { get; internal set; } = 1;
+        public long EndTick { get; internal set; }
     }
 
     public enum RaidState { None, Gathering, Marching, Besieging }

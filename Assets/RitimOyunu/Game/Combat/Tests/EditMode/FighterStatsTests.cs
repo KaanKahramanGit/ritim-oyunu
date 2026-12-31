@@ -92,6 +92,56 @@ namespace RitimOyunu.Game.Combat.Tests
             Assert.AreEqual(98, resist.Fighters[1].Health, 1e-9);
         }
 
+        private static double After(CombatSim sim, RangedKind kind, double seconds)
+        {
+            sim.Report(new RangedHit(kind, 0, 1, 0, 0));
+            Steps(sim, CombatSim.ToTicks(seconds));
+            return 100 - sim.Fighters[1].Health;
+        }
+
+        [Test]
+        public void VenomShareAddsPoisonToEveryHitButPoison()
+        {
+            Assert.AreEqual(10 + 5, After(Duel(new FighterStats { VenomShare = 0.5 }), RangedKind.Arrow, 5), 0.1);
+            Assert.AreEqual(10 + 2.5, After(Duel(new FighterStats { VenomShare = 0.5 }, new FighterStats { PoisonTaken = 0.5 }), RangedKind.Arrow, 5), 0.1);
+            Assert.AreEqual(4, After(Duel(new FighterStats { VenomShare = 0.5 }), RangedKind.Poison, 5), 1e-9);
+            Assert.AreEqual(20, After(Duel(new FighterStats { VenomShare = 0.5 }), RangedKind.FallingTree, 5), 1e-9);
+        }
+
+        [Test]
+        public void VenomStacksUpToItsLimit()
+        {
+            CombatSim sim = Duel(new FighterStats { VenomShare = 0.4, ProjectileDamage = 0.1 }); // darbe 1, zehri 0,4
+            for (int i = 0; i < 12; i++) sim.Report(new RangedHit(RangedKind.Arrow, 0, 1, 0, 0));
+            Steps(sim, 1);
+            Assert.AreEqual(1, sim.Fighters[1].Effects.Count);
+            double before = sim.Fighters[1].Health;
+            Steps(sim, 60);
+            Assert.AreEqual(5 * 0.4 / 4, before - sim.Fighters[1].Health, 0.02);
+        }
+
+        [TestCase(RangedKind.Magic, 5.0)]
+        [TestCase(RangedKind.Drum, 8.0)]
+        [TestCase(RangedKind.Arrow, 10.0)]
+        public void ElementResistOnlyStopsItsElement(RangedKind kind, double expected) =>
+            Assert.AreEqual(expected, After(Duel(null, new FighterStats { ColdTaken = 0.5 }), kind, 0.1), 1e-9);
+
+        [Test]
+        public void ExhaustedTargetTakesMoreFromEveryKind()
+        {
+            CombatSim sim = Duel(new FighterStats { ExhaustedDamage = 1.5 });
+            for (int i = 0; i < 12 && sim.Fighters[1].Phase != FighterPhase.Exhausted; i++)
+            {
+                Do(sim, 1, CombatAction.Dodge, 90);
+                Steps(sim, 31);
+            }
+            Assert.IsTrue(sim.Fighters[1].Phase == FighterPhase.Exhausted);
+            double before = sim.Fighters[1].Health;
+            sim.Report(new RangedHit(RangedKind.Arrow, 0, 1, 0, 0));
+            Steps(sim, 1);
+            Assert.AreEqual(15, before - sim.Fighters[1].Health, 1e-9);
+        }
+
         [Test]
         public void SwappingStatsNeverHeals()
         {
