@@ -2,6 +2,14 @@
 
 En yeni kayıt en üsttedir. Bu dosyayı her push'tan sonra GitHub yazar; elle düzenlemeyin.
 
+## 31.12.2026 03:54 · suttonur · s1-skill-tree
+
+**Değişen yerler:** Görüntü ayarları (1 dosya değişti); Oyun kodu (3 dosya değişti); Harita ve karakterler (1 dosya değişti); Diğer dosyalar (2 dosya değişti); README (1 dosya değişti)
+
+**1 commit** (yeniden eskiye):
+
+- [4f5f5d9](https://github.com/KaanKahramanGit/ritim-oyunu/commit/4f5f5d939d52467abae088afe89b82e585df1b2e) Deneme sürümünde yetenekler mana harcamıyor · suttonur
+
 ## 31.12.2026 03:40 · suttonur · s1-skill-tree
 
 **Değişen yerler:** Görüntü ayarları (2 dosya değişti, 1 dosya yeni); Oyun kodu (7 dosya yeni, 10 dosya değişti); Harita ve karakterler (9 dosya değişti, 13 dosya yeni); Diğer dosyalar (1 dosya yeni, 3 dosya değişti); README (1 dosya değişti); Yardımcı araçlar (1 dosya yeni)
