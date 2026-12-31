@@ -2,6 +2,14 @@
 
 En yeni kayıt en üsttedir. Bu dosyayı her push'tan sonra GitHub yazar; elle düzenlemeyin.
 
+## 31.12.2026 03:40 · suttonur · s1-skill-tree
+
+**Değişen yerler:** Görüntü ayarları (2 dosya değişti, 1 dosya yeni); Oyun kodu (7 dosya yeni, 10 dosya değişti); Harita ve karakterler (9 dosya değişti, 13 dosya yeni); Diğer dosyalar (1 dosya yeni, 3 dosya değişti); README (1 dosya değişti); Yardımcı araçlar (1 dosya yeni)
+
+**1 commit** (yeniden eskiye):
+
+- [6979221](https://github.com/KaanKahramanGit/ritim-oyunu/commit/6979221e31de9cb20e2f7d66adc1a5933078e3be) Karakterlerin yetenekleri: 1-3 yetenek, 4 ulti, mana, seviye ve kendi çizimleri · suttonur
+
 ## 31.12.2026 02:09 · suttonur · s1-skill-tree
 
 **Değişen yerler:** Görüntü ayarları (4 dosya yeni, 4 dosya değişti); Oyun kodu (26 dosya değişti, 31 dosya yeni, 8 dosya silindi); Harita ve karakterler (40 dosya değişti, 43 dosya yeni); Diğer dosyalar (26 dosya değişti, 5 dosya yeni); README (11 dosya değişti); Yardımcı araçlar (7 dosya değişti, 6 dosya yeni); Köy (16 dosya değişti, 35 dosya yeni, 4 dosya silindi); Kasaba (46 dosya değişti, 27 dosya yeni); Ortak dünya kuralları (13 dosya yeni, 11 dosya değişti, 7 dosya silindi); Ortak dünya testleri (4 dosya değişti, 7 dosya silindi, 11 dosya yeni); Unity editör araçları (2 dosya değişti, 6 dosya yeni); Sahneler (2 dosya silindi, 1 dosya değişti, 4 dosya yeni); Ritim ve tempo kuralları (12 dosya silindi, 12 dosya yeni); Ritim testleri (5 dosya silindi, 5 dosya yeni); Ritim deneme ekranı (8 dosya silindi, 8 dosya yeni); Oyun varlıkları (2 dosya yeni); Unity paketleri (2 dosya yeni); Unity proje ayarları (28 dosya yeni)
