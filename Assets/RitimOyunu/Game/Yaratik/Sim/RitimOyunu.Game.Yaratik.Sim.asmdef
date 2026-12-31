@@ -1,0 +1,14 @@
+{
+    "name": "RitimOyunu.Game.Yaratik.Sim",
+    "rootNamespace": "RitimOyunu.Game.Yaratik.Sim",
+    "references": ["RitimOyunu.Game.Sim"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

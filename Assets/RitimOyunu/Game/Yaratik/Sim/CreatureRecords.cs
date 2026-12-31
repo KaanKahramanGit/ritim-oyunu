@@ -1,0 +1,121 @@
+using System.Collections.Generic;
+
+namespace RitimOyunu.Game.Yaratik.Sim
+{
+    /// <summary>Sıra, YaratikVeri.json'daki türlerin sırasıdır.</summary>
+    public enum Species { Cub, Rammer, Scout, GreatHorn, Crawler, Sentry, Lantern, Caller, Pebble, Carved, Digger, Hearth }
+    public enum Family { Horned, Lost, Stone }
+
+    public enum Mood
+    {
+        Calm, Sleep, Curious, Flee, Stare, Track, Found, Report, Windup, Charge, Stunned, Roar,
+        Buried, Emerge, Hunt, Bury, Stalk, Frozen, Lure, Pile, Roll, Scattered, Guard, Dig, Rumble, Raid, Return, Dead
+    }
+
+    public enum CreatureEventKind
+    {
+        Noticed, ScoutLost, VillageFound, Roared, RaidGathering, RaidMarching, RaidArrived, RaidBroken,
+        Emerged, Charged, Stunned, Scattered, Erupted, Called, Growled, Hit, Died
+    }
+
+    public readonly struct CreatureEvent
+    {
+        public readonly CreatureEventKind Kind; public readonly Creature Creature; public readonly float X, Y;
+        public CreatureEvent(CreatureEventKind kind, Creature creature, float x, float y) { Kind = kind; Creature = creature; X = x; Y = y; }
+    }
+
+    /// <summary>Yaratıkların görebildiği oyuncu. Kurallar kaç oyuncu olduğunu varsaymaz.</summary>
+    public struct CreatureTarget
+    {
+        public float X, Y;
+        /// <summary>Baktığı yön, birim vektör.</summary>
+        public float LookX, LookY;
+        /// <summary>Çalının içinde.</summary>
+        public bool IsHidden;
+        public bool IsCrouching;
+        /// <summary>Ölü ya da test modunda: yaratıklar yok sayar.</summary>
+        public bool IsIgnored;
+    }
+
+    public struct VillageSpot { public float X, Y; }
+
+    /// <summary>Yaratıkların haritadan öğrendiği her şey.</summary>
+    public interface ICreatureWorld
+    {
+        bool CanStand(float x, float y, float radius);
+        /// <summary>Su ve dağ değil. Yerin altından gidenler ağaca takılmaz.</summary>
+        bool IsGround(float x, float y);
+        bool IsViewBlocked(float fromX, float fromY, float toX, float toY);
+    }
+
+    public sealed class Creature
+    {
+        public int Id { get; internal set; }
+        public Species Species { get; internal set; }
+        public Family Family => (Family)((int)Species / 4);
+        public Clan Clan { get; internal set; }
+        /// <summary>Gövdesinin yarıçapı.</summary>
+        public float Radius { get; internal set; }
+        public float X { get; internal set; }
+        public float Y { get; internal set; }
+        public float PrevX { get; internal set; }
+        public float PrevY { get; internal set; }
+        public float FaceX { get; internal set; } = 1;
+        public float FaceY { get; internal set; }
+        public Mood Mood { get; internal set; }
+        /// <summary>Bu hâlin başladığı ve biteceği tik.</summary>
+        public long MoodStart { get; internal set; }
+        public long MoodEnd { get; internal set; }
+        public float Health { get; internal set; } = 1;
+        /// <summary>0: yerin üstünde, 1: bütünüyle gömülü.</summary>
+        public float Sink { get; internal set; }
+        /// <summary>Sürprizin işareti: toprak kıpırdar ya da dallar titrer.</summary>
+        public bool IsStirring { get; internal set; }
+        /// <summary>Şu an gördüğü oyuncu, yoksa -1.</summary>
+        public int Watching { get; internal set; } = -1;
+        public bool IsMoving { get; internal set; }
+        /// <summary>Sergideki örnek: hareketlerini sırayla gösterir, oyuna karışmaz.</summary>
+        public bool IsShow { get; internal set; }
+        public bool IsAlive => Mood != Mood.Dead;
+        /// <summary>Vurulabilir ve yolu kapatır.</summary>
+        public bool IsSolid => IsAlive && Sink < 0.8f;
+        /// <summary>Oyuncunun peşinde olduğu ekranda gösterilebilir; pusudakiler ele verilmez.</summary>
+        public bool ShowsNotice => !IsShow && IsSolid && Watching >= 0 && Species != Species.Sentry && Mood != Mood.Pile && Mood != Mood.Sleep;
+
+        internal float SpotX, SpotY;            // Kamptaki kendi yeri: nöbet yeri, yuvası, yığını
+        internal float GoalX, GoalY; internal bool HasGoal;
+        internal float DirX, DirY, Travelled;
+        internal float PushX, PushY; internal long PushEnd;
+        internal long WaitUntil, Cooldown, LostSince = -1, NextLook;
+        internal int Blocked, Side = 1, Target = -1, DeadDay, PathAt;
+        internal bool ClearHome;
+        internal DistanceField Chase; internal long ChaseSince = -1; // Geride kalan gözcünün yolu
+    }
+
+    public enum RaidState { None, Gathering, Marching, Besieging }
+
+    /// <summary>Bir kamp ve orada yaşayan aile.</summary>
+    public sealed class Clan
+    {
+        public int Id { get; internal set; }
+        public Family Family { get; internal set; }
+        public float X { get; internal set; }
+        public float Y { get; internal set; }
+        /// <summary>Dünya bossunun yeri; baskına katılmaz.</summary>
+        public bool IsBoss { get; internal set; }
+        public RaidState Raid { get; internal set; }
+        /// <summary>Baskının hedefi, yoksa -1.</summary>
+        public int RaidVillage { get; internal set; } = -1;
+        public int RaidHits { get; internal set; }
+        public long RaidPhaseEnd { get; internal set; }
+        public IReadOnlyList<Creature> Members => List;
+
+        internal readonly List<Creature> List = new List<Creature>();
+        internal DistanceField HomeField;
+        internal List<GridSpot> Path;   // Köyden kampa
+        internal float AlarmX, AlarmY;
+        internal long AlarmUntil = -1, LureUntil = -1, NextRaidHit;
+        internal int RestDay = -1, RaidThirds;
+        internal bool IsShow;
+    }
+}

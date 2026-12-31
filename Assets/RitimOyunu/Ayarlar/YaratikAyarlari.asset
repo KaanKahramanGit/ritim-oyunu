@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e34045d16d0c4b7c871a09ed79fbcc1a, type: 3}
+  m_Name: YaratikAyarlari
+  m_EditorClassIdentifier: RitimOyunu.Game.Yaratik.Unity::RitimOyunu.Game.Yaratik.Client.CreatureTuning
+  creatures:
+    SightDay: 17
+    SightNight: 11
+    CrouchScale: 0.5
+    SleepScale: 0.4
+    ActiveRange: 120
+    NightStart: 20
+    NightEnd: 6
+    WalkSpeed: 3.5
+    PushSpeed: 13
+    AlarmTime: 12
+    Leash: 45
+    CubRoamMin: 14
+    CubRoamMax: 32
+    CubFollow: 7
+    CubScare: 4.5
+    CubFleeSpeed: 11
+    ScoutHealth: 36
+    ScoutRoamMin: 28
+    ScoutRoamMax: 65
+    ScoutSpeed: 5.5
+    ScoutSightBonus: 7
+    ScoutStare: 1.5
+    ScoutFollowMin: 14
+    ScoutFollowMax: 26
+    ScoutFollowSpeed: 12.5
+    ScoutBackSpeed: 9
+    ScoutLoseRange: 70
+    ScoutLoseTime: 5
+    VillageSight: 30
+    ScoutReportSpeed: 12
+    RaidGather: 30
+    RaidSpeed: 7
+    RaidRing: 16
+    RaidHits: 10
+    RaidHitGap: 0.35
+    RamRange: 20
+    RamWindup: 1
+    RamSpeed: 24
+    RamDistance: 28
+    RamStun: 2.5
+    RamCooldown: 3
+    RoarTime: 1.6
+    RoarCooldown: 18
+    CrawlerNight: 7
+    CrawlerDay: 4.5
+    CrawlerLured: 9
+    CrawlerStir: 14
+    CrawlerGroup: 16
+    SafeGap: 2.6
+    CrawlerEmerge: 0.6
+    CrawlerSpeed: 8.6
+    CrawlerGiveUp: 22
+    CrawlerLose: 4
+    SentryRange: 30
+    SentryDayRange: 16
+    SentrySpeed: 6.5
+    SentryStop: 3.4
+    SentryLook: 0.35
+    LanternRoamMin: 22
+    LanternRoamMax: 50
+    LanternSight: 34
+    LanternNear: 9
+    LanternFar: 19
+    LanternDrift: 4
+    LanternSpeed: 8
+    CallerStir: 14
+    CallerWake: 9
+    CallerCooldown: 20
+    PebbleStep: 2.4
+    PebbleRollSpeed: 12
+    PebbleRollTime: 1.1
+    PebbleWait: 4
+    PebbleReturn: 9
+    CarvedRing: 8.5
+    CarvedSight: 26
+    CarvedSpeed: 5.5
+    DiggerSense: 28
+    DiggerSpeed: 7.5
+    DiggerGap: 5.5
+    DiggerRumble: 0.9
+    DiggerUp: 3.5
+    DiggerCooldown: 8
