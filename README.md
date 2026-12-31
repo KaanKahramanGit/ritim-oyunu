@@ -29,7 +29,7 @@ Herkesin işi bu dalda birleşti. **Yeni işlere buradan dal açın.** Eski dall
 
 En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/GUNLUK.md).
 
-- **Karakter yetenekleri** eklendi: 1-3 yetenek, 4 ulti, mana çubuğu ve ekranın altında yetenek çubuğu. Karakter seçimi F1-F8 oldu. Savaş dışında can ve mana yavaşça dolar. Her yeteneğin kendi hareket kareleri, efekti ve simgesi var. Ayrıntı `Docs/Beceri.md`.
+- **Karakter yetenekleri** eklendi: 1-3 yetenek, 4 ulti, mana çubuğu ve ekranın altında yetenek çubuğu. Karakter seçimi F1-F8 oldu. Savaş dışında can ve mana yavaşça dolar. Her yeteneğin kendi hareket kareleri, efekti ve simgesi var. Yetenekler rahat denensin diye şimdilik mana gitmez (`DovusAyarlari` > Free Mana). Ayrıntı `Docs/Beceri.md`.
 - **Pasif yetenek ağacı** eklendi (P): 544 node, 24 büyük ve bedelli node, serbest geri alma. Ayrıntı `Docs/Yetenek.md`.
 - **Saldıran yerinde durur.** Vururken ya da ağır saldırıyı basılı tutarken WASD karakteri kaydırmaz.
 - **Ana bina çizimleri** eklendi: 32 bina, haritada B tuşuyla gezilir.

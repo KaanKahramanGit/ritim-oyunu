@@ -39,7 +39,7 @@ namespace RitimOyunu.Game.Combat.Sim
             Fighter fighter = _fighters[id];
             if (slot < 0 || slot >= fighter.Slots.Length || !fighter.Slots[slot].Open || CooldownLeft(id, slot) > 0) return false;
             AbilitySettings ability = fighter.Slots[slot].Ability;
-            return fighter.Mana >= ability.ManaCost && (ability.HealthCost <= 0 || fighter.Health > ability.HealthCost);
+            return (_settings.FreeMana || fighter.Mana >= ability.ManaCost) && (ability.HealthCost <= 0 || fighter.Health > ability.HealthCost);
         }
 
         /// <summary>Tek vuruşun, hedefin zırhından önceki hasarı.</summary>
@@ -86,7 +86,7 @@ namespace RitimOyunu.Game.Combat.Sim
         private void Cast(Fighter fighter)
         {
             AbilitySettings ability = fighter.Casting;
-            fighter.Mana = Math.Max(0, fighter.Mana - ability.ManaCost);
+            if (!_settings.FreeMana) fighter.Mana = Math.Max(0, fighter.Mana - ability.ManaCost);
             fighter.Health = Math.Max(1, fighter.Health - ability.HealthCost);
             if (!ability.Channel) StartCooldown(fighter);
             fighter.Struck.Clear();
@@ -109,7 +109,7 @@ namespace RitimOyunu.Game.Combat.Sim
         {
             if (fighter.Phase != FighterPhase.Strike || fighter.Casting == null || !fighter.Casting.Channel) return;
             AbilitySettings ability = fighter.Casting;
-            double mana = ability.ManaPerSecond / TicksPerSecond, health = ability.HealthPerSecond / TicksPerSecond;
+            double mana = _settings.FreeMana ? 0 : ability.ManaPerSecond / TicksPerSecond, health = ability.HealthPerSecond / TicksPerSecond;
             if (fighter.Mana < mana || health > 0 && fighter.Health - health < 1) fighter.IsChannelling = false;
             if (!fighter.IsChannelling)
             {

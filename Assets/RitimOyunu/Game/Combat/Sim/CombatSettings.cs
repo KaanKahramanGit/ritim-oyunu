@@ -34,6 +34,8 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Yalnız savaş dışında dolar: son hasar alışverişinden FightTime sonra.</summary>
         public double HealthRegenPerSecond = 1;
         public double ManaRegenPerSecond = 1;
+        /// <summary>Deneme: yetenekler mana istemez ve harcamaz. Can bedeli ve bekleme süresi değişmez. Asıl oyunda kapalı olmalı.</summary>
+        public bool FreeMana;
 
         // Saldırı
         public double Windup = 0.5;

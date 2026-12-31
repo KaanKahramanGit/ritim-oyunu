@@ -16,6 +16,7 @@ Bütün sayılar başlangıç değeridir; yetenekler ve ultiler deneme için se�
 
 **Mana ve dinlenme**
 - Yetenekler stamina değil **mana** harcar. Mana 100'dür; ağaç, INT ve pasifler artırır.
+- **Deneme sürümünde mana gitmez:** `Ayarlar/DovusAyarlari.asset` içindeki **Free Mana** açıktır. Can bedeli ve bekleme süreleri işler. Mana dengesini denemek için ve asıl oyunda kapatılmalı.
 - Savaş dışında saniyede **1 can ve 1 mana** dolar. 6 saniye boyunca hasar almamak ve vermemek gerekir; uzaktan vurulan ok ve süren zehir de sayılır.
 
 **Dövüşle ilişkisi**

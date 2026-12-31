@@ -327,7 +327,7 @@ namespace RitimOyunu.Harita
             Cubuk(new Rect(x, by, en, 16), (float)(f.Health / _sim.MaxHealth(Ben)), Kan); Cubuk(new Rect(x, by + 18, en, 14), (float)(f.Mana / _sim.MaxMana(Ben)), Mavi); Cubuk(new Rect(x, by + 34, en, 9), (float)(f.Stamina / _sim.MaxStamina(Ben)), Altin);
             string dol = f.IsResting ? "  +" : ""; // savaş dışında dolarken
             Yazi(new Rect(x, by - 1, en, 17), (f.IsAlive ? Math.Max(1, Math.Round(f.Health)) : 0) + " / " + Say(Math.Round(_sim.MaxHealth(Ben))) + (f.Health < _sim.MaxHealth(Ben) ? dol : ""), 12, Color.white, TextAnchor.MiddleCenter, true);
-            Yazi(new Rect(x, by + 17, en, 15), Math.Floor(f.Mana + 1e-6) + " / " + Say(Math.Round(_sim.MaxMana(Ben))) + (f.Mana < _sim.MaxMana(Ben) ? dol : ""), 11, Color.white, TextAnchor.MiddleCenter, true);
+            Yazi(new Rect(x, by + 17, en, 15), Math.Floor(f.Mana + 1e-6) + " / " + Say(Math.Round(_sim.MaxMana(Ben))) + (dovusAyari.Combat.FreeMana ? "  (deneme: gitmez)" : f.Mana < _sim.MaxMana(Ben) ? dol : ""), 11, Color.white, TextAnchor.MiddleCenter, true);
 
             if (e.type == EventType.Repaint) BeceriKareleri(kareler, f, usta);
             for (int i = 0; i < 4; i++)

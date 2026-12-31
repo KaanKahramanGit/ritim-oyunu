@@ -259,6 +259,29 @@ namespace RitimOyunu.Game.Combat.Tests
         }
 
         [Test]
+        public void FreeManaTurnsOffOnlyTheManaPrice()
+        {
+            var sim = new CombatSim(new CombatSettings { FreeMana = true });
+            sim.Add(0, 0, 0);
+            sim.Add(0, 2, 180);
+            sim.SetAbilities(0, new[] { new AbilitySlot(new AbilitySettings { ManaCost = 500, Damage = 5 }), new AbilitySlot(Endless(50, 0)), new AbilitySlot(Endless(0, 40)) });
+            Fighter me = sim.Fighters[0];
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 2);
+            Assert.AreEqual(100, me.Mana, 1e-9);
+            Assert.IsTrue(sim.CooldownLeft(0, 0) > 0); // bekleme süresi yine işler
+            Do(sim, 0, CombatAction.Ability, slot: 1);
+            Run(sim, 8);
+            Assert.IsTrue(me.IsChannelling);
+            Assert.AreEqual(100, me.Mana, 1e-9);
+            Do(sim, 0, CombatAction.Ability, slot: 1);
+            Run(sim, 1);
+            Do(sim, 0, CombatAction.Ability, slot: 2);
+            Run(sim, 4);
+            Assert.IsTrue(!me.IsChannelling && me.Health < 50); // can bedeli de işler
+        }
+
+        [Test]
         public void ChannelStopsWhenItsPriceRunsOut()
         {
             CombatSim sim = Duel(Endless(30, 0));
