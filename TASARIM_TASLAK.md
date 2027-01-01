@@ -170,6 +170,9 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 - Depoya kaynaklar topluca ya da tek tek bırakılır.
 
 **SIRADA (Rol 1 istedi, kodda yok):** base'in odada çalışması; yıkılan base'in zindana dönüşmesi. Modların etkisi sonraya kaldı.
+- **YENİ (2 Ocak 2027, Rol 1):** odada herkesin kendi base'i olur; oyuncular isterse base'lerini birleştirip 4 base'i tek alanda kullanır.
+- **YENİ:** yıkılan base'in zindanında o base'in kendi boss'u daha güçlü hâliyle bekler. Base'i yıkılan oyuncu maçta kalır, yenisini kuramaz, zindana girip eşyasını geri almayı deneyebilir.
+- **ÖNERİ (ortak alan, onay bekliyor):** ikinci oyuncu ana binasını dostunun base'inin yanına kurar, o da kabul ederse alanlar birleşir ve ikisi takım olur. Seviye, depo ve tezgâh herkesin kendisinindir; sur ortaktır, parçanın gücünü en yakın base'in seviyesi belirler. Her boss kendi base'ini bekler, komşuya koşmaz. Birleşmenin bedeli: yakındaki altın daha çabuk tükenir, baskın base sayısıyla büyür. Bir base yıkılınca ötekiler durur, yeri alanın ortasında zindan olur.
 
 **ÖNERİ**
 - Binalar istenen yere ve açıya konur. Bantlar serbest çizilir, ucu makinenin giriş veya çıkış noktasına yaklaşınca oraya oturur. Kaan'ın bant kodunda akış ve üretim kuralları korunur, yerleşim ve yön kısmı yeniden yazılır.
