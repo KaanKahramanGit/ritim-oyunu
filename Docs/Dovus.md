@@ -118,6 +118,7 @@ Bloklanan ağır ok itmez. Deneme rakibi saldırılarının bir kısmını ağı
 
 Yeni fikir ve tartışmalar önce buraya tarihle yazılır, netleşince yukarıdaki bölümlere taşınır. En yenisi üstte.
 
+- **2 Ocak 2027** Ölümün bedeli **eklendi** (tek kişilik maç): ölünce maç biter, üstündeki her şey kaybolur, lobi sandığı ve blueprint'ler kalır ([TASARIM_TASLAK.md](../TASARIM_TASLAK.md), bölüm 7). Deneme modunda ve odalarda ölen eskisi gibi kalkar.
 - **2 Ocak 2027** Araf'ın düz vuruşu terazisini doldurmuyordu, o an daha dolu olan yana puan versin istendi, **eklendi**: isabet eden her silah darbesi ağır basan yana 5 puan yazar (sayı **ÖNERİ**, `Trait.BalanceStrike`). Bir darbe birkaç hedefe değse de bir kez sayılır, yaratıklarda da işler. Terazi tam ortadayken ya da dönüşmüşken yazmaz; ilk kaymayı yetenek başlatır.
 - **2 Ocak 2027** Base ile Kaan'ın köyü **birleşti**. Karar (Rol 1): bant, kule, mancınık ve ayrı silah ve zırh atölyeleri yok. Savunma koruyucu boss ve yardımcıları, silah ve zırh tek tezgâhta. Kuralları ve testleri depoda durur.
 - **2 Ocak 2027** Sekiz boss yerinin dövüşü **eklendi** ([Harita.md](Harita.md), "Boss yerleri"). Kararlar: yenilen boss aynı maçta dönmez, alanında PvP hep açık, düşen eşya ortak (herkes görür, ilk alan alır). Her yaratığın kendi eşya havuzu olacak, **içi belirlenmedi**. Can (kamp boss'unun iki katı), alanın boyu ve 10 saniyede iyileşme **ÖNERİ**. **Bakılacak:** sekizi üç ailenin saldırılarını paylaşıyor, hepsine ayrı saldırı gerekebilir; son vuruşu yapanın ganimette önceliği yok.

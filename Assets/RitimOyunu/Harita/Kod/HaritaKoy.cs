@@ -322,8 +322,8 @@ namespace RitimOyunu.Harita
                 if (Dug("Kapı" + bedel, _arac == BaseArac.Kapi, odun)) AracSec(BaseArac.Kapi);
                 if (Dug("Yık", _arac == BaseArac.Yik, acik)) AracSec(BaseArac.Yik);
                 if (Dug("Yükselt", false, acik && yeter && !Koyum.Main.IsUpgrading)) Yukselt();
-                if (acik && Dugme(new Rect(_gen - 222, ustY - 58, 210, 24), "Deneme: baskın çağır", false, 12) && !_yar.BringSiege(0)) Mesaj("Baskın zaten sürüyor", 3);
-                if (acik && Dugme(new Rect(_gen - 222, ustY - 30, 210, 24), _baseRakip ? "Deneme: base sana düşman" : "Deneme: base’ine saldır", _baseRakip, 12)) { _baseRakip = !_baseRakip; Mesaj(_baseRakip ? "Kendi base’in artık rakip sayılıyor: boss, sur ve kapı sana karşı" : "Base yine senin", 5); }
+                if (acik && !_mac && Dugme(new Rect(_gen - 222, ustY - 58, 210, 24), "Deneme: baskın çağır", false, 12) && !_yar.BringSiege(0)) Mesaj("Baskın zaten sürüyor", 3);
+                if (acik && !_mac && Dugme(new Rect(_gen - 222, ustY - 30, 210, 24), _baseRakip ? "Deneme: base sana düşman" : "Deneme: base’ine saldır", _baseRakip, 12)) { _baseRakip = !_baseRakip; Mesaj(_baseRakip ? "Kendi base’in artık rakip sayılıyor: boss, sur ve kapı sana karşı" : "Base yine senin", 5); }
             }
             if (_kurYer.HasValue) KurOnay(ustY);
         }

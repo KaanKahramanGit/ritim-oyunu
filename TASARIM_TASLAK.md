@@ -219,7 +219,16 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 - Meta başarımlarla açılır; güç değil, yeni build ve açılış seçeneği verir. Meta gelişim ve gerekli bina varsa diriltme mümkündür.
 - Rahat bir ping sistemi olacak.
 
+**VAR, ilk oynanabilir sürüm (2 Ocak 2027, Rol 1 istedi; ekip onayı bekliyor, yalnız tek kişilik)**
+- Lobi → maç → sonuç ekranı → lobi. Maça iksirlerle ve lobide yanına ayırdığın eşyalarla girilir; harita kapalı başlar.
+- **Ölüm maçı bitirir:** getirdiğin ve bulduğun her şey kaybolur, lobi sandığı ve blueprint'ler kalır. Maçı bırakmak da ölmek gibidir.
+  Oyun maç ortasında kapanırsa (çökme, elektrik) yanında getirdiklerin sandığa döner, bulduklarınsa kaybolur.
+- **Çıkış geçici olarak çekirdeksiz:** açık çıkışta F. Yukarıdaki çekirdek kararı durur, bu sürümde kodda yok.
+- Ölenin eşyaları şimdilik yere düşmez, silinir; düşmesi odalı maçla birlikte gelecek.
+
 **ÖNERİ**
+- Maçın başında çıkışlar ve en yakın kamp haritada bilinir; soldaki panel yapılacakları ve en yakın kamp, altın ve çıkışı metreyle gösterir.
+- Lobi sandığı şimdilik sınırsız. Çıkarılan kaynaklar sandıkta sayılır ama henüz harcanacak yeri yok (Enchantmaster bekleniyor).
 - Maç 20-25 dakika. 12 oyuncu, 400x400 metre.
 - Çekirdek ilk 8-10 dakikada sökülemez. Mahzenin açılması gibi olaylar belirli sürelerde gerçekleşir ve tehlikeyi artırır.
 - Kaçış süresi 64 / 80 / 96 / 120 sn, çıkarılan eşya 1 / 2 / 3 / 4 + 1.

@@ -148,21 +148,21 @@ namespace RitimOyunu.Harita
                 if (k.digit5Key.wasPressedThisFrame && !SayfaAcik) UseFlask(false);
                 if (k.digit6Key.wasPressedThisFrame && !SayfaAcik) UseFlask(true);
                 if (k.xKey.wasPressedThisFrame) SilahDegis();
-                if (k.gKey.wasPressedThisFrame && !SayfaAcik) _silahPanel = !_silahPanel;
+                if (!_mac && k.gKey.wasPressedThisFrame && !SayfaAcik) _silahPanel = !_silahPanel;
                 if (k.lKey.wasPressedThisFrame && !SayfaAcik) FenerAcKapa();
-                if (k.tKey.wasPressedThisFrame && !SayfaAcik && Mouse.current != null && ZeminNoktasi(Mouse.current.position.ReadValue(), out float tx, out float ty)) Isinlan(tx, ty);
-                if (k.tabKey.wasPressedThisFrame && !SayfaAcik) _panel = !_panel;
+                if (!_mac && k.tKey.wasPressedThisFrame && !SayfaAcik && Mouse.current != null && ZeminNoktasi(Mouse.current.position.ReadValue(), out float tx, out float ty)) Isinlan(tx, ty);
+                if (!_mac && k.tabKey.wasPressedThisFrame && !SayfaAcik) _panel = !_panel;
                 _fTus = k.fKey.isPressed; if (k.fKey.wasPressedThisFrame && !SayfaAcik) EylemYap(true);
                 KeyControl[] beceri = { k.digit1Key, k.digit2Key, k.digit3Key, k.digit4Key };
                 for (int i = 0; i < beceri.Length; i++) if (beceri[i].wasPressedThisFrame) BeceriBas(i);
                 KeyControl[] sayi = { k.f1Key, k.f2Key, k.f3Key, k.f4Key, k.f5Key, k.f6Key, k.f7Key, k.f8Key, k.f9Key, k.f10Key }; // yalnız denemede: oyunda karakter baştan seçilir
-                for (int i = 0; i < sayi.Length; i++) if (sayi[i].wasPressedThisFrame) KarakterSec(i);
+                for (int i = 0; i < sayi.Length && !_mac; i++) if (sayi[i].wasPressedThisFrame) KarakterSec(i);
                 _kosTus = k.leftShiftKey.isPressed || k.rightShiftKey.isPressed;
                 if (k.spaceKey.wasPressedThisFrame) DodgeBas(sx, sy);
-                if (k.rKey.wasPressedThisFrame && !SayfaAcik) KampYenile();
-                if (k.nKey.wasPressedThisFrame && !SayfaAcik) KampGit();
-                if (k.hKey.wasPressedThisFrame) HareketYap("darbe-alma");
-                if (k.kKey.wasPressedThisFrame) HareketYap("olme");
+                if (!_mac && k.rKey.wasPressedThisFrame && !SayfaAcik) KampYenile();
+                if (!_mac && k.nKey.wasPressedThisFrame && !SayfaAcik) KampGit();
+                if (!_mac && k.hKey.wasPressedThisFrame) HareketYap("darbe-alma");
+                if (!_mac && k.kKey.wasPressedThisFrame) HareketYap("olme");
             }
             if (f != null)
             {
@@ -351,9 +351,11 @@ namespace RitimOyunu.Harita
         private void Cikis()
         {
             if (!_sayacVar) return;
+            if (_mac && Olu) { _sayacVar = false; return; }
             if (Uz(_x - _sayacYer.x, _y - _sayacYer.y) > _sayacYer.z) { _sayacVar = false; Mesaj("Alandan ayrıldın, çıkış iptal"); return; }
             _sayac -= _dt * (float)Gucum.Scale(SkillStat.ExtractionSpeed); Mesaj("Çıkışa " + Mathf.CeilToInt(_sayac), 1);
             if (_sayac > 0) return;
+            if (_mac) { MacBit(true); return; }
             _sayacVar = false; int n = 0;
             for (int i = 0; i < _canta.Length; i++) { n += _canta[i]; _depo[i] += _canta[i]; _canta[i] = 0; }
             string plan = BlueprintAc(); MacBitti(); Basla(); YeniKosu();
@@ -526,6 +528,7 @@ namespace RitimOyunu.Harita
             if (!_hazir) return "henüz yükleniyor";
             if (p[0] == "menu") return MenuDene(p);
             if (p[0] == "online") return OnlineDene(p);
+            if (p[0] == "mac") return MacDene(p);
             if (_ekran == Ekranlar.AnaMenu || _ekran == Ekranlar.Film) OyunaGir(false); // denemeler filmi ve menüyü atlar
             if (p[0] == "koy") return KoyDene(p);
             if (p[0] == "yaratik") return YaratikDene(p);

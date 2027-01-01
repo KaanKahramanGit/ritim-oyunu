@@ -14,8 +14,8 @@ namespace RitimOyunu.Harita
     /// </summary>
     public sealed partial class HaritaOyun
     {
-        private enum Ekranlar { Yukleme, Film, AnaMenu, Oyun, EscMenu }
-        private enum Sayfalar { Kok, Karakter, Ayarlar, Nasil, Online, AnaMenuOnay, CikisOnay }
+        private enum Ekranlar { Yukleme, Film, AnaMenu, Oyun, EscMenu, Sonuc }
+        private enum Sayfalar { Kok, Lobi, Karakter, Ayarlar, Nasil, Online, AnaMenuOnay, CikisOnay }
 
         // Oyunun adı seçilince yalnız burası değişecek.
         private const string OyunAdi = "Adsız Oyun", OyunAlti = "Köyünü kur, avlan, canlı çık";
@@ -93,6 +93,7 @@ namespace RitimOyunu.Harita
             _ekran = Ekranlar.Oyun; _sayfa = Sayfalar.Kok; kamera.cullingMask = ~0; _sonMini = -1;
             FilmSil(); if (_menuResim) { Resources.UnloadAsset(_menuResim); _menuResim = null; }
             if (kamp) KampGit();
+            else if (_mac) Mesaj("Maç başladı: base’ini kur, güçlen ve canlı çık. Ölürsen üstündekiler kaybolur", 9);
             else Mesaj((_sisYok ? "Test modu: bütün harita açık. M haritadan ışınlar, " : "Etrafı gez, sis açılsın. ") + "N kampa götürür, Esc menüyü açar", 9);
         }
 
@@ -198,12 +199,13 @@ namespace RitimOyunu.Harita
             if (ana) { Kutu(new Rect(0, 0, _gen, _yuk), MenuZemin); MenuArkasi(); }
             switch (_sayfa)
             {
+                case Sayfalar.Lobi: LobiSayfasi(); break;
                 case Sayfalar.Karakter: KarakterSayfasi(); break;
                 case Sayfalar.Ayarlar: AyarSayfasi(); break;
                 case Sayfalar.Nasil: NasilSayfasi(); break;
                 case Sayfalar.Online: OnlineSayfasi(); break;
-                case Sayfalar.AnaMenuOnay: OnaySayfasi("Ana menüye dönülsün mü?", Online && !Misafir ? "Oda kapanır, arkadaşların da çıkar." : Online ? "Odadan çıkarsın. Aynı kodla yeniden girebilirsin." : "Bu koşu biter: seviyen, yetenek puanların, çantan ve köyün silinir.", "Ana menüye dön", AnaMenuyeDon); break;
-                case Sayfalar.CikisOnay: OnaySayfasi("Oyundan çıkılsın mı?", ana ? "" : "Bu koşu biter. İlerleme henüz kaydedilmiyor.", "Çık", OyundanCik); break;
+                case Sayfalar.AnaMenuOnay: OnaySayfasi("Ana menüye dönülsün mü?", Online && !Misafir ? "Oda kapanır, arkadaşların da çıkar." : Online ? "Odadan çıkarsın. Aynı kodla yeniden girebilirsin." : _mac ? "Maçı bırakmış olursun: üstündeki her şey kaybolur, sandığın kalır." : "Bu koşu biter: seviyen, yetenek puanların, çantan ve köyün silinir.", "Ana menüye dön", () => MacBirak(AnaMenuyeDon)); break;
+                case Sayfalar.CikisOnay: OnaySayfasi("Oyundan çıkılsın mı?", ana ? "" : _mac ? "Maçı bırakmış olursun: üstündeki her şey kaybolur, sandığın kalır." : "Bu koşu biter. İlerleme henüz kaydedilmiyor.", "Çık", () => MacBirak(OyundanCik)); break;
                 default: KokSayfa(ana); break;
             }
             if (Event.current.type != EventType.Repaint) return;
@@ -218,8 +220,8 @@ namespace RitimOyunu.Harita
                 SolKaranlik(Mathf.Min(620, _gen * .5f), .8f);
                 Yazi(new Rect(68, 96, 600, 80), OyunAdi, 62, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(72, 172, 600, 30), OyunAlti, 20, Kagit);
                 y = 262;
-                if (MenuSatiri(ref y, "Oyna")) OyunaGir(false);
-                if (SavasVar && MenuSatiri(ref y, "Kampın kapısında başla")) OyunaGir(true);
+                if (MenuSatiri(ref y, "Oyna")) SayfaSec(Sayfalar.Lobi);
+                if (MenuSatiri(ref y, "Deneme modu")) OyunaGir(false);
                 if (SavasVar && MenuSatiri(ref y, "Arkadaşınla oyna")) SayfaSec(Sayfalar.Online);
                 if (_menuNot.Length > 0) Yazi(new Rect(72, 212, 900, 26), _menuNot, 18, AgYetmez, TextAnchor.UpperLeft, true);
             }
@@ -229,10 +231,10 @@ namespace RitimOyunu.Harita
                 Yazi(new Rect(68, 106, 600, 60), "Menü", 50, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(72, 166, 600, 30), "Dünya durmaz, karakterin hâlâ orada", 17, Kagit);
                 y = 238;
                 if (MenuSatiri(ref y, "Devam et")) EscMenuKapat();
-                if (SavasVar && MenuSatiri(ref y, "Kampa ışınlan")) { EscMenuKapat(); KampGit(); }
-                if (KampVar && MenuSatiri(ref y, "Deneme alanına git")) { EscMenuKapat(); AlanGit(); }
+                if (!_mac && SavasVar && MenuSatiri(ref y, "Kampa ışınlan")) { EscMenuKapat(); KampGit(); }
+                if (!_mac && KampVar && MenuSatiri(ref y, "Deneme alanına git")) { EscMenuKapat(); AlanGit(); }
             }
-            if (MenuSatiri(ref y, "Karakter")) SayfaSec(Sayfalar.Karakter);
+            if (!_mac && MenuSatiri(ref y, "Karakter")) SayfaSec(Sayfalar.Karakter);
             if (MenuSatiri(ref y, "Ayarlar")) SayfaSec(Sayfalar.Ayarlar);
             if (MenuSatiri(ref y, "Nasıl oynanır")) SayfaSec(Sayfalar.Nasil);
             if (!ana && MenuSatiri(ref y, "Ana menüye dön")) SayfaSec(Sayfalar.AnaMenuOnay);
@@ -265,7 +267,7 @@ namespace RitimOyunu.Harita
                 KarakterSec(i); PlayerPrefs.SetInt(KarakterKaydi, i); PlayerPrefs.Save(); Cal(_sesTik, .6f);
             }
             float y = y0 + 2 * (k + 42) + 16;
-            if (_ekran == Ekranlar.AnaMenu) { if (MenuSatiri(ref y, "Bu karakterle başla")) { OyunaGir(false); return; } if (SavasVar && MenuSatiri(ref y, "Kampın kapısında başla")) { OyunaGir(true); return; } }
+            if (_ekran == Ekranlar.AnaMenu) { if (MenuSatiri(ref y, "Bu karakterle lobiye git")) { SayfaSec(Sayfalar.Lobi); return; } }
             if (MenuSatiri(ref y, "Geri")) { SayfaSec(Sayfalar.Kok); return; }
 
             // sağda seçilenin tanıtımı; ana menüde kurallar henüz işlemediği için doğrudan ayarlardan okunur

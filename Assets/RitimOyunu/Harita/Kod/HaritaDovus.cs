@@ -204,7 +204,7 @@ namespace RitimOyunu.Harita
             if (Benim.IsBlocking || Benim.Phase == FighterPhase.Windup || _sim.AimsWhileStriking(Ben)) Komut(Ben, CombatAction.Aim, Nisan());
             KesAdim(); AniHareket(_tikSx, _tikSy, _tikL); ZincirTut(); GirdapCek(); _sim.SetCover(Ben, Calida(_x, _y));
             _sim.Place(Ben, _x / Olcek, -_y / Olcek, Derece(_dx, _dy));
-            if (!Online)
+            if (!Online && !_mac)
             {
                 RakipYuru(); _sim.SetCover(Oteki, Calida(_rakip.X, _rakip.Y));
                 _sim.Place(Oteki, _rakip.X / Olcek, -_rakip.Y / Olcek, Derece(_rakip.Dx, _rakip.Dy));
@@ -239,6 +239,7 @@ namespace RitimOyunu.Harita
             foreach (Fighter f in _sim.Fighters)
             {
                 if (!f.IsPresent || f.IsAlive || _sim.Tick - f.PhaseStart < CombatSim.ToTicks(dovusAyari.Dummy.RespawnTime)) continue;
+                if (_mac && f.Id == Ben) { MacBit(false); return; }
                 _sim.Revive(f.Id);
                 if (Online) { if (f.Id == Ben) Dogus(OnlineDogus); } else if (f.Id == Oteki) RakipEveDon(); else { Dogus(Basla); _sayacVar = false; }
             }

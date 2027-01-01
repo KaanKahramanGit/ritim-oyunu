@@ -492,6 +492,7 @@ Kodlaması en zor olan Emanet Asa'dır, çünkü yeteneklerin çıkış yeri de�
 
 - `Game/Combat/Sim`: `WeaponSettings` (silahın sayıları), `CombatSimWeapons` (kın, karşılık, el değiştirme), `ThrownWeapons` (uçuş).
 - `Game/Esya`: envanter, yapım, tezgâh (`Bench`), depo (`Stash`), olta kuralları ve testleri (`BenchTests`). Sayılar: `Harita/Resources/Harita/EsyaAyarlari.asset`.
+- `Vault`: maçlar arasında kalan lobi sandığı: ayır, yanında götür, çıkar, kaybet; metne yazılır. Testleri: `VaultTests`. Ekranı `Harita/Kod/HaritaMac.cs`.
 - `WeaponRules` (tür kurallarının sayıları), `CombatSimArsenal` ve `WeaponTouch` (isabetin sonucu), `WeaponField` (mermi, yağ, dikilen silah, ceset).
 - `Game/Esya/Sim/WeaponCatalog`: 52 silahın listesi. `CreatureSim.Arsenal`: yaratığa uyku, büyülenme, zincir. Testleri: `ArsenalTests`.
 - `Harita/Kod/HaritaSilahlar.cs`: bunların haritadaki yanı, çizimi ve G paneli.

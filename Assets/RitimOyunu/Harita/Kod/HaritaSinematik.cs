@@ -62,6 +62,7 @@ namespace RitimOyunu.Harita
             _ekran = Ekranlar.AnaMenu; _sayfa = Sayfalar.Kok; _menuSec = 0; _menuBas = false;
             _sonKare = _film && _film.frame > 0 && _film.frame + 3 >= (long)_film.frameCount; if (_film) { _film.Stop(); if (_filmSes) _filmSes.Stop(); } // doku son kareyi tutar
             if (_menuFilm) _menuFilm.Play(); if (_menuSes && _menuSes.clip) _menuSes.Play();
+            if (_lobiAc) { _lobiAc = false; SayfaSec(Sayfalar.Lobi); }
         }
 
         private void FilmEkrani()

@@ -178,6 +178,7 @@ namespace RitimOyunu.Harita
             if (Event.current.type == EventType.Repaint) for (int i = _sayilar.Count - 1; i >= 0; i--) if ((_sayilar[i].T += Time.unscaledDeltaTime) > .95f) _sayilar.RemoveAt(i);
             float x = _gen - 184, y = 232;
             if (Savasda) { SavasPanel(x, y); return; }
+            if (_mac) return;
             if (SavasVar) { if (Dugme(new Rect(x, y, 172, 34), "Kampa git (N)")) KampGit(); y += 40; }
             if (!KampVar) return;
             if (!Kampta) { if (Dugme(new Rect(x, y, 172, 34), "Deneme alanı")) AlanGit(); return; }

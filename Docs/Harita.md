@@ -6,7 +6,7 @@ klasöründe ve kendi sahnesindedir. Köyün kuralları `Game/Town` ve `Game/Koy
 ## Açmak
 
 Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play'deyken kurulur, öncesinde sahne boştur.
-Önce yükleme ekranı, sonra açılış filmi (bir tuş geçer), sonra ana menü gelir; **Oyna** base'de, **Kampın kapısında başla** kampın önünde başlatır.
+Önce yükleme ekranı, sonra açılış filmi (bir tuş geçer), sonra ana menü gelir; **Oyna** lobiyi açar, oradan maça girilir; **Deneme modu** eski serbest gezintidir (sis kapalı, deneme düğmeleri açık), **Kampın kapısında başla** kampın önünde başlatır.
 
 | Tuş | İş |
 | --- | --- |
@@ -143,6 +143,7 @@ Dalgalı kamptakiler (ödülleri sandıktadır), base koruyucuları ve deneme al
 | `Kod/HaritaAnaMenu.cs` | yükleme ekranı, ana menü, karakter seçme, Esc menüsü |
 | `Kod/HaritaAyar.cs` | oyuncunun ayarları ve sayfası |
 | `Kod/HaritaKamp.cs` | deneme alanı, can çubukları, hasar sayıları |
+| `Kod/HaritaMac.cs` | lobi, maçın başı ve sonu, maç paneli, sonuç ekranı |
 | `Kod/HaritaKampSavas.cs` | kamp: yeri, çitleri, kapıları, saldırı uyarıları, tecrübe topları, anahtar, sandık |
 | `Kod/HaritaBoss.cs` | sekiz boss yeri, yerdeki ortak ganimet |
 | `Kod/HaritaYetenek.cs` | pasif yetenek ağacının ekranı ve oyuna bağlantısı |
@@ -406,12 +407,13 @@ Kurallar `Game/Yaratik/Sim/CreatureSim.Trial.cs`, ekran `Harita/Kod/HaritaKamp.c
 - Yükleme aşama aşama yapılır, çubuk gerçek ilerlemeyi gösterir. Bir aşama hata verirse ekranda hangisi olduğu yazar.
 - Açılış filmi oyuna her girişte oynar (editörde her Play), oyundan menüye dönünce oynamaz. Sahnesi (orman, doğan güneş, Koca Boynuz'un kalesi, ufukta Kök ve Taş yaratıklarının kaleleri, kükreme, tepedeki sekiz karakter) kullanıcının tarifidir; tema için **ekip onayı bekliyor**. Yeniden çekmek: `Tools/Sinematik/README.md`.
 - Ana menüde dünya henüz başlamamıştır. **Esc menüsünde dünya durmaz**, çünkü oyun çevrim içi olacak.
-- Ana menüye dönünce sahne baştan kurulur, koşudan hiçbir şey kalmaz. İlerleme henüz kaydedilmiyor.
+- Ana menüye dönünce sahne baştan kurulur, koşudan hiçbir şey kalmaz. Lobi sandığı ve blueprint'ler bilgisayarda saklanır.
+- **Maç** (`Kod/HaritaMac.cs`, kuralları `Game/Esya/Sim/Vault.cs`, testleri `VaultTests`): lobi, soldaki maç paneli, ölüm ve çıkışta sonuç ekranı. Deneme düğmeleri, rakip ve serbest ışınlanma maçta yoktur. Tek kişiliktir, odalar eskisi gibi çalışır.
 - Ayarlar bilgisayarda saklanır: ekran, çözünürlük, VSync, kare sınırı, kenar yumuşatma, oyun içi yazı boyu, ses, ışık, kenar ışığı, hasar sayıları.
   Ekran ve çözünürlük yalnız derlenmiş oyunda değişir.
 - Oyunun adı seçilince `HaritaAnaMenu.cs` başındaki `OyunAdi` değişecek. Şimdiki "Adsız Oyun" yer tutucudur.
 - `Harita.unity` derleme listesine eklendi.
-- `harita-dene` komutları: `menu oyna|kamp|esc|ana|durum`, `menu sayfa Karakter|Ayarlar|Nasil|Kok`, `menu film`, `menu film gec`. Öteki komutlar menüyü kendiliğinden geçer.
+- `harita-dene` komutları: `menu oyna|kamp|esc|ana|durum`, `menu sayfa Karakter|Ayarlar|Nasil|Kok`, `menu film`, `menu film gec`. Öteki komutlar menüyü kendiliğinden geçip deneme moduna girer. Maç için `mac lobi|gir|ayir n|geri n|iksir|ol|lobiye|durum`.
 
 ## Hâlâ açık
 
