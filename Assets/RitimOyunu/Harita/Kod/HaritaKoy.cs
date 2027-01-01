@@ -302,7 +302,7 @@ namespace RitimOyunu.Harita
             var r = new Rect(x, y, en, 80); _alan.Add(r); Kutu(r, new Color(.08f, .067f, .055f, .82f)); Cerceve(r, Kagit);
             string ipucu = Olu ? OluNeden : !kurulu ? _kurSec ? _yerNeden.Length > 0 ? _yerNeden : "Yer seç. Sağ tık: bırak" : "Ana binanı istediğin yere kur (tek hak)"
                 : !Koyum.Main.IsDone ? "Ana bina kuruluyor, " + Mathf.CeilToInt((float)Koyum.Main.SecondsLeft) + " sn"
-                : _arac == null ? "Köyün: bina seç"                : _arac == TownTool.Belt ? "Madenden ana binaya sürükle. Tık / tekerlek: çevir" : "Binaya tıkla, tam iade. Sağ tık: bırak";
+                : _arac == null ? "Köyün: bina seç"                : _arac == TownTool.Belt ? "Madenden binaya sürükle, tık: çevir" : "Binaya tıkla, tam iade. Sağ tık: bırak";
             if (kurulu) Yazi(new Rect(x + 10, y + 5, 200, 20), "Altın " + s.Gold, 15, Altin, TextAnchor.UpperLeft, true);
             Yazi(new Rect(x + (kurulu ? 105 : 10), y + 6, 330, 20), ipucu, 13, Kagit);
             float ustY = y; x += 10; y += 30;
