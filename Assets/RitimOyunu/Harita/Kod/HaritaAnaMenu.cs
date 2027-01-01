@@ -14,7 +14,7 @@ namespace RitimOyunu.Harita
     /// </summary>
     public sealed partial class HaritaOyun
     {
-        private enum Ekranlar { Yukleme, AnaMenu, Oyun, EscMenu }
+        private enum Ekranlar { Yukleme, Film, AnaMenu, Oyun, EscMenu }
         private enum Sayfalar { Kok, Karakter, Ayarlar, Nasil, Online, AnaMenuOnay, CikisOnay }
 
         // Oyunun adı seçilince yalnız burası değişecek.
@@ -82,7 +82,7 @@ namespace RitimOyunu.Harita
                 catch (Exception e) { Debug.LogException(e); _yukHata = "Yükleme durdu: " + asama[i].yazi.ToLower(new System.Globalization.CultureInfo("tr-TR")); yield break; }
             }
             _yukOran = 1; yield return null;
-            _menuResim = Resources.Load<Texture2D>("Harita/MenuResim"); _hazir = true; _acilis = null; _sayfa = Sayfalar.Kok; _menuSec = 0; _ekran = Ekranlar.AnaMenu;
+            _menuResim = Resources.Load<Texture2D>("Harita/MenuResim"); _hazir = true; _acilis = null; if (_sergiIste) _filmOynadi = true; FilmYaDaMenu();
             if (_yukResim) { Resources.UnloadAsset(_yukResim); _yukResim = null; }
             if (_sergiIste) { _sergiIste = false; OyunaGir(false); SergiGit(); }
         }
@@ -91,7 +91,7 @@ namespace RitimOyunu.Harita
         private void OyunaGir(bool kamp)
         {
             _ekran = Ekranlar.Oyun; _sayfa = Sayfalar.Kok; kamera.cullingMask = ~0; _sonMini = -1;
-            if (_menuResim) { Resources.UnloadAsset(_menuResim); _menuResim = null; }
+            FilmSil(); if (_menuResim) { Resources.UnloadAsset(_menuResim); _menuResim = null; }
             if (kamp) KampGit();
             else Mesaj((_sisYok ? "Test modu: bütün harita açık. M haritadan ışınlar, " : "Etrafı gez, sis açılsın. ") + "N kampa götürür, Esc menüyü açar", 9);
         }
@@ -146,7 +146,7 @@ namespace RitimOyunu.Harita
         // ------------------------------------------------------------------ parçalar
         private static readonly Color MenuZemin = new Color(.045f, .043f, .05f, 1);
 
-        private void Resim(Texture2D t) { if (t) GUI.DrawTexture(new Rect(0, 0, _gen, _yuk), t, ScaleMode.ScaleAndCrop); }
+        private void Resim(Texture t) { if (t) GUI.DrawTexture(new Rect(0, 0, _gen, _yuk), t, ScaleMode.ScaleAndCrop); }
 
         /// <summary>Soldan sağa eriyen karartı: üstündeki yazılar resmin önünde okunur.</summary>
         private void SolKaranlik(float en, float guc) => Eriyen(new Rect(0, 0, en, _yuk), new Color(MenuZemin.r, MenuZemin.g, MenuZemin.b, guc));
@@ -195,7 +195,7 @@ namespace RitimOyunu.Harita
         private void MenuEkrani()
         {
             bool ana = _ekran == Ekranlar.AnaMenu; _menuSay = 0;
-            if (ana) { Kutu(new Rect(0, 0, _gen, _yuk), MenuZemin); Resim(_menuResim); }
+            if (ana) { Kutu(new Rect(0, 0, _gen, _yuk), MenuZemin); MenuArkasi(); }
             switch (_sayfa)
             {
                 case Sayfalar.Karakter: KarakterSayfasi(); break;
@@ -317,6 +317,7 @@ namespace RitimOyunu.Harita
             {
                 case "oyna": OyunaGir(false); break;
                 case "kamp": OyunaGir(true); break;
+                case "film": return FilmDene(p);
                 case "esc": if (_ekran == Ekranlar.Oyun) EscMenuAc(); else Geri(); break;
                 case "ana": AnaMenuyeDon(); break;
                 case "yukleme": _yukResim = Resources.Load<Texture2D>("Harita/YukleResim"); _yukOran = .62f; _yukYazi = "Orman dikiliyor"; _ekran = Ekranlar.Yukleme; break; // yalnız görüntü almak için

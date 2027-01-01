@@ -57,7 +57,7 @@ namespace RitimOyunu.Harita
         }
 
         /// <summary>Sergiyi açar; zaten oradaysa yerinde kalır.</summary>
-        public void SergiAc() { if (!_hazir) { _sergiIste = true; return; } if (_ekran == Ekranlar.AnaMenu) OyunaGir(false); if (_bina == null || !SergiIci(_x, _y, 25)) SergiGit(); }
+        public void SergiAc() { if (!_hazir) { _sergiIste = true; return; } if (_ekran == Ekranlar.AnaMenu || _ekran == Ekranlar.Film) OyunaGir(false); if (_bina == null || !SergiIci(_x, _y, 25)) SergiGit(); }
 
         private void SergiGit()
         {

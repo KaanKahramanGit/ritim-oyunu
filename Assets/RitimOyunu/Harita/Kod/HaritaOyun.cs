@@ -96,7 +96,7 @@ namespace RitimOyunu.Harita
             foreach (HaritaBinaEk e in GetComponents<HaritaBinaEk>()) Destroy(e);
             foreach (HaritaBolgeEk e in GetComponents<HaritaBolgeEk>()) Destroy(e);
             if (_hat) { QualitySettings.renderPipeline = _eskiHat; Destroy(_hat); }
-            _c?.Sil(); ArayuzSil(); KoySil(); OnlineSil(); DovusSil(); AgacSil(); YetenekSil();
+            FilmSil(); _c?.Sil(); ArayuzSil(); KoySil(); OnlineSil(); DovusSil(); AgacSil(); YetenekSil();
             for (int i = transform.childCount - 1; i >= 0; i--)
                 if (!transform.GetChild(i).GetComponent<Camera>()) Destroy(transform.GetChild(i).gameObject);
         }
@@ -179,7 +179,7 @@ namespace RitimOyunu.Harita
         private void Update()
         {
             OnlineAl();
-            if (!DunyaAcik) { if (_ekran == Ekranlar.AnaMenu) MenuGirdi(); return; }
+            if (!DunyaAcik) { if (_ekran == Ekranlar.AnaMenu) MenuGirdi(); else if (_ekran == Ekranlar.Film) FilmIlerle(); return; }
             _dt = Mathf.Min(.05f, Time.deltaTime); _t = Time.time;
             Girdi(out float sx, out float sy);
             if (DenemeYon.sqrMagnitude > 0) { sx = DenemeYon.x; sy = DenemeYon.y; }
@@ -513,7 +513,7 @@ namespace RitimOyunu.Harita
             if (!_hazir) return "henüz yükleniyor";
             if (p[0] == "menu") return MenuDene(p);
             if (p[0] == "online") return OnlineDene(p);
-            if (_ekran == Ekranlar.AnaMenu) OyunaGir(false); // denemeler menüyü atlar
+            if (_ekran == Ekranlar.AnaMenu || _ekran == Ekranlar.Film) OyunaGir(false); // denemeler filmi ve menüyü atlar
             if (p[0] == "koy") return KoyDene(p);
             if (p[0] == "yaratik") return YaratikDene(p);
             float S(int i) => float.Parse(p[i], System.Globalization.CultureInfo.InvariantCulture);

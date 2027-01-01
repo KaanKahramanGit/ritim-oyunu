@@ -6,7 +6,7 @@ klasöründe ve kendi sahnesindedir. Köyün kuralları `Game/Town` ve `Game/Koy
 ## Açmak
 
 Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play'deyken kurulur, öncesinde sahne boştur.
-Önce yükleme ekranı, sonra ana menü gelir; **Oyna** base'de, **Kampın kapısında başla** kampın önünde başlatır.
+Önce yükleme ekranı, sonra açılış filmi (bir tuş geçer), sonra ana menü gelir; **Oyna** base'de, **Kampın kapısında başla** kampın önünde başlatır.
 
 | Tuş | İş |
 | --- | --- |
@@ -110,6 +110,7 @@ Haritada dolaşan yaratıklar henüz oyuncunun canını azaltmaz ve Dikenli dı�
 | `Kod/HaritaBina.cs` | ana bina sergisi (yalnız ön izleme, kural içermez) |
 | `Kod/HaritaArayuz.cs` | deneme arayüzü (IMGUI) |
 | `Kod/HaritaKoy.cs` | köyü haritaya bağlar: fare, inşa menüsü, çarpışma, sis |
+| `Kod/HaritaSinematik.cs` | açılış filmi ve menünün arkasındaki döngü; video yoksa menü resimle açılır |
 | `Kod/HaritaAnaMenu.cs` | yükleme ekranı, ana menü, karakter seçme, Esc menüsü |
 | `Kod/HaritaAyar.cs` | oyuncunun ayarları ve sayfası |
 | `Kod/HaritaKamp.cs` | deneme alanı, can çubukları, hasar sayıları |
@@ -309,16 +310,18 @@ Kurallar `Game/Yaratik/Sim/CreatureSim.Trial.cs`, ekran `Harita/Kod/HaritaKamp.c
 ## Menüler ve ayarlar
 
 - Yükleme aşama aşama yapılır, çubuk gerçek ilerlemeyi gösterir. Bir aşama hata verirse ekranda hangisi olduğu yazar.
+- Açılış filmi oyun açılınca bir kez oynar, oyundan menüye dönünce oynamaz. Sahnesi (orman, Koca Boynuz'un kalesi, kükreme, tepedeki sekiz karakter) kullanıcının tarifidir; tema için **ekip onayı bekliyor**. Yeniden çekmek: `Tools/Sinematik/README.md`.
 - Ana menüde dünya henüz başlamamıştır. **Esc menüsünde dünya durmaz**, çünkü oyun çevrim içi olacak.
 - Ana menüye dönünce sahne baştan kurulur, koşudan hiçbir şey kalmaz. İlerleme henüz kaydedilmiyor.
 - Ayarlar bilgisayarda saklanır: ekran, çözünürlük, VSync, kare sınırı, kenar yumuşatma, oyun içi yazı boyu, ses, ışık, kenar ışığı, hasar sayıları.
   Ekran ve çözünürlük yalnız derlenmiş oyunda değişir.
 - Oyunun adı seçilince `HaritaAnaMenu.cs` başındaki `OyunAdi` değişecek. Şimdiki "Adsız Oyun" yer tutucudur.
 - `Harita.unity` derleme listesine eklendi.
-- `harita-dene` komutları: `menu oyna|kamp|esc|ana|durum`, `menu sayfa Karakter|Ayarlar|Nasil|Kok`. Öteki komutlar menüyü kendiliğinden geçer.
+- `harita-dene` komutları: `menu oyna|kamp|esc|ana|durum`, `menu sayfa Karakter|Ayarlar|Nasil|Kok`, `menu film`, `menu film gec`. Öteki komutlar menüyü kendiliğinden geçer.
 
 ## Hâlâ açık
 
+- Açılış filminin müziği koddan çalınan geçici müziktir; yaratıkların kükremesi başka bir oyundan (Roblox DOORS) alınmış geçici sestir. Yayımdan önce ikisi de değişecek.
 - Haritada dolaşanlardan yalnız Dikenli'nin canı var (36); ötekiler vurulunca itilir ve ailesine göre tepki verir, oyuncuya hasar vermez. Kamptaki kurallar onlara da gelsin mi?
 - Yavaşlatma ve zehir yalnız canı olanlara (Dikenli, kamp ve deneme alanı) işliyor.
 - Kampın sandığından şimdilik yalnız tecrübe çıkar. Eşya gelince ne çıksın? Haritada kaç kamp olsun?

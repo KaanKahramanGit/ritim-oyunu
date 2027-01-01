@@ -73,6 +73,7 @@ namespace RitimOyunu.Harita
             if (Event.current.type == EventType.Repaint) { _alanEski.Clear(); _alanEski.AddRange(_alan); }
             _alan.Clear();
             if (_ekran == Ekranlar.Yukleme) { YuklemeEkrani(); return; }
+            if (_ekran == Ekranlar.Film) { FilmEkrani(); return; }
             if (!oyunda) { if (_hazir) MenuEkrani(); return; }
             if (Event.current.type == EventType.Repaint && _t - _sonMini > .3f) { _sonMini = _t; SisCiz(); }
             if (_agac) { AgacEkrani(); return; }
