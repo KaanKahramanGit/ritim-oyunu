@@ -1119,7 +1119,7 @@ uniform vec2 uRes; uniform float uNear; uniform float uFar;
 uniform vec4 uDof;  // focusY (0..1 from bottom), focus view depth, band, ramp
 uniform vec4 uDof2; // max blur px, near gain, far gain, depth weight
 uniform float uKD;  // relative depth error -> frame-height fraction: 1 / (fovY * cot(pitch))
-varying vec2 vUv;
+varying vec2 vUv; uniform float uSkyBlur;
 float rawDepth( vec2 uv ) { return textureLod( tDepth, uv, 0.0 ).r; }
 float viewDepth( vec2 uv ) { return -perspectiveDepthToViewZ( rawDepth( uv ), uNear, uFar ); }
 float coc( vec2 uv ) {
@@ -1127,7 +1127,8 @@ float coc( vec2 uv ) {
   float c = mix( uv.y - uDof.x, ( z - uDof.y ) / uDof.y * uKD, uDof2.w );
   float a = clamp( ( abs( c ) - uDof.z * 0.5 ) / uDof.w, 0.0, 1.0 );
   a = a * a * ( 3.0 - 2.0 * a ) * 0.35 + a * 0.65;
-  return min( a * ( c < 0.0 ? uDof2.y : uDof2.z ), 1.0 ) * uDof2.x;
+  float sky = rawDepth( uv ) >= 0.99999 ? uSkyBlur : 1.0; // ritim-oyunu: the bare sky takes its own share of the blur
+  return min( a * ( c < 0.0 ? uDof2.y : uDof2.z ), 1.0 ) * uDof2.x * sky;
 }
 float ign( vec2 p ) { return fract( 52.9829189 * fract( dot( p, vec2( 0.06711056, 0.00583715 ) ) ) ); }
 // white-noise hash (no diagonal structure: interleaved gradient noise needs TAA to vanish, without it the blur shows
@@ -1168,7 +1169,7 @@ uniform vec4 uFall;    // falloff, tint, edge line strength, edge line px
 uniform vec3 uEdgeCol;
 uniform vec4 uAo;      // strength, world radius, bias, -
 uniform vec3 uAoTint; uniform vec2 uProjXY;
-uniform vec3 uHaze; uniform vec3 uHazeP;
+uniform vec3 uHaze; uniform vec3 uHazeP; uniform float uHazeSky;
 uniform vec4 uLens;    // vignette, grain, grain px, chroma px
 uniform vec3 uVignetteColor; uniform float uTime; uniform float uSharpen;
 vec3 aces( vec3 x ) { return clamp( ( x * ( 2.51 * x + 0.03 ) ) / ( x * ( 2.43 * x + 0.59 ) + 0.14 ), 0.0, 1.0 ); }
@@ -1250,7 +1251,7 @@ void main() {
   // and sideways (the near foreground of a wide shot must never pale)
   vec2 rel = wp.xz - uFocusW.xz; vec2 rg = normalize( uRight.xz ); vec2 fg = vec2( -rg.y, rg.x );
   float hd = length( vec2( dot( rel, rg ) * 0.75, max( 0.0, -dot( rel, fg ) ) ) );
-  float h = depth >= 0.99999 ? 1.0 : smoothstep( uHazeP.x, uHazeP.y, hd );
+  float h = depth >= 0.99999 ? uHazeSky : smoothstep( uHazeP.x, uHazeP.y, hd );
   col = mix( col, uHaze, h * uHazeP.z );
   // mild warm vignette
   float vg = smoothstep( 0.2, 0.85, length( d * vec2( 1.0, 0.85 ) ) * 1.15 );
@@ -1285,7 +1286,7 @@ export class PaperPost {
     this.rtScene = new THREE.WebGLRenderTarget(2, 2, { ...rtOpts, samples: 4 });
     this.rtScene.depthTexture = new THREE.DepthTexture(2, 2);
     this.rtDof = new THREE.WebGLRenderTarget(2, 2, rtOpts);
-    const shared = {
+    const shared = { uSkyBlur: this.skyBlur = { value: 1 },
       tDepth: { value: this.rtScene.depthTexture }, uRes: { value: new THREE.Vector2(2, 2) },
       uNear: { value: camera.near }, uFar: { value: camera.far },
       uDof: { value: new THREE.Vector4() }, uDof2: { value: new THREE.Vector4() }, uKD: { value: 1 },
@@ -1303,7 +1304,7 @@ export class PaperPost {
         uGrade: { value: new THREE.Vector4() }, uTint: { value: new THREE.Vector3() }, uShadowTint: { value: new THREE.Vector3() }, uGreen: { value: 0 },
         uFall: { value: new THREE.Vector4() }, uEdgeCol: { value: new THREE.Vector3() },
         uAo: { value: new THREE.Vector4() }, uAoTint: { value: new THREE.Vector3() }, uProjXY: { value: new THREE.Vector2(1, 1) },
-        uHaze: { value: new THREE.Vector3() }, uHazeP: { value: new THREE.Vector3() }, uLens: { value: new THREE.Vector4() },
+        uHaze: { value: new THREE.Vector3() }, uHazeP: { value: new THREE.Vector3() }, uHazeSky: { value: 1 }, uLens: { value: new THREE.Vector4() },
         uVignetteColor: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSharpen: { value: 0 },
       },
     });
@@ -1338,6 +1339,7 @@ export class PaperPost {
     u.uAoTint.value.copy(linearColor(o.aoTint));
     u.uHaze.value.copy(displayColor(o.haze));
     u.uHazeP.value.set(o.hazeStart, o.hazeEnd, o.hazeAmount);
+    this.skyBlur.value = o.skyBlur ?? 1; u.uHazeSky.value = o.hazeSky ?? 1; // ritim-oyunu: share of the haze on the bare sky (nothing in the depth buffer)
     u.uVignetteColor.value.copy(displayColor(o.vignetteColor));
     u.uSharpen.value = o.sharpen;
     this.dof.uniforms.uBoost.value = o.highlightBoost;

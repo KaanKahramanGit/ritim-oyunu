@@ -6,6 +6,7 @@ import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { imageCard } from 'papercraft/lib/paperkit-3d.js';
 import { createHarness } from './papercraft/harness.js';
 import { FILM, LOOP, PERDE, ILK, sahne, perde } from './zaman.js';
+import { buildSky } from './gok.js';
 
 const ART = '/Assets/RitimOyunu/Harita/Resources/Harita/';
 const rnd = P2.rng(11), R = (a, b) => a + (b - a) * rnd();
@@ -15,7 +16,7 @@ const ease = (a, b, t) => { const k = clamp((t - a) / (b - a)); return k * k * (
 // ---------------------------------------------------------------- oyunun çizimlerini kes
 const images = {};
 const load = async (name) => { const i = new Image(); i.src = ART + name + '.png'; await i.decode(); images[name] = i; };
-await Promise.all(['AtlasAgac', 'AtlasYapi', 'AtlasBolge1', 'AtlasYaratik', 'AtlasNesne', 'AtlasSavasci', 'AtlasKoruyucu', 'AtlasSuikastci', 'AtlasAvci',
+await Promise.all(['AtlasAgac', 'AtlasYapi', 'AtlasBolge1', 'AtlasBolge2', 'AtlasYaratik', 'AtlasNesne', 'AtlasSavasci', 'AtlasKoruyucu', 'AtlasSuikastci', 'AtlasAvci',
   'AtlasBuyucu', 'AtlasDavulcu', 'AtlasSimyaci', 'AtlasUsta'].map(load));
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
@@ -49,7 +50,7 @@ const C = { ground: '#3d473c', path: '#6b6257', camp: '#54483f', ink: '#1b1720',
 const NIGHT = { key: '#c3d2ff', ki: 2.9, dir: [-0.72, 0.8, 0.28], fill: '#8fa2e0', fi: 1.5, sky: '#6f8ad8', skyG: '#39406a', si: 1.5, leak: '#1f2c74', wrap: 0.4, glow: 1.2, lamp: 5,
   post: { exposure: 1.06, tint: [0.97, 0.99, 1.04], saturation: 0.92, haze: '#26335e', hazeStart: 4, hazeEnd: 95, hazeAmount: 0.6, vignette: 0.3, vignetteColor: '#05060f', shadowTint: '#0f1538', shadowLift: 0.03 } };
 const EMBER = { key: '#ffdcc2', ki: 3.0, dir: [-0.8, 0.62, 0.35], fill: '#a9a4d8', fi: 1.7, sky: '#aaa4dc', skyG: '#6b566c', si: 1.35, leak: '#4a2f78', wrap: 0.4, glow: 1.3, lamp: 5,
-  post: { exposure: 1.04, tint: [1.02, 0.99, 0.99], saturation: 0.9, haze: '#8a4a58', hazeStart: 12, hazeEnd: 150, hazeAmount: 0.72, vignette: 0.16, vignetteColor: '#0c0814', shadowTint: '#1a1436', shadowLift: 0.03 } };
+  post: { exposure: 1.04, tint: [1.02, 0.99, 0.99], saturation: 0.9, haze: '#8a4a58', hazeStart: 42, hazeEnd: 165, hazeAmount: 0.62, vignette: 0.16, vignetteColor: '#0c0814', shadowTint: '#1a1436', shadowLift: 0.03 } };
 const H = createHarness({
   bounds: { x0: -88, x1: 88, z0: -96, z1: 60 }, ground: C.ground, stock: '#eceaf0', view: { pitch: 20, dist: 40, target: [0, 3, -20], fov: 26 },
   autoOpen: false, roam: true, crossTurn: 30, moods: { night: NIGHT, ember: EMBER }, mood: 'night', size: null,
@@ -66,30 +67,7 @@ H.printGround((t) => {
   t.torn(camp, C.camp, 'rgba(232,206,178,0.5)');
 }, { ppu: 14 });
 
-// ---------------------------------------------------------------- gök: yırtık kâğıt şeritler ve kalenin ardındaki güneş
-{
-  const W = 2400, K = 900, c = canvas(W, K), g = c.getContext('2d'), s = P2.rng(5);
-  const bands = ['#0d1024', '#171834', '#2a1f42', '#47264a', '#6d2f48', '#9a3c3f', '#c75336', '#e07a3c'];
-  bands.forEach((col, i) => {
-    const y = i === 0 ? -20 : 120 + i * 78; g.save(); g.shadowColor = 'rgba(8,4,16,.55)'; g.shadowBlur = 18; g.shadowOffsetY = -7; g.fillStyle = col; g.beginPath(); g.moveTo(-20, K + 20);
-    const a = s() * 9, b = s() * 9; for (let x = -20; x <= W + 20; x += 6) g.lineTo(x, y + Math.sin(x * 0.0035 + a) * 34 + Math.sin(x * 0.011 + b) * 13 + (s() - 0.5) * 5);
-    g.lineTo(W + 20, K + 20); g.fill(); g.restore();
-    if (i === 5) { g.save(); g.shadowColor = 'rgba(40,6,10,.5)'; g.shadowBlur = 26; for (const [r, q] of [[250, '#d9633a'], [215, '#ee8a45'], [178, '#f8ae62']]) { g.fillStyle = q; g.beginPath(); g.arc(W / 2, 560, r, 0, 7); g.fill(); } g.restore(); }
-  });
-  g.globalAlpha = 0.16; g.globalCompositeOperation = 'multiply'; g.fillStyle = g.createPattern(H.paper.sheet, 'repeat'); g.fillRect(0, 0, W, K);
-  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
-  const sky = new THREE.Mesh(new THREE.PlaneGeometry(250, 94), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false })); sky.position.set(0, 30, -94); H.scene.add(sky); H.sky = sky;
-  const n = canvas(W, K), q = n.getContext('2d');
-  ['#111a3c', '#16224a', '#1c2b58', '#243566', '#2c3f72'].forEach((col, i) => { const y = i ? 190 + i * 120 : -20, a = s() * 9, b = s() * 9; q.save(); q.shadowColor = 'rgba(3,6,22,.6)'; q.shadowBlur = 18; q.shadowOffsetY = -7; q.fillStyle = col; q.beginPath(); q.moveTo(-20, K + 20);
-    for (let x = -20; x <= W + 20; x += 6) q.lineTo(x, y + Math.sin(x * 0.004 + a) * 30 + Math.sin(x * 0.012 + b) * 11 + (s() - 0.5) * 5); q.lineTo(W + 20, K + 20); q.fill(); q.restore();
-    if (i === 0) { for (let k = 0; k < 150; k++) { q.fillStyle = 'rgba(214,224,255,' + (0.25 + 0.5 * s()).toFixed(2) + ')'; q.beginPath(); q.arc(s() * W, s() * 420, 1 + s() * 1.8, 0, 7); q.fill(); } }
-    if (i === 9) { q.save(); q.shadowColor = 'rgba(190,210,255,.55)'; q.shadowBlur = 60; q.fillStyle = '#dfe6f7'; q.beginPath(); q.arc(W / 2 + 62, 505, 62, 0, 7); q.fill(); q.restore(); q.fillStyle = '#c3cde6'; for (const [x, y, r] of [[44, 484, 12], [78, 516, 17], [84, 478, 7]]) { q.beginPath(); q.arc(W / 2 + x, y, r, 0, 7); q.fill(); } } });
-  q.globalAlpha = 0.16; q.globalCompositeOperation = 'multiply'; q.fillStyle = q.createPattern(H.paper.sheet, 'repeat'); q.fillRect(0, 0, W, K);
-  const tn = new THREE.CanvasTexture(n); tn.colorSpace = THREE.SRGBColorSpace; const dark = new THREE.Mesh(sky.geometry, new THREE.MeshBasicMaterial({ map: tn })); dark.position.set(0, 30, -94.5); H.scene.add(dark);
-  const m = canvas(512, 512), e = m.getContext('2d'), halo = e.createRadialGradient(256, 256, 90, 256, 256, 250); halo.addColorStop(0, 'rgba(190,210,255,.34)'); halo.addColorStop(1, 'rgba(190,210,255,0)'); e.fillStyle = halo; e.fillRect(0, 0, 512, 512);
-  e.fillStyle = '#e6ecfa'; e.beginPath(); e.arc(256, 256, 104, 0, 7); e.fill(); e.fillStyle = '#c6d0e8'; for (const [x, y, r] of [[218, 222, 20], [290, 282, 28], [300, 212, 11], [232, 306, 13]]) { e.beginPath(); e.arc(x, y, r, 0, 7); e.fill(); }
-  const tm = new THREE.CanvasTexture(m); tm.colorSpace = THREE.SRGBColorSpace; H.moon = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshBasicMaterial({ map: tm, transparent: true, depthWrite: false })); H.moon.position.set(8, 20.5, -93.8); H.scene.add(H.moon);
-}
+const sky = buildSky(H); // gece, şafak, güneş, bulutlar: gok.js
 
 // ---------------------------------------------------------------- yerleştirme
 const art = (img, height, o = {}) => imageCard(img, { height, paper: H.paper, rim: 0.045, back: 'mirror', tooth: 0.4, contact: 0.3, maxPx: 720, ...o });
@@ -178,6 +156,39 @@ beast(0, 2.9, -11.6, -36.8, 8.9, 10.1, false); beast(0, 2.7, -4.6, -36.6, 9.05, 
 beast(2, 7.4, -13.4, -44, 8.95, 10.6, false); beast(2, 7.2, 14.2, -46.5, 9.1, 10.5, true);
 beast(0, 2.8, -17.6, -33.4, 9.2, 10.7, false); beast(0, 2.9, 18.2, -33.8, 9.15, 10.4, true);
 
+// ---------------------------------------------------------------- ufuk: dağlar boydan boya öteki yaratıkların kampı. Solda Kök, sağda Taş ailesi; geriye gittikçe küçülüp sıklaşır
+const U3 = P2.rng(4242), horizon = [];
+const peak = (w, h, seed) => { const q = P2.rng(seed), a = q() * 9, b = q() * 9, y = (x) => h * (0.74 + 0.15 * Math.sin(x * 0.055 + a) + 0.1 * Math.sin(x * 0.15 + b)) * (1 - 0.5 * Math.exp(-(((x - 1) / 17) ** 2))); // ortası alçak: kale güneşin önünde kalır
+  const p = [[-w / 2, 0]]; for (let i = 0; i <= 120; i++) { const x = -w / 2 + w * i / 120; p.push([x, y(x) + (q() - 0.5) * 0.7]); } p.push([w / 2, 0]); return { y, outline: p.reverse() }; };
+const proto = (atlas, no, cols, h, flip) => { const im = cell(atlas, no, cols, { skirt: atlas.startsWith('AtlasBolge'), flip }); return { h, n: art(im, h, { maxPx: 300, contact: 0, glow: hotMap(im, (r, g, b) => r > 185 && g > 80 && r - b > 70 || b > 190 && b - g > 50), glowColor: atlas === 'AtlasBolge2' ? '#b48aff' : '#ffa03c', glowIntensity: 1.6 }) }; };
+const kin = { // k: kule, K: kale
+  kok: { k: [proto('AtlasBolge2', 38, 8, 5.4)], K: [8, 1].map((n) => proto('AtlasYapi', n, 8, 9)) },
+  tas: { k: [17, 18].map((n) => proto('AtlasBolge1', n, 8, 5.4)), K: [7, 2].map((n) => proto('AtlasYapi', n, 8, 9)) } };
+// Elle dizilir, aralarında boş sırt kalır: yalnız kaleler, kuleler, yaratıklar ve yamaçta çam kümeleri; yerde ufak tefek yoktur. Binalar [x, tür, hangisi, yamaçtaki yeri], yaratıklar [x, no, boy].
+const camps = [
+  { z: -74.5, h: 18.5, seed: 21, c: ['#1c1a34', '#35213f'], k: 1, build: [[-67, 'K', 1], [-57, 'k', 0], [-26, 'K', 0], [-17.5, 'k', 0], [23.5, 'k', 0], [42, 'K', 0], [-44, 'k', 0, 0.8]], herd: [[-50, 5, 5.2], [-37, 6, 6.2], [-61.5, 4, 3], [18, 8, 3.2], [32, 9, 5], [51, 10, 6]],
+    trees2: [[-63, 0.78, 6], [-52, 0.86, 5], [-41, 0.76, 7], [-31.5, 0.84, 5], [-21, 0.84, 4], [27.5, 0.86, 5], [37, 0.84, 5], [47, 0.82, 6]] },
+  { z: -80.5, h: 25, seed: 34, c: ['#281d3b', '#4a2a48'], k: 0.78, build: [[-66, 'K', 0], [-56, 'k', 0], [-32, 'k', 0], [23, 'k', 1], [47, 'K', 1], [54, 'k', 0], [29, 'k', 0, 0.78], [44, 'k', 1, 0.8]], herd: [[-46, 7, 12], [-60.5, 5, 4.2], [35, 11, 11]],
+    trees2: [[-71, 0.86, 5], [-53, 0.84, 6], [-38, 0.86, 5], [-27, 0.84, 6], [26, 0.84, 5], [40, 0.86, 6], [50, 0.82, 5]] },
+  { z: -86.5, h: 32, seed: 55, c: ['#382541', '#66324a'], k: 0.56, build: [[-74, 'k', 0], [-57, 'K', 0], [-49, 'k', 0], [-38, 'K', 1], [-23, 'k', 0], [25, 'k', 0], [31, 'K', 1], [41, 'k', 1], [55, 'K', 0], [-30.5, 'K', 0, 0.82], [-25, 'k', 0, 0.74]], herd: [[-43.5, 6, 3.6], [47, 10, 3.6]],
+    trees2: [[-64, 0.9, 6], [-52, 0.86, 7], [-35, 0.88, 7], [-28, 0.9, 5], [-21.5, 0.8, 6], [28, 0.88, 6], [37, 0.9, 6], [51, 0.9, 6]] }];
+camps.forEach(({ z, h, seed, c, k, build, herd, trees2 }, row) => {
+  const m = peak(200, h, seed), q = H.popup(m.outline, paintRidge(c[0], c[1], '#c87a6a'), { x: 0, z, yaw: 0, res: 0.4 }); q.when = 5.5 + row * 0.22; q.wind = 0; horizon.push(q);
+  const foot = (x, w) => Math.min(m.y(x - w * 0.36), m.y(x), m.y(x + w * 0.36)) - 0.45 * k; // yokuşta alçak ayağa göre oturur, kalanını sırt örter
+  for (const [x, kind, n, lv] of build) { const p = kin[x < 0 ? 'kok' : 'tas'][kind][n], e = put(copy(p.n), x, lv ? z + 0.2 : z - 0.35, { height: p.h * k, scale: k, y: lv ? m.y(x) * lv : foot(x, p.n.userData.card.width * k), yaw: 0 }); e.when = 6.5 + row * 0.4 + Math.abs(x) * 0.022; e.wind = 0; horizon.push(e); }
+  const pines = (x0, lv, n) => { for (let i = 0; i < n; i++) { const x = x0 + (i - (n - 1) / 2) * 1.5 * k + (U3() - 0.5) * k, p = treeArt[i % 4], sc = k * (0.42 + 0.26 * U3()), e = put(copy(p), x, z + 0.3 + (i % 3) * 0.12, { height: p.h * sc, scale: sc, y: m.y(x) * lv - (i % 3) * 0.35 * k, yaw: 0 }); e.when = 6 + row * 0.3 + Math.abs(x) * 0.018; e.wind = 0; horizon.push(e); } };
+  for (const [x, lv, n] of trees2) pines(x, lv, n + 2); // dağın yamacındaki çam kümeleri
+  // korular arasındaki boş yamaçlar: sırtın altında üç sıra; yamaçtaki yapıların önü açık kalır
+  [0.84, 0.74, 0.64].forEach((lv, tier) => { for (let x = -80 + tier * 2; x < 64; x += (5.2 + 2.6 * U3()) * k ** 0.6) {
+    if (Math.abs(x) < 13 || U3() < 0.16 || build.some(([bx, , , bl]) => bl && Math.abs(bx - x) < 5 * k) || trees2.some(([tx, tl]) => Math.abs(tx - x) < 3.4 * k && Math.abs(tl - lv) < 0.06)) continue;
+    pines(x, lv - 0.03 * U3(), 3 + Math.floor(U3() * 3));
+  } });
+  for (const [x, no, hh] of herd) {
+    const flip = x > 0, im = cell('AtlasYaratik', no, 4, { flip }), card = art(im, hh, { glow: hotMap(im), glowColor: '#ffa63a', glowIntensity: 1.3, maxPx: hh > 8 ? 700 : 320, contact: 0 }), g = new THREE.Group(); g.add(card);
+    const e = put(g, x, z - 0.3, { height: hh, y: foot(x, card.userData.card.width) }); e.when = 7.9 + row * 0.5 + Math.abs(x) * 0.008; beasts.push({ q: e, card, roar: 11.9 + Math.abs(x) * 0.012, side: flip ? -1 : 1, w: card.userData.card.width, ph: U3() * 6.28 });
+  }
+});
+
 // Boss üç parçalı kâğıt kukladır: gövde, sopalı kol, boynuzlu kafa. Kükrerken kol kalkar, kafa geri savrulur.
 const S = 512, bossH = 11.5;
 const HEAD = [[166, 60], [196, 12], [256, 6], [306, 40], [330, 66], [342, 10], [386, 6], [418, 54], [418, 176], [384, 176], [366, 128], [358, 150], [352, 172], [334, 166], [318, 132], [300, 128], [262, 106], [236, 94], [236, 130], [196, 134], [168, 150]];
@@ -234,7 +245,7 @@ const motes = [];
 
 // ---------------------------------------------------------------- zaman çizgisi
 const ROAR = 11.75, ROAR_END = 13.5;
-const all = [...props, ...trees, ...scrub, ...ridges, ...builds, ...beasts.map((b) => b.q), boss, ...sails, ...heroes.map((h) => h.q), ...H.hinges.filter((h) => h.wind === 1.6)];
+const all = [...props, ...trees, ...scrub, ...ridges, ...horizon, ...builds, ...beasts.map((b) => b.q), boss, ...sails, ...heroes.map((h) => h.q), ...H.hinges.filter((h) => h.wind === 1.6)];
 for (const h of all) H.cue(perde(Math.max(0.05, h.when)), () => H.fold(h));
 for (const h of all) { h.size0 = h.group.scale.clone(); h.born = Math.max(0.05, h.when); }
 const TAU = Math.PI * 2, per = (t, k, ph) => Math.sin(TAU * k * t / LOOP + ph);
@@ -243,7 +254,7 @@ H.onStep((ekran) => {
   const t = sahne(ekran);
   for (const h of all) { h.group.visible = t >= h.born - 0.001; if (t < h.born + 0.4) h.group.scale.copy(h.size0).multiplyScalar(0.25 + 0.75 * ease(h.born, h.born + 0.22, t)); }
   const k = ease(5.2, 9, t); H.mixMood('night', 'ember', k);
-  H.sky.material.opacity = ease(5, 7.3, t); H.moon.material.opacity = 1 - ease(4, 5.4, t); H.moon.position.y = 20.5 - 2 * ease(3, 5.6, t);
+  sky(t, roarAt(t, ROAR, ROAR_END));
   H.lampLights.forEach((P, i) => { const on = i < fires.length ? ease(fires[i][3], fires[i][3] + 0.5, t) : i === fires.length ? ease(9.3, 10, t) + roarAt(t, ROAR, ROAR_END) * 1.5 : i < fires.length + 3 ? ease(13.5, 16, t) : ease(lanterns[i - fires.length - 3][3] + 0.25, lanterns[i - fires.length - 3][3] + 0.7, t); P.intensity *= on * (1 + 0.14 * per(t, 7 + i % 4, i) + 0.1 * per(t, 17 + i % 5, i * 2.1)); });
   // kükremenin dalgası ağaçları geriye yatırır
   const wave = (h) => { const d = Math.hypot(h.x, h.z + 44), q = t - ROAR - 0.15 - d / 42; return q > 0 && t < 18 ? Math.exp(-q * 1.5) * Math.sin(Math.min(q * 7, 40)) * 0.3 * clamp(1.25 - d / 75) : 0; };
@@ -279,7 +290,7 @@ H.setCameraController((ekran, dt, ctx) => {
   const L = Math.max(0, t - FILM), a = 1 - Math.cos(TAU * L / LOOP), b = Math.sin(TAU * L / LOOP) ** 2, r = roarAt(t, ROAR, ROAR_END + 0.1), sh = 0.16 * r + 0.05 * roarAt(t, 10.3, 11.6);
   ctx.camera.position.set(px[0](t) + 0.35 * b + Math.sin(t * 61) * sh, px[1](t) + 0.12 * a + Math.sin(t * 73 + 1) * sh, px[2](t) - 0.55 * a);
   ctx.target.set(tx[0](t) + Math.sin(t * 57 + 2) * sh * 0.8, tx[1](t) + Math.cos(t * 67) * sh * 0.8, tx[2](t)); ctx.camera.lookAt(ctx.target);
-  ctx.setFocus?.(tx[0](t), tx[1](t), tx[2](t)); ctx.post.o.focusBand = band(t); ctx.fitShadow(ctx.lights, new THREE.Vector3(tx[0](t), 0, Math.min(18, tx[2](t) + 8)));
+  ctx.setFocus?.(tx[0](t), tx[1](t), tx[2](t)); ctx.post.o.focusBand = band(t); ctx.post.o.hazeSky = 0.3 - 0.1 * ease(5, 6.5, t) + 0.32 * ease(6.8, 9.2, t); ctx.post.o.skyBlur = 0.1 + 0.4 * ease(6.8, 9.2, t) + 0.3 * ease(14, 18, t); ctx.fitShadow(ctx.lights, new THREE.Vector3(tx[0](t), 0, Math.min(18, tx[2](t) + 8)));
 });
 H.start();
 

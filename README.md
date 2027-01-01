@@ -51,7 +51,7 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
   online'da da çalışır, G ile denenir. Eli boş olan yine karakterinin kendi saldırısıyla vurur. Ayrıntı `Docs/Esya.md`.
 - **Kaynaklar değişti:** lif, kil ve şifalı ot kalktı.
 - **Koşu düzeldi:** test modundaki aşırı hız kalktı, savaşta koşulmaz.
-- **Açılış filmi** geldi: kâğıttan bir orman ayağa kalkar, Koca Boynuz kalesinin önünde kükrer, kamera tepedeki sekiz karaktere çekilir.
+- **Açılış filmi** geldi: kâğıttan bir orman ayağa kalkar, kâğıt güneş dağların ardından doğar, ufuk öteki yaratıkların kaleleriyle dolar, Koca Boynuz kalesinin önünde kükrer, kamera tepedeki sekiz karaktere çekilir.
   Oyun açılınca bir kez oynar, herhangi bir tuş geçer. Son görüntüsü ana menünün arkasında hareketli durur. Müziği geçici.
 - **Ana menü, ayarlar ve yükleme ekranı** geldi. Oyun artık menüyle açılır; Esc oyunun içinde menüyü açar. Karakter menüden seçilir ve
   hatırlanır. Ses, görüntü ve yazı boyu ayarlanır. Oyunun adı seçilmediği için menüde "Adsız Oyun" yazar.
