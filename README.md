@@ -27,9 +27,9 @@ Herkesin işi bu dalda birleşti; `s1-skill-tree`, `s2-agac-kamp-menu`, `s3-onli
 | Online | En çok 4 kişilik oda, deneme kampında başlar, PvP düğmesi. Harita kaynakları ve köy henüz paylaşılmıyor. Ekip onayı bekliyor |
 | Menü | Yükleme ekranı, ana menü, karakter seçme, ayarlar, tuş listesi, Esc menüsü |
 | Yetenekler | Her karaktere seviyeyle açılan bir pasif, üç yetenek ve ulti; mana harcar. En yüksek seviye olan 15'te bir yetenek iki halden birine dönüşür. Ekip onayı bekliyor; seviye şimdilik deneme düğmesinden |
-| Köy | Haritaya binasız girilir. Oyuncu seçtiği yere **bir kez** ana bina kurar (seviye 0, 10 saniye). Haritadaki altın madenine conveyor bağlar; maden sınırlıdır, bitince durur |
+| Köy | Haritaya binasız girilir. Oyuncu seçtiği yere **bir kez** ana bina kurar (seviye 0, 10 saniye). Haritadaki altın madenine conveyor bağlar; maden sınırlıdır, bitince durur. Kaynak, savunma ve ekipman binaları |
 | Ana bina çizimleri | 8 karakter için 4'er seviye. Şimdilik yalnız sergide (B tuşu); köydeki bina yer tutucudur |
-| Henüz yok | Seviye yükseltme, kule, duvar, haritada dolaşan yaratıkların (Dikenli dışında) canı ve oyuncuya hasarı, bölgelerin hasar ve dirençleri, mağaraların içi, extraction kuralları, online'da kaynak ve köy |
+| Henüz yok | Ana bina seviyesi yükseltme, haritada dolaşan yaratıkların (Dikenli dışında) canı ve oyuncuya hasarı, bölgelerin hasar ve dirençleri, mağaraların içi, extraction kuralları, online'da kaynak ve köy |
 
 ## Son değişiklikler (1 Ocak 2027)
 
@@ -38,6 +38,9 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 - **Altın değişti (1 Ocak 2027):** beklemekle artmaz. Haritadaki noktalardan F ile toplanır, 69 sınırlı madenden conveyor ile çekilir,
   yaratık, boss ve sandıktan düşer. Ölen, üstündeki altının hepsini düşürür; ana binaya F ile bırakılan güvendedir. Ekip denemesi bekliyor.
   Odadaki herkeste aynı sürüm olmalı.
+- **Köy binaları geldi:** oduncu kampı, taş ocağı ve depo kaynak toplar; sur, kapı, okçu kulesi ve mancınık korur; silah ve zırh
+  atölyesi güçlendirir. Odun ve taş kurar, altın yükseltir. Baskına gelen sürü binaları kırar. Yataklar sınırlıdır. Ekip denemesi bekliyor.
+- **Silahların resmi var:** 61 silah, olta ve fener çantada, elde, yapım listesinde ve G panelinde kendi resmiyle görünür. Uçan, yere düşen ve dikilen silahlar haritada da çizimiyle durur.
 - **50 yeni silah, 24 silah türü:** her türün kendi kuralı var. Şimdilik yalnız G panelinden alınıp denenir, beğenilmeyen çıkarılacak.
   Ayrıntı `Docs/Esya.md`. Odadaki herkeste aynı sürüm olmalı.
 - **Atılarak saldırı Boşluk + sol tık oldu;** dash'in ardından basılan sol tık hızlı ve hafif vurur. Shift yalnız koşu.
@@ -56,6 +59,8 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 - **Silahlar, aletler ve çanta** geldi (Tab). Kınlı Kılıç, Dönen Balta, Olta ve Fener; ana binanın yanında odun ve taşla yapılır. Silahlar
   online'da da çalışır, G ile denenir. Eli boş olan yine karakterinin kendi saldırısıyla vurur. Ayrıntı `Docs/Esya.md`.
 - **Kaynaklar değişti:** lif, kil ve şifalı ot kalktı.
+- **Savaşçı eline takılanı tutuyor:** küçük silah tek elde, büyükler çift elde, Büyük Kılıç yerde sürüklenir. Öteki yedi karakter sırada.
+- **Eşya yere bırakılır ve alınır:** çantadan ya da elden bırak, F ile al. Odada henüz paylaşılmıyor.
 - **Koşu düzeldi:** test modundaki aşırı hız kalktı, savaşta koşulmaz.
 - **Açılış filmi** geldi: kâğıttan bir orman ayağa kalkar, kâğıt güneş dağların ardından doğar, ufuk öteki yaratıkların kaleleriyle dolar, Koca Boynuz kalesinin önünde kükrer, kamera tepedeki sekiz karaktere çekilir.
   Oyuna her girişte oynar, herhangi bir tuş geçer; oyundan ana menüye dönünce oynamaz. Son görüntüsü ana menünün arkasında hareketli durur. Müziği geçici.
@@ -111,7 +116,7 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 | Boşluk + sol tık | atılarak saldırı; dash'in ardından hızlı vuruş |
 | G | silah deneme paneli |
 | Sağ alttaki menü | ana bina, conveyor, yık |
-| F | kaynak topla, çıkış yap; ağacın yanında basılı tutunca kes |
+| F | yerdeki eşyayı al, kaynak topla, çıkış yap; ağacın yanında basılı tutunca kes |
 | M, T | büyük harita ve ışınlanma, farenin olduğu yere ışınlan (test) |
 | B, Y | ana bina sergisi, yaratık sergisi; tekrar basınca base'e dön |
 | Q, E, tekerlek | kamerayı döndür, yakınlaş |

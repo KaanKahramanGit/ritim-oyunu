@@ -400,7 +400,7 @@ namespace RitimOyunu.Harita
             else k = Mathf.Min(A.n - 1, (int)(an / A.ms));
             Vector2 e = EkranHarita(r.Dx, r.Dy); int yon = Mathf.Abs(e.x) >= Mathf.Abs(e.y) * .75f ? 0 : e.y > 0 ? 2 : 1;
             int yetenek = YetenekKaresi(f); if (yetenek >= 0) { YetenekKareDiz(r.Klas, yetenek, r.GX, r.GY, AyakYuk(r.GX, r.GY, _v.Yukseklik(r.GX, r.GY)), yon, yon == 0 && e.x < 0); return; }
-            d.Ekle(r.GX, r.GY, AyakYuk(r.GX, r.GY, _v.Yukseklik(r.GX, r.GY)), -KarakterBoy, A.Yon(yon)[k], 16, .0605f, yon == 0 && e.x < 0);
+            KarakterEkle(d, _c.Elde, r.Klas, f, ad, k, r.GX, r.GY, AyakYuk(r.GX, r.GY, _v.Yukseklik(r.GX, r.GY)), yon, yon == 0 && e.x < 0);
         }
 
         /// <summary>Yorulan rakip daha hızlı nefes alır; staminası yalnız buradan anlaşılır.</summary>

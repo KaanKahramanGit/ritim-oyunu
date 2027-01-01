@@ -27,7 +27,20 @@ namespace RitimOyunu.Harita
     [Serializable] public sealed class KaynakTuru { public string id, ad, renk; public int dolu, bos; public float boy; }
     [Serializable] public sealed class Adli { public string id, ad, rol; public float x, y; public int no; }
     [Serializable] public sealed class Hareket { public string ad; public int n, ms; public int[] yan, on, arka; public int[] Yon(int y) => y == 0 ? yan : y == 1 ? on : arka; }
-    [Serializable] public sealed class KlasVeri { public string id, atlas, saldiri; public Hareket[] ani; }
+    [Serializable] public sealed class KlasVeri
+    {
+        public string id, atlas, saldiri; public Hareket[] ani;
+        /// <summary>Dokudaki satır sayısı; 0: sütun kadar.</summary>
+        public int satir;
+        public ElVerisi el;
+        /// <summary>Kareleri silahsız çizildi, silah eline ayrıca takılır.</summary>
+        public bool ElVar => el != null && el.x != null && el.x.Length > 0;
+    }
+    /// <summary>Her hücre için elin yeri. x, y: elin merkezi (hücrenin pikseli, 256). aci: silahın ucu, yukarıdan saat yönüne derece.
+    /// kat: 1 silah gövdenin önünde, -1 arkasında. oran: kısalma. no, px, py: silahın önünde kalan yumruk parçası ve yeri, yoksa -1.
+    /// yama: ilk yumruk parçası. kendi: karakterin kendi silahı, aynı dokudadır.</summary>
+    [Serializable] public sealed class ElVerisi { public int yama; public KendiSilah kendi; public float[] x, y, oran; public int[] aci, kat, no, px, py; }
+    [Serializable] public sealed class KendiSilah { public int hucre; public float boy, tutx, tuty; }
 
     /// <summary>
     /// Harita verisi: Tools/Harita/uret.py üretir. Eksen (x, y) metre, y aşağı (güney) artar;

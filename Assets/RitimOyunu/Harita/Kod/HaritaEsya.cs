@@ -24,9 +24,13 @@ namespace RitimOyunu.Harita
         {
             private readonly HaritaOyun _o; private readonly int _odun, _tas;
             public Malzeme(HaritaOyun o) { _o = o; _odun = o.TurNo("odun"); _tas = o.TurNo("tas"); }
-            public int Wood => _o._depo[_odun] + _o._canta[_odun];
-            public int Stone => _o._depo[_tas] + _o._canta[_tas];
-            public void Spend(int wood, int stone) { Harca(_odun, wood); Harca(_tas, stone); }
+            public int Wood => _o.Elde(Resource.Wood);
+            public int Stone => _o.Elde(Resource.Stone);
+            public void Spend(int wood, int stone)
+            {
+                if (_o.Koyum != null) { int o = Mathf.Min(wood, _o.Koyum.Town.Wood), t = Mathf.Min(stone, _o.Koyum.Town.Stone); _o.Koyum.Town.TrySpend(0, o, t); wood -= o; stone -= t; }
+                Harca(_odun, wood); Harca(_tas, stone);
+            }
             private void Harca(int tur, int n) { int d = Mathf.Min(n, _o._depo[tur]); _o._depo[tur] -= d; _o._canta[tur] -= n - d; }
         }
 
@@ -47,7 +51,7 @@ namespace RitimOyunu.Harita
             var ayar = Resources.Load<ItemTuning>("Harita/EsyaAyarlari");
             if (!ayar) Debug.LogError("Harita: eşya ayar dosyası bulunamadı, başlangıç değerleri kullanılıyor");
             _esyaAyar = ayar ? ayar.Items : new ItemsSettings();
-            _esya = new ItemSim(_esyaAyar); _esya.AddPlayer(new Malzeme(this));
+            _yerde = new GroundItems(); _esya = new ItemSim(_esyaAyar); _esya.AddPlayer(new Malzeme(this));
             _olta = new RodSim(_esyaAyar, (uint)Rastgele.Range(1, int.MaxValue));
             _ucan = new ThrownWeapons(_sim, SilahDurur); _miknatis = new MagnetMarks(_sim, YaratikYeri); SilahAlaniKur();
             for (int i = 0; i < _atilmaDegen.Length; i++) _atilmaDegen[i] = new HashSet<int>();
@@ -106,7 +110,8 @@ namespace RitimOyunu.Harita
             if (o.Result != ItemResult.Done) { if (neden.Length > 0) Mesaj(neden, 3); return; }
             if (o.Action == ItemAction.Craft) { Mesaj(o.Item.Name + " yapıldı, çantanda", 3); Cal(_sesBlok, .5f); }
             if (o.Action != ItemAction.Craft) _goz = -1;
-            if (o.Action == ItemAction.Equip || o.Action == ItemAction.Unequip) ElleriVer();
+            if (o.Action == ItemAction.Drop || o.Action == ItemAction.DropHand) YereBirak(o.Item);
+            if (o.Action == ItemAction.Equip || o.Action == ItemAction.Unequip || o.Action == ItemAction.DropHand) ElleriVer();
         }
 
         /// <summary>Çantadaki eller dövüş kurallarına geçer; misafirinki oda sahibine de gider.</summary>
@@ -274,8 +279,8 @@ namespace RitimOyunu.Harita
             OltaIsi simdi = OltaNe(out Vector2 uc, out Cell bant); // bant bu arada ilerledi
             if (simdi != _oltaIs) { if (_oltaIs == OltaIsi.Bant) Mesaj("Bantta alacak bir şey kalmadı", 2); OltaBirak(); return; }
             _oltaUc = uc;
-            if (simdi == OltaIsi.Bant && !Koyum.Town.TryTake(bant)) return;
-            int tur = TurNo(simdi == OltaIsi.Bant ? "altin" : "balik"); _canta[tur]++;
+            Resource alinan = default; if (simdi == OltaIsi.Bant && !Koyum.Town.TryTake(bant, out alinan)) return;
+            int tur = TurNo(simdi == OltaIsi.Bant ? KaynakId(alinan) : "balik"); _canta[tur]++;
             Mesaj("+1 " + _v.Turler[tur].ad, 2); Cal(_sesTik, .8f);
         }
 
@@ -285,7 +290,7 @@ namespace RitimOyunu.Harita
         private void EsyaEfekt(IzAgi E, Vector3 sag, Vector3 ust, float isik)
         {
             Color L(Color c, float a = 1) => new Color(c.r * isik, c.g * isik, c.b * isik, a);
-            float dolu = (float)_sim.SheathFraction(Ben);
+            YerdekiCiz(E, sag, ust, isik); float dolu = (float)_sim.SheathFraction(Ben);
             if (dolu >= 1 && !Olu && !_gizli) YerSerit(E, _x, _y, 1.35f, 1.55f, 0, Mathf.PI * 2, Alfa(Altin, .5f + .2f * Mathf.Sin(_t * 5)), 40); // kın dolu
 
             float kare = (float)_dunyaSaati.Blend;
@@ -294,8 +299,9 @@ namespace RitimOyunu.Harita
                 float d = Uz(x1 - x0, y1 - y0); int n = Mathf.Clamp(Mathf.CeilToInt(d / .7f), 1, 40);
                 for (int i = 0; i <= n; i++) { float x = Mathf.Lerp(x0, x1, i / (float)n), y = Mathf.Lerp(y0, y1, i / (float)n); Vector3 o = Dunya(x, y, _v.Yukseklik(x, y) + yuk); E.Daire(o, sag, ust, .24f, L(Koyu)); E.Daire(o, sag, ust, .15f, c); }
             }
-            void Capa(Vector3 o, Vector3 u, Vector3 s)
+            void Capa(Vector3 o, Vector3 u, Vector3 s, WeaponSettings w_)
             {
+                if (EsyaCiz(SilahId(w_), o, u, 2, isik)) return;
                 void Kol(Vector3 a, Vector3 b, Vector3 y, float w, Color c) => E.Dortgen(a - y * w, b - y * w, b + y * w, a + y * w, c);
                 foreach (bool dis in new[] { true, false })
                 {
@@ -312,7 +318,7 @@ namespace RitimOyunu.Harita
                 if (_sim.WillLeap(f.Id)) for (float u = 2; u <= f.Weapon.LeapDistance * Olcek; u += 1.1f) YerDaire(E, b.x + on.x * u, b.y + on.y * u, 0, .22f, Alfa(Celik, .6f));
                 if (!f.IsLeaping) continue;
                 float kalan = (float)f.Weapon.LeapDistance * Olcek * Mathf.Clamp01((f.PhaseEnd - _sim.Tick) / (float)Mathf.Max(1, f.PhaseEnd - f.PhaseStart)) + 1.5f, X = b.x + on.x * kalan, Y = b.y + on.y * kalan;
-                Zincir(b.x, b.y, X, Y, 1.6f, L(Celik)); Capa(Dunya(X, Y, _v.Yukseklik(X, Y) + 1.2f), -ust, sag);
+                Zincir(b.x, b.y, X, Y, 1.6f, L(Celik)); Capa(Dunya(X, Y, _v.Yukseklik(X, Y) + 1.2f), -ust, sag, f.Weapon);
             }
             foreach (MagnetMark m in _miknatis.Marks)
             {
@@ -330,8 +336,9 @@ namespace RitimOyunu.Harita
                 Vector3 o = Dunya(x, y, _v.Yukseklik(x, y) + 2.2f), u = ust * Mathf.Cos(a) + sag * Mathf.Sin(a), s = sag * Mathf.Cos(a) - ust * Mathf.Sin(a);
                 void Cubuk3(float w, float h0, float h1, Color c) => E.Dortgen(o + u * h0 - s * w, o + u * h1 - s * w, o + u * h1 + s * w, o + u * h0 + s * w, c);
                 if (t.Weapon.ThrowPull > 0) { Vector2 el_ = Cizilen(t.Owner); Zincir(el_.x, el_.y, x, y, 2, L(Celik)); }
-                if (t.Weapon.ThrowCatches) { Capa(o, u, s); YerDaire(E, x, y, 0, .8f, new Color(0, 0, 0, .22f)); continue; }
+                if (t.Weapon.ThrowCatches) { Capa(o, u, s, t.Weapon); YerDaire(E, x, y, 0, .8f, new Color(0, 0, 0, .22f)); continue; }
                 E.Daire(o, sag, ust, 1.7f, new Color(1, .95f, .8f, .1f));
+                if (EsyaCiz(SilahId(t.Weapon), o, u, 1.75f, isik)) { YerDaire(E, x, y, 0, .8f, new Color(0, 0, 0, .22f)); continue; }
                 Cubuk3(.19f, -1.35f, 1.4f, L(Koyu)); Cubuk3(.11f, -1.28f, 1.33f, L(Agacsi));
                 foreach (int y_ in new[] { -1, 1 }) // iki ağız
                 {
@@ -355,11 +362,12 @@ namespace RitimOyunu.Harita
                 var r = new Rect(x, y - (1 - i) * (boy + 5), en, boy); bool secili = f.Hand == i; ItemSettings e = Esyam.Hands[i];
                 Kutu(r, new Color(.08f, .067f, .055f, secili ? .9f : .6f)); Cerceve(r, secili ? Altin : Alfa(Kagit, .4f), secili ? 2 : 1); _alan.Add(r);
                 string alt = secili && f.IsWeaponAway ? f.IsPlanted || f.Weapon != null && f.Weapon.Act == WeaponAct.PlantBanner ? "dikili, yumruklar" : "havada, yumruklar" : f.IsSwapping ? secili ? "bırakılıyor" : "ele alınıyor" : e == null ? "karakterin kendi saldırısı" : "";
+                EsyaSimge(new Rect(r.xMax - 40, r.y + 4, 36, 36), e, secili ? 1 : .6f);
                 Yazi(new Rect(r.x + 8, r.y + 4, en - 14, 18), e == null ? "Boş el" : e.Name, 14, secili ? Altin : Kagit, TextAnchor.UpperLeft, secili);
                 if (alt.Length > 0) Yazi(new Rect(r.x + 8, r.y + 23, en - 14, 16), alt, 11, Kagit);
                 double kin = secili ? Math.Max(Math.Max(_sim.SheathFraction(Ben), _sim.HeatFraction(Ben)), Math.Max(Math.Max(_sim.LeapFraction(Ben), _sim.ComboFraction(Ben)), Math.Max(_sim.TensionFraction(Ben), Math.Max(_sim.LoadFraction(Ben), _sim.ActFraction(Ben))))) : -1; // kın, ısı, bekleme, seri, germe ya da kurma
                 string not = secili && alt.Length == 0 ? SilahNotu(f) : ""; if (not.Length > 0) Yazi(new Rect(r.xMax + 8, r.y + 12, 130, 18), not, 13, Altin);
-                if (kin >= 0 && alt.Length == 0) Cubuk(new Rect(r.x + 8, r.y + 27, en - 16, 9), (float)kin, kin >= 1 ? _sim.HeatFraction(Ben) >= 1 ? Ates : Altin : Celik);
+                if (kin >= 0 && alt.Length == 0) Cubuk(new Rect(r.x + 8, r.y + 27, en - 54, 9), (float)kin, kin >= 1 ? _sim.HeatFraction(Ben) >= 1 ? Ates : Altin : Celik);
             }
             Yazi(new Rect(x, y - boy - 24, 260, 16), "X değiştir   Tab çanta" + (Alet(ToolKind.Lantern) ? "   L fener" + (_fener ? " (yanıyor)" : "") : ""), 12, Kagit);
             if (_oltaIs != OltaIsi.Yok) { Vector2 p = Ekran(_x, _y, _h + 6); Yazi(new Rect(p.x - 100, p.y - 20, 200, 20), _oltaIs == OltaIsi.Balik ? "Balık bekleniyor" : "Banttan çekiliyor", 14, Kagit, TextAnchor.UpperCenter); }
@@ -375,18 +383,19 @@ namespace RitimOyunu.Harita
             y += 40;
             for (int i = 0; i < Inventory.HandCount; i++)
             {
-                var k = new Rect(x + i * 212, y, 204, 54); ItemSettings e = Esyam.Hands[i]; if (k.Contains(fare) && e != null) bak = e;
+                var k = new Rect(x + i * 212, y, 204, 78); ItemSettings e = Esyam.Hands[i]; if (k.Contains(fare) && e != null) bak = e;
                 Kutu(k, new Color(.2f, .17f, .13f)); Cerceve(k, Benim.Hand == i ? Altin : Kagit, Benim.Hand == i ? 2 : 1);
-                Yazi(new Rect(k.x + 8, k.y + 5, 190, 16), i + 1 + ". el" + (Benim.Hand == i ? ", seçili" : ""), 12, Kagit); Yazi(new Rect(k.x + 8, k.y + 24, 190, 22), e == null ? "boş" : e.Name, 16, e == null ? Kagit : Altin, TextAnchor.UpperLeft, true);
-                if (e != null && Dugme(new Rect(k.xMax - 72, k.y + 4, 66, 20), "çıkar", false, 12)) EsyaKomut(ItemAction.Unequip, 0, i);
+                float sol = EsyaSimge(new Rect(k.x + 3, k.y + 3, 48, 48), e) ? 54 : 8; Yazi(new Rect(k.x + sol, k.y + 5, 190, 16), i + 1 + ". el" + (Benim.Hand == i ? ", seçili" : ""), 12, Kagit); Yazi(new Rect(k.x + sol, k.y + 26, 200 - sol, 22), e == null ? "boş" : e.Name, e == null ? 16 : 14, e == null ? Kagit : Altin, TextAnchor.UpperLeft, true);
+                if (e != null && Dugme(new Rect(k.x + 54, k.y + 52, 68, 21), "çantaya", false, 12)) EsyaKomut(ItemAction.Unequip, 0, i);
+                if (e != null && Dugme(new Rect(k.x + 126, k.y + 52, 72, 21), "yere bırak", false, 12)) EsyaKomut(ItemAction.DropHand, 0, i);
             }
-            y += 64; const float g = 66, ara = 5; const int sutun = 6;
+            y += 88; const float g = 66, ara = 5; const int sutun = 6;
             for (int i = 0; i < _esyaAyar.BagSize; i++)
             {
                 var k = new Rect(x + i % sutun * (g + ara), y + i / sutun * (g + ara), g, g); ItemSettings e = i < Esyam.Bag.Count ? Esyam.Bag[i] : null;
                 Kutu(k, e == null ? new Color(.13f, .11f, .09f) : new Color(.25f, .21f, .16f)); Cerceve(k, _goz == i ? Turuncu : Alfa(Kagit, .35f), _goz == i ? 2 : 1); if (e == null) continue;
                 if (k.Contains(fare)) bak = e;
-                string[] s = e.Name.Split(' '); for (int j = 0; j < s.Length; j++) Yazi(new Rect(k.x, k.y + 33 - s.Length * 9 + j * 18, g, 18), s[j], 13, Kagit, TextAnchor.MiddleCenter, true);
+                if (!EsyaSimge(new Rect(k.x + 3, k.y + 3, g - 6, g - 6), e)) { string[] s = e.Name.Split(' '); for (int j = 0; j < s.Length; j++) Yazi(new Rect(k.x, k.y + 33 - s.Length * 9 + j * 18, g, 18), s[j], 13, Kagit, TextAnchor.MiddleCenter, true); }
                 if (GUI.Button(k, GUIContent.none, GUIStyle.none)) { _goz = i; Cal(_sesTik, .5f); }
             }
             float alt = y + Mathf.CeilToInt(_esyaAyar.BagSize / (float)sutun) * (g + ara) + 6;
@@ -396,9 +405,9 @@ namespace RitimOyunu.Harita
                 ItemSettings e = Esyam.Bag[_goz]; bak ??= e; float bx = x; int goz = _goz;
                 if (e.IsWeapon) for (int i = 0; i < 2; i++) { if (Dugme(new Rect(bx, alt, 116, 32), i + 1 + ". ele al")) EsyaKomut(ItemAction.Equip, goz, i); bx += 124; }
                 else { Yazi(new Rect(bx, alt + 7, 240, 20), "Çantadayken iş görür", 14, Kagit); bx += 248; }
-                if (Dugme(new Rect(bx, alt, 80, 32), "At")) EsyaKomut(ItemAction.Drop, goz);
+                if (Dugme(new Rect(bx, alt, 110, 32), "Yere bırak")) EsyaKomut(ItemAction.Drop, goz);
             }
-            else Yazi(new Rect(x, alt + 7, 420, 20), savas ? "Savaştasın: eldekiler değişmez" : "Almak ya da atmak için bir eşyaya tıkla", 14, savas ? AgYetmez : Kagit);
+            else Yazi(new Rect(x, alt + 7, 420, 20), savas ? "Savaştasın: eldekiler değişmez" : "Ele almak ya da yere bırakmak için bir eşyaya tıkla", 14, savas ? AgYetmez : Kagit);
             Yazi(new Rect(x, r.yMax - 28, 430, 20), "Kaynak: " + Liste(_canta), 13, Kagit);
 
             // base'de yapım
@@ -407,13 +416,13 @@ namespace RitimOyunu.Harita
             for (int i = 0; i < _esyaAyar.Items.Length; i++)
             {
                 ItemSettings e = _esyaAyar.Items[i]; if (!e.CanBeCrafted) continue; ItemResult s = _esya.CanCraft(Ben, i); var k = new Rect(X, Y, en, 42); if (k.Contains(fare)) bak = e;
-                Kutu(k, new Color(.16f, .135f, .105f)); Yazi(new Rect(X + 10, Y + 3, 200, 20), e.Name, 15, Kagit, TextAnchor.UpperLeft, true);
-                Yazi(new Rect(X + 10, Y + 22, 220, 16), e.Wood + " odun" + (e.Stone > 0 ? ", " + e.Stone + " taş" : ""), 12, s == ItemResult.NoResources ? AgYetmez : Kagit);
+                Kutu(k, new Color(.16f, .135f, .105f)); float ic = EsyaSimge(new Rect(X + 3, Y + 2, 38, 38), e) ? 46 : 10; Yazi(new Rect(X + ic, Y + 3, 200, 20), e.Name, 15, Kagit, TextAnchor.UpperLeft, true);
+                Yazi(new Rect(X + ic, Y + 22, 190, 16), e.Wood + " odun" + (e.Stone > 0 ? ", " + e.Stone + " taş" : ""), 12, s == ItemResult.NoResources ? AgYetmez : Kagit);
                 if (s == ItemResult.Done) { if (Dugme(new Rect(k.xMax - 86, Y + 6, 78, 30), "Yap")) EsyaKomut(ItemAction.Craft, i); }
                 else Yazi(new Rect(k.xMax - 158, Y, 150, 42), s == ItemResult.NotAtBase ? "ana binanda" : s == ItemResult.BagFull ? "çanta dolu" : "yetmiyor", 13, Alfa(Kagit, .7f), TextAnchor.MiddleRight);
                 Y += 46;
             }
-            if (bak != null) { Yazi(new Rect(X, Y + 6, en, 22), bak.Name, 17, Altin, TextAnchor.UpperLeft, true); Paragraf(X, Y + 30, en, EsyaSayi(bak) + bak.Description, 14, Kagit); }
+            if (bak != null) { float ic = EsyaSimge(new Rect(X, Y + 6, 76, 76), bak) ? 84 : 0; Yazi(new Rect(X + ic, Y + 6, en - ic, 22), bak.Name, 17, Altin, TextAnchor.UpperLeft, true); Paragraf(X + ic, Y + 30, en - ic, EsyaSayi(bak) + bak.Description, 14, Kagit); }
             if (Dugme(new Rect(X, r.yMax - 42, 230, 28), "Deneme: her eşyadan ver", false, 13)) HepsiniVer();
         }
 
@@ -441,6 +450,9 @@ namespace RitimOyunu.Harita
                 case "ver": EleVer(p[2] == "bos" ? null : Array.Find(_esyaAyar.Items, e => e.Id == p[2])); break;
                 case "al": EsyaKomut(ItemAction.Equip, S(2), S(3)); break;
                 case "cikar": EsyaKomut(ItemAction.Unequip, 0, S(2)); break;
+                case "birak": EsyaKomut(ItemAction.DropHand, 0, S(2)); break;
+                case "topla": YerdenAl(); break;
+                case "don": Bak(S(2), S(3)); break; // ekranda yön: 1 0 sağ, 0 -1 ön, 0 1 arka
                 case "yap": EsyaKomut(ItemAction.Craft, S(2)); break;
                 case "degis": SilahDegis(); break;
                 case "fener": FenerAcKapa(); break;
@@ -457,7 +469,7 @@ namespace RitimOyunu.Harita
             string oteki = ""; foreach (Rakip r in _otekiler) { Fighter f = _sim.Fighters[r.Id]; if (f.IsPresent) oteki += $"{r.Id}:{(f.Weapon == null ? "-" : Array.Find(_esyaAyar.Items, e => e.Weapon == f.Weapon)?.Id)}{(f.IsWeaponAway ? "(havada)" : "")} can {f.Health:0.0}{(r.Fenerli ? " fenerli" : "")} "; }
             string yar = ""; foreach (Yaratik m in _v.Yaratiklar) if (m.Var && m.C.MaxHealth > 0 && Uz(m.x - _x, m.y - _y) < 40) yar += $"({m.C.Id} {m.x - _x:0.0} {m.y - _y:0.0} can {m.C.Health:0})";
             string isr = ""; foreach (MagnetMark m in _miknatis.Marks) isr += $"{m.Owner}>{m.Target}{(m.IsFixed ? "s" : "")} ";
-            return $"ısı {Benim.Heat} seri {Benim.ComboCount} atılma {_sim.LeapFraction(Ben):0.00} işaret [{isr.Trim()}] yaratık {yar} kor {_bulut.FindAll(b => b.Kor > 0).Count} can {Benim.Health:0.0} ötekiler [{oteki.Trim()}] eller {Esyam.Hands[0]?.Id ?? "-"} | {Esyam.Hands[1]?.Id ?? "-"} seçili {Benim.Hand} değişiyor {Benim.IsSwapping} kın {_sim.SheathFraction(Ben):0.00} uçan {uc} çanta [{can.Trim()}] fener {_fener} olta {_oltaIs}/{OltaNe(out _, out _)} base {Esyam.AtBase} kaynak {Liste(_canta)} depo {Liste(_depo)} evre {Benim.Phase} konum {_x:0.0} {_y:0.0} mesaj {_mesaj}";
+            return $"ısı {Benim.Heat} seri {Benim.ComboCount} atılma {_sim.LeapFraction(Ben):0.00} işaret [{isr.Trim()}] yaratık {yar} kor {_bulut.FindAll(b => b.Kor > 0).Count} can {Benim.Health:0.0} ötekiler [{oteki.Trim()}] eller {Esyam.Hands[0]?.Id ?? "-"} | {Esyam.Hands[1]?.Id ?? "-"} seçili {Benim.Hand} değişiyor {Benim.IsSwapping} kın {_sim.SheathFraction(Ben):0.00} uçan {uc} çanta [{can.Trim()}] yerde {_yerde.Items.Count} fener {_fener} olta {_oltaIs}/{OltaNe(out _, out _)} base {Esyam.AtBase} kaynak {Liste(_canta)} depo {Liste(_depo)} evre {Benim.Phase} konum {_x:0.0} {_y:0.0} mesaj {_mesaj}";
         }
     }
 }

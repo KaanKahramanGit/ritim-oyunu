@@ -81,14 +81,14 @@ oyun.StartCoroutine(Calistir(oyun, File.ReadAllLines(yol)));
         }
     }
 
-    /// <summary>Harita çizimleri 4096 piksel ve önceden çarpılmış saydamlıkla gelir; içe aktarma ayarları elle yapılmasın.</summary>
+    /// <summary>Harita çizimleri 4096 piksel (silahı ayrı çizilen karakterinki 8192) ve önceden çarpılmış saydamlıkla gelir; içe aktarma ayarları elle yapılmasın.</summary>
     public sealed class HaritaDokuAyari : AssetPostprocessor
     {
         private void OnPreprocessTexture()
         {
             if (!assetPath.Contains("RitimOyunu/Harita/Resources/")) return;
             var t = (TextureImporter)assetImporter; bool atlas = Path.GetFileName(assetPath).StartsWith("Atlas");
-            t.textureType = TextureImporterType.Default; t.maxTextureSize = 4096; t.npotScale = TextureImporterNPOTScale.None;
+            t.textureType = TextureImporterType.Default; t.maxTextureSize = 8192; t.npotScale = TextureImporterNPOTScale.None;
             t.wrapMode = TextureWrapMode.Clamp; t.filterMode = atlas ? FilterMode.Trilinear : FilterMode.Bilinear; t.mipmapEnabled = atlas;
             t.alphaSource = TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = false;
             t.textureCompression = atlas ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;

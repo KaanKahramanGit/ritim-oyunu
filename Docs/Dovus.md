@@ -168,6 +168,6 @@ Yeni fikir ve tartışmalar önce buraya tarihle yazılır, netleşince yukarıd
 **Kaan'dan beklenen çizimler** (şimdilik eldeki kareler kullanılıyor)
 - Blok duruşu ve blokla yürüme; arkaya dönüş; ağır saldırının bekleme pozu.
 - Sendeleme, açık kalma ve kırılmanın birbirinden ayrılması; yorgun nefes.
-- Farklı silahlar gelince her silahın saldırısı.
+- Farklı silahlar gelince her silahın saldırısı. Savaşçı'nın vuruşu 2 Ocak 2027'de silahsız yeniden çizildi (tek el ve çift el); silaha özgü vuruşları Kaan başka bir araçla yapacak.
 
 **Denemek için:** sahne Harita, tuşlar [Harita.md](Harita.md)'de. Testler: `dotnet run --project Tools/TestKosucu -c Release` ya da Unity Test Runner.

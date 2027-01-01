@@ -174,15 +174,18 @@ namespace RitimOyunu.Harita
             foreach (DroppedWeapon d in _silahAlani.Dropped)
             {
                 Vector2 p = Haritada(d.X, d.Z); if (!Gorur(p.x, p.y)) continue; Vector3 o = Dunya(p.x, p.y, _v.Yukseklik(p.x, p.y) + .1f); float boy = d.Weapon.Type == WeaponType.Javelin ? 2.6f : 1.1f;
-                Cizgi(o, o + ust * boy + sag * boy * .35f, .13f, L(Koyu)); Cizgi(o, o + ust * boy * .95f + sag * boy * .33f, .07f, L(Celik));
+                string yerde = SilahId(d.Weapon); if (yerde == "sacilan-bicaklar") yerde = "tek-bicak";
+                if (!EsyaCiz(yerde, o + (ust + sag * .35f) * boy * .55f, -ust - sag * .35f, boy * .75f, isik)) { Cizgi(o, o + ust * boy + sag * boy * .35f, .13f, L(Koyu)); Cizgi(o, o + ust * boy * .95f + sag * boy * .33f, .07f, L(Celik)); }
                 if (d.Owner == Ben) YerDaire(E, p.x, p.y, .7f + .12f * Mathf.Sin(_t * 5), .9f + .12f * Mathf.Sin(_t * 5), Alfa(Altin, .8f)); // senin: üstünden geç
             }
             foreach (PlantedWeapon d in _silahAlani.Planted)
             {
                 Vector2 p = Haritada(d.X, d.Z); if (!Gorur(p.x, p.y)) continue; Vector3 o = Dunya(p.x, p.y, _v.Yukseklik(p.x, p.y)); bool asa = d.Weapon.Act == WeaponAct.PlantStaff; Color c = asa ? Mor : Dost(d.Owner) || d.Owner == Ben ? Altin : Kan;
-                Cizgi(o, o + ust * 5, .17f, L(Koyu)); Cizgi(o, o + ust * 4.9f, .09f, L(Agacsi));
+                bool resim = EsyaCiz(SilahId(d.Weapon), o + ust * 2.6f, ust + sag * .05f * Mathf.Sin(_t * 1.5f), 2.8f, isik);
+                if (!resim) { Cizgi(o, o + ust * 5, .17f, L(Koyu)); Cizgi(o, o + ust * 4.9f, .09f, L(Agacsi)); }
+                if (asa && resim) { E.Daire(o + ust * 4.6f, sag, ust, 1 + .1f * Mathf.Sin(_t * 4), Alfa(c, .25f)); continue; }
                 if (asa) { E.Daire(o + ust * 5, sag, ust, .75f, Alfa(c, .3f)); E.Daire(o + ust * 5, sag, ust, .4f, c); continue; }
-                float s = .2f * Mathf.Sin(_t * 4), R = (float)d.Weapon.BlastSize * Olcek; E.Dortgen(o + ust * 4.8f, o + ust * (4.7f + s) + sag * 2, o + ust * (3.3f + s) + sag * 2, o + ust * 3.3f, L(c));
+                float s = .2f * Mathf.Sin(_t * 4), R = (float)d.Weapon.BlastSize * Olcek; if (!resim) E.Dortgen(o + ust * 4.8f, o + ust * (4.7f + s) + sag * 2, o + ust * (3.3f + s) + sag * 2, o + ust * 3.3f, L(c));
                 YerDaire(E, p.x, p.y, R - .2f, R, Alfa(c, .6f)); YerDaire(E, p.x, p.y, 0, R, Alfa(c, .07f));
             }
             foreach (WeaponShot s in _silahAlani.Shots)
@@ -204,10 +207,13 @@ namespace RitimOyunu.Harita
                     case WeaponType.Blowpipe: Cizgi(o - d * .9f, o, .08f, L(Koyu)); Cizgi(o - d * .8f, o, .045f, L(Zehir)); break;
                     case WeaponType.MixedKnife:
                         float a = _t * 22; Vector3 u = ust * Mathf.Cos(a) + sag * Mathf.Sin(a), y = sag * Mathf.Cos(a) - ust * Mathf.Sin(a);
+                        string atilan = SilahId(w); if (atilan == "sacilan-bicaklar") atilan = "tek-bicak";
+                        if (EsyaCiz(atilan, o, atilan == "kunai" || atilan == "tek-bicak" ? d : u, w.ChainTargets > 0 ? 1.1f : .95f, isik)) break; // bıçak ucuyla gider, halka ve yıldız döner
                         if (w.ChainTargets > 0) { E.Daire(o, sag, ust, .85f, L(Koyu)); E.Daire(o, sag, ust, .72f, L(Celik)); E.Daire(o, sag, ust, .42f, L(Koyu)); E.Daire(o + u * .55f, sag, ust, .14f, Color.white); break; }
                         Cizgi(o - u * .65f, o + u * .65f, .15f, L(Koyu)); Cizgi(o - y * .65f, o + y * .65f, .15f, L(Koyu)); Cizgi(o - u * .55f, o + u * .55f, .08f, L(Celik)); Cizgi(o - y * .55f, o + y * .55f, .08f, L(Celik)); break;
                     default:
-                        float boy = w.Type == WeaponType.Javelin ? 3.2f : 1.9f; Cizgi(o - d * boy, o, .12f, L(Koyu)); Cizgi(o - d * boy, o, .06f, L(Agacsi)); Cizgi(o - d * .5f, o + d * .15f, .13f, L(Celik)); Cizgi(o - d * (boy + 1.6f), o - d * boy, .04f, new Color(1, .95f, .8f, .25f)); break;
+                        float boy = w.Type == WeaponType.Javelin ? 3.2f : 1.9f; if (w.Type == WeaponType.Javelin && EsyaCiz(SilahId(w), o - d * boy * .5f, d, boy * .55f, isik)) { Cizgi(o - d * (boy + 1.6f), o - d * boy, .04f, new Color(1, .95f, .8f, .25f)); break; }
+                        Cizgi(o - d * boy, o, .12f, L(Koyu)); Cizgi(o - d * boy, o, .06f, L(Agacsi)); Cizgi(o - d * .5f, o + d * .15f, .13f, L(Celik)); Cizgi(o - d * (boy + 1.6f), o - d * boy, .04f, new Color(1, .95f, .8f, .25f)); break;
                 }
             }
             foreach (Minion m in _silahAlani.Minions) { Vector2 p = Vector2.Lerp(Haritada(m.PreviousX, m.PreviousZ), Haritada(m.X, m.Z), kare); if (Gorur(p.x, p.y)) YerDaire(E, p.x, p.y, 1.1f, 1.35f, Alfa(Dost(m.Owner) || m.Owner == Ben ? Yesil : Kan, .75f)); }
@@ -296,11 +302,11 @@ namespace RitimOyunu.Harita
                 if (liste.Count == 0) continue;
                 if (Y + 18 + liste.Count * satir > ust + 352) { X += en + 6; Y = y; }
                 Yazi(new Rect(X + 2, Y, en, 18), TurAdi(t), 12, Turuncu, TextAnchor.UpperLeft, true); Y += 18;
-                foreach (ItemSettings e in liste) { var r = new Rect(X, Y, en, satir - 3); if (r.Contains(fare)) bak = e; if (Dugme(r, e.Name, Elimdeki == e, 12)) EleVer(e); Y += satir; }
+                foreach (ItemSettings e in liste) { var r = new Rect(X, Y, en, satir - 3); if (r.Contains(fare)) bak = e; if (Dugme(r, e.Name, Elimdeki == e, 12)) EleVer(e); EsyaSimge(new Rect(r.x + 1, r.y, satir - 3, satir - 3), e); Y += satir; }
                 Y += 4;
             }
             if (bak == null) return;
-            Kutu(new Rect(x - 4, ust + 354, en * 3 + 20, 72), new Color(.1f, .085f, .07f, .95f)); Paragraf(x + 2, ust + 357, en * 3 + 8, bak.Name + ": " + EsyaSayi(bak) + bak.Description, 12, Kagit);
+            Kutu(new Rect(x - 4, ust + 354, en * 3 + 20, 72), new Color(.1f, .085f, .07f, .95f)); EsyaSimge(new Rect(x, ust + 358, 64, 64), bak); Paragraf(x + 70, ust + 357, en * 3 - 60, bak.Name + ": " + EsyaSayi(bak) + bak.Description, 12, Kagit);
         }
 
         private void EleVer(ItemSettings e)

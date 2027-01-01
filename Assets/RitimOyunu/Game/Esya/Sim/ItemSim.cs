@@ -11,8 +11,10 @@ namespace RitimOyunu.Game.Esya.Sim
         Unequip,
         /// <summary>Index: Items dizisindeki tarif.</summary>
         Craft,
-        /// <summary>Index: atılacak göz.</summary>
-        Drop
+        /// <summary>Index: yere bırakılacak göz.</summary>
+        Drop,
+        /// <summary>Hand: yere bırakılacak el. Çantadan almak gibi, savaşta olmaz.</summary>
+        DropHand
     }
 
     /// <summary>Bir oyuncunun bir tikteki eşya komutu.</summary>
@@ -135,6 +137,18 @@ namespace RitimOyunu.Game.Esya.Sim
             return true;
         }
 
+        /// <summary>Yerden alınan eşya: savaş dışında boş ele, yoksa çantaya girer. Yer yoksa false ve eşya yerde kalır.</summary>
+        /// <param name="toHand">Ele girdiyse true.</param>
+        public bool PickUp(int player, int hand, ItemSettings item, out bool toHand)
+        {
+            if (item == null) throw new ArgumentNullException(nameof(item));
+            Inventory p = _players[player];
+            toHand = item.IsWeapon && !p.InFight && hand >= 0 && hand < Inventory.HandCount && p.HandSlots[hand] == null;
+            if (!toHand) return Give(player, item);
+            p.HandSlots[hand] = item;
+            return true;
+        }
+
         /// <summary>Deneme: eşyayı doğrudan ele verir, eldeki çantaya dönmez. null eli boşaltır.</summary>
         public void GiveToHand(int player, int hand, ItemSettings item) => _players[player].HandSlots[hand] = item;
 
@@ -197,6 +211,12 @@ namespace RitimOyunu.Game.Esya.Sim
                     if (p.BagItems.Count >= _settings.BagSize) return ItemResult.BagFull;
                     p.HandSlots[command.Hand] = null;
                     p.BagItems.Add(item);
+                    return ItemResult.Done;
+                case ItemAction.DropHand:
+                    if (!hand || p.HandSlots[command.Hand] == null) return ItemResult.NotAllowed;
+                    item = p.HandSlots[command.Hand];
+                    if (p.InFight) return ItemResult.InFight;
+                    p.HandSlots[command.Hand] = null;
                     return ItemResult.Done;
                 case ItemAction.Craft:
                     ItemResult can = CanCraft(command.Player, command.Index);

@@ -141,7 +141,7 @@ namespace RitimOyunu.Harita
         private readonly List<Vector3> _ha = new List<Vector3>(), _hb = new List<Vector3>();
         private void EfektDiz()
         {
-            IzAgi E = _c.Efekt; E.Basla(); _c.Resimli.Basla(); Transform k = kamera.transform; Vector3 sag = k.right, ust = k.up;
+            IzAgi E = _c.Efekt; E.Basla(); _c.Resimli.Basla(); _c.Esyali.Basla(); Transform k = kamera.transform; Vector3 sag = k.right, ust = k.up;
             float isik = Mathf.Lerp(1, .38f, Mathf.Clamp01((_gece - .3f) / .7f)); // ok ve şişe geceye uyar, büyü parlar
             Color L(Color c, float a = 1) => new Color(c.r * isik, c.g * isik, c.b * isik, a);
 
@@ -202,8 +202,8 @@ namespace RitimOyunu.Harita
                 }
             }
             BeceriDiz(E, sag, ust, isik); EsyaEfekt(E, sag, ust, isik); SilahEfekt(E, sag, ust, isik);
-            YaratikEfekt(E, sag, ust, isik); SavasEfekt(E, sag, ust, isik); AgacEfekt(E, sag, ust, isik);
-            E.Bitir(); _c.Resimli.Bitir();
+            YaratikEfekt(E, sag, ust, isik); KuleEfekt(E, sag, ust, isik); SavasEfekt(E, sag, ust, isik); AgacEfekt(E, sag, ust, isik);
+            E.Bitir(); _c.Resimli.Bitir(); _c.Esyali.Bitir();
         }
     }
 }
