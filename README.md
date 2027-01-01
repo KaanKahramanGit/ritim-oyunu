@@ -7,8 +7,8 @@ Açık haritada geçen, köy kurma ve gerçek zamanlı dövüş üzerine bir ext
 
 ## Güncel dal: `b1-birlesik`
 
-Herkesin işi bu dalda birleşti; `s1-skill-tree`, `s2-agac-kamp-menu`, `s3-online`, `s4-kamp` ve `e2-esya-online` da içindedir. **Yeni işlere buradan dal açın.**
-Öteki dallardan (`s1`-`s4`, `e2-esya-online`, `h1-harita`, `k7-dunya-saati`, `k8-koy`, `y3-dovus`) devam etmeyin; `k4-hareket`, `k6-kasaba` ve
+Herkesin işi bu dalda birleşti; `s1-skill-tree`, `s2-agac-kamp-menu`, `s3-online`, `s4-kamp`, `s5-sinematik`, `e2-esya-online` ve `e3-silahlar` da içindedir. **Yeni işlere buradan dal açın.**
+Öteki dallardan (`s1`-`s5`, `e2`, `e3`, `h1-harita`, `k7-dunya-saati`, `k8-koy`, `y3-dovus`) devam etmeyin; `k4-hareket`, `k6-kasaba` ve
 `h1-harita` silinen ritim kodunu hâlâ içerir.
 
 `main` dalında oyun kodu yoktur; ekip onaylayınca gelecek.
@@ -31,10 +31,13 @@ Herkesin işi bu dalda birleşti; `s1-skill-tree`, `s2-agac-kamp-menu`, `s3-onli
 | Ana bina çizimleri | 8 karakter için 4'er seviye. Şimdilik yalnız sergide (B tuşu); köydeki bina yer tutucudur |
 | Henüz yok | Seviye yükseltme, kule, duvar, haritada dolaşan yaratıkların (Dikenli dışında) canı ve oyuncuya hasarı, bölgelerin hasar ve dirençleri, mağaraların içi, extraction kuralları, online'da kaynak ve köy |
 
-## Son değişiklikler (31 Aralık 2026)
+## Son değişiklikler (1 Ocak 2027)
 
 En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/GUNLUK.md).
 
+- **50 yeni silah, 24 silah türü:** her türün kendi kuralı var. Şimdilik yalnız G panelinden alınıp denenir, beğenilmeyen çıkarılacak.
+  Ayrıntı `Docs/Esya.md`. Odadaki herkeste aynı sürüm olmalı.
+- **Atılarak saldırı Boşluk + sol tık oldu;** dash'in ardından basılan sol tık hızlı ve hafif vurur. Shift yalnız koşu.
 - **Kamp:** N ile kapısının önüne gidilir, F ile açılınca savaş başlar. Dört dalga yaratık, sonra boss gelir; düşürdüğü anahtar arkadaki
   sandığı açar. Boss'un vuracağı yer kızıl alanla görünür, çıkarak ya da dash atarak kurtulunur. Kapının önünde oyuncular dövüşebilir.
 - **Tecrübe:** yaratıklar yere sarı ışık topu bırakır, üstünden geçince alınır. En yüksek seviye 50'den 15'e indi.
