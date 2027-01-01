@@ -211,6 +211,7 @@ namespace RitimOyunu.Game.Combat.Sim
             if (outcome != Outcome.Hit)
             {
                 target.BlockMet = true;
+                Absorb(target, attacker, ability.Damage * hit.Power * DamageScale(ability.Type, attacker), outcome == Outcome.Deflected, ability.Type == DamageType.Melee && ability.StrikesNearby);
                 if (outcome == Outcome.Blocked) Spend(target, ability.BlockedCost * attacker.Stats.StaminaDamage * target.Stats.BlockedCost);
                 else if (ability.StrikesNearby)
                 {

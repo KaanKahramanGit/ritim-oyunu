@@ -78,7 +78,7 @@ namespace RitimOyunu.Game.Online.Tests
                 f.Effects.Add(new FighterState.Effect { Settings = venom, Name = "Zehir", Source = 0, StartTick = 4900, EndTick = 5100, Scale = 1, Power = 0.5 });
                 f.Effects.Add(new FighterState.Effect { Settings = heroes.Kits[0].Abilities[0].TargetEffect, Name = heroes.Kits[0].Abilities[0].Name, Source = 1, StartTick = 4950, EndTick = 5200, Scale = 1, Power = 1 });
                 f.Weapons[i] = Sword; f.Weapons[1 - i] = Axe; f.Hand = i; f.IsWeaponAway = i == 1; f.IsDrawing = i == 0; f.IsThrowing = i == 1; f.IsSwapping = true; f.IsCounterReady = true;
-                f.SwapEnd = 5020; f.SheathReadyTick = 5100;
+                f.SwapEnd = 5020; f.SheathReadyTick = 5100; f.StuckEnd = 5050; f.StuckTarget = 0; f.Charge = 12;
                 f.PressTick = int.MinValue / 2; f.LastHarmTick = 4999; f.BlockHeld = true;
                 f.Cooldowns.Add(new FighterState.Cooldown { Key = heroes.Kits[i].Abilities[1], StartTick = 4800, EndTick = 5300 });
             }
@@ -114,7 +114,10 @@ namespace RitimOyunu.Game.Online.Tests
             Assert.IsTrue(own.PhaseStart == 4990 && own.PhaseEnd == 5010 && own.PressTick < -1000000 && own.LastHarmTick == 4999 && own.BlockHeld);
             Assert.IsTrue(s.Players[1].IsLit && !s.Players[0].IsLit);
             Assert.IsTrue(own.Weapons[1] == Sword && own.Weapons[0] == Axe && own.Hand == 1 && own.IsWeaponAway && own.IsThrowing && !own.IsDrawing && own.IsSwapping && own.IsCounterReady);
-            Assert.IsTrue(own.SwapEnd == 5020 && own.SheathReadyTick == 5100);
+            Assert.IsTrue(own.SwapEnd == 5020 && own.SheathReadyTick == 5100 && own.StuckEnd == 5050 && own.StuckTarget == 0 && own.Charge == 12 && other.Charge == 12);
+            s.MakeLocal();
+            Assert.AreEqual(1, s.Fighters[0].StuckTarget); // oda sahibi misafirde 1 numaradır
+            s.MakeLocal();
             Assert.IsTrue(other.Weapons[0] == Sword && other.Hand == 0 && other.IsDrawing && !other.IsWeaponAway);
             Assert.AreEqual(79, own.Health, 1e-4);
             Assert.IsTrue(own.Effects.Count == 2 && own.Effects[0].Settings == venom && own.Effects[1].Settings == heroes.Kits[0].Abilities[0].TargetEffect && own.Effects[1].Source == 1);

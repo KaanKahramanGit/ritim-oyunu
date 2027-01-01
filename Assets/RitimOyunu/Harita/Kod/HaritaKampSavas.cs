@@ -200,7 +200,7 @@ namespace RitimOyunu.Harita
         {
             foreach (CreatureBlow b in _yar.Blows)
                 if (b.Target >= _yarHedef.Length) { if (_taret.At(b.Target - _yarHedef.Length) is Turret t) _taret.Hurt(t, b.Attack.Damage * CreatureSim.Might(b.Creature)); }
-                else if (b.Target < _sim.Fighters.Count && _sim.CanBeHit(b.Target)) _sim.Report(new RangedHit(b.Attack.IsSkill ? RangedKind.CreatureSkill : RangedKind.Creature, b.Target, b.Target, b.X / Olcek, -b.Y / Olcek, b.Attack.Damage * CreatureSim.Might(b.Creature)));
+                else if (b.Target < _sim.Fighters.Count && _sim.CanBeHit(b.Target)) _sim.Report(new RangedHit(b.Attack.IsSkill ? RangedKind.CreatureSkill : RangedKind.Creature, b.Target, b.Target, b.X / Olcek, -b.Y / Olcek, b.Attack.Damage * CreatureSim.Might(b.Creature), source: b.Attack.Shape == AttackShape.Rain ? CombatSim.NoTarget : ~b.Creature.Id)); // uzaktan atılan dikenli kalkandan dönmez
         }
 
         /// <summary>Vuruşun değdiği kutular kırılır.</summary>

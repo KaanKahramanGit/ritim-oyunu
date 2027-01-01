@@ -17,7 +17,10 @@ namespace RitimOyunu.Game.Combat.Sim
         public bool IsReturning { get; internal set; }
 
         /// <summary>Şu anki yönünde vuruyor mu? Çeken silahlar yalnız gidişte ya da yalnız dönüşte vurur.</summary>
-        public bool Strikes => Weapon.ThrowPull <= 0 || Weapon.ThrowCatches != IsReturning;
+        public bool Strikes => !Weapon.JumpsToThrown && (Weapon.ThrowPull <= 0 || Weapon.ThrowCatches != IsReturning);
+        /// <summary>Düştüğü yerde sahibini bekliyor.</summary>
+        public bool IsResting { get; internal set; }
+        internal int RestEnd;
 
         private bool _hasPulled;
 
@@ -87,6 +90,7 @@ namespace RitimOyunu.Game.Combat.Sim
             thrown.Z = thrown.PreviousZ = owner.Z + thrown.DirectionZ * Start;
             thrown.Travelled = Start;
             _flying.Add(thrown);
+            _sim.TrackThrown(owner.Id, thrown.X, thrown.Z, true);
         }
 
         /// <returns>Hâlâ havada mı?</returns>
@@ -102,6 +106,14 @@ namespace RitimOyunu.Game.Combat.Sim
             }
             thrown.PreviousX = thrown.X;
             thrown.PreviousZ = thrown.Z;
+            if (owner.IsJumping) return true; // sahibi geliyor, kalkan olduğu yerde bekler
+            if (thrown.IsResting)
+            {
+                if (_sim.Tick < thrown.RestEnd) return true;
+                thrown.IsResting = false;
+                thrown.IsReturning = true;
+                _sim.TrackThrown(owner.Id, thrown.X, thrown.Z, false);
+            }
             double step = thrown.Weapon.ThrowSpeed / CombatSim.TicksPerSecond;
             if (thrown.IsReturning)
             {
@@ -124,6 +136,13 @@ namespace RitimOyunu.Game.Combat.Sim
                 {
                     thrown.X = x;
                     thrown.Z = z;
+                }
+                _sim.TrackThrown(owner.Id, thrown.X, thrown.Z, true);
+                if (thrown.Weapon.JumpsToThrown && (solid || thrown.Travelled >= thrown.Weapon.ThrowDistance))
+                {
+                    thrown.IsResting = true;
+                    thrown.RestEnd = _sim.Tick + CombatSim.ToTicks(thrown.Weapon.ThrowStay);
+                    return true;
                 }
                 if (solid || thrown.Travelled >= thrown.Weapon.ThrowDistance)
                 {

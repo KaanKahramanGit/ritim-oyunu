@@ -93,7 +93,7 @@ namespace RitimOyunu.Game.Esya.Tests
         [Test]
         public void EveryWeaponHasATypeAndSafeWindup()
         {
-            Assert.AreEqual(61, Weapons().Count());
+            Assert.AreEqual(63, Weapons().Count());
             foreach (ItemSettings i in Items.Items.Where(i => i.IsWeapon))
             {
                 Check(i.Weapon.Type != WeaponType.None, i.Id);
@@ -524,6 +524,168 @@ namespace RitimOyunu.Game.Esya.Tests
             rig.Heavy(0, 7, 30);
             Assert.AreEqual(1, rig.B.Z - rig.A.Z, 0.5);
             Assert.AreEqual(8 + 14, rig.Lost, 1e-6);
+        }
+
+        /// <summary>B, A'ya vurur; A önceden blok tutar. Darbe 12.</summary>
+        private static void BlockOne(Rig rig, bool lastMoment)
+        {
+            if (!lastMoment) { rig.Do(0, CombatAction.BlockDown); rig.Step(40); }
+            rig.Do(1, CombatAction.Attack, 180);
+            for (int i = 0; i < 60 && rig.B.Phase != FighterPhase.Strike; i++)
+            {
+                if (lastMoment && rig.B.Phase == FighterPhase.Windup && rig.B.PhaseEnd - rig.Sim.Tick == 4) rig.Do(0, CombatAction.BlockDown);
+                rig.Step();
+            }
+            rig.Step(60);
+            rig.Do(0, CombatAction.BlockUp);
+            rig.Step(5);
+        }
+
+        [TestCase(false, 6)] [TestCase(true, 12)]
+        public void SpikedShieldReturnsTheBlow(bool lastMoment, double back)
+        {
+            var rig = new Rig("dikenli-kalkan");
+            BlockOne(rig, lastMoment);
+            Assert.AreEqual(back, rig.Lost, 1e-6);
+            Assert.AreEqual(100, rig.A.Health, 1e-6);
+            Assert.AreEqual(0, rig.A.Charge, 1e-6); // dönen birikmez
+            Assert.AreEqual(1, rig.Count(CombatEventKind.Reflected));
+        }
+
+        [Test]
+        public void SpikedShieldStoresArrowsInsteadOfReturningThem()
+        {
+            var rig = new Rig("dikenli-kalkan");
+            rig.Do(0, CombatAction.BlockDown); rig.Step(40);
+            rig.Sim.Report(new RangedHit(RangedKind.Arrow, 1, 0, 0, 5)); rig.Step();
+            Assert.AreEqual(0, rig.Lost, 1e-6);
+            Assert.AreEqual(5, rig.A.Charge, 1e-6);
+            rig.Do(0, CombatAction.BlockUp); rig.Step(5);
+            rig.Light();
+            Assert.AreEqual(8 + 5, rig.Lost, 1e-6);
+            Assert.AreEqual(0, rig.A.Charge, 1e-6);
+        }
+
+        [Test]
+        public void SpikedShieldReturnsACreatureBlow()
+        {
+            var rig = new Rig("dikenli-kalkan", 8);
+            rig.Do(0, CombatAction.BlockDown); rig.Step(40);
+            rig.Sim.Report(new RangedHit(RangedKind.Creature, 0, 0, 0, 2, 10, source: ~7)); rig.Step();
+            Assert.AreEqual(1, rig.Sim.Reflections.Count);
+            Assert.IsTrue(rig.Sim.Reflections[0].Defender == 0 && rig.Sim.Reflections[0].Source == ~7);
+            Assert.AreEqual(5, rig.Sim.Reflections[0].Damage, 1e-6);
+            rig.Step();
+            Assert.AreEqual(0, rig.Sim.Reflections.Count);
+        }
+
+        [Test]
+        public void ShieldStoresBlowsThenFades()
+        {
+            var rig = new Rig("firlatilan-kalkan");
+            BlockOne(rig, false);
+            Assert.AreEqual(6, rig.A.Charge, 1e-6);
+            rig.Light();
+            Assert.AreEqual(10 + 6, rig.Lost, 1e-6);
+            rig.Do(0, CombatAction.BlockDown); rig.Step(40);
+            for (int i = 0; i < 6; i++) { rig.Sim.Report(new RangedHit(RangedKind.Arrow, 1, 0, 0, 5)); rig.Step(); }
+            Assert.AreEqual(20, rig.A.Charge, 1e-6); // en çok
+            rig.Step(355); Assert.AreEqual(20, rig.A.Charge, 1e-6);
+            rig.Step(10); Assert.AreEqual(0, rig.A.Charge, 1e-6);
+        }
+
+        /// <summary>Kalkan havadayken de, düştükten sonra da zıplanır; kimseye değmesi gerekmez.</summary>
+        [TestCase(8, 2.5)] [TestCase(90, 8)]
+        public void ThrownShieldIsJumpedTo(int wait, double atLeast)
+        {
+            var rig = new Rig("firlatilan-kalkan", 9, null, (1.5, 8), (4, 8));
+            rig.Sim.Place(3, 4, 8, 180);
+            rig.Do(0, CombatAction.AttackHold);
+            for (int i = 0; i < 120 && !rig.A.IsWeaponAway; i++) rig.Step();
+            rig.Do(0, CombatAction.AttackRelease); rig.Step(wait);
+            Assert.AreEqual(0, rig.Lost, 1e-6); // uçan kalkan vurmaz
+            rig.Do(0, CombatAction.AttackHold); rig.Step(2);
+            Assert.IsTrue(rig.A.IsJumping);
+            rig.Step(13);
+            Assert.AreEqual(0, rig.Lost, 1e-6); // zıplarken de vurmaz
+            rig.Step(60);
+            Assert.IsTrue(rig.A.Z >= atLeast - 0.2 && rig.A.Z < 8.3);
+            Assert.IsFalse(rig.A.IsWeaponAway);
+            Assert.AreEqual(0, rig.Thrown.Flying.Count);
+            if (wait < 90) return;
+            Assert.AreEqual(14, rig.Lost, 1e-6);
+            Assert.AreEqual(86, rig.C.Health, 1e-6);
+            Assert.AreEqual(100, rig.Sim.Fighters[3].Health, 1e-6); // 2 m'nin dışında
+        }
+
+        [Test]
+        public void LandingSpendsTheStoredPowerOnEveryone()
+        {
+            var rig = new Rig("firlatilan-kalkan", 9, null, (1.5, 8));
+            rig.Do(0, CombatAction.BlockDown); rig.Step(40);
+            rig.Sim.Report(new RangedHit(RangedKind.Arrow, 1, 0, 0, 5)); rig.Step();
+            rig.Do(0, CombatAction.BlockUp); rig.Step(5);
+            rig.Heavy(0, 8, 50);
+            rig.Do(0, CombatAction.AttackHold); rig.Step(60);
+            Assert.AreEqual(14 + 5, rig.Lost, 1e-6);
+            Assert.AreEqual(100 - 19, rig.C.Health, 1e-6);
+        }
+
+        [Test]
+        public void ThrownShieldLeavesItsOwnerOpenAndComesBack()
+        {
+            var rig = new Rig("firlatilan-kalkan", 20);
+            rig.Heavy(0, 8, 60);
+            Assert.IsTrue(rig.A.IsWeaponAway && rig.Thrown.Flying[0].IsResting);
+            rig.Do(0, CombatAction.BlockDown); rig.Step(30);
+            Assert.IsFalse(rig.A.IsBlocking);
+            rig.Step(260);
+            Assert.IsFalse(rig.A.IsWeaponAway);
+            Assert.IsTrue(rig.A.IsBlocking); // tuş hâlâ basılı, kalkan elde
+        }
+
+        /// <summary>Saplandıktan sonra, hazırlıkta ya da atılma sürerken kaçan hedefin son yerine gidilir.</summary>
+        [TestCase(0, 90)] [TestCase(0, 0)] [TestCase(40, 90)] [TestCase(40, 0)] [TestCase(-1, 90)] [TestCase(-1, 0)] [TestCase(-1, 270)]
+        public void KunaiFollowsATargetThatDodges(int wait, double away)
+        {
+            var rig = new Rig("kunai", 7);
+            rig.Light(0, 7, 70);
+            if (wait == 0) { rig.Do(1, CombatAction.Dodge, away); rig.Step(35); }
+            rig.Do(0, CombatAction.AttackHold, 0, 7);
+            if (wait > 0) { rig.Step(wait); rig.Do(1, CombatAction.Dodge, away); }
+            for (int i = 0; i < 150 && rig.A.Phase != FighterPhase.Strike; i++) rig.Step();
+            Assert.IsTrue(rig.A.IsLeaping);
+            if (wait < 0) { rig.Step(3); rig.Do(1, CombatAction.Dodge, away); }
+            for (int i = 0; i < 60 && rig.A.Phase == FighterPhase.Strike; i++) rig.Step();
+            double dx = rig.B.X - rig.A.X, dz = rig.B.Z - rig.A.Z;
+            Assert.IsTrue(Math.Abs(rig.B.X) > 2.5 || rig.B.Z > 9.5); // gerçekten kaçtı
+            Assert.AreEqual(1, Math.Sqrt(dx * dx + dz * dz), 0.4);
+        }
+
+        /// <summary>Misafir hedefi oda sahibinden öğrenir ve kendi ekranında da ona atılır.</summary>
+        [Test]
+        public void GuestLeapsToTheStuckTargetToo()
+        {
+            var rig = new Rig("kunai", 7);
+            rig.Light(0, 7, 70);
+            var guest = new CombatSim(new CombatSettings()) { IsMirror = true };
+            guest.Add(0, 0, 0); guest.Add(3, 7, 180);
+            guest.SetWeapons(0, Get("kunai"), null);
+            var state = new FighterState();
+            rig.Sim.Capture(0, state);
+            guest.Restore(0, state, guest.Tick - rig.Sim.Tick, true);
+            guest.Submit(new CombatCommand(guest.Tick, 0, CombatAction.AttackHold, 0, 0, 7));
+            Fighter me = guest.Fighters[0];
+            bool leapt = false;
+            for (int i = 0; i < 160; i++)
+            {
+                double speed = guest.ForcedSpeed(0) / CombatSim.TicksPerSecond, angle = guest.ForcedDirection(0) * Math.PI / 180;
+                guest.Place(0, me.X + Math.Sin(angle) * speed, me.Z + Math.Cos(angle) * speed, me.Facing);
+                guest.StepMirror(0);
+                leapt |= me.IsLeaping;
+            }
+            Assert.IsTrue(leapt);
+            Assert.AreEqual(1, Math.Sqrt((3 - me.X) * (3 - me.X) + (7 - me.Z) * (7 - me.Z)), 0.4);
         }
 
         [Test]

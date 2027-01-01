@@ -98,11 +98,11 @@ namespace RitimOyunu.Game.Combat.Sim
             Fighter f = _fighters[id];
             state.IsPresent = f.IsPresent; state.ShootsBare = f.ShootsBare; state.Team = f.Team;
             for (int i = 0; i < HandCount; i++) state.Weapons[i] = f.Weapons[i];
-            state.Hand = f.Hand; state.IsWeaponAway = f.IsWeaponAway; state.IsSwapping = f.IsSwapping; state.IsDrawing = f.IsDrawing; state.IsThrowing = f.IsThrowing; state.IsBlasting = f.IsBlasting; state.IsLeaping = f.IsLeaping; state.Heat = f.Heat; state.ComboCount = f.ComboCount;
+            state.Hand = f.Hand; state.IsWeaponAway = f.IsWeaponAway; state.IsSwapping = f.IsSwapping; state.IsDrawing = f.IsDrawing; state.IsThrowing = f.IsThrowing; state.IsBlasting = f.IsBlasting; state.IsLeaping = f.IsLeaping; state.Heat = f.Heat; state.ComboCount = f.ComboCount; state.Charge = f.Charge;
             state.IsLunging = f.IsLunging; state.IsQuick = f.IsQuick; state.IsShooting = f.IsShooting; state.IsConing = f.IsConing; state.IsActing = f.IsActing; state.IsHolding = f.IsHolding; state.IsAsleep = f.IsAsleep; state.IsPlanted = f.IsPlanted;
             state.Page = f.Page; state.PlantX = f.PlantX; state.PlantZ = f.PlantZ; state.ShotTension = f.ShotTension; state.ShotElement = f.ShotElement;
             for (int i = 0; i < HandCount; i++) state.Ammo[i] = f.AmmoOf[i];
-            state.WantsLunge = f.WantsLunge; state.HasDiscount = f.HasDiscount; state.LoadTicks = f.LoadTicks; state.QuickEnd = f.QuickEnd; state.HoldTick = f.HoldTick; state.DashLockEnd = f.DashLockEnd; state.TaxEnd = f.TaxEnd; state.StuckEnd = f.StuckEnd;
+            state.WantsLunge = f.WantsLunge; state.HasDiscount = f.HasDiscount; state.LoadTicks = f.LoadTicks; state.QuickEnd = f.QuickEnd; state.HoldTick = f.HoldTick; state.DashLockEnd = f.DashLockEnd; state.TaxEnd = f.TaxEnd; state.StuckEnd = f.StuckEnd; state.StuckTarget = f.StuckTarget;
             state.BlockTax = f.BlockTax; state.TetherEnd = f.TetherEnd; state.TetherX = f.TetherX; state.TetherZ = f.TetherZ; state.TetherLength = f.TetherLength; state.Heads = f.Heads;
             state.IsCounterReady = f.IsCounterReady; state.SwapEnd = f.SwapEnd; state.SheathReadyTick = f.SheathReadyTick; state.HeatTick = f.HeatTick; state.LeapReadyTick = f.LeapReadyTick;
             state.X = f.X; state.Z = f.Z; state.Facing = f.Facing; state.ActionDirection = f.ActionDirection; state.Aim = f.Aim; state.AimDistance = f.AimDistance;
@@ -140,7 +140,7 @@ namespace RitimOyunu.Game.Combat.Sim
             f.InFight = state.InFight; f.IsHidden = state.IsHidden; f.IsResting = state.IsResting;
             f.Casting = state.Casting; f.CastingSlot = state.CastingSlot; f.CastingPower = state.CastingPower;
             for (int i = 0; i < HandCount; i++) f.Weapons[i] = state.Weapons[i];
-            f.Hand = state.Hand; f.IsWeaponAway = state.IsWeaponAway; f.IsSwapping = state.IsSwapping; f.IsDrawing = state.IsDrawing; f.IsThrowing = state.IsThrowing; f.IsBlasting = state.IsBlasting; f.IsLeaping = state.IsLeaping; f.Heat = state.Heat; f.ComboCount = state.ComboCount;
+            f.Hand = state.Hand; f.IsWeaponAway = state.IsWeaponAway; f.IsSwapping = state.IsSwapping; f.IsDrawing = state.IsDrawing; f.IsThrowing = state.IsThrowing; f.IsBlasting = state.IsBlasting; f.IsLeaping = state.IsLeaping; f.Heat = state.Heat; f.ComboCount = state.ComboCount; f.Charge = state.Charge;
             f.IsLunging = state.IsLunging; f.IsQuick = state.IsQuick; f.IsShooting = state.IsShooting; f.IsConing = state.IsConing; f.IsActing = state.IsActing; f.IsHolding = state.IsHolding; f.IsAsleep = state.IsAsleep; f.IsPlanted = state.IsPlanted;
             f.Page = state.Page; f.PlantX = state.PlantX; f.PlantZ = state.PlantZ; f.ShotTension = state.ShotTension; f.ShotElement = state.ShotElement;
             for (int i = 0; i < HandCount; i++) f.AmmoOf[i] = state.Ammo[i];
@@ -156,7 +156,7 @@ namespace RitimOyunu.Game.Combat.Sim
             Combine(f);
             f.IsCounterReady = state.IsCounterReady; f.SwapEnd = At(state.SwapEnd); f.SheathReadyTick = At(state.SheathReadyTick); f.HeatTick = At(state.HeatTick); f.LeapReadyTick = At(state.LeapReadyTick);
             f.CastingKey = state.CastingKey; f.CastingRecharge = state.CastingRecharge; f.HitIndex = state.HitIndex;
-            f.WantsLunge = state.WantsLunge; f.HasDiscount = state.HasDiscount; f.LoadTicks = state.LoadTicks; f.QuickEnd = At(state.QuickEnd); f.HoldTick = At(state.HoldTick); f.DashLockEnd = At(state.DashLockEnd); f.TaxEnd = At(state.TaxEnd); f.StuckEnd = At(state.StuckEnd);
+            f.WantsLunge = state.WantsLunge; f.HasDiscount = state.HasDiscount; f.LoadTicks = state.LoadTicks; f.QuickEnd = At(state.QuickEnd); f.HoldTick = At(state.HoldTick); f.DashLockEnd = At(state.DashLockEnd); f.TaxEnd = At(state.TaxEnd); f.StuckEnd = At(state.StuckEnd); f.StuckTarget = state.StuckTarget;
             f.BlockTax = state.BlockTax; f.TetherEnd = At(state.TetherEnd); f.TetherX = state.TetherX; f.TetherZ = state.TetherZ; f.TetherLength = state.TetherLength; f.Heads = state.Heads;
             f.AttackHeld = state.AttackHeld; f.BlockHeld = state.BlockHeld; f.BlockPaid = state.BlockPaid; f.BlockMet = state.BlockMet; f.FaceHeld = state.FaceHeld;
             f.Pressed = state.Pressed; f.PressSlot = state.PressSlot; f.PressAim = state.PressAim; f.PushDirection = state.PushDirection; f.PushDistance = state.PushDistance;

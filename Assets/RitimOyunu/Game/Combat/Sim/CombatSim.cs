@@ -241,6 +241,7 @@ namespace RitimOyunu.Game.Combat.Sim
         public void Step()
         {
             _events.Clear();
+            _reflections.Clear();
             foreach (CombatCommand command in _commands)
                 if (command.Action != CombatAction.Cancel) Read(command);
             ResolveCancels();
@@ -360,6 +361,9 @@ namespace RitimOyunu.Game.Combat.Sim
                         }
                         if (!KeepsCharging(fighter)) StartStrike(fighter);
                         break;
+                    case FighterPhase.Strike when fighter.IsJumping:
+                        LandJump(fighter);
+                        break;
                     case FighterPhase.Strike:
                         if (fighter.Casting != null && fighter.Casting.Channel) StartCooldown(fighter);
                         Enter(fighter, FighterPhase.Recovery, RecoveryTicks(fighter));
@@ -415,6 +419,7 @@ namespace RitimOyunu.Game.Combat.Sim
         {
             if (!fighter.BlockHeld || fighter.IsBlocking || fighter.Phase != FighterPhase.Free) return;
             if (fighter.Stamina <= 0 || Tick < fighter.BlockReadyTick) return;
+            if (fighter.IsWeaponAway && fighter.Weapon != null && fighter.Weapon.JumpsToThrown) return; // kalkanı elinde değil
             fighter.IsBlocking = true;
             fighter.BlockMet = false;
             fighter.ActionDirection = ChooseDirection(fighter);
@@ -522,7 +527,7 @@ namespace RitimOyunu.Game.Combat.Sim
                     StrikeAbility(attacker);
                     continue;
                 }
-                if (attacker.Ranged || attacker.IsThrowing || attacker.IsPulsing || attacker.IsShooting || attacker.IsActing) continue;
+                if (attacker.Ranged || attacker.IsThrowing || attacker.IsPulsing || attacker.IsShooting || attacker.IsActing || attacker.IsJumping) continue;
                 RepeatStrike(attacker);
                 foreach (Fighter target in _fighters)
                 {
@@ -558,11 +563,13 @@ namespace RitimOyunu.Game.Combat.Sim
                         Spend(contact.Target, ((contact.Attacker.IsHeavy ? _settings.HeavyBlockedCost : _settings.BlockedHitCost) + (InHand(contact.Attacker)?.BlockedExtra ?? 0)) *
                             contact.Attacker.Stats.StaminaDamage * contact.Target.Stats.BlockedCost * BlockedScale(contact.Target));
                         HeatUp(contact.Target, false);
+                        Absorb(contact.Target, contact.Attacker, StrikeDamage(contact.Attacker.Id, contact.Target.Id), false, true);
                         Emit(CombatEventKind.Blocked, contact.Attacker, contact.Target);
                         break;
                     case Outcome.Deflected:
                         contact.Target.BlockMet = true;
                         HeatUp(contact.Target, true);
+                        Absorb(contact.Target, contact.Attacker, StrikeDamage(contact.Attacker.Id, contact.Target.Id), true, true);
                         if (contact.Target.IsCounterReady) _counters.Add((contact.Target, contact.Attacker));
                         Spend(contact.Attacker, _settings.DeflectDamage * contact.Target.Stats.StaminaDamage);
                         if (contact.Attacker.Phase == FighterPhase.Strike && HitCount(contact.Attacker) < 2)
@@ -617,6 +624,7 @@ namespace RitimOyunu.Game.Combat.Sim
                     target.BlockMet = true;
                     if (_rangedOutcomes[i] == Outcome.Blocked && !((hit.Kind == RangedKind.Arrow || hit.Kind == RangedKind.HeavyArrow) && (InHand(target)?.DropsArrows ?? false))) Spend(target, settings.BlockedCost * (IsNature(hit.Kind) ? 1 : attacker.Stats.StaminaDamage) * target.Stats.BlockedCost * BlockedScale(target));
                     HeatUp(target, _rangedOutcomes[i] == Outcome.Deflected);
+                    Absorb(target, null, (hit.Damage > 0 ? hit.Damage : settings.Damage) * DamageScale(hit.Kind, attacker), _rangedOutcomes[i] == Outcome.Deflected, hit.Source != NoTarget, hit.Source);
                     if (_rangedOutcomes[i] == Outcome.Deflected) GrantDiscount(target);
                     Emit(_rangedOutcomes[i] == Outcome.Blocked ? CombatEventKind.Blocked : CombatEventKind.Deflected, attacker, target);
                     continue;

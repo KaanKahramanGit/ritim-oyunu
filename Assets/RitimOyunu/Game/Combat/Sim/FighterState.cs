@@ -42,6 +42,7 @@ namespace RitimOyunu.Game.Combat.Sim
         public bool IsWeaponAway, IsSwapping, IsDrawing, IsThrowing, IsBlasting, IsLeaping;
         public bool IsLunging, IsQuick, IsShooting, IsConing, IsActing, IsHolding, IsAsleep, IsPlanted;
         public int Heat, ComboCount, Page;
+        public double Charge;
         public readonly int[] Ammo = new int[CombatSim.HandCount];
         public double PlantX, PlantZ, ShotTension;
         public DamageElement ShotElement;
@@ -59,6 +60,8 @@ namespace RitimOyunu.Game.Combat.Sim
         public int HitIndex;
         public bool WantsLunge, HasDiscount;
         public int LoadTicks, QuickEnd, HoldTick, DashLockEnd, TaxEnd, TetherEnd, StuckEnd;
+        /// <summary>Atılmanın gideceği hedef: oyuncu numarası ya da eksi yaratık numarası.</summary>
+        public int StuckTarget = CombatSim.NoTarget;
         public double BlockTax, TetherX, TetherZ, TetherLength, Heads;
         public bool AttackHeld, BlockHeld, BlockPaid, BlockMet, FaceHeld;
         public CombatAction Pressed;

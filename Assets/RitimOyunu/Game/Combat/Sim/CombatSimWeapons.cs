@@ -163,6 +163,7 @@ namespace RitimOyunu.Game.Combat.Sim
         private void TakeInHand(Fighter fighter)
         {
             fighter.Heat = fighter.ComboCount = 0;
+            fighter.Charge = 0;
             fighter.ComboLanded = false;
             fighter.HeatTick = Fighter.Never;
             fighter.HasMarks = fighter.HasDiscount = false;
@@ -173,7 +174,7 @@ namespace RitimOyunu.Game.Combat.Sim
         internal static double Distance(Fighter a, Fighter b) => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Z - b.Z) * (a.Z - b.Z));
         internal static double Direction(Fighter from, Fighter to) => Math.Atan2(to.X - from.X, to.Z - from.Z) * 180 / Math.PI;
 
-        internal const int NoTarget = int.MinValue;
+        public const int NoTarget = int.MinValue;
 
         private bool IsComboAlive(Fighter fighter, WeaponSettings weapon) =>
             fighter.ComboCount > 0 && (IsMirror || Tick - fighter.ComboTick <= ToTicks(weapon.ComboTime));
