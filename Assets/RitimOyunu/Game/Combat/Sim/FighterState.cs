@@ -51,6 +51,9 @@ namespace RitimOyunu.Game.Combat.Sim
         public int CastingSlot;
         public double CastingPower;
         public readonly List<Effect> Effects = new List<Effect>();
+        public BodyForm Form;
+        public int FormEnd, ShieldEnd;
+        public double Balance, Shield;
 
         // Buradan sonrası yalnız dövüşçünün kendi bilgisayarına gider: hamlelerini beklemeden göstermesi için
         public bool IsCounterReady;

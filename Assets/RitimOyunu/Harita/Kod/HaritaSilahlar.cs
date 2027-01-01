@@ -39,7 +39,7 @@ namespace RitimOyunu.Harita
         private WeaponField _silahAlani; private readonly List<WeaponShot> _ucanMermi = new List<WeaponShot>();
         private readonly HashSet<(int Veren, int Alan)> _bekleyenHirsizlik = new HashSet<(int, int)>(); // oda sahibi: kurbanın çantasından ne çıktığını bekler
 
-        private void SilahAlaniKur() { var dunya = new AlanDunya(this); _silahAlani = new WeaponField(_sim, dunya); TaretKur(dunya); _sim.Locate = YaratikYeri; _bekleyenHirsizlik.Clear(); }
+        private void SilahAlaniKur() { var dunya = new AlanDunya(this); _silahAlani = new WeaponField(_sim, dunya); TaretKur(dunya); _cagri = new SummonField(_sim, dunya); _sim.Locate = YaratikYeri; _bekleyenHirsizlik.Clear(); }
 
         private static Vector2 Haritada(double x, double z) => new Vector2((float)x * Olcek, -(float)z * Olcek);
 
@@ -244,6 +244,7 @@ namespace RitimOyunu.Harita
         /// <summary>Kaldırılan ölüler kendi türünün çizimiyle, biraz küçük yürür.</summary>
         private void OluDiz(DizAgi duran, DizAgi yuruyen, float kare)
         {
+            SuruDiz(yuruyen, kare);
             foreach (Minion m in _silahAlani.Minions)
             {
                 if (m.Kind < 0 || m.Kind >= _v.YaratikTurleri.Length) continue;

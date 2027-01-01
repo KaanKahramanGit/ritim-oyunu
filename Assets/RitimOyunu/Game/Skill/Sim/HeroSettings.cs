@@ -17,6 +17,19 @@ namespace RitimOyunu.Game.Skill.Sim
         /// <summary>Son seviyede ustalaşan yeteneğin tuşu ve seçilebilecek iki hali.</summary>
         public int MasterySlot;
         public AbilitySettings[] Masteries;
+        /// <summary>Seviyeyle büyümeyen pasifin anlatımı; yoksa boş.</summary>
+        public string PassiveDescription = "";
+        public TraitSettings Trait = new TraitSettings();
+        /// <summary>Dönüştüğü bedenler: önce şeytan, sonra melek. Dönüşmeyende boş.</summary>
+        public HeroForm[] Forms = new HeroForm[0];
+    }
+
+    /// <summary>Dönüşmüş bedenin ilk tuşlardaki yetenekleri; kalan tuşlar değişmez.</summary>
+    [Serializable]
+    public sealed class HeroForm
+    {
+        public string Name = "";
+        public AbilitySettings[] Abilities;
     }
 
     /// <summary>Seviyelerin ve karakter yeteneklerinin bütün sayıları. Hepsi başlangıç değeridir.</summary>
@@ -275,6 +288,67 @@ namespace RitimOyunu.Game.Skill.Sim
                     new AbilitySettings { Name = "Ağır Bomba", Description = "Geç patlar ama devirir ve uzağa savurur.",
                         Shape = AbilityShape.Ground, Element = DamageElement.Fire, ManaCost = 30, Cooldown = 11, StartsFight = false,
                         Damage = 36, Stagger = 0.8, Push = 3, BlockedCost = 45, Range = 10, Radius = 3, Delay = 1.2 }
+                }
+            },
+            new HeroKit // Derin Kâhin
+            {
+                Class = 8, PassiveName = "Kan Borcu", PassivePerLevel = new SkillAmount[0],
+                PassiveDescription = "Mana yerine canınla ödersin. Canın azaldıkça yeteneklerin sertleşir, en çok +%30. Bedel seni öldürmez.",
+                Trait = new TraitSettings { Kind = TraitKind.BloodDebt, PowerPerMissing = 0.3 },
+                Abilities = new[]
+                {
+                    new AbilitySettings { Name = "Kan Mührü", Description = "Önünde içten dışa açılan kan dalgası. Değdiğini yavaşlatır, değdiği her hedef sana 4 can verir.", Shape = AbilityShape.Cone, Type = DamageType.Spell, Strike = 0.25, ManaCost = 0, HealthCost = 8, Cooldown = 4, Damage = 12, BlockedCost = 15, Range = 4, Arc = 70, Spreads = true, HealPerTarget = 4, TargetEffect = new AbilityEffect { Duration = 1.5, MoveSpeed = 0.8 } },
+                    new AbilitySettings { Name = "Yarık", Description = "Yeri yarar; çıkan kol üstündekileri sersemletir, 6 saniye kalıp yakınına vurur. Birini sersemletirse hemen bir kez daha vurur.", Shape = AbilityShape.Ground, Type = DamageType.Spell, ManaCost = 0, HealthCost = 12, Cooldown = 12, Damage = 6, Stagger = 0.6, CanBeBlocked = false, Range = 8, Radius = 1.4, Delay = 0.6, CalmTime = 4, Summon = new SummonSettings { Kind = SummonKind.Tentacle, Time = 6, Damage = 8, Interval = 1.5, Reach = 2.6 } },
+                    new AbilitySettings { Name = "Fısıltı", Description = "İçten dışa açılan geniş bir fısıltı. Oyuncular korkup senden uzaklaşır, yaratıklar bir süre birbirine saldırır.", Shape = AbilityShape.Cone, Type = DamageType.Spell, Windup = 0.6, Strike = 0.4, ManaCost = 0, HealthCost = 15, Cooldown = 14, Damage = 10, Stagger = 1, Push = 2.4, Range = 6, Arc = 100, Spreads = true, CalmTime = 4, CharmTime = 4 },
+                    new AbilitySettings { Name = "Uyuyanı Uyandır", Description = "Canının %30'uyla derindekini çağırır. Girdabı 10 saniye içine çeker ve yavaşlatır, ortasındakileri ezer. Kimseye değmezse son darbesi sana iner.", Shape = AbilityShape.Ground, Type = DamageType.Spell, Windup = 0.8, Recovery = 0.5, ManaCost = 0, HealthShare = 0.3, Cooldown = 60, Damage = 0, CanBeBlocked = false, Range = 9, Radius = 5, Delay = 0.6, TargetEffect = new AbilityEffect { Duration = 0.5, MoveSpeed = 0.8 }, Summon = new SummonSettings { Kind = SummonKind.Sleeper, Time = 10, Damage = 15, Interval = 2, Reach = 1.6, Speed = 1.6, Sight = 5 } }
+                },
+                MasterySlot = 1,
+                Masteries = new[]
+                {
+                    new AbilitySettings { Name = "Ana Kol", Description = "Tek büyük kol çıkar ve en yakın düşmanı ağır ağır izler.", Shape = AbilityShape.Ground, Type = DamageType.Spell, ManaCost = 0, HealthCost = 12, Cooldown = 12, Damage = 6, Stagger = 0.6, CanBeBlocked = false, Range = 8, Radius = 1.8, Delay = 0.6, CalmTime = 4, Summon = new SummonSettings { Kind = SummonKind.Walker, Time = 6, Damage = 8, Interval = 1.5, Reach = 2.8, Speed = 2.6, Sight = 12 } },
+                    new AbilitySettings { Name = "Sürü", Description = "Kol yerine dört küçük yaratık çıkar; peşine düşer, hızlı hızlı ısırırlar.", Shape = AbilityShape.Ground, Type = DamageType.Spell, ManaCost = 0, HealthCost = 12, Cooldown = 12, Damage = 6, Stagger = 0.6, CanBeBlocked = false, Range = 8, Radius = 1.4, Delay = 0.6, CalmTime = 4, Summon = new SummonSettings { Kind = SummonKind.Swarm, Time = 6, Damage = 2, Interval = 1, Reach = 1.3, Speed = 4.2, Sight = 12, Count = 4, Health = 12 } }
+                }
+            },
+            new HeroKit // Araf
+            {
+                Class = 9, PassiveName = "İki Kan", PassivePerLevel = new SkillAmount[0],
+                PassiveDescription = "Pençe teraziyi şeytana, ışık meleğe kaydırır. Şeytana yaklaştıkça saldırın, meleğe yaklaştıkça yeteneklerin güçlenir, en çok +%10.",
+                Trait = new TraitSettings { Kind = TraitKind.Scales, BalancePower = 0.1, BalanceRest = 5, BalanceWait = 3, Devil = new AbilityEffect { Duration = 12, AttackRate = 1.25, Damage = 1.25 }, Angel = new AbilityEffect { Duration = 12, DamageTaken = 0.9, SpellBonus = 0.3 }, ClawEvery = 3, ClawBonus = 0.5, BloodShare = 0.2, ShieldShare = 0.3, ShieldMax = 25, ShieldTime = 4, Burst = 8 },
+                Abilities = new[]
+                {
+                    new AbilitySettings { Name = "Kızıl Pençe", Description = "Geniş bir pençe. Teraziyi şeytana kaydırır.", Shape = AbilityShape.Cone, ManaCost = 15, Cooldown = 5, Damage = 16, Stagger = 0.3, Range = 2.6, Arc = 110, Balance = -20 },
+                    new AbilitySettings { Name = "Işık Halkası", Description = "Kalkan kazanır, yakındakileri hafifçe iter. Teraziyi meleğe kaydırır.", Shape = AbilityShape.Circle, Type = DamageType.Spell, Windup = 0.3, ManaCost = 20, Cooldown = 8, Stagger = 0.2, Push = 1.2, Radius = 2.6, Shield = 20, ShieldTime = 3, Balance = 20 },
+                    new AbilitySettings { Name = "Kanat Hamlesi", Description = "Kanatla öne atılır. Teraziyi ağır basan yana kaydırır.", Shape = AbilityShape.Dash, ManaCost = 15, Cooldown = 10, Windup = 0.15, Strike = 0.2, Recovery = 0.2, StartsFight = false, Dash = 4, BalanceOnward = 10 },
+                    new AbilitySettings { Name = "Hüküm", Description = "Terazi bir uçtaysa 12 saniye o uca dönüşürsün: şeytan ya da melek. Değilse 6 saniye saldırı hızın ve gücün artar.", Shape = AbilityShape.Self, Windup = 0.8, ManaCost = 40, Cooldown = 50, StartsFight = false, FormTime = 12, SelfEffect = new AbilityEffect { Duration = 6, AttackRate = 1.1, Damage = 1.1 } }
+                },
+                MasterySlot = 3,
+                Masteries = new[]
+                {
+                    new AbilitySettings { Name = "Düşmüş", Description = "Terazi iki kat hızlı dolar; daha sık dönüşürsün.", Shape = AbilityShape.Self, Windup = 0.8, ManaCost = 40, Cooldown = 50, StartsFight = false, FormTime = 12, BalanceRate = 2, SelfEffect = new AbilityEffect { Duration = 6, AttackRate = 1.1, Damage = 1.1 } },
+                    new AbilitySettings { Name = "Başkaldırı", Description = "İki yanı da reddeder: terazi kırılır, hep insan kalırsın ve sürekli güçlüsün. Basınca 10 saniye daha da güçlenir, zehirden ve yavaşlatmadan kurtulursun.", Shape = AbilityShape.Self, Windup = 0.3, ManaCost = 40, Cooldown = 40, StartsFight = false, Cleanses = true, BreaksBalance = true, SelfEffect = new AbilityEffect { Duration = 10, MoveSpeed = 1.1, AttackRate = 1.25, Damage = 1.3, DamageTaken = 0.85 }, Lasting = new AbilityEffect { Duration = 1, AttackRate = 1.1, Damage = 1.12, DamageTaken = 0.95 } }
+                },
+                Forms = new[]
+                {
+                    new HeroForm
+                    {
+                        Name = "Şeytan",
+                        Abilities = new[]
+                        {
+                            new AbilitySettings { Name = "Parçala", Description = "Üç pençe. Değdiğinde kan izi bırakır: o hedefe verdiğin her hasarın %20'si can olarak döner.", Shape = AbilityShape.Cone, ManaCost = 15, Cooldown = 5, Strike = 0.45, Damage = 7, Hits = 3, BlockedCost = 12, Range = 2.8, Arc = 110, Mark = AbilityMark.Blood, TargetEffect = new AbilityEffect { Duration = 4 } },
+                            new AbilitySettings { Name = "Zincir", Description = "Dümdüz giden zincir; değdiğini önüne çeker.", Shape = AbilityShape.Projectile, ManaCost = 15, Cooldown = 9, Damage = 10, Stagger = 0.4, Push = -7, Range = 8, Speed = 22 },
+                            new AbilitySettings { Name = "Çakılma", Description = "Sıçrayıp yere çakılır, çevresindekileri yavaşlatır.", Shape = AbilityShape.Dash, ManaCost = 15, Cooldown = 9, Strike = 0.35, Damage = 16, Stagger = 0.3, Radius = 2.2, Dash = 5, Unstoppable = true, TargetEffect = new AbilityEffect { Duration = 1.5, MoveSpeed = 0.7 } }
+                        }
+                    },
+                    new HeroForm
+                    {
+                        Name = "Melek",
+                        Abilities = new[]
+                        {
+                            new AbilitySettings { Name = "Işık Mızrağı", Description = "Delip geçen mızrak; değdiğine mühür bırakır.", Shape = AbilityShape.Projectile, Type = DamageType.Spell, ManaCost = 15, Cooldown = 4, Damage = 20, Stagger = 0.15, Range = 12, Speed = 24, Pierce = true, StartsFight = false, Mark = AbilityMark.Seal, TargetEffect = new AbilityEffect { Duration = 4 } },
+                            new AbilitySettings { Name = "Yargı Halkası", Description = "Çevrende patlayan ışık. Mühürlü hedefe 10 fazla vurur ve mührü bitirir.", Shape = AbilityShape.Circle, Type = DamageType.Spell, ManaCost = 15, Cooldown = 7, Damage = 18, Stagger = 0.3, Push = 1, Radius = 3, SealBonus = 10 },
+                            new AbilitySettings { Name = "Göğün İnişi", Description = "Süzülüp iner. Mühürlü hedefe değerse Işık Mızrağı hemen hazır olur.", Shape = AbilityShape.Dash, Type = DamageType.Spell, ManaCost = 15, Cooldown = 9, Strike = 0.4, Damage = 14, Stagger = 0.3, Radius = 2.2, Dash = 5, SealRefreshes = true }
+                        }
+                    }
                 }
             }
         };

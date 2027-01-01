@@ -122,6 +122,16 @@ namespace RitimOyunu.Game.Combat.Sim
         public bool IsChannelling { get; internal set; }
         /// <summary>Yere nişanın uzaklığı, metre.</summary>
         public double AimDistance { get; internal set; }
+        /// <summary>Karakterin hep işleyen özelliği.</summary>
+        public TraitSettings Trait { get; internal set; } = new TraitSettings();
+        /// <summary>Terazi: -100 şeytan, 0 insan, +100 melek.</summary>
+        public double Balance { get; internal set; }
+        /// <summary>Terazisi kırık; hep insan kalır.</summary>
+        public bool IsBroken { get; internal set; }
+        public BodyForm Form { get; internal set; }
+        public int FormEnd { get; internal set; } = Never;
+        /// <summary>Candan önce giden koruma.</summary>
+        public double Shield { get; internal set; }
         public IReadOnlyList<ActiveEffect> Effects => EffectList;
         public bool IsAlive => Phase != FighterPhase.Dead;
 
@@ -172,6 +182,17 @@ namespace RitimOyunu.Game.Combat.Sim
         internal int TetherTarget = CombatSim.NoTarget, TetherEnd = Never;
         internal double TetherLength, TetherX, TetherZ;
         internal int LastHurtBy = -1;
+        internal int ShieldEnd = Never;
+        /// <summary>Bu ana kadar yeteneklerle sersemlemez ve korkmaz.</summary>
+        internal int CalmEnd = Never;
+        internal double BalanceRate = 1;
+        /// <summary>Terazinin son kaydığı an.</summary>
+        internal int BalanceTick = Never;
+        /// <summary>Tuştayken hep işleyen etkisi olan yetenek.</summary>
+        internal AbilitySettings Lasting;
+        /// <summary>Dönüşmüşken silah vuruşlarının sayısı; sayılan son darbe ve onun güçlü olup olmadığı.</summary>
+        internal int ClawCount, BurstKey = Never;
+        internal bool IsClaw, HasBurst;
         /// <summary>Çekebileceği uzaklıkta bir işaretlisi var. MagnetMarks bildirir.</summary>
         internal bool HasMarks;
 

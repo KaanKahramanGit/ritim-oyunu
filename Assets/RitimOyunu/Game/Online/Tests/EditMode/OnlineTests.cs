@@ -80,6 +80,7 @@ namespace RitimOyunu.Game.Online.Tests
                 f.Weapons[i] = Sword; f.Weapons[1 - i] = Axe; f.Hand = i; f.IsWeaponAway = i == 1; f.IsDrawing = i == 0; f.IsThrowing = i == 1; f.IsSwapping = true; f.IsCounterReady = true;
                 f.SwapEnd = 5020; f.SheathReadyTick = 5100; f.StuckEnd = 5050; f.StuckTarget = 0; f.Charge = 12;
                 f.PressTick = int.MinValue / 2; f.LastHarmTick = 4999; f.BlockHeld = true;
+                f.Form = BodyForm.Angel; f.FormEnd = 5400; f.Balance = -40; f.Shield = 12.5; f.ShieldEnd = 5100;
                 f.Cooldowns.Add(new FighterState.Cooldown { Key = heroes.Kits[i].Abilities[1], StartTick = 4800, EndTick = 5300 });
             }
             s.Creatures.Add(new CreatureState { Id = 12, X = 5, Y = 6, FaceX = 0.6f, FaceY = 0.8f, Mood = Mood.Charge, Health = 40, MaxHealth = 60, Taken = 20, IsMoving = true, Watching = 1, IsAfflicted = true, Poisons = 3 });
@@ -121,6 +122,7 @@ namespace RitimOyunu.Game.Online.Tests
             Assert.IsTrue(other.Weapons[0] == Sword && other.Hand == 0 && other.IsDrawing && !other.IsWeaponAway);
             Assert.AreEqual(79, own.Health, 1e-4);
             Assert.IsTrue(own.Effects.Count == 2 && own.Effects[0].Settings == venom && own.Effects[1].Settings == heroes.Kits[0].Abilities[0].TargetEffect && own.Effects[1].Source == 1);
+            Assert.IsTrue(other.Form == BodyForm.Angel && other.FormEnd == 5400 && other.Balance == -40 && own.Shield == 12.5 && own.ShieldEnd == 5100);
             Assert.IsTrue(own.Cooldowns.Count == 1 && own.Cooldowns[0].Key == heroes.Kits[1].Abilities[1] && own.Cooldowns[0].EndTick == 5300);
             Assert.AreEqual(0, other.Cooldowns.Count); // başkasının beklemesi gitmez
             Assert.IsTrue(s.Creatures[0].Id == 12 && s.Creatures[0].Mood == Mood.Charge && s.Creatures[0].Watching == 1 && s.Creatures[1].Mood == Mood.Dead);

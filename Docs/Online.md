@@ -53,6 +53,8 @@ yalnız paket taşıyan bir hat yetti.
 
 ## Bilinen sınırlar
 
+- **Sürüm 8** (Kâhin ve Araf ile yenilenen Simyacı, Usta, Davulcu aynı oyunda): dövüşçünün durumuna beden (insan, şeytan, melek), terazi ve kalkan eklendi; odadaki herkeste aynı sürüm olmalı. Çağrılan kol, sürü ve girdap ayrı
+  paketle gitmez: her bilgisayar yetenek çıkınca kendi kopyasını yürütür, hasarı oda sahibi verir. Sürünün yeri iki ekranda biraz farklı olabilir. İki bilgisayarla denenmedi.
 - **Gecikme telafisi yok.** Darbe, oda sahibinin o andaki dünyasına göre ölçülür; misafir hareketli hedefi biraz ilerisinden vurur.
 - **Son an blok** da oda sahibinin saatine göre ölçülür. Savunanın ekranına göre mi ölçülsün, hâlâ açık (`Dovus.md`, bölüm 5).
 - Misafirin yerine güvenilir ve gizlenenin yeri rakibe de yollanır: hileye karşı koruma yok.

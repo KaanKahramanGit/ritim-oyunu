@@ -31,18 +31,21 @@ namespace NUnit.Framework
         public static void AreEqual(double expected, double actual, double delta) =>
             Check(Math.Abs(expected - actual) <= delta, $"beklenen {expected} ± {delta}, gelen {actual}");
 
-        public static void AreEqual(object expected, object actual)
+        public static void AreEqual(object expected, object actual, string message = "")
         {
             bool equal = expected is int || expected is long
                 ? Convert.ToInt64(expected) == Convert.ToInt64(actual)
                 : Equals(expected, actual);
-            Check(equal, $"beklenen {expected}, gelen {actual}");
+            Check(equal, $"beklenen {expected}, gelen {actual}. {message}");
         }
 
-        public static void IsTrue(bool condition) => Check(condition, "doğru bekleniyordu");
-        public static void IsFalse(bool condition) => Check(!condition, "yanlış bekleniyordu");
+        public static void IsTrue(bool condition, string message = "") => Check(condition, "doğru bekleniyordu. " + message);
+        public static void IsFalse(bool condition, string message = "") => Check(!condition, "yanlış bekleniyordu. " + message);
 
         public static void LessOrEqual(double left, double right) => Check(left <= right, $"{left} <= {right} olmalıydı");
+
+        public static void Less(double left, double right, string message = "") => Check(left < right, $"{left} < {right} olmalıydı. {message}");
+        public static void Greater(double left, double right, string message = "") => Check(left > right, $"{left} > {right} olmalıydı. {message}");
 
         public static void GreaterOrEqual(double left, double right, string message = "") =>
             Check(left >= right, $"{left} >= {right} olmalıydı. {message}");

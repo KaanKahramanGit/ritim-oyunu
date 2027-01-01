@@ -62,6 +62,19 @@ namespace RitimOyunu.Game.Skill.Sim
         }
     }
 
+    /// <summary>Ağaçta dilimi olmayan karakterin başlangıcı.</summary>
+    [Serializable]
+    public sealed class GuestClass
+    {
+        public int Class;
+        /// <summary>Dilimini paylaştığı karakter.</summary>
+        public int Host;
+        public AttackStyle Style;
+        public int Strength;
+        public int Dexterity;
+        public int Intelligence;
+    }
+
     /// <summary>Bir karakterin ağaçtaki dilimi. Sol ve sağ, ağacın ortasından dışarı bakana göredir.</summary>
     [Serializable]
     public sealed class ClassSkills
@@ -325,9 +338,32 @@ namespace RitimOyunu.Game.Skill.Sim
             throw new ArgumentException("Ayar dosyasında bu özelliğin satırı yok: " + stat);
         }
 
+        /// <summary>
+        /// Ağaçta kendi dilimi olmayan karakterler: başka bir karakterin diliminden başlarlar ama tarzları ve nitelikleri kendilerinindir.
+        /// Kendi dilimleri tasarlanınca Classes'a taşınırlar.
+        /// </summary>
+        public GuestClass[] Guests =
+        {
+            new GuestClass { Class = 8, Host = 4, Style = AttackStyle.Spell, Strength = 7, Dexterity = 5, Intelligence = 18 }, // Derin Kâhin, Büyücü'nün dalında
+            new GuestClass { Class = 9, Host = 0, Style = AttackStyle.Melee, Strength = 12, Dexterity = 8, Intelligence = 10 } // Araf, Savaşçı'nın dalında
+        };
+
+        /// <summary>Karakterin başlangıç tarzı ve nitelikleri; yoksa false.</summary>
+        public bool TryStartOf(int classIndex, out GuestClass start)
+        {
+            foreach (ClassSkills c in Classes)
+                if (c.Class == classIndex)
+                {
+                    start = new GuestClass { Class = c.Class, Host = c.Class, Style = c.Style, Strength = c.Strength, Dexterity = c.Dexterity, Intelligence = c.Intelligence };
+                    return true;
+                }
+            return (start = Array.Find(Guests, g => g.Class == classIndex)) != null;
+        }
+
         /// <summary>Karakterin ağacın çevresindeki yeri.</summary>
         public int SectorOf(int classIndex)
         {
+            if (Array.Find(Guests, g => g.Class == classIndex) is GuestClass guest) classIndex = guest.Host;
             for (int i = 0; i < Classes.Length; i++) if (Classes[i].Class == classIndex) return i;
             throw new ArgumentOutOfRangeException(nameof(classIndex), "Ağaçta bu karakterin dilimi yok: " + classIndex);
         }

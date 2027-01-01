@@ -126,7 +126,8 @@ namespace RitimOyunu.Game.Skill.Sim
 
         private void Refresh()
         {
-            var totals = new SkillTotals(_settings.Classes[Sector]);
+            _settings.TryStartOf(Class, out GuestClass start);
+            var totals = new SkillTotals(start);
             Spent = 0;
             for (int i = 0; i < _taken.Length; i++)
             {

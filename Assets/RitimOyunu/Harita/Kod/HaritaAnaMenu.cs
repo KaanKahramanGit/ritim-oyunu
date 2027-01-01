@@ -52,7 +52,7 @@ namespace RitimOyunu.Harita
             "AtlasNesne", "AtlasAgac", "AtlasYaratik", "AtlasYaratikYuru", "AtlasEfekt", "AtlasYapi", "AtlasBolge1", "AtlasBolge2", "AtlasBolge3", "AtlasBolge4",
             "AtlasSavasci", "AtlasKoruyucu", "AtlasSuikastci", "AtlasAvci", "AtlasBuyucu", "AtlasDavulcu", "AtlasSimyaci", "AtlasUsta",
             "AtlasBeceriSavasci", "AtlasBeceriKoruyucu", "AtlasBeceriSuikastci", "AtlasBeceriAvci", "AtlasBeceriBuyucu", "AtlasBeceriDavulcu", "AtlasBeceriSimyaci", "AtlasBeceriUsta",
-            "AgacGorsel", "KucukHarita", "BeceriSimge", "Portreler", "AgacZemin", "Simgeler", "Yuzler", "MenuResim"
+            "AgacGorsel", "KucukHarita", "BeceriSimge", "Portreler", "PortreEk", "BeceriSimgeEk", "AgacZemin", "Simgeler", "Yuzler", "MenuResim"
         };
 
         private IEnumerator Acilis()
@@ -238,7 +238,7 @@ namespace RitimOyunu.Harita
             if (!ana && MenuSatiri(ref y, "Ana menüye dön")) SayfaSec(Sayfalar.AnaMenuOnay);
             if (MenuSatiri(ref y, "Oyundan çık")) SayfaSec(Sayfalar.CikisOnay);
             // seçili karakter
-            var p = new Rect(70, _yuk - 128, 78, 78); Kutu(new Rect(p.x - 3, p.y - 3, 84, 84), Turuncu); GUI.DrawTextureWithTexCoords(p, _c.Portreler, PortreUv(_secili));
+            var p = new Rect(70, _yuk - 128, 78, 78); Kutu(new Rect(p.x - 3, p.y - 3, 84, 84), Turuncu); PortreCiz(p, _secili);
             Yazi(new Rect(164, _yuk - 118, 300, 24), _v.Klaslar[_secili].ad, 21, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(164, _yuk - 90, 300, 22), _v.Klaslar[_secili].rol, 16, Kagit);
             Yazi(new Rect(_gen - 420, _yuk - 34, 400, 22), "Deneme sürümü", 14, new Color(Kagit.r, Kagit.g, Kagit.b, .75f), TextAnchor.UpperRight);
         }
@@ -254,12 +254,12 @@ namespace RitimOyunu.Harita
         private void KarakterSayfasi()
         {
             SayfaBasi("Karakter", "Tıklayınca seçilir. Her karakterin yetenek ağacı ve puanı ayrıdır.");
-            const float k = 124, ara = 12; float x0 = 70, y0 = 148;
-            for (int i = 0; i < 8; i++)
+            const float k = 112, ara = 12; const int sutun = 5; float x0 = 70, y0 = 148;
+            for (int i = 0; i < KlasSayi; i++)
             {
-                var r = new Rect(x0 + i % 4 * (k + ara), y0 + i / 4 * (k + 42), k, k); bool uz = r.Contains(Event.current.mousePosition);
+                var r = new Rect(x0 + i % sutun * (k + ara), y0 + i / sutun * (k + 42), k, k); bool uz = r.Contains(Event.current.mousePosition);
                 Kutu(new Rect(r.x - 4, r.y - 4, k + 8, k + 8), i == _secili ? Turuncu : uz ? Kagit : Murekkep);
-                GUI.color = i == _secili || uz ? Color.white : new Color(.72f, .72f, .74f); GUI.DrawTextureWithTexCoords(r, _c.Portreler, PortreUv(i)); GUI.color = Color.white;
+                GUI.color = i == _secili || uz ? Color.white : new Color(.72f, .72f, .74f); PortreCiz(r, i); GUI.color = Color.white;
                 Yazi(new Rect(r.x - 10, r.yMax + 6, k + 20, 20), _v.Klaslar[i].ad, 15, i == _secili ? Altin : Kagit, TextAnchor.UpperCenter, true);
                 if (!GUI.Button(r, GUIContent.none, GUIStyle.none)) continue;
                 KarakterSec(i); PlayerPrefs.SetInt(KarakterKaydi, i); PlayerPrefs.Save(); Cal(_sesTik, .6f);
@@ -269,8 +269,8 @@ namespace RitimOyunu.Harita
             if (MenuSatiri(ref y, "Geri")) { SayfaSec(Sayfalar.Kok); return; }
 
             // sağda seçilenin tanıtımı; ana menüde kurallar henüz işlemediği için doğrudan ayarlardan okunur
-            HeroKit kit = Array.Find(Kahramanlar.Kits, q => q.Class == _secili); ClassSkills nit = Array.Find(yetenekAyari.Skills.Classes, q => q.Class == _secili); if (kit == null || nit == null) return;
-            float x = x0 + 4 * (k + ara) + 36, en = _gen - x - 70; y = y0 - 4;
+            HeroKit kit = Array.Find(Kahramanlar.Kits, q => q.Class == _secili); if (kit == null || !yetenekAyari.Skills.TryStartOf(_secili, out GuestClass nit)) return;
+            float x = x0 + sutun * (k + ara) + 30, en = _gen - x - 70; y = y0 - 4;
             Yazi(new Rect(x, y, en, 34), _v.Klaslar[_secili].ad, 28, Altin, TextAnchor.UpperLeft, true); y += 36;
             Yazi(new Rect(x, y, en, 22), _v.Klaslar[_secili].rol + "     STR " + nit.Strength + "   DEX " + nit.Dexterity + "   INT " + nit.Intelligence, 16, Kagit); y += 34;
             for (int i = 0; i <= HeroSettings.AbilityCount; i++)
@@ -280,7 +280,7 @@ namespace RitimOyunu.Harita
                 string ad = pasif ? "Pasif: " + kit.PassiveName : kit.Abilities[i - 1].Name, nerede = pasif ? "1. seviyeden beri açık" : i + " tuşu, " + Kahramanlar.UnlockLevels[i - 1] + ". seviye" + (i == HeroSettings.AbilityCount ? ", ulti" : "");
                 Yazi(new Rect(x + 64, y - 3, en - 64, 22), ad, 18, AgAltin, TextAnchor.UpperLeft, true); _st.fontSize = 18; _st.fontStyle = FontStyle.Bold; float w = _st.CalcSize(new GUIContent(ad)).x;
                 Yazi(new Rect(x + 64 + w + 12, y + 1, 260, 20), nerede, 13, new Color(.72f, .68f, .6f));
-                string acik = pasif ? "" : kit.Abilities[i - 1].Description;
+                string acik = pasif ? kit.PassiveDescription : kit.Abilities[i - 1].Description;
                 if (pasif) foreach (SkillAmount a in kit.PassivePerLevel) acik += (acik.Length > 0 ? ", " : "Her seviyede ") + Miktar(a.Stat, a.Value) + " " + OzellikAd[(int)a.Stat];
                 y += Mathf.Max(66, 34 + Paragraf(x + 64, y + 21, en - 64, acik, 15, Kagit));
             }
@@ -293,7 +293,7 @@ namespace RitimOyunu.Harita
         };
         private static readonly (string tus, string ne)[] DenemeTuslari =
         {
-            ("N, R", "kampın kapısına git, yenile"), ("F1 - F8", "karakter değiştir"), ("T", "farenin olduğu yere ışınlan"), ("B, Y", "ana bina ve yaratık sergisi"), ("I", "deneme düğmeleri"), ("K", "öl, kalk")
+            ("N, R", "kampın kapısına git, yenile"), ("F1 - F10", "karakter değiştir"), ("T", "farenin olduğu yere ışınlan"), ("B, Y", "ana bina ve yaratık sergisi"), ("I", "deneme düğmeleri"), ("K", "öl, kalk")
         };
 
         private void NasilSayfasi()

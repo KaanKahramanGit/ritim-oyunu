@@ -118,12 +118,13 @@ namespace RitimOyunu.Harita
         }
 
         private static readonly Color Ak = Color.white, MorAk = new Color(.82f, .66f, 1), AltinAk = new Color(1, .86f, .5f), YesilAk = new Color(.68f, 1, .6f), KizilAk = new Color(1, .62f, .42f), UykuAk = new Color(.78f, .95f, .5f, .92f);
-        private static readonly Color[] KlasIsik = { Ak, AltinAk, MorAk, YesilAk, new Color(.8f, .9f, 1), KizilAk, new Color(.85f, 1, .45f), new Color(1, .8f, .55f) };
+        private static readonly Color[] KlasIsik = { Ak, AltinAk, MorAk, YesilAk, new Color(.8f, .9f, 1), KizilAk, new Color(.85f, 1, .45f), new Color(1, .8f, .55f),
+            new Color(.62f, .4f, .82f), new Color(1, .86f, .7f), new Color(1, .55f, .25f), new Color(1, .95f, .72f) }; // Kâhin, Araf, şeytan, melek
 
         /// <summary>Yetenek çıktığı an. Her karakterin izi kendine özgüdür; aynı biçimdeki yetenekler bile benzemez.</summary>
         private void BeceriResmi(int kim, AbilitySettings a, int tus, float x, float y, float r, float boy, float yon)
         {
-            int klas = KlasOf(kim); Color isik = KlasIsik[klas]; bool ulti = tus == HeroSettings.Ultimate; float don = yon * Mathf.Deg2Rad, dx = Mathf.Sin(don), dy = -Mathf.Cos(don);
+            int klas = KlasOf(kim); Color isik = KlasIsik[GorunusKlas(kim)]; bool ulti = tus == HeroSettings.Ultimate; float don = yon * Mathf.Deg2Rad, dx = Mathf.Sin(don), dy = -Mathf.Cos(don);
             void Cevre(Film f, int n, float uzak, float yari, float sure, Color c, float h = -1, float gec = .03f) { for (int i = 0; i < n; i++) { float q = i * 6.283f / n + .4f; FilmOynat(f, x + Mathf.Sin(q) * uzak, y + Mathf.Cos(q) * uzak, yari, sure, c, h, gec * (i % 3)); } }
             switch (a.Shape)
             {
@@ -150,6 +151,7 @@ namespace RitimOyunu.Harita
                         FilmOynat(Film.Asit, x, y, 2.2f, .5f, Ak); IzOynat(Iz.Duman, x, y, r * .3f, r, 1.3f, UykuAk, _t);
                         Cevre(Film.Duman, 8, r * .7f, r * .36f, 1.3f, UykuAk); Cevre(Film.Duman, 4, r * .3f, r * .34f, 1.1f, UykuAk);
                     }
+                    else if (klas == KlasAraf) { IzOynat(Iz.Aura, x, y, r * .2f, r, .6f, isik, _t); IzOynat(Iz.Halka, x, y, r * .3f, r, .45f, isik, _t); FilmOynat(Film.Kivilcim, x, y, r * .6f, .5f, isik, 2.2f); }
                     else { IzOynat(Iz.Catlak, x, y, r * .5f, r, ulti ? 1.6f : 1.1f, Ak, _t); Cevre(Film.Duman, 7, r * .85f, 1.5f, .55f, new Color(.85f, .74f, .58f)); }
                     break;
                 case AbilityShape.Dash:
@@ -228,7 +230,7 @@ namespace RitimOyunu.Harita
         /// <summary>Yerdeki alanın bir vuruşu.</summary>
         private void AlanResmi(AbilitySettings a, float x, float y, float r, bool ilk)
         {
-            bool tek = a.Hits == 1;
+            bool tek = a.Hits == 1; if (a.Summon.Kind != SummonKind.None) return; // çağrılan kendi çizer
             if (a.Type == DamageType.Poison) { if (ilk) { FilmOynat(Film.Asit, x, y, r * .75f, .6f, a.Damage >= 3 ? Ak : AltinAk); if (tek) IzOynat(Iz.Asit, x, y, r * .6f, r, 1.2f, Ak, x + y); } }
             else if (a.Type == DamageType.Spell) { IzOynat(Iz.Krater, x, y, r * .7f, r * 1.02f, 2.6f, Ak, x); FilmOynat(Film.Meteor, x, y, r * .95f, 1.1f, Ak); for (int i = 0; i < 5; i++) FilmOynat(Film.Tas, x + Mathf.Sin(i * 1.257f) * r * .8f, y + Mathf.Cos(i * 1.257f) * r * .8f, 1.8f, .7f, Ak, -1, .04f * i); }
             else if (a.Type == DamageType.Melee)

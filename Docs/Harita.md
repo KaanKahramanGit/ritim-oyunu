@@ -23,7 +23,7 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 | G | silah deneme paneli: basılan silahı ele verir (deneme) |
 | H, K | darbe al, öl / kalk (deneme) |
 | 1, 2, 3 / 4 | yetenekler / ulti ([Beceri.md](Beceri.md)) |
-| F1-F8 | karakter seç (deneme) |
+| F1-F10 | karakter seç (deneme) |
 | F | topla, çıkış yap; kampın kapısını ve sandığını açar; ağacın yanında basılı tutunca keser, oltayla su kenarında balık tutar |
 | Q, E, tekerlek | kamerayı döndür, yakınlaş; araç seçili ve imleç banttaysa tekerlek bandı çevirir |
 | M, I | büyük harita (tıklayınca ışınlanır, yanında bölge ve boss listesi), düğme paneli |

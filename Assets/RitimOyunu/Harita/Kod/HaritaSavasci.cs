@@ -144,6 +144,7 @@ namespace RitimOyunu.Harita
                 }
                 void Vurus(int kim, int klas)
                 {
+                    klas = Benzer(klas);
                     // silahın izinin ucu, silahın gerçek menzilidir
                     if (_sim.Fighters[kim].Weapon != null) { if (_izMenzil[kim] > 0) Kavis(klas == 3 ? 2.4f : 3.4f, _izMenzil[kim], 1.2f, 1, _izYari[kim], 1.3f); return; }
                     if (klas == 0) Kavis(3.4f, 4.6f, 1.35f, 1, 1.4f, 1.3f);
