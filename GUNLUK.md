@@ -2,6 +2,39 @@
 
 En yeni kayıt en üsttedir. Bu dosyayı her push'tan sonra GitHub yazar; elle düzenlemeyin.
 
+## 02.01.2027 01:07 · KaanKahramanGit · b1-birlesik
+
+**Değişen yerler:** Oyun kodu (165 dosya değişti, 51 dosya yeni); Diğer dosyalar (48 dosya değişti, 2 dosya yeni); README (18 dosya değişti); Görüntü ayarları (19 dosya değişti); Harita ve karakterler (158 dosya değişti, 35 dosya yeni); Yardımcı araçlar (8 dosya değişti, 37 dosya yeni); Köy (16 dosya değişti, 7 dosya yeni); Kasaba (2 dosya yeni, 10 dosya değişti); Ortak dünya kuralları (1 dosya değişti); Unity paketleri (2 dosya değişti); Unity proje ayarları (2 dosya değişti)
+
+**26 commit** (yeniden eskiye):
+
+- [9cc0b90](https://github.com/KaanKahramanGit/ritim-oyunu/commit/9cc0b90348bd10e4021539f996c4e41c99946217) Derin Kâhin ve Araf (k9-kahin-araf) birleşti: on karakter tek sürümde · Kaan Kahraman
+- [9e378b6](https://github.com/KaanKahramanGit/ritim-oyunu/commit/9e378b6a9cc252c138b831a5435e2e885319edc1) Kalkanlarla birleştirme: oda sürümü 7, belgeler · Enfantsss
+- [05e3e1f](https://github.com/KaanKahramanGit/ritim-oyunu/commit/05e3e1f445829558308ca795c0a48721a3ee5881) Merge branch 'e3-silahlar' into k9-kahin-araf · Enfantsss
+- [c841652](https://github.com/KaanKahramanGit/ritim-oyunu/commit/c84165260966e7122e816667980e303f6c4b3bbf) Derin Kâhin ve Araf eklendi, görünüşleri temsili · Enfantsss
+- [c943b03](https://github.com/KaanKahramanGit/ritim-oyunu/commit/c943b032c612731a10ef3e4ec5cce295fdfb3b62) Kalkanlar ve güçlenen üç karakter (s6-karakterler) altın, köy binaları ve eşyalarla birleşti · Kaan Kahraman
+- [ec77ded](https://github.com/KaanKahramanGit/ritim-oyunu/commit/ec77deda2b9a0ed0bd8565fd8fa4a8ce0bd470d3) Kalkanlar ve yenilenen karakterler aynı sürümde buluştu · suttonur
+- [7b50bbb](https://github.com/KaanKahramanGit/ritim-oyunu/commit/7b50bbbf523d075cf5178ae061434b783dcc8394) Kalkanlar geldi: blokladığın güç sana kalır; Kunai artık kaçan rakibin son yerine atılır · Rauniee
+- [aab1b82](https://github.com/KaanKahramanGit/ritim-oyunu/commit/aab1b82b0539205b3fb535cfe209abab9094f45e) Simyacı zehri biriktirir, usta taret kurar, davulcu susana kadar çalar · suttonur
+- [f3d5baa](https://github.com/KaanKahramanGit/ritim-oyunu/commit/f3d5baae3a96ce9865a3321afe494c86f662fef8) Silahların resmi geldi, eşya yere bırakılıp alınıyor, Savaşçı eline takılanı tutuyor · Kaan Kahraman
+- [e99e503](https://github.com/KaanKahramanGit/ritim-oyunu/commit/e99e5039d3bf15b9aa36f6d8a40dd07455755ff2) Köy binaları geldi: kaynak, savunma ve ekipman; baskındaki sürü binaları kırar · Kaan Kahraman
+- [9b2779e](https://github.com/KaanKahramanGit/ritim-oyunu/commit/9b2779e61fdd2d96e1f72fdcbf835a0fed489d7e) Açılış filmi artık oyuna her girişte oynuyor · Kaan Kahraman
+- [fdc9c39](https://github.com/KaanKahramanGit/ritim-oyunu/commit/fdc9c39af6e1a9abe55e65527f707dedd3316d3b) Conveyor seçilince çıkan ipucu yazısı artık panelden taşmıyor · Kaan Kahraman
+- [7fce88c](https://github.com/KaanKahramanGit/ritim-oyunu/commit/7fce88ca14b774b4edab26e0213dbbd048d2d9b4) Altın artık beklemekle artmaz: sınırlı madenler conveyor ile bağlanır, ölen üstündeki altını düşürür · Kaan Kahraman
+- [c065b6d](https://github.com/KaanKahramanGit/ritim-oyunu/commit/c065b6dff6433f193a159b276178d1cbbafb5c34) README: yeni silahlar ve açılış filmi dallarının da birleştiği yazıldı · Kaan Kahraman
+- [0af5be7](https://github.com/KaanKahramanGit/ritim-oyunu/commit/0af5be7577d348d3250c1af2616ab2d9e3af4d21) Seviye atlamak en çok manayı da artırır: her seviye +5, 15. seviyede toplam +70 · Kaan Kahraman
+- [09eb709](https://github.com/KaanKahramanGit/ritim-oyunu/commit/09eb709b559dc4b1a7c52fb871ab2edc356dc12d) Online'ın istediği Unity paketleri sabitlendi, README güncel dalı gösteriyor · Kaan Kahraman
+- [17644d0](https://github.com/KaanKahramanGit/ritim-oyunu/commit/17644d0669919122f38490ed5aa277feb50b7f74) 50 yeni silah ve Boşluk'lu iki saldırı geldi; her silah türünün kendi kuralı var · Rauniee
+- [626a778](https://github.com/KaanKahramanGit/ritim-oyunu/commit/626a7787f4ea005d398522dc97dc641b0d5d7e59) Açılış filminde güneş dağların ardından doğuyor, ufuk öteki yaratıkların kaleleriyle doldu · suttonur
+- [391c9e8](https://github.com/KaanKahramanGit/ritim-oyunu/commit/391c9e8237e643dea46d90186ce425a2ce27fdb1) Açılış filmi geldi: orman kâğıttan ayağa kalkar, Koca Boynuz kalesinin önünde kükrer, menünün arkası hareketli · suttonur
+- [1d6f315](https://github.com/KaanKahramanGit/ritim-oyunu/commit/1d6f315b26872bed8419b8f41f39ff6a5c371e74) Eşyalar geldi: çanta, 6 temel ve 5 unique silah; mermi imlece gider, yürüyen taşın yanından dolanır · Rauniee
+- [43840e5](https://github.com/KaanKahramanGit/ritim-oyunu/commit/43840e52a1b21f84e69f3cc8d5d7e359edc93f47) Kamp geldi: kapıyı aç, dalgaları ve boss'u yen, anahtarla sandığı aç; yaratıklar tecrübe bırakır · suttonur
+- [1f58eda](https://github.com/KaanKahramanGit/ritim-oyunu/commit/1f58eda68b81f9345268814087e1e72378884d4a) Düz oklar daha kolay isabet eder; ağaç can götürmez, seviye can verir · suttonur
+- [b97d5fa](https://github.com/KaanKahramanGit/ritim-oyunu/commit/b97d5fa434e7cd9022ff3b4379568c720d6d91b7) Zehir oyunculara saniyede bir ve daha zayıf vurur; üç yetenek değişti · suttonur
+- [4df7f62](https://github.com/KaanKahramanGit/ritim-oyunu/commit/4df7f62802ab9329dbfd31333ee5b3a39f33caf8) Online geldi: oda koduyla en çok 4 kişi aynı kampta, sağ üstte PvP düğmesi · suttonur
+- [15c08d9](https://github.com/KaanKahramanGit/ritim-oyunu/commit/15c08d9de1cf35db5f281540c575f1be9c881345) Ana menü, ayarlar, yükleme ekranı ve Esc menüsü geldi · suttonur
+- [a90d79d](https://github.com/KaanKahramanGit/ritim-oyunu/commit/a90d79d315119b2372f2923bae1d8bcb39f4fc6d) Yetenek ağacı büyüdü ve yeniden çizildi, yetenekler karaktere özgü oldu, deneme kampı geldi · suttonur
+
 ## 02.01.2027 00:19 · Enfantsss · k9-kahin-araf
 
 **Değişen yerler:** Oyun kodu (175 dosya değişti, 108 dosya yeni, 8 dosya silindi); Diğer dosyalar (67 dosya değişti, 8 dosya yeni); README (24 dosya değişti); Harita ve karakterler (187 dosya değişti, 103 dosya yeni); Görüntü ayarları (23 dosya değişti, 6 dosya yeni); Yardımcı araçlar (14 dosya değişti, 48 dosya yeni); Kasaba (48 dosya değişti, 27 dosya yeni); Unity paketleri (1 dosya değişti, 2 dosya yeni); Unity proje ayarları (2 dosya değişti, 28 dosya yeni); Köy (29 dosya değişti, 35 dosya yeni, 4 dosya silindi); Ortak dünya kuralları (12 dosya değişti, 13 dosya yeni, 7 dosya silindi); Ortak dünya testleri (4 dosya değişti, 7 dosya silindi, 11 dosya yeni); Unity editör araçları (2 dosya değişti, 6 dosya yeni); Sahneler (2 dosya silindi, 1 dosya değişti, 4 dosya yeni); Ritim ve tempo kuralları (12 dosya silindi, 12 dosya yeni); Ritim testleri (5 dosya silindi, 5 dosya yeni); Ritim deneme ekranı (8 dosya silindi, 8 dosya yeni); Oyun varlıkları (2 dosya yeni)
