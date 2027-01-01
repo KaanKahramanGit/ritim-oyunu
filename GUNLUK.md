@@ -2,6 +2,14 @@
 
 En yeni kayıt en üsttedir. Bu dosyayı her push'tan sonra GitHub yazar; elle düzenlemeyin.
 
+## 01.01.2027 18:42 · suttonur · s5-sinematik
+
+**Değişen yerler:** Harita ve karakterler (3 dosya değişti); Diğer dosyalar (1 dosya değişti); README (1 dosya değişti); Yardımcı araçlar (3 dosya değişti, 1 dosya yeni)
+
+**1 commit** (yeniden eskiye):
+
+- [626a778](https://github.com/KaanKahramanGit/ritim-oyunu/commit/626a7787f4ea005d398522dc97dc641b0d5d7e59) Açılış filminde güneş dağların ardından doğuyor, ufuk öteki yaratıkların kaleleriyle doldu · suttonur
+
 ## 01.01.2027 17:40 · suttonur · s5-sinematik
 
 **Değişen yerler:** Diğer dosyalar (57 dosya değişti, 8 dosya yeni); Harita ve karakterler (150 dosya değişti, 99 dosya yeni); README (21 dosya değişti); Yardımcı araçlar (47 dosya yeni, 11 dosya değişti); Oyun kodu (119 dosya değişti, 97 dosya yeni, 8 dosya silindi); Kasaba (48 dosya değişti, 27 dosya yeni); Görüntü ayarları (19 dosya değişti, 6 dosya yeni); Unity paketleri (1 dosya değişti, 2 dosya yeni); Unity proje ayarları (2 dosya değişti, 28 dosya yeni); Köy (29 dosya değişti, 35 dosya yeni, 4 dosya silindi); Ortak dünya kuralları (12 dosya değişti, 13 dosya yeni, 7 dosya silindi); Ortak dünya testleri (4 dosya değişti, 7 dosya silindi, 11 dosya yeni); Unity editör araçları (2 dosya değişti, 6 dosya yeni); Sahneler (2 dosya silindi, 1 dosya değişti, 4 dosya yeni); Ritim ve tempo kuralları (12 dosya silindi, 12 dosya yeni); Ritim testleri (5 dosya silindi, 5 dosya yeni); Ritim deneme ekranı (8 dosya silindi, 8 dosya yeni); Oyun varlıkları (2 dosya yeni)
