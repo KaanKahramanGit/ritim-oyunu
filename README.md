@@ -108,7 +108,7 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
    ```
    git clone https://github.com/KaanKahramanGit/ritim-oyunu.git
    cd ritim-oyunu
-   git switch b1-birlesik
+   git switch b2-birlesik
    ```
 3. Klasörü Unity Hub'da **Add project from disk** ile açın. İlk açılış birkaç dakika sürebilir.
 4. Menüden **Ritim Oyunu > Harita sahnesini aç** deyip Play'e basın. Oyun budur; ana menüden **Oyna** ya da **Deneme kampında başla**.
