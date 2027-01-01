@@ -79,5 +79,11 @@ namespace RitimOyunu.Game.Sim
             if (!Contains(cell)) throw new ArgumentOutOfRangeException(nameof(cell));
             _blocked[cell.Y * Width + cell.X] = true;
         }
+
+        public void Unblock(Cell cell)
+        {
+            if (!Contains(cell)) throw new ArgumentOutOfRangeException(nameof(cell));
+            _blocked[cell.Y * Width + cell.X] = false;
+        }
     }
 }

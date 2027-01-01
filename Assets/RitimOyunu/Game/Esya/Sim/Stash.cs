@@ -6,7 +6,7 @@ namespace RitimOyunu.Game.Esya.Sim
     /// <summary>Dolu bir göz: ya bir eşya ya da tek türden kaynak yığını.</summary>
     public sealed class StashSlot
     {
-        public Item Item { get; internal set; }
+        public ItemSettings Item { get; internal set; }
         /// <summary>Kaynağın türü; eşyaysa -1.</summary>
         public int Kind { get; internal set; } = -1;
         public int Count { get; internal set; }
@@ -34,7 +34,7 @@ namespace RitimOyunu.Game.Esya.Sim
             _stack = stackSize;
         }
 
-        public bool Add(Item item)
+        public bool Add(ItemSettings item)
         {
             if (item == null) throw new ArgumentNullException(nameof(item));
             if (_slots.Count >= Capacity) return false;

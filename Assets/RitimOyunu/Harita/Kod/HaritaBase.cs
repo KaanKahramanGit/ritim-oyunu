@@ -44,7 +44,7 @@ namespace RitimOyunu.Harita
         private BaseSettings _baseAyar; private BaseKasa _kasa; private Stash _stash; private GuardSim _koruyucu;
         private bool Zindan => _koruyucu != null && _koruyucu.IsRuin; // yıkılan base'in yeri
         private Vector2 _zindanYer;
-        private bool _baseRakip, _altinDustu; // _baseRakip: deneme düğmesi, kendi base'in sana düşman olur
+        private bool _baseRakip; // _baseRakip: deneme düğmesi, kendi base'in sana düşman olur
         private readonly List<Yigin> _yigin = new List<Yigin>();
 
         // ------------------------------------------------------------------ kaynak
@@ -55,9 +55,10 @@ namespace RitimOyunu.Harita
         // ------------------------------------------------------------------ kurulum ve maç sonu
         private void BaseKur()
         {
+            AltinKur();
             var ayar = Resources.Load<BaseTuning>("Harita/BaseAyarlari");
             if (!ayar) Debug.LogError("Harita: base ayar dosyası bulunamadı, başlangıç değerleri kullanılıyor");
-            _baseAyar = ayar ? ayar.Settings : new BaseSettings(); _kasa = new BaseKasa(this); _stash = null; _koruyucu = null; _baseRakip = _altinDustu = false; _yigin.Clear();
+            _baseAyar = ayar ? ayar.Settings : new BaseSettings(); _kasa = new BaseKasa(this); _stash = null; _koruyucu = null; _baseRakip = false; _yigin.Clear();
             foreach (Kaynak k in _v.Kaynaklar) if (k.t == "altin") { k.Yatak = new GoldDeposit(_baseAyar, Loot.GoldSize(Ganimet, Loot.Tier(Ganimet, _v.Bolge(k.x, k.y)))); k.mik = k.Yatak.Pieces(k.max); }
         }
 
@@ -117,15 +118,9 @@ namespace RitimOyunu.Harita
             _v.Yaratiklar = hepsi.ToArray();
         }
 
-        /// <summary>Ölen oyuncunun altını olduğu yere düşer; boşalan yığın kalkar.</summary>
+        /// <summary>Boşalan yığın kalkar. Ölenin altını HaritaAltin.cs'de düşer.</summary>
         private void YiginAdim()
         {
-            if (Benim.IsAlive) _altinDustu = false;
-            else if (!_altinDustu && !Online)
-            {
-                _altinDustu = true; int a = TurNo("altin"), n = _canta[a];
-                if (n > 0) { var s = new Stash(20, _baseAyar.StackSize); s.Add(a, n); _canta[a] = 0; _yigin.Add(new Yigin { X = _x, Y = _y, Icerik = s, Ad = "Düşen altını" }); }
-            }
             _yigin.RemoveAll(y => y.Icerik.IsEmpty);
         }
 
@@ -300,9 +295,8 @@ namespace RitimOyunu.Harita
             if (_koruyucu != null && _koruyucu.SecondsToReturn > 0) Yazi(new Rect(e.x - 150, e.y + 4, 300, 20), "Koruyucu " + Mathf.CeilToInt(_koruyucu.SecondsToReturn) + " sn sonra döner", 14, Turuncu, TextAnchor.UpperCenter, true);
         }
 
-        private static readonly Color Mavimsi = new Color(.48f, .7f, 1), Sarimsi = new Color(1, .86f, .32f), Essiz = new Color(1, .55f, .22f);
-        private static Color NadirRenk(Item e) => !e.IsWeapon ? Kagit : e.Rarity == Rarity.Unique ? Essiz : e.Rarity == Rarity.Rare ? Sarimsi : e.Rarity == Rarity.Blue ? Mavimsi : Color.white;
-        private static string NadirYazi(Item e) => !e.IsWeapon ? "" : (e.Rarity == Rarity.Unique ? "Unique, " : "") + (e.Mods == 0 ? "modsuz" : e.Mods + " mod");
+        private static Color NadirRenk(ItemSettings e) => e.CanRoll ? TierColor(e) : Kagit;
+        private static string NadirYazi(ItemSettings e) => !e.CanRoll ? "modsuz" : (e.Tier == Rarity.Unique ? "Unique, " : "") + (e.Mods.Count == 0 ? "modsuz" : e.Mods.Count + " mod");
 
         private string DepoYazi()
         {
@@ -316,16 +310,16 @@ namespace RitimOyunu.Harita
         {
             bool yakin = Esyam.AtBase && _stash != null;
             Yazi(new Rect(X, Y, en, 20), _stash == null ? "Depo base’inde: önce ana binanı kur" : (yakin ? "Almak için göze tıkla. " : "Kullanmak için base’inin yanına git. ") + _stash.Slots.Count + "/" + _stash.Capacity + " göz dolu", 13, yakin ? Kagit : AgYetmez); Y += 24;
-            const float g = 46, ara = 4; const int sutun = 8; int goz = _stash == null ? 10 : Math.Max(_stash.Capacity, _stash.Slots.Count);
+            const float g = 35, ara = 4; const int sutun = 12; int goz = _stash == null ? 10 : Math.Max(_stash.Capacity, _stash.Slots.Count);
             for (int i = 0; i < goz; i++)
             {
                 var k = new Rect(X + i % sutun * (g + ara), Y + i / sutun * (g + ara), g, g); StashSlot s = _stash != null && i < _stash.Slots.Count ? _stash.Slots[i] : null;
                 Kutu(k, s == null ? new Color(.13f, .11f, .09f) : new Color(.25f, .21f, .16f)); Cerceve(k, s?.Item != null ? Alfa(NadirRenk(s.Item), .8f) : Alfa(Kagit, .35f), 1); if (s == null) continue;
-                if (s.Item == null) { Simge(24 + s.Kind, k.center.x, k.y + 17, 13, 1); Yazi(new Rect(k.x, k.yMax - 17, g, 16), s.Count.ToString(), 12, Kagit, TextAnchor.UpperCenter, true); }
+                if (s.Item == null) { Simge(24 + s.Kind, k.center.x, k.y + 12, 10, 1); Yazi(new Rect(k.x, k.yMax - 15, g, 15), s.Count.ToString(), 12, Kagit, TextAnchor.UpperCenter, true); }
                 else
                 {
-                    if (k.Contains(fare)) bak = s.Item.Base; string[] ad = s.Item.Name.Split(' ');
-                    for (int j = 0; j < ad.Length; j++) Yazi(new Rect(k.x - 4, k.y + 23 - ad.Length * 6 + j * 12, g + 8, 12), ad[j], 9, NadirRenk(s.Item), TextAnchor.MiddleCenter, true);
+                    if (k.Contains(fare)) bak = s.Item;
+                    ItemArt(Pad(k, 2), s.Item);
                 }
                 if (yakin && GUI.Button(k, GUIContent.none, GUIStyle.none)) { EsyaKomut(ItemAction.Fetch, i); Cal(_sesTik, .5f); }
             }
@@ -355,9 +349,9 @@ namespace RitimOyunu.Harita
             }
             ItemResult r = _esya.CanForge(Ben); var f = new Rect(X, Y, en, 60); Kutu(f, renk); Cerceve(f, Altin, 1);
             Yazi(new Rect(X + 10, Y + 4, 260, 20), "Rastgele silah yap", 16, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(X + 10, Y + 24, 280, 16), b.Wood + " odun, " + b.Stone + " taş" + (bl.Gold > 0 ? ", " + bl.Gold + " altın" : ""), 12, r == ItemResult.NoResources ? AgYetmez : Kagit);
-            Yazi(new Rect(X + 10, Y + 40, 300, 16), sv + ". seviye tezgâh: " + (bl.Mods == 0 ? "modsuz silah" : bl.Mods + " modlu silah") + (bl.UniqueChance > 0 ? ", %" + Mathf.RoundToInt(bl.UniqueChance * 100) + " unique" : ""), 12, Kagit); Sag(f, r, "Yap", ItemAction.Forge, 0); Y += 66;
+            Yazi(new Rect(X + 10, Y + 40, 300, 16), sv + ". seviye tezgâh: " + (bl.Tier == Rarity.Normal ? "modsuz silah" : bl.Tier == Rarity.Magic ? "2 modlu silah" : "3-6 modlu silah") + (bl.UniqueChance > 0 ? ", %" + Mathf.RoundToInt(bl.UniqueChance * 100) + " unique" : ""), 12, Kagit); Sag(f, r, "Yap", ItemAction.Forge, 0); Y += 66;
             List<ItemSettings> acik = Bench.Pool(_esyaAyar, Esyam.Blueprints, false), essiz = Bench.Pool(_esyaAyar, Esyam.Blueprints, true); string ad = "";
-            foreach (ItemSettings e in acik) ad += (ad.Length > 0 ? ", " : "") + e.Name; if (ad.Length > 170) ad = ad.Substring(0, 170) + "…";
+            foreach (ItemSettings e in acik) ad += (ad.Length > 0 ? ", " : "") + e.Name; if (ad.Length > 110) ad = ad.Substring(0, 110) + "…";
             Yazi(new Rect(X, Y, en, 18), "Açık blueprint: " + acik.Count + " silah, " + essiz.Count + " unique", 13, Altin); Y += 18;
             Y += Paragraf(X, Y, en, ad, 12, Kagit) + 2; Yazi(new Rect(X, Y, en, 16), "Yenisi, o silahla haritadan çıkınca açılır", 12, Alfa(Kagit, .8f)); Y += 24;
             for (int i = 0; i < _esyaAyar.Items.Length; i++)

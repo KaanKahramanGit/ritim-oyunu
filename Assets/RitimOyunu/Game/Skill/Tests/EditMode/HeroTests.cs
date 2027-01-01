@@ -40,23 +40,52 @@ namespace RitimOyunu.Game.Skill.Tests
         [Test]
         public void EveryClassHasPassiveThreeSkillsAndUltimate()
         {
-            Assert.AreEqual(8, Settings.Kits.Select(k => k.Class).Distinct().Count());
-            Assert.AreEqual(32, Settings.Kits.SelectMany(k => k.Abilities).Select(a => a.Name).Distinct().Count());
+            Assert.AreEqual(10, Settings.Kits.Select(k => k.Class).Distinct().Count());
+            Assert.AreEqual(40, Settings.Kits.SelectMany(k => k.Abilities).Select(a => a.Name).Distinct().Count());
             foreach (HeroKit kit in Settings.Kits)
             {
                 Assert.IsTrue(kit.PassiveName.Length > 0 && kit.PassivePerLevel.All(p => p.Value > 0));
                 AbilitySettings ultimate = kit.Abilities[HeroSettings.Ultimate];
                 foreach (AbilitySettings a in kit.Abilities)
                 {
-                    Assert.IsTrue(a.Description.Length > 0 && a.ManaCost > 0 && a.Cooldown > 0);
+                    Assert.IsTrue(a.Description.Length > 0 && a.Cooldown > 0);
+                    Assert.AreEqual(kit.Trait.Kind == TraitKind.BloodDebt, a.ManaCost == 0, a.Name); // canla ödeyen mana harcamaz
+                    Assert.AreEqual(a.ManaCost == 0, a.HealthCost + a.HealthShare > 0, a.Name);
                     Assert.LessOrEqual(a.ManaCost, 100); // başlangıç manasıyla kullanılabilir
                     // Vuran her yeteneğin hazırlığı görülür; kısa hazırlık yalnız kaçışlarındır
                     bool harms = a.Damage > 0;
                     if (harms) Assert.GreaterOrEqual(a.Windup, 0.5, a.Name);
                     if (harms && a.Shape == AbilityShape.Ground) Assert.GreaterOrEqual(a.Delay, 0.5, a.Name);
-                    Assert.IsTrue(harms || a.Heals || a.Dash != 0 || a.SelfEffect.Duration > 0 || a.Turret == TurretUse.Place);
-                    if (a != ultimate) Assert.IsTrue(ultimate.Cooldown > a.Cooldown && ultimate.ManaCost > a.ManaCost);
+                    Assert.IsTrue(harms || a.Heals || a.Dash != 0 || a.SelfEffect.Duration > 0 || a.Turret == TurretUse.Place || a.Shield > 0 || a.Summon.Kind != SummonKind.None);
+                    if (a != ultimate) Assert.IsTrue(ultimate.Cooldown > a.Cooldown && (ultimate.ManaCost > a.ManaCost || ultimate.HealthShare > 0));
                 }
+            }
+        }
+
+        [Test]
+        public void TransformedBodiesBringTheirOwnSkills()
+        {
+            HeroSim sim = Hero(9, 10);
+            AbilitySlot[] slots = sim.Slots(0, Totals(sim));
+            HeroForm[] forms = sim.Kit(0).Forms;
+            Assert.IsTrue(forms.Length == 2 && forms.All(f => f.Abilities.Length == 3 && f.Abilities.All(a => a.Description.Length > 0 && a.Damage > 0)));
+            for (int i = 0; i < 3; i++)
+            {
+                Assert.IsTrue(slots[i].In(BodyForm.Devil).Ability == forms[0].Abilities[i] && slots[i].In(BodyForm.Angel).Ability == forms[1].Abilities[i]);
+                Assert.AreEqual(slots[i].Power, slots[i].In(BodyForm.Devil).Power, 1e-9);
+            }
+            Assert.IsTrue(slots[3].In(BodyForm.Devil).Ability == slots[3].Ability);
+        }
+
+        [Test]
+        public void GuestsShareASectorButKeepTheirAttributes()
+        {
+            foreach (GuestClass g in Skills.Guests)
+            {
+                Assert.AreEqual(30, g.Strength + g.Dexterity + g.Intelligence);
+                var build = new SkillBuild(Tree, Skills, g.Class);
+                Assert.IsTrue(build.Sector == Skills.SectorOf(g.Host) && build.Totals.Style == g.Style);
+                Assert.AreEqual(g.Intelligence, build.Totals[SkillStat.Intelligence], 1e-9);
             }
         }
 
@@ -119,7 +148,7 @@ namespace RitimOyunu.Game.Skill.Tests
             Assert.AreEqual(-1, sim.Mastery(0));
             foreach (HeroKit kit in Settings.Kits)
             {
-                Assert.IsTrue(kit.MasterySlot < HeroSettings.Ultimate);
+                Assert.IsTrue(kit.MasterySlot < HeroSettings.Ultimate || kit.Trait.Kind == TraitKind.Scales); // yalnız Araf'ın ultisi ustalaşır
                 foreach (AbilitySettings a in kit.Masteries)
                 {
                     Assert.IsTrue(a.Name.Length > 0 && a.Description.Length > 0 && a.Cooldown > 0);
@@ -242,15 +271,15 @@ namespace RitimOyunu.Game.Skill.Tests
         {
             foreach (HeroKit kit in Settings.Kits)
             {
-                Assert.AreEqual(0, Hero(kit.Class, 1).LevelHealth(0), 0);
-                Assert.AreEqual(10, Hero(kit.Class, 2).LevelHealth(0), 1e-9);
-                Assert.AreEqual(140, Hero(kit.Class, 15).LevelHealth(0), 1e-9);
+                Assert.AreEqual(0, Hero(kit.Class, 1).LevelHealth(0), 0); Assert.AreEqual(0, Hero(kit.Class, 1).LevelMana(0), 0);
+                Assert.AreEqual(10, Hero(kit.Class, 2).LevelHealth(0), 1e-9); Assert.AreEqual(5, Hero(kit.Class, 2).LevelMana(0), 1e-9);
+                Assert.AreEqual(140, Hero(kit.Class, 15).LevelHealth(0), 1e-9); Assert.AreEqual(70, Hero(kit.Class, 15).LevelMana(0), 1e-9);
             }
             HeroSim sim = Hero(Warrior, 6);
             Do(sim, HeroAction.SelectClass, Mage); // seviye oyuncunundur
-            Assert.AreEqual(50, sim.LevelHealth(0), 1e-9);
+            Assert.AreEqual(50, sim.LevelHealth(0), 1e-9); Assert.AreEqual(25, sim.LevelMana(0), 1e-9);
             Do(sim, HeroAction.NewRun);
-            Assert.AreEqual(0, sim.LevelHealth(0), 0);
+            Assert.AreEqual(0, sim.LevelHealth(0), 0); Assert.AreEqual(0, sim.LevelMana(0), 0);
         }
 
         [Test]
@@ -266,8 +295,8 @@ namespace RitimOyunu.Game.Skill.Tests
                     combat.Add(0, 1.2, 180);
                     combat.SetStats(0, totals.ForFighter());
                     combat.Revive(0);
-                    combat.SetAbilities(0, hero.Slots(0, totals));
-                    double mana = combat.Fighters[0].Mana;
+                    combat.SetAbilities(0, hero.Slots(0, totals), kit.Trait);
+                    double mana = combat.Fighters[0].Mana, health = combat.Fighters[0].Health;
                     combat.Submit(new CombatCommand(combat.Tick, 0, CombatAction.Ability, 0, slot, 5));
                     int cast = 0;
                     for (int i = 0; i < 300 && (i == 0 || combat.Fighters[0].Phase != FighterPhase.Free); i++)
@@ -277,7 +306,7 @@ namespace RitimOyunu.Game.Skill.Tests
                     }
                     AbilitySettings a = kit.Abilities[slot];
                     Assert.AreEqual(1, cast);
-                    Assert.IsTrue(combat.Fighters[0].Mana < mana);
+                    Assert.IsTrue(a.ManaCost > 0 ? combat.Fighters[0].Mana < mana : combat.Fighters[0].Health < health);
                     if (a.StrikesNearby && a.Damage > 0) Assert.IsTrue(combat.Fighters[1].Health < 100);
                     if (a.SelfEffect.Duration > 0) Assert.AreEqual(1, combat.Fighters[0].Effects.Count);
                 }

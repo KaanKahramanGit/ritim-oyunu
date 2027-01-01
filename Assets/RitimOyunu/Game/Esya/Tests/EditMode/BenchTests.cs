@@ -45,10 +45,10 @@ namespace RitimOyunu.Game.Esya.Tests
                 return Sim.Events[0].Result;
             }
 
-            public Item Forge()
+            public ItemSettings Forge()
             {
                 Assert.AreEqual(ItemResult.Done, Do(ItemAction.Forge));
-                Item item = Player.Bag[0];
+                ItemSettings item = Player.Bag[0];
                 Do(ItemAction.Drop);
                 return item;
             }
@@ -66,18 +66,18 @@ namespace RitimOyunu.Game.Esya.Tests
             CollectionAssertSame(Starting, seen);
         }
 
-        [TestCase(0, 0, Rarity.White)]
-        [TestCase(1, 2, Rarity.Blue)]
-        [TestCase(2, 3, Rarity.Rare)]
-        [TestCase(3, 3, Rarity.Rare)]
-        public void TheLevelSetsTheModsAndTheModsSetTheRarity(int level, int mods, Rarity rarity)
+        [TestCase(0, Rarity.Normal)]
+        [TestCase(1, Rarity.Magic)]
+        [TestCase(2, Rarity.Rare)]
+        [TestCase(3, Rarity.Rare)]
+        public void TheLevelSetsTheRarityAndTheRarityTheMods(int level, Rarity rarity)
         {
             var rig = new Rig(level);
             for (int i = 0; i < 100; i++)
             {
-                Item item = rig.Forge(); // Açık unique blueprint'i yok: 3. seviyede de sıradan silah çıkar
-                Assert.AreEqual(mods, item.Mods);
-                Assert.AreEqual(rarity, item.Rarity);
+                ItemSettings item = rig.Forge(); // Açık unique blueprint'i yok: 3. seviyede de sıradan silah çıkar
+                Assert.IsTrue(rarity == Rarity.Normal ? item.Mods.Count == 0 : rarity == Rarity.Magic ? item.Mods.Count == 2 : item.Mods.Count >= 3 && item.Mods.Count <= 6);
+                Assert.AreEqual(rarity, item.Tier);
             }
         }
 
@@ -89,7 +89,7 @@ namespace RitimOyunu.Game.Esya.Tests
                 var rig = new Rig(level);
                 Assert.IsTrue(rig.Sim.OpenBlueprint(0, "kanca"));
                 int uniques = 0;
-                for (int i = 0; i < 4000; i++) if (rig.Forge().Rarity == Rarity.Unique) uniques++;
+                for (int i = 0; i < 4000; i++) if (rig.Forge().Tier == Rarity.Unique) uniques++;
                 if (level == 2) Assert.AreEqual(0, uniques);
                 else Assert.IsTrue(uniques > 140 && uniques < 260, uniques.ToString());
             }
@@ -147,9 +147,9 @@ namespace RitimOyunu.Game.Esya.Tests
             Assert.AreEqual(2, stash.Slots.Count);
             Assert.AreEqual(30, stash.Add(0, 30)); // Yarım yığını doldurur
             Assert.AreEqual(2, stash.Slots.Count);
-            Assert.IsTrue(stash.Add(new Item(new ItemsSettings().Find("kinli-kilic"), 2)));
+            Assert.IsTrue(stash.Add(new ItemsSettings().Find("kinli-kilic")));
             Assert.AreEqual(0, stash.Add(1, 5));
-            Assert.IsFalse(stash.Add(new Item(new ItemsSettings().Find("olta"))));
+            Assert.IsFalse(stash.Add(new ItemsSettings().Find("olta")));
             stash.Capacity = 4;
             Assert.AreEqual(50, stash.Add(1, 80));
             Assert.AreEqual(60, stash.Take(0, 60));
@@ -162,11 +162,12 @@ namespace RitimOyunu.Game.Esya.Tests
         public void StoringAndFetchingKeepsTheModsAndTheGoldLimit()
         {
             var rig = new Rig();
-            rig.Sim.Give(0, new Item(rig.Settings.Find("kor-cekici"), 3));
+            ItemSettings made = rig.Settings.Modifiers.Create(rig.Settings.Find("kor-cekici"), Rarity.Rare, 11);
+            rig.Sim.Give(0, made);
             Assert.AreEqual(ItemResult.Done, rig.Do(ItemAction.Store));
             Assert.AreEqual(0, rig.Player.Bag.Count);
             Assert.AreEqual(ItemResult.Done, rig.Do(ItemAction.Fetch));
-            Assert.AreEqual(3, rig.Player.Bag[0].Mods);
+            Assert.IsTrue(rig.Player.Bag[0] == made && made.Mods.Count >= 3);
 
             rig.Materials.Bag[0] = 20;
             rig.Materials.Bag[1] = 50;
@@ -243,7 +244,7 @@ namespace RitimOyunu.Game.Esya.Tests
             var pile = new Stash(40, 50);
             pile.Add(1, 120);
             pile.Add(0, 30);
-            pile.Add(new Item(rig.Settings.Find("kanca")));
+            pile.Add(rig.Settings.Find("kanca"));
             rig.Sim.SetPile(0, pile);
             Assert.AreEqual(ItemResult.BagFull, rig.Do(ItemAction.Loot));
             Assert.AreEqual(50, rig.Materials.Bag[1]);
@@ -267,8 +268,8 @@ namespace RitimOyunu.Game.Esya.Tests
             for (int i = 0; i < 100; i++)
             {
                 double at = i / 100.0;
-                Item plain = Bench.Pick(set, false, 2, () => at), unique = Bench.Pick(set, true, 3, () => at);
-                Assert.IsTrue(plain.IsWeapon); Assert.AreEqual(2, plain.Mods); Assert.IsTrue(plain.Rarity == Rarity.Blue); Assert.IsTrue(unique.Rarity == Rarity.Unique);
+                ItemSettings plain = Bench.Pick(set, Rarity.Magic, () => at), unique = Bench.Pick(set, Rarity.Unique, () => at);
+                Assert.IsTrue(plain.IsWeapon); Assert.AreEqual(2, plain.Mods.Count); Assert.IsTrue(plain.Tier == Rarity.Magic); Assert.IsTrue(unique.Tier == Rarity.Unique);
                 locked |= !open.Contains(plain.Id);
             }
             Assert.IsTrue(locked);

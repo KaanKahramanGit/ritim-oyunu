@@ -19,7 +19,7 @@ namespace RitimOyunu.Harita
 
         private BossWorld _bosslar; private readonly List<Yaratik> _bossVeri = new List<Yaratik>(); // haritadaki boss'lar, YaratikKur ayırır
         private readonly List<Yer> _bossYer = new List<Yer>();
-        private SharedDrops _ortak; private readonly List<Item> _bekleyen = new List<Item>(); // kazandığım ama çantama sığmayan
+        private SharedDrops _ortak; private readonly List<ItemSettings> _bekleyen = new List<ItemSettings>(); // kazandığım ama çantama sığmayan
 
         // ------------------------------------------------------------------ kurulum
         private static string BossAd(Yer p) => p.ad.Split('’')[0]; // "Boynuzlu Kral’ın halkası": Boynuzlu Kral
@@ -64,32 +64,28 @@ namespace RitimOyunu.Harita
                 case BossEventKind.Woke: Cal(_sesKukre, ses); HalkaEkle(o.X, o.Y, 2, _bosslar.Bosses[o.Number].Radius, .6f, 1, Isaret); if (yakin) Mesaj(ad + " uyandı! Kızıl alanlardan çık ya da dash at. Halkada oyuncular da birbirine vurabilir", 7); break;
                 case BossEventKind.Slept: if (yakin) Mesaj(ad + " iyileşti ve yeniden uyudu", 4); break;
                 case BossEventKind.Beaten:
-                    Item e = NumaradanSilah(ne); Cal(_sesKirik, ses); IzOynat(Iz.Aura, o.X, o.Y, 1, 8, 1.4f, AltinAk); if (e != null) DususGoster(o.X, o.Y, e);
+                    ItemSettings e = NumaradanSilah(ne); Cal(_sesKirik, ses); IzOynat(Iz.Aura, o.X, o.Y, 1, 8, 1.4f, AltinAk); if (e != null) DususGoster(o.X, o.Y, e);
                     Mesaj(ad + " yenildi!" + (yakin && e != null ? " Yere düştü: " + e.Name + " (" + NadirYazi(e) + "), ilk alan alır" : ""), 7); break; // herkes duyar
             }
         }
 
         // ------------------------------------------------------------------ silahın numarası: ağdan tek sayı gider, 0 boş
-        private const int ModTaban = 16;
+        private static Rarity Kademe(LootGrade g) => g.IsUnique ? Rarity.Unique : g.Mods == 0 ? Rarity.Normal : g.Mods <= 2 ? Rarity.Magic : Rarity.Rare;
         private int SilahCek(int zorluk)
         {
-            LootGrade g = Loot.Grade(Ganimet, zorluk, GanimetZari); Item e = Bench.Pick(_esyaAyar, g.IsUnique, g.Mods, GanimetZari);
-            return e == null ? 0 : 1 + Array.IndexOf(_esyaAyar.Items, e.Base) * ModTaban + e.Mods;
+            return _esyaAyar.Encode(Bench.Pick(_esyaAyar, Kademe(Loot.Grade(Ganimet, zorluk, GanimetZari)), GanimetZari));
         }
 
-        private Item NumaradanSilah(int no)
-        {
-            int tur = (no - 1) / ModTaban; return no <= 0 || tur >= _esyaAyar.Items.Length || !_esyaAyar.Items[tur].IsWeapon ? null : new Item(_esyaAyar.Items[tur], (no - 1) % ModTaban);
-        }
+        private ItemSettings NumaradanSilah(int no) => _esyaAyar.Decode(no);
 
         // ------------------------------------------------------------------ yerdeki ortak ganimet
         private bool OrtakYakin(out SharedDrop d) { d = default; return !Olu && _ortak != null && _ortak.TryNearest(_x, _y, out d) && NumaradanSilah(d.What) != null; }
-        private bool CantaDolu => Esyam.Bag.Count + _bekleyen.Count >= _esyaAyar.BagSize;
+        private string OrtakAd(int ne) => NumaradanSilah(ne)?.Name;
 
         private bool OrtakAl()
         {
             if (!OrtakYakin(out SharedDrop d)) return false;
-            if (CantaDolu) Mesaj("Çantan dolu", 3); else OdaKomut(RoomAction.TakeDrop, d.Id);
+            if (_bekleyen.Count > 0 || !Esyam.HasRoomFor(NumaradanSilah(d.What))) Mesaj("Çantada uygun boşluk yok", 3); else OdaKomut(RoomAction.TakeDrop, d.Id);
             return true;
         }
 
@@ -102,12 +98,12 @@ namespace RitimOyunu.Harita
 
         private void OrtakAlindi(int kim, int ne, float x, float y)
         {
-            Item e = NumaradanSilah(ne); if (e == null) return;
+            ItemSettings e = NumaradanSilah(ne); if (e == null) return;
             if (kim == Ben) { _bekleyen.Add(e); Mesaj(e.Name + " çantanda (" + NadirYazi(e) + ")", 4); Cal(_sesTik, .8f); }
             else if (Gorur(x, y)) Mesaj(OyuncuAdi(kim) + " aldı: " + e.Name, 4);
         }
 
-        private void DususGoster(float x, float y, Item e) { for (int i = 0; i < 3; i++) HalkaEkle(x, y, .4f, 2.5f + i, .5f, .6f, NadirRenk(e), i * .12f); }
+        private void DususGoster(float x, float y, ItemSettings e) { for (int i = 0; i < 3; i++) HalkaEkle(x, y, .4f, 2.5f + i, .5f, .6f, NadirRenk(e), i * .12f); }
 
         private void OrtakCanli(DizAgi O)
         {
@@ -121,7 +117,7 @@ namespace RitimOyunu.Harita
             if (_ortak == null || _bosslar == null) return;
             foreach (SharedDrop d in _ortak.All)
             {
-                Item e = NumaradanSilah(d.What); if (e == null || !Gorur(d.X, d.Y)) continue; Color r = NadirRenk(e); float n = .15f * Mathf.Sin(_t * 4 + d.Id);
+                ItemSettings e = NumaradanSilah(d.What); if (e == null || !Gorur(d.X, d.Y)) continue; Color r = NadirRenk(e); float n = .15f * Mathf.Sin(_t * 4 + d.Id);
                 YerDaire(E, d.X, d.Y, 0, 2.2f, Alfa(r, .2f)); YerDaire(E, d.X, d.Y, 2 + n, 2.3f + n, Alfa(r, .8f));
                 Vector3 dip = Dunya(d.X, d.Y, _v.Yukseklik(d.X, d.Y)); E.Dortgen(dip - sag * .5f, dip + sag * .5f, dip + sag * .15f + Vector3.up * 14, dip - sag * .15f + Vector3.up * 14, Alfa(r, .18f));
             }
@@ -134,7 +130,7 @@ namespace RitimOyunu.Harita
             if (_ortak == null) return;
             foreach (SharedDrop d in _ortak.All)
             {
-                Item e = NumaradanSilah(d.What); if (e == null || !Gorur(d.X, d.Y)) continue;
+                ItemSettings e = NumaradanSilah(d.What); if (e == null || !Gorur(d.X, d.Y)) continue;
                 Vector2 p = Ekran(d.X, d.Y, _v.Yukseklik(d.X, d.Y) + 2.6f); Yazi(new Rect(p.x - 110, p.y - 20, 220, 20), e.Name, 14, NadirRenk(e), TextAnchor.UpperCenter, true);
             }
         }
@@ -159,7 +155,7 @@ namespace RitimOyunu.Harita
                 case "dusur": _ortak.Add(SilahCek(5), _x + 2, _y); break;
             }
             string yer = string.Join(",", new List<SharedDrop>(_ortak.All).ConvertAll(d => NumaradanSilah(d.What)?.Name + " " + Uz(d.X - _x, d.Y - _y).ToString("0.0")));
-            return $"boss {n}/{_bosslar.Bosses.Count} {BossAd(_bossYer[n])} {a.Boss.Species} zorluk {a.Site.Tier} yenildi {a.IsBeaten} uyanık {a.IsAwake} {a.Boss.Mood} can {a.Boss.Health:0}/{a.Boss.MaxHealth:0} boss yeri {a.Boss.X - a.Site.X:0.0} {a.Boss.Y - a.Site.Y:0.0} ben {_x - a.Site.X:0.0} {_y - a.Site.Y:0.0} canım {Benim.Health:0} arena {_sim.Fighters[Ben].Arena} yerde [{yer}] çanta [{string.Join(",", new List<Item>(Esyam.Bag).ConvertAll(e => e.Name))}] mesaj {_mesaj}";
+            return $"boss {n}/{_bosslar.Bosses.Count} {BossAd(_bossYer[n])} {a.Boss.Species} zorluk {a.Site.Tier} yenildi {a.IsBeaten} uyanık {a.IsAwake} {a.Boss.Mood} can {a.Boss.Health:0}/{a.Boss.MaxHealth:0} boss yeri {a.Boss.X - a.Site.X:0.0} {a.Boss.Y - a.Site.Y:0.0} ben {_x - a.Site.X:0.0} {_y - a.Site.Y:0.0} canım {Benim.Health:0} arena {_sim.Fighters[Ben].Arena} yerde [{yer}] çanta [{string.Join(",", new List<ItemSettings>(Esyam.Bag).ConvertAll(e => e.Name))}] mesaj {_mesaj}";
         }
     }
 }

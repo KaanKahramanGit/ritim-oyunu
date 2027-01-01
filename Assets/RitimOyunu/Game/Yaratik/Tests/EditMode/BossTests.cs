@@ -117,7 +117,7 @@ namespace RitimOyunu.Game.Yaratik.Tests
             var rig = new Rig();
             rig.Put(0, 0, 13); rig.Run(0.1f); rig.Kill(); rig.Put(0, 300, 300); rig.Run(0.1f);
             Assert.IsTrue(rig.First.IsBeaten && !rig.First.IsAwake && rig.Count(BossEventKind.Beaten) == 1);
-            Assert.AreEqual(rig.Set.Boss.Xp + rig.Set.Camp.Xp[(int)Species.GreatHorn], rig.Camps.Orbs.All.Sum(o => o.Amount));
+            Assert.AreEqual(rig.Set.Boss.Xp + rig.Set.Camp.Xp[(int)Species.GreatHorn], rig.Camps.Orbs.All.Where(o => !o.IsGold).Sum(o => o.Amount));
             rig.Day = 3; rig.Run(15); rig.Put(0, 0, 13); rig.Run(5);
             Assert.IsTrue(!rig.First.Boss.IsAlive && rig.Count(BossEventKind.Beaten) == 1 && rig.Count(BossEventKind.Woke) == 1);
             Assert.AreEqual(1, rig.World.Beaten);

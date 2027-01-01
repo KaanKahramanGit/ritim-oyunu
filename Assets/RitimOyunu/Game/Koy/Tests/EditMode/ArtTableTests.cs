@@ -97,8 +97,9 @@ namespace RitimOyunu.Game.Koy.Tests
             var files = new List<string>
             {
                 ArtTable.MainBuilding(0).File, ArtTable.MainBuilding(1).File, ArtTable.Construction.File, ArtTable.Mine.File, ArtTable.Ore.File,
-                ArtTable.Smoke.File, ArtTable.BeltStraight, ArtTable.BeltCorner, ArtTable.BeltEnd, ArtTable.OreBed
+                ArtTable.Smoke.File, ArtTable.BeltStraight, ArtTable.BeltCorner, ArtTable.BeltEnd, ArtTable.OreBed, ArtTable.Log.File, ArtTable.Rock.File
             };
+            files.AddRange(new BuildingSettings().Buildings.Select(b => ArtTable.Building(b.Kind).File));
             Assert.AreEqual(files.Count, files.Distinct().Count());
         }
     }

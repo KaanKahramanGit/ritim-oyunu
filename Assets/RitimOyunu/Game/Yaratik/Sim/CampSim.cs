@@ -100,12 +100,13 @@ namespace RitimOyunu.Game.Yaratik.Sim
             Stage = CampStage.Open; KeyHolder = -1;
             Say(CampEventKind.ChestOpened, player, reward == null ? 0 : reward(this), Plan.ChestX, Plan.ChestY);
             _orbs.Drop(Set.ChestXp, Plan.ChestX, Plan.ChestY + 3.6f, 1.6f);
+            _orbs.DropGold(Set.ChestGold, Plan.ChestX, Plan.ChestY + 3.6f, 0.6f);
             return true;
         }
 
         public bool IsAtChest(int player, IReadOnlyList<CreatureTarget> targets) => Stands(player, targets, Plan.ChestX, Plan.ChestY, Set.UseReach);
 
-        /// <summary>Yarıda bırakılan kamp kapanır, herkes baştan. Biten kamp açılmaz. Yerdeki tecrübe kalır.</summary>
+        /// <summary>Yarıda bırakılan kamp kapanır, herkes baştan. Biten kamp açılmaz. Yerdeki tecrübe ve altın kalır.</summary>
         public void Reset(int player = -1)
         {
             if (Stage == CampStage.Open) return;

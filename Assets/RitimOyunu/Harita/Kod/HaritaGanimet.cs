@@ -42,7 +42,7 @@ namespace RitimOyunu.Harita
         {
             if (Online) return;
             Drop d = Loot.Roll(Ganimet, (LootRole)((int)c.Species % 4), c.Clan.Tier, GanimetZari);
-            Item silah = d.Weapon is LootGrade g ? Bench.Pick(_esyaAyar, g.IsUnique, g.Mods, GanimetZari) : null;
+            ItemSettings silah = d.Weapon is LootGrade g ? Bench.Pick(_esyaAyar, Kademe(g), GanimetZari) : null;
             if (silah == null && !d.Material) return;
             var s = new Stash(2, _baseAyar.StackSize); var ad = new List<string>(); var m = AileMalzeme[(int)c.Family];
             if (silah != null) { s.Add(silah); ad.Add(silah.Name); }

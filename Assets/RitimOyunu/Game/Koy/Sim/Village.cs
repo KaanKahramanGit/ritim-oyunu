@@ -31,6 +31,10 @@ namespace RitimOyunu.Game.Koy.Sim
         public TownSim Town { get; }
         public MainBuilding Main { get; }
         public Walls Walls { get; }
+        /// <summary>Kasabanın kuleleri. Haritadaki oyunda kurulmaz, base'i boss'u savunur; yalnız testler kullanır.</summary>
+        public Towers Towers { get; }
+        /// <summary>Kulelerin görebileceği canavarlar. Haritanın kuralları her tik söyler.</summary>
+        public IReadOnlyList<TowerTarget> Threats { get; set; } = Array.Empty<TowerTarget>();
         /// <summary>Çevresini yaratık sürüsü sardı: tezgâh durur, inşaat sürer. Haritanın kuralları her tik söyler.</summary>
         public bool IsBesieged { get; set; }
         /// <summary>Köyün sahibinin inşa hızı (pasif ağaçtaki craft hızı). Haritanın kuralları söyler.</summary>
@@ -49,9 +53,10 @@ namespace RitimOyunu.Game.Koy.Sim
             _isSolid = cell =>
             {
                 TownBuilding building = Town.BuildingAt(cell);
-                return building != null ? building.Kind != BuildingKind.Belt : Walls.At(cell) != null;
+                return building != null ? building.Kind != BuildingKind.Belt && !building.IsBareDeposit : Walls.At(cell) != null; // Çıplak yatağa harita çarptırır
             };
-            _isSolidToFriend = cell => _isSolid(cell) && !(Walls.At(cell)?.IsGate ?? false);
+            _isSolidToFriend = cell => _isSolid(cell) && Town.BuildingAt(cell)?.Kind != BuildingKind.Gate && !(Walls.At(cell)?.IsGate ?? false);
+            Towers = new Towers(this);
         }
 
         internal void Tick()
@@ -60,6 +65,7 @@ namespace RitimOyunu.Game.Koy.Sim
             Walls.Tick();
             Town.IsOpen = Main.IsDone;
             if (!IsBesieged) Town.Tick();
+            Towers.Step(Threats);
         }
 
         // ---- Base ----
@@ -124,7 +130,33 @@ namespace RitimOyunu.Game.Koy.Sim
                 if (World.TryReserve(_visitor, cell)) _held.Add(cell);
         }
 
-        /// <summary>Gövde bir binaya girdiyse en derin olandan dışarı iter.</summary>
+        /// <summary>Binanın ortası, haritada.</summary>
+        public GridPoint MiddleOf(TownBuilding building) =>
+            Grid.ToMap(new GridPoint(building.Cell.X + (building.Size - 1) / 2.0, building.Cell.Y + (building.Size - 1) / 2.0));
+
+        /// <summary>Canavarın vurabileceği en yakın bina ve ona en yakın noktası.</summary>
+        public TownBuilding NearestTarget(double x, double y, out double atX, out double atY)
+        {
+            TownBuilding best = null;
+            double near = double.MaxValue;
+            atX = atY = 0;
+            foreach (TownBuilding building in Town.Buildings)
+            {
+                if (building.MaxBlows == 0) continue;
+                GridPoint middle = MiddleOf(building);
+                double half = building.Size * Grid.CellSize / 2;
+                double px = Math.Max(middle.X - half, Math.Min(middle.X + half, x)), py = Math.Max(middle.Y - half, Math.Min(middle.Y + half, y));
+                double d = (px - x) * (px - x) + (py - y) * (py - y);
+                if (d >= near) continue;
+                near = d;
+                best = building;
+                atX = px;
+                atY = py;
+            }
+            return best;
+        }
+
+        /// <summary>Sahibin gövdesi bir binaya girdiyse en derin olandan dışarı iter. Kendi kapısından geçer.</summary>
         /// <returns>İtilen uzaklık; çakışma yoksa 0.</returns>
         /// <param name="isFriend">Sahibi ya da takımı: kapıdan geçer.</param>
         public double PushOut(ref double x, ref double y, double radius, bool isFriend = false)
@@ -137,7 +169,7 @@ namespace RitimOyunu.Game.Koy.Sim
             return depth * Grid.CellSize;
         }
 
-        /// <summary>Bu gövde burada bir binaya girer mi?</summary>
+        /// <summary>Bu gövde burada bir binaya girer mi? Kapı da kapalı sayılır: canavar ve mermi geçemez.</summary>
         public bool Hits(double x, double y, double radius)
         {
             GridPoint point = Grid.ToGrid(x, y);

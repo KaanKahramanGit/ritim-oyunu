@@ -18,7 +18,7 @@ Ana menü > **Arkadaşınla oyna**. En çok 4 kişi. Herkes kampın kapısının
   Misafire en yakın kampının bütün hâli, ötekilerin yalnız bitip bitmediği gider (`CampState`).
 - Boss'tan ve kamp sandığından düşen eşya ortaktır: herkes görür, ilk alan alır. Misafir `RoomAction.TakeDrop` ile ister, kimin aldığını oda
   sahibi söyler (`NoteKind.Loot`); eşya alanın kendi çantasına girer. Yenilen boss'lar ve yerdekiler her durumla gider (sürüm 10).
-- Tecrübe topunu ve anahtarı üstünden geçen alır.
+- Tecrübe topunu, altını ve anahtarı üstünden geçen alır.
 - Deneme alanının ailesi, yenilenmesi (R) ve yaratıkların saldırı düğmesi de ortaktır.
 - Ölen 3 saniye sonra kampın kapısının önünde kalkar.
 - Odayı kuran çıkarsa oda kapanır.
@@ -29,9 +29,9 @@ Ana menü > **Arkadaşınla oyna**. En çok 4 kişi. Herkes kampın kapısının
 | Paylaşılıyor | Henüz değil |
 | --- | --- |
 | Oyuncuların yeri, hareketi, karakteri, seviyesi, tecrübesi | Kaynak toplama ve çıkış (odada kapalı) |
-| Saldırı, blok, dash, yetenekler, can, stamina, etkiler | Ağaç kesme (odada kapalı) |
-| Eldeki silahlar, kın, karşılık, uçan balta, mermiler, yağ, dikilen silahlar, zincir, aşırma, yanan fener ([Esya.md](Esya.md)) | Çanta: herkesinki kendi bilgisayarında durur. Gezen yaratıklar odada henüz eşya düşürmez |
-| Bütün haritadaki yaratıklar, saldırıları, kamp, hasar sayıları | Base: seviye, sur, boss, depo, altın yatakları (odada kapalı; odaya girince base kalkar) |
+| Saldırı, blok, dash, yetenekler, can, stamina, etkiler, iksir tüketimi ve dolumu | Ağaç kesme (odada kapalı) |
+| Eldeki silahlar, kın, karşılık, uçan balta, mermiler, yağ, dikilen silahlar, zincir, aşırma, yanan fener ([Esya.md](Esya.md)) | Çanta: herkesinki kendi bilgisayarında durur |
+| Bütün haritadaki yaratıklar, saldırıları, kamp, hasar sayıları | Köy ve bina (odada kapalı) |
 | Ustanın taretleri (kurar, ateş eder, hasar yer: karar oda sahibinde), davulcunun dostlara verdiği can, yaratıklardaki zehir sayısı | |
 | Saat ve gün | Savaş sisi, "hep gündüz" gibi görünüş ayarları: herkesin kendisinindir |
 
@@ -57,6 +57,9 @@ yalnız paket taşıyan bir hat yetti.
 
 ## Bilinen sınırlar
 
+- **Sürüm 8** (Kâhin ve Araf ile yenilenen Simyacı, Usta, Davulcu aynı oyunda): dövüşçünün durumuna beden (insan, şeytan, melek), terazi ve kalkan eklendi; odadaki herkeste aynı sürüm olmalı. Çağrılan kol, sürü ve girdap ayrı
+  paketle gitmez: her bilgisayar yetenek çıkınca kendi kopyasını yürütür, hasarı oda sahibi verir. Sürünün yeri iki ekranda biraz farklı olabilir. İki bilgisayarla denenmedi.
+- **Sürüm 10** (2 Ocak 2027): 8 ile 9 birleşti; dövüşçünün durumunda hem beden, terazi ve kalkan hem de ekipman ve iksirler var. 7, 8 ve 9 bu sürümle aynı odaya giremez. İki bilgisayarla denenmedi.
 - **Gecikme telafisi yok.** Darbe, oda sahibinin o andaki dünyasına göre ölçülür; misafir hareketli hedefi biraz ilerisinden vurur.
 - **Son an blok** da oda sahibinin saatine göre ölçülür. Savunanın ekranına göre mi ölçülsün, hâlâ açık (`Dovus.md`, bölüm 5).
 - Misafirin yerine güvenilir ve gizlenenin yeri rakibe de yollanır: hileye karşı koruma yok.
@@ -66,3 +69,7 @@ yalnız paket taşıyan bir hat yetti.
 
 Geliştirme derlemesi `-dene <klasör>` ile açılınca klasördeki `komut.txt` satırlarını çalıştırır (`HaritaDene.cs`); aynı bilgisayarda
 birkaç oyuncu böyle denenir. `online kotu <gecikme ms> <oynama ms> <kayıp %>` kötü internet taklit eder, yalnız o tarafın gönderdiğine uygulanır.
+
+## Ekipman ve iksirler · protokol 10
+
+Çantayı oyuncu yönetir. Girdi kareleri iksir yuvalarını bitlerle, on ekipman yuvasını katalog numarası, nadirlik ve tohumla bildirir. Aynı pakette değişmeyen yuvalar grubu tekrar yazılmaz. Oda sahibi modları kendi kataloğundan hesaplar. Aşırma aynı eşya kodunu aktarır. Oda sahibi iki iksirin doluluğunu, kalan tikini ve tik başına miktarını yalnız sahibine gönderir. İçme komutuna oda sahibi karar verir. Tekrar oynatma, o tikteki ekipmanı kullanır. Yaratık ölümü doğrudan vuranın veya öldüren süreli etkiyi uygulayanın iki haznesini doldurur. Çantadaki sahiplik hâlâ yereldir. Odada aynı sürümle oynanır.

@@ -14,6 +14,11 @@ namespace RitimOyunu.Harita
         private const float FilmBekle = 6, FilmTusGecikme = .4f; // saniye: video bu sürede başlamazsa menüye geçilir
         private const float MenuSesi = .9f;
         private static bool _filmOynadi; // oyundan menüye dönünce yeniden oynamasın
+
+        /// <summary>Oyuna her girişte film yeniden oynar. Editörde Play durunca statik alanlar silinmediği için elle sıfırlanır.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void FilmSifirla() => _filmOynadi = false;
+
         private VideoPlayer _film, _menuFilm; private AudioSource _filmSes, _menuSes; private RenderTexture _filmDoku, _menuDoku;
         private float _filmBas; private bool _filmAcildi, _sonKare;
 

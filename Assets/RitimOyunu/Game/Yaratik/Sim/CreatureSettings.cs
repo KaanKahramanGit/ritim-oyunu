@@ -109,6 +109,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
 
         /// <summary>Öldürenin Kelle Kılıcı'na yazılan puan, tür sırasıyla: küçük 1, orta 3, elit 15, boss 40.</summary>
         public int[] KillScores = { 1, 3, 3, 40, 1, 3, 3, 40, 1, 15, 3, 40 };
+        public int[] FlaskRefill = { 1, 3, 2, 5, 1, 3, 2, 5, 1, 4, 3, 5 };
 
         // Saldıran yaratıklar
         /// <summary>Deneme alanındakiler bu kadar yaklaşana saldırır.</summary>

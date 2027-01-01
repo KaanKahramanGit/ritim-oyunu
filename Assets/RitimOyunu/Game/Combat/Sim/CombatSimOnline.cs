@@ -26,6 +26,8 @@ namespace RitimOyunu.Game.Combat.Sim
         {
             Fighter fighter = _fighters[id];
             fighter.IsPresent = true;
+            ResetFlasks(id);
+            fighter.Equipment = 0;
             fighter.ShootsBare = ranged;
             fighter.Weapons[0] = fighter.Weapons[1] = null;
             fighter.Hand = 0;
@@ -106,6 +108,9 @@ namespace RitimOyunu.Game.Combat.Sim
             state.BlockTax = f.BlockTax; state.TetherEnd = f.TetherEnd; state.TetherX = f.TetherX; state.TetherZ = f.TetherZ; state.TetherLength = f.TetherLength; state.Heads = f.Heads;
             state.IsCounterReady = f.IsCounterReady; state.SwapEnd = f.SwapEnd; state.SheathReadyTick = f.SheathReadyTick; state.HeatTick = f.HeatTick; state.LeapReadyTick = f.LeapReadyTick;
             state.X = f.X; state.Z = f.Z; state.Facing = f.Facing; state.ActionDirection = f.ActionDirection; state.Aim = f.Aim; state.AimDistance = f.AimDistance;
+            state.Form = f.Form; state.FormEnd = f.FormEnd; state.Balance = f.Balance; state.Shield = f.Shield; state.ShieldEnd = f.ShieldEnd;
+            state.Equipment = f.Equipment;
+            state.HealthFlask = f.HealthFlask; state.ManaFlask = f.ManaFlask;
             state.Health = f.Health; state.Stamina = f.Stamina; state.Mana = f.Mana;
             state.ExtraHealth = f.Stats.ExtraHealth; state.ExtraStamina = f.Stats.ExtraStamina; state.AreaSize = f.Stats.AreaSize;
             state.Phase = f.Phase; state.PhaseStart = f.PhaseStart; state.PhaseEnd = f.PhaseEnd;
@@ -134,6 +139,9 @@ namespace RitimOyunu.Game.Combat.Sim
             int At(int tick) => tick <= LongAgo ? Fighter.Never : tick + shift;
             f.IsPresent = state.IsPresent; f.Team = state.Team;
             f.Facing = state.Facing; f.ActionDirection = state.ActionDirection; f.Aim = state.Aim; f.AimDistance = state.AimDistance;
+            f.Form = state.Form; f.FormEnd = At(state.FormEnd); f.Balance = state.Balance; f.Shield = state.Shield; f.ShieldEnd = At(state.ShieldEnd);
+            f.Equipment = state.Equipment;
+            if (own) { f.HealthFlask = state.HealthFlask; f.ManaFlask = state.ManaFlask; }
             f.Health = state.Health; f.Stamina = state.Stamina; f.Mana = state.Mana;
             f.Phase = state.Phase; f.PhaseStart = At(state.PhaseStart); f.PhaseEnd = At(state.PhaseEnd);
             f.IsBlocking = state.IsBlocking; f.IsTurningBack = state.IsTurningBack; f.IsHeavy = state.IsHeavy; f.IsDashing = state.IsDashing; f.IsChannelling = state.IsChannelling;

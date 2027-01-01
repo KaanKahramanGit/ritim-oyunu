@@ -20,13 +20,16 @@ namespace RitimOyunu.Game.Yaratik.Sim
 
     public readonly struct CreatureEvent
     {
+        public readonly int Killer;
         public readonly CreatureEventKind Kind; public readonly Creature Creature; public readonly float X, Y;
-        public CreatureEvent(CreatureEventKind kind, Creature creature, float x, float y) { Kind = kind; Creature = creature; X = x; Y = y; }
+        public CreatureEvent(CreatureEventKind kind, Creature creature, float x, float y, int killer = -1) { Killer = killer; Kind = kind; Creature = creature; X = x; Y = y; }
     }
 
     /// <summary>Yaratıkların görebildiği oyuncu. Kurallar kaç oyuncu olduğunu varsaymaz.</summary>
     public struct CreatureTarget
     {
+        /// <summary>Daha ne kadar altın taşıyabilir; null: sınırsız.</summary>
+        public int? GoldRoom;
         public float X, Y;
         /// <summary>Baktığı yön, birim vektör.</summary>
         public float LookX, LookY;
@@ -141,6 +144,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
     /// <summary>Yaratığın üstünde süren etki.</summary>
     public sealed class Affliction
     {
+        internal int Source = -1;
         public string Name { get; internal set; }
         /// <summary>Saniyedeki hasar.</summary>
         public float PerSecond { get; internal set; }

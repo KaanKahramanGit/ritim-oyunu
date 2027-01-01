@@ -30,8 +30,10 @@ namespace RitimOyunu.Game.Online.Sim
         OpenGate, OpenChest,
         /// <summary>Kampı baştan kurar.</summary>
         ResetCamp,
-        /// <summary>Çantamdan aşırılan. Value: eşyanın sırası x 16 + hırsızın odadaki numarası; boşsa sıra 255.</summary>
+        /// <summary>Çantamdan aşırılan. Value: eşya kodu × 16 + hırsızın odadaki numarası. Boş eşya kodu 0.</summary>
         GiveStolen,
+        /// <summary>Value: ölen oyuncunun üstünden yere düşen altın.</summary>
+        DropGold,
         /// <summary>Yerdeki ortak ganimeti almak istiyorum. Value: SharedDrop.Id.</summary>
         TakeDrop
     }
@@ -69,6 +71,8 @@ namespace RitimOyunu.Game.Online.Sim
         public bool IsMoving, IsRunning, IsCrouching;
         /// <summary>Feneri yanıyor.</summary>
         public bool IsLit;
+        public int Equipment;
+        public IReadOnlyList<int> Gear = System.Array.Empty<int>();
         public readonly List<InputCommand> Commands = new List<InputCommand>();
     }
 

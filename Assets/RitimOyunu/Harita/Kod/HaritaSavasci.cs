@@ -87,7 +87,7 @@ namespace RitimOyunu.Harita
             if (_ad == "yurume" || _ad == "kosma") k = Mathf.Min(A.n - 1, (int)(_faz * A.n));
             else if (_ad == "bekleme") k = (int)(_an / A.ms) % A.n;
             else k = Mathf.Min(A.n - 1, (int)(_an / A.ms));
-            return A.Yon(_yon)[k];
+            return Tutus(_secili, Benim, _ad).Yon(_yon)[k];
         }
 
         /// <summary>Yandan çizimler çapraz giderken o yöne doğru eğilir.</summary>
@@ -144,6 +144,7 @@ namespace RitimOyunu.Harita
                 }
                 void Vurus(int kim, int klas)
                 {
+                    klas = Benzer(klas);
                     // silahın izinin ucu, silahın gerçek menzilidir
                     if (_sim.Fighters[kim].Weapon != null) { if (_izMenzil[kim] > 0) Kavis(klas == 3 ? 2.4f : 3.4f, _izMenzil[kim], 1.2f, 1, _izYari[kim], 1.3f); return; }
                     if (klas == 0) Kavis(3.4f, 4.6f, 1.35f, 1, 1.4f, 1.3f);

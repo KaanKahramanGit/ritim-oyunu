@@ -4,7 +4,7 @@ using RitimOyunu.Game.Sim;
 
 namespace RitimOyunu.Game.Yaratik.Sim
 {
-    /// <summary>Yerdeki tecrübe topları: ölen yaratıktan, kutudan ve sandıktan düşer, üstüne basanındır.</summary>
+    /// <summary>Yerdeki tecrübe topları ve altın: ölen yaratıktan, kutudan, sandıktan ve ölen oyuncudan düşer, üstüne basanındır.</summary>
     public sealed class XpOrbs
     {
         private const int Most = 400;    // Bütün haritada
@@ -27,18 +27,25 @@ namespace RitimOyunu.Game.Yaratik.Sim
         }
 
         /// <summary>Tecrübeyi toplara bölüp çevreye saçar. Yer kalmadıysa sonuncusu büyür.</summary>
-        public void Drop(int amount, float x, float y, float spread)
+        public void Drop(int amount, float x, float y, float spread) => Drop(amount, x, y, spread, _set.OrbSize, false);
+
+        /// <summary>Altını yere bırakır: ölen oyuncunun üstündeki de böyle düşer. Miktarın tamamı yere iner.</summary>
+        public void DropGold(int amount, float x, float y, float spread = 0) =>
+            Drop(amount, x, y, spread, Math.Max(_set.GoldPile, (amount + _set.GoldPiles - 1) / Math.Max(1, _set.GoldPiles)), true);
+
+        private void Drop(int amount, float x, float y, float spread, int size, bool gold)
         {
             if (amount <= 0) return;
-            int count = Math.Max(1, (int)Math.Ceiling(amount / (double)Math.Max(1, _set.OrbSize)));
+            int count = Math.Max(1, (int)Math.Ceiling(amount / (double)Math.Max(1, size)));
             float turn = Next() * 2 * MathF.PI;
             for (int i = 0; i < count; i++)
             {
                 int part = amount / count + (i < amount % count ? 1 : 0);
-                if (_orbs.Count >= Most) { XpOrb last = _orbs[Most - 1]; last.Amount += part; _orbs[Most - 1] = last; continue; }
+                int same = _orbs.Count >= Most ? _orbs.FindLastIndex(o => o.IsGold == gold) : -1;
+                if (same >= 0) { XpOrb last = _orbs[same]; last.Amount += part; _orbs[same] = last; continue; }
                 float q = turn + i * 2 * MathF.PI / count, r = count == 1 ? 0 : spread + 0.8f + Next() * 1.2f, ox = x + MathF.Cos(q) * r, oy = y + MathF.Sin(q) * r;
                 if (!_isFree(ox, oy, 0.5f)) { ox = x; oy = y; }
-                _orbs.Add(new XpOrb { Id = _number++, X = ox, Y = oy, Amount = part, ReadyTick = _sim.Tick + (int)MathF.Round(_set.OrbDelay * WorldClock.TicksPerSecond) });
+                _orbs.Add(new XpOrb { Id = _number++, X = ox, Y = oy, Amount = part, IsGold = gold, ReadyTick = _sim.Tick + (int)MathF.Round(_set.OrbDelay * WorldClock.TicksPerSecond) });
             }
         }
 
@@ -53,10 +60,12 @@ namespace RitimOyunu.Game.Yaratik.Sim
                 for (int i = 0; i < targets.Count; i++)
                 {
                     float a = targets[i].X - o.X, b = targets[i].Y - o.Y, d = MathF.Sqrt(a * a + b * b);
-                    if (!targets[i].IsIgnored && d < best) { who = i; best = d; }
+                    if (!targets[i].IsIgnored && d < best && (!o.IsGold || targets[i].GoldRoom != 0)) { who = i; best = d; }
                 }
                 if (who < 0) continue;
-                _orbs.RemoveAt(k);
+                int room = o.IsGold && targets[who].GoldRoom is int r ? r : o.Amount, left = o.Amount - room;
+                if (left > 0) { o.Amount = left; _orbs[k] = o; o.Amount = room; } // taşıyabildiği kadarını alır, kalanı yerde durur
+                else _orbs.RemoveAt(k);
                 taken(who, o);
             }
         }

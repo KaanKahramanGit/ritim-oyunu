@@ -250,7 +250,7 @@ namespace RitimOyunu.Harita
         }
 
         /// <summary>Ana bina, oynanan karakterin o seviyedeki binasıdır. Karakter değişirse bina da onunki olur.</summary>
-        private void KampDiz()
+        private void KampDiz() // Derin Kâhin ile Araf'ın binası daha çizilmedi: Savaşçınınki görünür
         {
             if (Koyum.Main.IsDone && _kampAtes == null)
             {
@@ -259,7 +259,7 @@ namespace RitimOyunu.Harita
             }
             if (_kampAtes != null) _kampAtes.r = _secili == 2 || _secili == 4 ? .01f : 8; // Mavi ve turkuaz ateş çevreyi turuncuya boyamasın
             if (_kampKlas == _secili && _kampSv == Koyum.Main.Level) return;
-            _kampKlas = _secili; _kampSv = Koyum.Main.Level; Bina b = System.Array.Find(_kamplar, k => k.klas == _secili && k.seviye == Koyum.Main.Level);
+            _kampKlas = _secili; _kampSv = Koyum.Main.Level; Bina b = System.Array.Find(_kamplar, k => k.klas == _secili && k.seviye == Koyum.Main.Level) ?? System.Array.Find(_kamplar, k => k.klas == 0 && k.seviye == Koyum.Main.Level);
             if (b == null) { Debug.LogError("Ana bina çizimi yok: karakter " + _secili + ", seviye " + Koyum.Main.Level); return; }
             // Atlas 4x4 kare; çizim karenin üst 1008/1024'ünü kaplar (HaritaBina ile aynı)
             const float kare = .25f, pay = 1008f / 4096;
@@ -366,6 +366,16 @@ namespace RitimOyunu.Harita
             {
                 SiteVerdict yer = _koyler.CheckSite(S(2), S(3), out _), simdi = KurUygun(S(2), S(3), out _);
                 return $"yer: {Neden(yer)}; şimdi buradan: {Neden(simdi)}";
+            }
+            if (is_ == "kur" && p.Length < 4) // en yakın uygun yere gidip kurar
+            {
+                float bx = Mathf.Round(_x), by = Mathf.Round(_y);
+                for (int r = 6; r < 90; r += 4) for (int a = 0; a < 16; a++)
+                {
+                    float x = bx + Mathf.Round(r * Mathf.Cos(a * Mathf.PI / 8)), y = by + Mathf.Round(r * Mathf.Sin(a * Mathf.PI / 8)); if (_koyler.CheckSite(x, y, out _) != SiteVerdict.Ok) continue;
+                    Git(x, y + 7); GorGuncelle(); if (KurUygun(x, y, out _) == SiteVerdict.Ok) return Kur(x, y) + "; " + KoyDurum();
+                }
+                Git(bx, by); return "yakında uygun yer yok";
             }
             if (is_ == "kur") return Kur(S(2), S(3)) + "; " + KoyDurum();
             if (Olu && is_ != "durum" && !(is_ == "arac" && p[2] == "yok")) return OluNeden;

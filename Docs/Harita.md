@@ -17,16 +17,17 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 | İnşa aracı seçiliyken | sol tık yer seçer ve inşa eder, sağ tık aracı bırakır; saldırı ve blok araç bırakılınca döner |
 | Boşluk + sol tık | atılarak saldırı; dash'in ardından basılan sol tık hızlı ve hafif vurur |
 | Boşluk | dash |
-| Tab | çanta, ele alma, base'de yapım ([Esya.md](Esya.md)) |
+| I | envanter, ekipman, ana binada yapım ([Esya.md](Esya.md)) |
 | X | öteki eldeki silaha geç |
 | L | fener |
 | G | silah deneme paneli: basılan silahı ele verir (deneme) |
 | H, K | darbe al, öl / kalk (deneme) |
 | 1, 2, 3 / 4 | yetenekler / ulti ([Beceri.md](Beceri.md)) |
-| F1-F8 | karakter seç (deneme) |
-| F | topla, basılı tutunca altın kazar, yerdeki yığını alır, çıkış yap; kampın kapısını ve sandığını açar; ağacın yanında basılı tutunca keser, oltayla su kenarında balık tutar |
+| F1-F10 | karakter seç (deneme) |
+| F | topla, basılı tutunca altın kazar, yerdeki eşyayı ve yığını alır, çıkış yap; kampın kapısını ve sandığını açar; ağacın yanında basılı tutunca keser, oltayla su kenarında balık tutar |
 | Q, E, tekerlek | kamerayı döndür, yakınlaş |
-| M, I | büyük harita (tıklayınca ışınlanır, yanında bölge ve boss listesi), düğme paneli |
+| 5, 6 | can ve mana iksirleri |
+| M, Tab | büyük harita (tıklayınca ışınlanır, yanında bölge ve boss listesi), düğme paneli |
 | T | farenin olduğu yere ışınlan (test) |
 | P | pasif yetenek ağacı ([Yetenek.md](Yetenek.md)) |
 | Esc | açık sayfayı kapatır, inşa aracını bırakır; hiçbiri yoksa menüyü açar |
@@ -132,6 +133,7 @@ Dalgalı kamptakiler (ödülleri sandıktadır), base koruyucuları ve deneme al
 | `Kod/HaritaGanimet.cs` | yaratıktan düşenler; kuralları `Game/Ganimet` |
 | `Kod/HaritaSavasci.cs` | bütün karakterlerin hareketleri ve yönü |
 | `Kod/HaritaSaldiri.cs` | saldırılar, mermiler, dalgalar |
+| `Kod/HaritaEnvanter.cs` | envanter, iksir göstergeleri, nadirlik renkleri ve mod açıklamaları |
 | `Kod/HaritaEsya.cs` | eşyaları haritaya bağlar: çanta, eldeki silah, uçan balta, fener, olta |
 | `Kod/HaritaBina.cs` | ana bina sergisi (yalnız ön izleme, kural içermez) |
 | `Kod/HaritaArayuz.cs` | deneme arayüzü (IMGUI) |
@@ -191,8 +193,8 @@ böyle). Saldırıları sıra sıra aynı hasarda ve aynı beklemededir. Sahibin
 yürümez: rakip uzaktaysa toprağa girip yanında çıkar. Kendi boss'un yolunu kesmez ve sen ona vuramazsın. Düşen yardımcı 45 saniyede döner.
 Yakında rakip oyuncu yoksa base'i kuşatan sürüye vurur: 4 saniyede bir, yardımcılar 8 saniyede bir.
 
-**Altın.** Haritadaki 86 yatak tükenir ve o maçta dolmaz. Yanında F basılı tutulur. En çok 50 altın taşınır; ölünce olduğu yere düşer, yanına
-gidip F ile alınır. Yatağın boyu bölgenin zorluğundan gelir: 5 zengin, 4 orta, kalanı küçük; zengin olan hem daha çok altın
+**Altın.** Haritadaki 86 yatak tükenir ve o maçta dolmaz. Yanında F basılı tutulur. En çok 50 altın taşınır; ölünce olduğu yere düşer,
+üstünden geçen alır. Yaratık (1-5), boss (60-75) ve kamp sandığı (100) da altın düşürür; 50'den fazlasını taşıyamazsın, kalanı yerde durur. Yatağın boyu bölgenin zorluğundan gelir: 5 zengin, 4 orta, kalanı küçük; zengin olan hem daha çok altın
 taşır hem daha hızlı kazılır. Küçük yatak da 3. seviyeye yeter.
 Altı başlangıç kampının her birine yaklaşık 80 birim uzakta bir küçük yatak vardır.
 
@@ -203,7 +205,7 @@ Denemek için base'in yanında **Deneme: base'ine saldır** ile ana binayı yık
 base ve depo sıfırlanır, yataklar dolar.
 
 **Tek başına denemek için:** base'in yakınındayken menünün üstündeki **Deneme: base'ine saldır** düğmesi kendi base'ini sana düşman yapar: boss
-saldırır, kapı kapanır, sur ve ana bina vurulabilir. **Deneme: baskın çağır** en yakın Boynuzlu kampını beklemeden getirir (`yaratik baskin`). Çanta sayfasındaki **Deneme: kaynak ver** odun, taş ve altın verir.
+saldırır, kapı kapanır, sur ve ana bina vurulabilir. **Deneme: baskın çağır** en yakın Boynuzlu kampını beklemeden getirir (`yaratik baskin`). Envanterin tezgâh sayfasındaki **Kaynak ver** odun, taş ve altın verir.
 
 Odada base hâlâ kapalıdır; odaya girince base'in kalkar. Görseller geçicidir: sur için haritanın kazık, duvar ve kapı çizimleri, yardımcılar ve
 boss'lar için yaratık çizimleri kullanılır.
@@ -309,9 +311,16 @@ Görünüş Don't Starve Together gibidir. Q/E ile harita döndürülünce objel
 maden, cevher hep kameraya döner ve tek ön yüzü görünür. Haritada 3B küp ya da model bina olmaz. Bantlar ve cevher yatakları
 zemin gibi yere yatıktır, haritayla döner; yönleri böyle okunur. `Kasaba` deneme sahnesi küplerle kalır.
 
-### 8. Sonraya bırakılanlar
+### 8. Altın beklemekle artmaz (1 Ocak 2027, Kaan)
 
-Oyunun adı, maden ve bandın inşaat süresi, ana binanın seviye 1 ve sonrası, iş ilerlerken kararlaştırılacak.
+Altın haritada kaynak olarak bulunur, ölenin üstünden düşer, sınırlı madenlerden çekilir; saniye saniye artmaz. Madene conveyor'ı oyuncu
+kendi bağlar, maden bitince biter. Ölen üstündekinin hepsini düşürür, ana binadaki güvendedir. Yaratık, boss ve kamp sandığı da altın verir.
+Altın conveyor ve ana binanın seviyeleri içindir; seviyeler henüz yok. Oyunda kalacak kaynaklar odun, taş, altın ve balıktır (ötekiler daha gizlenmedi).
+Miktarlar, madenlerin sayısı ve inşa alanının 40 birim olması **ÖNERİ**.
+
+### 9. Sonraya bırakılanlar
+
+Oyunun adı, bandın inşaat süresi, ana binanın seviye 1 ve sonrası, iş ilerlerken kararlaştırılacak.
 
 ## Ritmi kaldırırken elden geçenler
 
@@ -395,7 +404,7 @@ Kurallar `Game/Yaratik/Sim/CreatureSim.Trial.cs`, ekran `Harita/Kod/HaritaKamp.c
 ## Menüler ve ayarlar
 
 - Yükleme aşama aşama yapılır, çubuk gerçek ilerlemeyi gösterir. Bir aşama hata verirse ekranda hangisi olduğu yazar.
-- Açılış filmi oyun açılınca bir kez oynar, oyundan menüye dönünce oynamaz. Sahnesi (orman, doğan güneş, Koca Boynuz'un kalesi, ufukta Kök ve Taş yaratıklarının kaleleri, kükreme, tepedeki sekiz karakter) kullanıcının tarifidir; tema için **ekip onayı bekliyor**. Yeniden çekmek: `Tools/Sinematik/README.md`.
+- Açılış filmi oyuna her girişte oynar (editörde her Play), oyundan menüye dönünce oynamaz. Sahnesi (orman, doğan güneş, Koca Boynuz'un kalesi, ufukta Kök ve Taş yaratıklarının kaleleri, kükreme, tepedeki sekiz karakter) kullanıcının tarifidir; tema için **ekip onayı bekliyor**. Yeniden çekmek: `Tools/Sinematik/README.md`.
 - Ana menüde dünya henüz başlamamıştır. **Esc menüsünde dünya durmaz**, çünkü oyun çevrim içi olacak.
 - Ana menüye dönünce sahne baştan kurulur, koşudan hiçbir şey kalmaz. İlerleme henüz kaydedilmiyor.
 - Ayarlar bilgisayarda saklanır: ekran, çözünürlük, VSync, kare sınırı, kenar yumuşatma, oyun içi yazı boyu, ses, ışık, kenar ışığı, hasar sayıları.
@@ -422,4 +431,4 @@ Kurallar `Game/Yaratik/Sim/CreatureSim.Trial.cs`, ekran `Harita/Kod/HaritaKamp.c
 - Köy çizimleri yer tutucudur; ana bina, sur, kapı ve boss çizimleri üretilecek (liste yukarıda).
 - Haritanın otomatik testi yok (köyün var); sahne Unity içinde `harita-dene` ile gezilerek denendi.
 
-Karakter animasyonları, karakterler, kule, çadır ve boynuzlu yaratık AI ile üretildi (ElevenLabs, gpt-image-2.6-sunburst); yetenek ve ağaç görselleri, portreler, menü ve yükleme resimleri Higgsfield ile. Steam beyanına yazılmalı.
+Karakter animasyonları, karakterler, kule, çadır ve boynuzlu yaratık AI ile üretildi (ElevenLabs, gpt-image-2.6-sunburst); Derin Kâhin ile Araf'ın bütün görselleri de onunla; öteki karakterlerin yetenek ve ağaç görselleri, portreler, menü ve yükleme resimleri Higgsfield ile. Ekipman, silah atlası ve envanter zemini Imagegen ile üretildi. [İstemler](EnvanterGorselleri.md). Steam beyanına yazılmalı.

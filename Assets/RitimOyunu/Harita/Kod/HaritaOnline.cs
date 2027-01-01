@@ -54,7 +54,7 @@ namespace RitimOyunu.Harita
         {
             MacBitti(); _odada = true; _numaram = numara; _pvp = false; _oluydum = false; _odaMesgul = false; _odaYazi = ""; Application.runInBackground = true; // arkaya atılan oyun odayı dondurmasın
             _notlar = new NoteLog(); _gecmis = new InputHistory(); _akis = new SnapshotBuffer(); _kare = new InputFrame(); _alinanNot = _islenenNot = 0;
-            _sim.IsMirror = Misafir; _mermi.Clear(); _bulut.Clear(); _yerAlani.Clear(); SilahAlaniKur();
+            _sim.ResetFlasks(Ben); _sim.IsMirror = Misafir; _mermi.Clear(); _bulut.Clear(); _yerAlani.Clear(); SilahAlaniKur();
             foreach (Rakip r in _otekiler) { _sim.Leave(r.Id); r.Pesinde = false; r.Hat = null; }
             _yetenek.ResetPlayer(Ben, _secili); _kahraman.ResetPlayer(Ben, _secili); _sonSeviye = 1; GucUygula(Ben); _sim.SetRanged(Ben, Uzakci); _sim.Revive(Ben); TakimKur();
             _yarNo = new Dictionary<int, Yaratik>(); foreach (Yaratik m in _v.Yaratiklar) { m.SonGelen = -1; _yarNo[m.C.Id] = m; }
@@ -122,7 +122,8 @@ namespace RitimOyunu.Harita
             r.Hat = new Konuk { Es = es, SonNot = _notlar.Last }; r.Klas = klas; r.Seviye = 1; r.Yuruyor = r.Kosuyor = r.Cokmus = r.Fenerli = false;
             YerBul(_savaslar.Camps[0].Plan.GateX + (r.Id - 1.5f) * 4, _savaslar.Camps[0].Plan.GateY + 9, out r.X, out r.Y); r.OncX = r.GX = r.X; r.OncY = r.GY = r.Y; r.Dx = 0; r.Dy = -1;
             _yetenek.ResetPlayer(r.Id, klas); _kahraman.ResetPlayer(r.Id, klas);
-            _sim.Join(r.Id, r.X / Olcek, -r.Y / Olcek, Derece(r.Dx, r.Dy), klas >= 3 && klas <= 6); GucUygula(r.Id); _sim.Revive(r.Id); TakimKur();
+            _loadouts[r.Id] = null;
+            _sim.Join(r.Id, r.X / Olcek, -r.Y / Olcek, Derece(r.Dx, r.Dy), UzakciMi(klas)); GucUygula(r.Id); _sim.Revive(r.Id); TakimKur();
             _notlar.Add(_sim.Tick, NoteKind.Room, (int)RoomNote.Joined, r.Id); OdaOldu(RoomNote.Joined, r.Id, 0);
         }
 
@@ -144,11 +145,14 @@ namespace RitimOyunu.Harita
                 r.An += _dt * 1000; r.Hat.Sira.Take(_kareler);
                 foreach (InputFrame k in _kareler)
                 {
+                    _sim.SetEquipment(r.Id, k.Equipment);
                     if (k.Ran) _sim.TryRun(r.Id);
                     foreach (InputCommand c in k.Commands) KonukKomut(r, c);
+                    SyncGear(r.Id, k.Gear);
                     if (!float.IsNaN(k.X) && !float.IsNaN(k.Y)) { r.X = Mathf.Clamp(k.X, 2, N - 2); r.Y = Mathf.Clamp(k.Y, 2, N - 2); }
                     Vector2 d = Yonu(k.Facing); r.Dx = d.x; r.Dy = d.y; r.Yuruyor = k.IsMoving; r.Kosuyor = k.IsRunning; r.Cokmus = k.IsCrouching; r.Fenerli = k.IsLit;
                 }
+                if (_loadouts[r.Id] != null) SyncGear(r.Id, _loadouts[r.Id].Codes);
                 Yururken(r); _sim.SetCover(r.Id, Calida(r.X, r.Y)); _sim.Place(r.Id, r.X / Olcek, -r.Y / Olcek, Derece(r.Dx, r.Dy)); r.Seviye = _kahraman.Level(r.Id);
             }
         }
@@ -162,7 +166,7 @@ namespace RitimOyunu.Harita
             {
                 case InputKind.Combat when c.Value >= 0 && c.Value < HeroSettings.AbilityCount: _sim.Submit(new CombatCommand(_sim.Tick, r.Id, (CombatAction)c.Action, c.Aim, c.Value, c.Distance)); break;
                 case InputKind.Skill:
-                    if ((SkillAction)c.Action == SkillAction.SelectClass && c.Value >= 0 && c.Value < 8) { r.Klas = c.Value; _sim.SetRanged(r.Id, c.Value >= 3 && c.Value <= 6); }
+                    if ((SkillAction)c.Action == SkillAction.SelectClass && c.Value >= 0 && c.Value < KlasSayi) { r.Klas = c.Value; _sim.SetRanged(r.Id, UzakciMi(c.Value)); }
                     _yetenek.Submit(new SkillCommand(_yetenek.Tick, r.Id, (SkillAction)c.Action, c.Value)); break;
                 case InputKind.Hero when (HeroAction)c.Action != HeroAction.GainXp: _kahraman.Submit(new HeroCommand(_kahraman.Tick, r.Id, (HeroAction)c.Action, c.Value)); break;
                 case InputKind.Room: OdaUygula(r.Id, (RoomAction)c.Action, c.Value); break;
@@ -218,7 +222,7 @@ namespace RitimOyunu.Harita
 
         private void KareYolla()
         {
-            _kare.Tick = _sim.Tick; _kare.X = _x; _kare.Y = _y; _kare.Facing = Derece(_dx, _dy); _kare.IsMoving = Yuruyorum; _kare.IsRunning = _ad == "kosma"; _kare.IsCrouching = _ad == "egilme"; _kare.IsLit = FenerYanik;
+            _kare.Tick = _sim.Tick; _kare.X = _x; _kare.Y = _y; _kare.Facing = Derece(_dx, _dy); _kare.IsMoving = Yuruyorum; _kare.IsRunning = _ad == "kosma"; _kare.IsCrouching = _ad == "egilme"; _kare.IsLit = FenerYanik; _kare.Equipment = Benim.Equipment; _kare.Gear = _localLoadout.Codes;
             bool basti = _kare.Commands.Count > 0; _gecmis.Add(_kare); _kare = new InputFrame();
             if (!basti && _sim.Tick % OnlineRules.SnapshotEvery != 0) return; // basış bekletilmez
             Codec.WriteInput(_paket, _alinanNot, _gecmis.Pending, Mathf.Min(_gecmis.Pending.Count, 60)); Yolla(0);
@@ -228,14 +232,19 @@ namespace RitimOyunu.Harita
         private void KendimiDuzelt(Snapshot s)
         {
             if (s.Ack < 0) return;
-            _gecmis.Confirm(s.Ack); _sim.Restore(Ben, s.Fighters[Ben], s.Ack + 1 - s.Tick, true);
+            _gecmis.Confirm(s.Ack);
+            if (_gecmis.ConfirmedGear != null) SyncGear(Ben, _gecmis.ConfirmedGear);
+            _sim.Restore(Ben, s.Fighters[Ben], s.Ack + 1 - s.Tick, true);
             foreach (InputFrame k in _gecmis.Pending)
             {
                 _komutlar.Clear(); (WeaponSettings, WeaponSettings)? eller = null;
                 foreach (InputCommand c in k.Commands)
                     if (c.Kind == InputKind.Combat) _komutlar.Add(new CombatCommand(k.Tick, Ben, (CombatAction)c.Action, c.Aim, c.Value, c.Distance));
                     else if (c.Kind == InputKind.Hands) eller = (_codec.Weapon(c.Action), _codec.Weapon(c.Value));
-                _sim.Replay(Ben, k.Tick, _komutlar, k.Facing, k.Ran, eller);
+                _sim.SetEquipment(Ben, k.Equipment);
+                if (eller.HasValue) _sim.SetWeapons(Ben, eller.Value.Item1, eller.Value.Item2);
+                SyncGear(Ben, k.Gear);
+                _sim.Replay(Ben, k.Tick, _komutlar, k.Facing, k.Ran);
             }
         }
 
@@ -343,6 +352,7 @@ namespace RitimOyunu.Harita
                 case RoomAction.ResetCamp: { Vector2 o = Yeri(kim); _savaslar.Nearest(o.x, o.y).Reset(kim); } break;
                 case RoomAction.GiveStolen when Online && HirsizlikUygun(kim, deger): Not(RoomNote.ItemStolen, deger); break;
                 case RoomAction.TakeDrop: { Vector2 o = Yeri(kim); if (_sim.Fighters[kim].IsAlive) _ortak.Want(kim, deger, o.x, o.y); } break; // kimin aldığı OrtakAdim'da
+                case RoomAction.DropGold when deger > 0 && deger < 1000000: { Vector2 y = kim == Ben ? new Vector2(_x, _y) : RakipYer(kim); _savaslar.Orbs.DropGold(deger, y.x, y.y); break; }
                 case RoomAction.RenewCamp when KampVar: KampAile(_kampAile); Not(RoomNote.CampRenewed); break;
             }
         }

@@ -8,7 +8,7 @@ using UnityEngine;
 namespace RitimOyunu.Game.Koy.Client
 {
     /// <summary>
-    /// Köyün görüntüsü. Ana bina, maden ve cevher hep kameraya dönük çizimlerdir: harita döndürülünce de ön yüzleri görünür.
+    /// Köyün görüntüsü. Binalar, maden ve cevher hep kameraya dönük çizimlerdir: harita döndürülünce de ön yüzleri görünür.
     /// Bant ve cevher yatağı yere yatıktır, haritayla döner. Boylar ve dosya adları ArtTable'dadır. Işık, gün döngüsü,
     /// gölge ve savaş sisi haritanınkidir.
     /// </summary>
@@ -18,7 +18,7 @@ namespace RitimOyunu.Game.Koy.Client
         private const int SmokeCount = 3;
         private const float BuildingAlphaWhileBuilding = 0.45f; // Araç seçiliyken arkasındaki hücreler de görünsün
 
-        internal static readonly Color Ore = new Color(0.86f, 0.52f, 0.24f), Bad = new Color(0.78f, 0.24f, 0.18f),
+        internal static readonly Color Ore = new Color(0.95f, 0.74f, 0.22f), Bad = new Color(0.78f, 0.24f, 0.18f),
             Good = new Color(0.42f, 0.72f, 0.42f);
         internal static readonly Vector2 North = new Vector2(0f, -1f);
 
@@ -32,8 +32,10 @@ namespace RitimOyunu.Game.Koy.Client
         // Yere yatanlar
         private readonly FlatMesh _beds, _straight, _corners, _ends, _signs, _marks;
         // Kameraya dönenler
-        private readonly SpriteMesh _main = new SpriteMesh(), _mines = new SpriteMesh(), _items = new SpriteMesh(), _smoke = new SpriteMesh();
+        private readonly SpriteMesh _main = new SpriteMesh(), _mines = new SpriteMesh(), _items = new SpriteMesh(), _logs = new SpriteMesh(), _rocks = new SpriteMesh(), _smoke = new SpriteMesh();
+        private readonly Dictionary<BuildingKind, (SpriteMesh mesh, MeshObject shown)> _kinds = new Dictionary<BuildingKind, (SpriteMesh, MeshObject)>();
         private readonly MeshObject _mainObject, _marksObject;
+        private int _character;
         private Texture2D _ownTexture; // Karakterin kendi ana binası; yoksa ArtTable'daki dosya ya da yer tutucu çizilir
         private Rect _ownArea;
         private float _ownWidth, _ownAspect;
@@ -60,6 +62,14 @@ namespace RitimOyunu.Game.Koy.Client
             _mainObject = AddStanding("Koy ana bina", _main);
             AddStanding("Koy madenler", _mines).With(_art.Get(ArtTable.Mine.File));
             AddStanding("Koy cevher", _items).With(_art.Get(ArtTable.Ore.File));
+            AddStanding("Koy odun", _logs).With(_art.Get(ArtTable.Log.File));
+            AddStanding("Koy tas", _rocks).With(_art.Get(ArtTable.Rock.File));
+            foreach (BuildingSpec spec in village.Town.Settings.Buildings.Buildings)
+            {
+                var mesh = new SpriteMesh();
+                MeshObject shown = AddStanding("Koy " + ArtTable.Building(spec.Kind).File, mesh);
+                _kinds.Add(spec.Kind, (mesh, shown));
+            }
             AddStanding("Koy duman", _smoke).With(_art.Get(ArtTable.Smoke.File));
 
             _marksObject = new MeshObject("Koy isaretler", parent, _marks.Mesh, "Koy/KoyIsaret");
@@ -94,6 +104,13 @@ namespace RitimOyunu.Game.Koy.Client
             _hasDrawn = false;
         }
 
+        /// <summary>Binalar bu karakterin görünüşünü alır.</summary>
+        public void SetCharacter(int character)
+        {
+            _character = character;
+            _hasDrawn = false;
+        }
+
         /// <summary>Kendi çizimi olan bina, inşaat ilerledikçe belirginleşir.</summary>
         private float MainAlpha => _ownTexture == null || _village.Main.IsDone ? 1f : 0.3f + 0.4f * (float)_village.Main.Progress;
 
@@ -119,17 +136,21 @@ namespace RitimOyunu.Game.Koy.Client
             DrawBuildings();
 
             _items.Clear();
+            _logs.Clear();
+            _rocks.Clear();
             _smoke.Clear();
             double progress = _village.Town.BeltProgress(blend);
             foreach (TownBuilding building in _village.Town.Buildings)
             {
                 if (building.Item != null) DrawItem(building.Item, progress, isSeen);
-                if (building.Kind != BuildingKind.Mine) continue;
+                if (building.Kind != BuildingKind.Mine || building.Ore != null) continue;
                 Vector2 at = MapPoint(building.Cell);
                 if (isSeen(at.x, at.y)) DrawSmoke(at, building.Cell, time);
             }
             foreach (TownItem item in _village.Town.Arrived) DrawItem(item, progress, isSeen);
             _items.Write();
+            _logs.Write();
+            _rocks.Write();
             _smoke.Write();
         }
 
@@ -141,7 +162,7 @@ namespace RitimOyunu.Game.Koy.Client
             TownSim town = _village.Town;
             long state = _village.Main.IsDone ? _village.Main.Level + 1 : 0;
             foreach (TownBuilding b in town.Buildings)
-                state = unchecked(state * 1000003 + b.Id * 32 + (int)b.Direction * 8 +
+                state = unchecked((state * 31 + (int)b.Kind) * 1000003 + b.Id * 32 + (int)b.Direction * 8 +
                     (b.Kind == BuildingKind.Belt ? (int)BeltShapes.Of(town, b) * 2 + (town.HasOutlet(b.Cell, b.Direction) ? 0 : 1) : 0));
             if (_hasDrawn && state == _drawnState) return;
             _hasDrawn = true;
@@ -154,6 +175,7 @@ namespace RitimOyunu.Game.Koy.Client
             _signs.Clear();
             _main.Clear();
             _mines.Clear();
+            foreach ((SpriteMesh mesh, MeshObject _) in _kinds.Values) mesh.Clear();
 
             TownMap map = town.Map;
             for (int y = 0; _village.Main.IsDone && y < map.Grid.Height; y++) // Cevher köyle birlikte ortaya çıkar
@@ -173,7 +195,9 @@ namespace RitimOyunu.Game.Koy.Client
                 _main.Add(centre, main, _art.Aspect(main.File));
             }
             foreach (TownBuilding building in town.Buildings)
-                if (building.Kind == BuildingKind.Mine) _mines.Add(MapPoint(building.Cell), ArtTable.Mine, _art.Aspect(ArtTable.Mine.File));
+                if (_kinds.TryGetValue(building.Kind, out (SpriteMesh mesh, MeshObject shown) kind)) DrawKind(building, kind.mesh, kind.shown);
+                else if (building.Ore != null) continue; // Çıplak yatağı harita çizer
+                else if (building.Kind == BuildingKind.Mine) _mines.Add(MapPoint(building.Cell), ArtTable.Mine, _art.Aspect(ArtTable.Mine.File));
                 else if (building.Kind == BuildingKind.Belt) DrawBelt(building);
 
             _beds.Write();
@@ -183,6 +207,21 @@ namespace RitimOyunu.Game.Koy.Client
             _signs.Write();
             _main.Write();
             _mines.Write();
+            foreach ((SpriteMesh mesh, MeshObject _) in _kinds.Values) mesh.Write();
+        }
+
+        private void DrawKind(TownBuilding building, SpriteMesh mesh, MeshObject shown)
+        {
+            StandingArt art = ArtTable.Building(building.Kind);
+            Texture2D texture = _art.GetBuilding(art.File, _character);
+            shown.With(texture);
+            mesh.Add(Middle(building), art, (float)texture.height / texture.width);
+        }
+
+        private Vector2 Middle(TownBuilding building)
+        {
+            GridPoint point = _village.MiddleOf(building);
+            return new Vector2((float)point.X, (float)point.Y);
         }
 
         private void DrawBelt(TownBuilding belt)
@@ -201,7 +240,9 @@ namespace RitimOyunu.Game.Koy.Client
         {
             GridPoint point = _village.Grid.ToMap(item.PositionAt(progress));
             var at = new Vector2((float)point.X, (float)point.Y);
-            if (isSeen(at.x, at.y)) _items.Add(at, ArtTable.Ore, _art.Aspect(ArtTable.Ore.File), 0.05f);
+            if (!isSeen(at.x, at.y)) return;
+            StandingArt art = item.Resource == Resource.Wood ? ArtTable.Log : item.Resource == Resource.Stone ? ArtTable.Rock : ArtTable.Ore;
+            (item.Resource == Resource.Wood ? _logs : item.Resource == Resource.Stone ? _rocks : _items).Add(at, art, _art.Aspect(art.File), 0.05f);
         }
 
         /// <summary>Madenin üstünden sürekli yükselir; her maden biraz farklı anda başlar.</summary>
@@ -222,6 +263,7 @@ namespace RitimOyunu.Game.Koy.Client
         {
             _marksObject.SetActive(false);
             _mainObject.SetFloat("_Gorun", MainAlpha);
+            foreach ((SpriteMesh _, MeshObject shown) in _kinds.Values) shown.SetFloat("_Gorun", 1f);
         }
 
         /// <param name="pointed">İmlecin hücresi; yoksa null.</param>

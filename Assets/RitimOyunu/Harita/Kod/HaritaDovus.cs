@@ -51,7 +51,7 @@ namespace RitimOyunu.Harita
         private bool Dost(int kim) => Online && !_sim.CanHarm(kim, Ben);
         /// <summary>Saklanma çalısının içi. Gizli olup olmadığına CombatSim karar verir.</summary>
         private bool Calida(float x, float y) { foreach (Nokta q in _v.Calilar) if (Mathf.Abs(q.x - x) < 2.3f && Mathf.Abs(q.y - y) < 1.7f) return true; return false; }
-        private bool Uzakci => _secili >= 3 && _secili <= 6;
+        private bool Uzakci => UzakciMi(_secili);
 
         // ------------------------------------------------------------------ kurulum
         private void DovusKur()
@@ -202,7 +202,7 @@ namespace RitimOyunu.Harita
             ArenaKur();
             YetenekAdim(); EsyaAdim(); BlokGonder();
             if (Benim.IsBlocking || Benim.Phase == FighterPhase.Windup || _sim.AimsWhileStriking(Ben)) Komut(Ben, CombatAction.Aim, Nisan());
-            KesAdim(); AniHareket(_tikSx, _tikSy, _tikL); ZincirTut(); _sim.SetCover(Ben, Calida(_x, _y));
+            KesAdim(); AniHareket(_tikSx, _tikSy, _tikL); ZincirTut(); GirdapCek(); _sim.SetCover(Ben, Calida(_x, _y));
             _sim.Place(Ben, _x / Olcek, -_y / Olcek, Derece(_dx, _dy));
             if (!Online)
             {
@@ -216,7 +216,7 @@ namespace RitimOyunu.Harita
             UcanAdim();
             for (int i = 0; i < _sim.Events.Count; i++) if (!Misafir || Ongorulur(_sim.Events[i].Kind)) Oldu(_sim.Events[i]); // yaratığa değen darbe listeye yeni olay ekleyebilir
             if (Online && !Misafir) DurumYolla();
-            DovusSayi(); Esitle(); Kaldir();
+            DovusSayi(); Esitle(); AltinDusur(); Kaldir();
         }
 
         /// <summary>Kuralların kararını görünüşe geçirir.</summary>
@@ -401,8 +401,8 @@ namespace RitimOyunu.Harita
             else if (ad == "bekleme") k = (int)(Soluk(r, f, an) / A.ms) % A.n;
             else k = Mathf.Min(A.n - 1, (int)(an / A.ms));
             Vector2 e = EkranHarita(r.Dx, r.Dy); int yon = Mathf.Abs(e.x) >= Mathf.Abs(e.y) * .75f ? 0 : e.y > 0 ? 2 : 1;
-            int yetenek = YetenekKaresi(f); if (yetenek >= 0) { YetenekKareDiz(r.Klas, yetenek, r.GX, r.GY, AyakYuk(r.GX, r.GY, _v.Yukseklik(r.GX, r.GY)), yon, yon == 0 && e.x < 0); return; }
-            d.Ekle(r.GX, r.GY, AyakYuk(r.GX, r.GY, _v.Yukseklik(r.GX, r.GY)), -KarakterBoy, A.Yon(yon)[k], 16, .0605f, yon == 0 && e.x < 0);
+            int yetenek = YetenekKaresi(f); if (yetenek >= 0) { YetenekKareDiz(GorunusKlas(r.Id), yetenek, r.GX, r.GY, AyakYuk(r.GX, r.GY, _v.Yukseklik(r.GX, r.GY)), yon, yon == 0 && e.x < 0); return; }
+            KarakterEkle(d, _c.Elde, r.Klas, f, ad, k, r.GX, r.GY, AyakYuk(r.GX, r.GY, _v.Yukseklik(r.GX, r.GY)), yon, yon == 0 && e.x < 0);
         }
 
         /// <summary>Yorulan rakip daha hızlı nefes alır; staminası yalnız buradan anlaşılır.</summary>

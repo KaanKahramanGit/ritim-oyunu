@@ -99,8 +99,12 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public void Step(IReadOnlyList<CreatureTarget> targets)
         {
             foreach (CreatureEvent e in _sim.Events)
-                if (e.Kind == CreatureEventKind.Died && !e.Creature.IsShow) Orbs.Drop(_set.Camp.Xp[(int)e.Creature.Species], e.X, e.Y, e.Creature.Radius);
-            Orbs.Step(targets, (who, o) => _events.Add(new CampEvent(CampEventKind.OrbTaken, who, o.Amount, o.X, o.Y)));
+                if (e.Kind == CreatureEventKind.Died && !e.Creature.IsShow)
+                {
+                    Orbs.Drop(_set.Camp.Xp[(int)e.Creature.Species], e.X, e.Y, e.Creature.Radius);
+                    Orbs.DropGold(_set.Camp.Gold[(int)e.Creature.Species], e.X, e.Y, e.Creature.Radius * 0.5f);
+                }
+            Orbs.Step(targets, (who, o) => _events.Add(new CampEvent(o.IsGold ? CampEventKind.GoldTaken : CampEventKind.OrbTaken, who, o.Amount, o.X, o.Y)));
             foreach (CampSim c in _camps) { c.Step(targets); Collect(c); }
         }
 

@@ -20,7 +20,7 @@ namespace RitimOyunu.Game.Koy.Sim
         /// <summary>Ağaç, kaya ya da kaynak.</summary>
         Obstacle,
         Steep,
-        /// <summary>Çevrede cevhere ve bant yoluna yer yok.</summary>
+        /// <summary>Cevherle ana bina birbirine yer bırakmıyor.</summary>
         NoRoom,
         /// <summary>Bina konunca karakter ağaç, su ve binanın arasında kapalı kalır.</summary>
         BlocksExit
@@ -49,7 +49,7 @@ namespace RitimOyunu.Game.Koy.Sim
                 if (!IsCentre(cell, corner) && !IsBuildable(grid, settings, ground, cell)) cells.Block(cell);
             }
             var site = new TownMap(cells, corner, grid.FromCentre(0, 0));
-            if (!ore.TryPlace(site)) return SiteVerdict.NoRoom;
+            if (!ore.TryPlace(grid, site)) return SiteVerdict.NoRoom;
             map = site;
             return SiteVerdict.Ok;
         }

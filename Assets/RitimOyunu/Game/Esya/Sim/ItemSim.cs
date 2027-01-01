@@ -11,7 +11,7 @@ namespace RitimOyunu.Game.Esya.Sim
         Unequip,
         /// <summary>Index: Items dizisindeki tarif.</summary>
         Craft,
-        /// <summary>Index: atılacak göz.</summary>
+        /// <summary>Index: yere bırakılacak göz.</summary>
         Drop,
         /// <summary>Tezgâhta rastgele bir silah yapar.</summary>
         Forge,
@@ -24,22 +24,30 @@ namespace RitimOyunu.Game.Esya.Sim
         /// <summary>Yanındaki yığından sığan her şeyi alır: yıkılmış base'in deposu ya da ölenin altını.</summary>
         Loot,
         /// <summary>Index: üstündeki kaynaklardan depoya bırakılacak tür.</summary>
-        StoreKind
+        StoreKind,
+        /// <summary>Hand: yere bırakılacak el. Çantadan almak gibi, savaşta olmaz.</summary>
+        DropHand,
+        /// <summary>Index: çantadaki göz, Cell: yeni yeri.</summary>
+        Move,
+        /// <summary>Hand ile Index yuvalarındaki eşyalar yer değiştirir.</summary>
+        SwapSlots
     }
 
     /// <summary>Bir oyuncunun bir tikteki eşya komutu.</summary>
     public readonly struct ItemCommand
     {
-        public readonly int Tick, Player, Index, Hand;
+        public readonly int Tick, Player, Index, Hand, Cell, Revision;
         public readonly ItemAction Action;
 
-        public ItemCommand(int tick, int player, ItemAction action, int index = 0, int hand = 0)
+        public ItemCommand(int tick, int player, ItemAction action, int index = 0, int hand = 0, int cell = -1, int revision = -1)
         {
             Tick = tick;
             Player = player;
             Action = action;
             Index = index;
             Hand = hand;
+            Cell = cell;
+            Revision = revision;
         }
     }
 
@@ -50,9 +58,9 @@ namespace RitimOyunu.Game.Esya.Sim
         public readonly int Player;
         public readonly ItemAction Action;
         public readonly ItemResult Result;
-        public readonly Item Item;
+        public readonly ItemSettings Item;
 
-        public ItemEvent(int player, ItemAction action, ItemResult result, Item item)
+        public ItemEvent(int player, ItemAction action, ItemResult result, ItemSettings item)
         {
             Player = player;
             Action = action;
@@ -79,44 +87,8 @@ namespace RitimOyunu.Game.Esya.Sim
         void Carry(int kind, int change);
     }
 
-    /// <summary>Bir oyuncunun eşyaları: iki el ve çanta. Yalnız ItemSim değiştirir.</summary>
-    public sealed class Inventory
-    {
-        public const int HandCount = 2;
-
-        internal readonly Item[] HandSlots = new Item[HandCount];
-        internal readonly List<Item> BagItems = new List<Item>();
-        internal readonly HashSet<string> Open = new HashSet<string>();
-        internal IMaterials Materials;
-
-        public IReadOnlyList<Item> Hands => HandSlots;
-        public IReadOnlyList<Item> Bag => BagItems;
-        /// <summary>Blueprint'i açık silahların kimlikleri.</summary>
-        public ICollection<string> Blueprints => Open;
-        /// <summary>Base'inin deposu, yoksa null. Takım aynı depoyu paylaşır. Haritadan bildirilir.</summary>
-        public Stash Stash { get; internal set; }
-        /// <summary>Tezgâhın seviyesi: base'inki.</summary>
-        public int BenchLevel { get; internal set; }
-        /// <summary>Base'i kuşatma altında: tezgâh çalışmaz.</summary>
-        public bool IsBesieged { get; internal set; }
-        /// <summary>Yanında durduğu yığın, yoksa null. Haritadan bildirilir.</summary>
-        public Stash Pile { get; internal set; }
-        /// <summary>Savaşta eller çantadan değişmez; iki el arasında geçilebilir. Haritadan bildirilir.</summary>
-        public bool InFight { get; internal set; }
-        /// <summary>Kendi bitmiş ana binasının yanında. Haritadan bildirilir.</summary>
-        public bool AtBase { get; internal set; }
-
-        /// <summary>Bu alet yanında mı? Elde de çantada da olsa iş görür.</summary>
-        public bool Has(ToolKind tool)
-        {
-            foreach (Item item in HandSlots) if (item != null && item.Tool == tool) return true;
-            foreach (Item item in BagItems) if (item.Tool == tool) return true;
-            return false;
-        }
-    }
-
     /// <summary>
-    /// Envanter ve basit üretim kuralları. Dünya saatinin her tikinde bir kez Step çağrılır. Rastgelelik seed'den gelir.
+    /// Envanter ve basit üretim kuralları. Dünya saatinin her tikinde bir kez Step çağrılır. Eşya çekilişleri başlangıç tohumundan ilerler.
     /// </summary>
     public sealed class ItemSim
     {
@@ -125,12 +97,13 @@ namespace RitimOyunu.Game.Esya.Sim
         private readonly List<ItemCommand> _commands = new List<ItemCommand>();
         private readonly List<ItemEvent> _events = new List<ItemEvent>();
 
-        private uint _random;
+        private ItemRandom _random;
 
         public ItemSim(ItemsSettings settings, uint seed = 1)
         {
-            _random = seed == 0 ? 1 : seed; // xorshift sıfırdan çıkamaz
+            _random = new ItemRandom(seed);
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+            if (settings.BagColumns <= 0 || settings.BagSize <= 0) throw new ArgumentOutOfRangeException(nameof(settings));
             var ids = new HashSet<string>();
             foreach (ItemSettings item in settings.Items)
                 if (string.IsNullOrEmpty(item.Id) || !ids.Add(item.Id)) throw new ArgumentException("Eşya kimliği boş ya da aynısı var: " + item.Id, nameof(settings));
@@ -143,7 +116,7 @@ namespace RitimOyunu.Game.Esya.Sim
 
         public Inventory AddPlayer(IMaterials materials)
         {
-            var player = new Inventory { Materials = materials ?? throw new ArgumentNullException(nameof(materials)) };
+            var player = new Inventory(_settings, materials);
             player.Open.UnionWith(_settings.Bench.OpenFromStart);
             _players.Add(player);
             return player;
@@ -179,8 +152,8 @@ namespace RitimOyunu.Game.Esya.Sim
         public List<ItemSettings> Extract(int player)
         {
             var opened = new List<ItemSettings>();
-            foreach (Item item in _players[player].HandSlots) if (item != null && OpenBlueprint(player, item.Id)) opened.Add(item.Base);
-            foreach (Item item in _players[player].BagItems) if (OpenBlueprint(player, item.Id)) opened.Add(item.Base);
+            foreach (ItemSettings item in _players[player].Hands) if (item != null && OpenBlueprint(player, item.Id)) opened.Add(item.Template);
+            foreach (ItemSettings item in _players[player].Bag) if (OpenBlueprint(player, item.Id)) opened.Add(item.Template);
             return opened;
         }
 
@@ -193,28 +166,69 @@ namespace RitimOyunu.Game.Esya.Sim
         }
 
         /// <summary>Yerden, sandıktan ya da deneme düğmesinden gelen eşya. Çanta doluysa false.</summary>
-        public bool Give(int player, ItemSettings item) => Give(player, new Item(item));
-
-        public bool Give(int player, Item item)
+        public bool Give(int player, ItemSettings item)
         {
             if (item == null) throw new ArgumentNullException(nameof(item));
-            if (_players[player].BagItems.Count >= _settings.BagSize) return false;
-            _players[player].BagItems.Add(item);
+            return _players[player].Add(Resolve(item));
+        }
+
+        private ItemSettings Resolve(ItemSettings item) =>
+            item != null && item.IsUnique && item.Mods.Count == 0
+                ? _settings.Modifiers.Create(item, Rarity.Unique, 0) : item;
+
+        private ItemSettings Roll(ItemSettings item, Rarity? tier = null)
+        {
+            if (!item.CanRoll || item.IsUnique || item.Template != item) return Resolve(item);
+            var rarity = tier ?? _settings.Modifiers.Choose(ref _random);
+            return _settings.Modifiers.Create(item, rarity, (ushort)_random.Next(65536));
+        }
+
+        public bool GiveLoot(int player, ItemSettings item, Rarity? tier = null)
+        {
+            if (item == null || _players[player].Free(item) < 0) return false;
+            return _players[player].Add(Roll(item, tier));
+        }
+
+        public bool GiveToSlot(int player, int slot, ItemSettings item)
+        {
+            var p = _players[player];
+            if (!Inventory.Accepts(slot, item) || p.Slots[slot] != null) return false;
+            p.SetSlot(slot, Resolve(item));
+            return true;
+        }
+
+        /// <summary>Yerden alınan eşya: savaş dışında boş ele, yoksa çantaya girer. Yer yoksa false ve eşya yerde kalır.</summary>
+        /// <param name="toHand">Ele girdiyse true.</param>
+        public bool PickUp(int player, int hand, ItemSettings item, out bool toHand)
+        {
+            if (item == null) throw new ArgumentNullException(nameof(item));
+            Inventory p = _players[player];
+            toHand = item.IsWeapon && !p.InFight && hand >= 0 && hand < Inventory.HandCount && p.Hands[hand] == null;
+            if (!toHand) return Give(player, item);
+            p.SetSlot(hand, Resolve(item));
             return true;
         }
 
         /// <summary>Deneme: eşyayı doğrudan ele verir, eldeki çantaya dönmez. null eli boşaltır.</summary>
-        public void GiveToHand(int player, int hand, ItemSettings item) => _players[player].HandSlots[hand] = item == null ? null : new Item(item);
+        public void GiveToHand(int player, int hand, ItemSettings item)
+        {
+            if ((uint)hand < Inventory.HandCount && (item == null || item.IsWeapon)) _players[player].SetSlot(hand, Resolve(item));
+        }
 
         /// <summary>Çantadan bir göz aşırıldı; yoksa null.</summary>
         /// <param name="pick">0-1 arası rastgele sayı.</param>
-        public Item Take(int player, double pick)
+        public ItemSettings Take(int player, double pick)
         {
-            List<Item> bag = _players[player].BagItems;
+            var bag = _players[player].Bag;
             if (bag.Count == 0) return null;
-            int at = Math.Min(bag.Count - 1, Math.Max(0, (int)(pick * bag.Count)));
-            Item item = bag[at];
-            bag.RemoveAt(at);
+            int eligible = 0;
+            foreach (var entry in bag) if (!entry.IsFlask) eligible++;
+            if (eligible == 0) return null;
+            int rank = Math.Min(eligible - 1, Math.Max(0, (int)(pick * eligible)));
+            int at = 0;
+            while (bag[at].IsFlask || rank-- > 0) at++;
+            ItemSettings item = bag[at];
+            _players[player].Remove(at);
             return item;
         }
 
@@ -226,7 +240,7 @@ namespace RitimOyunu.Game.Esya.Sim
             if (!item.CanBeCrafted) return ItemResult.NotAllowed;
             if (!p.AtBase) return ItemResult.NotAtBase;
             if (p.Materials.Wood < item.Wood || p.Materials.Stone < item.Stone) return ItemResult.NoResources;
-            return p.BagItems.Count >= _settings.BagSize ? ItemResult.BagFull : ItemResult.Done;
+            return p.Free(item) < 0 ? ItemResult.BagFull : ItemResult.Done;
         }
 
         public ItemResult CanForge(int player)
@@ -235,7 +249,7 @@ namespace RitimOyunu.Game.Esya.Sim
             if (!p.AtBase) return ItemResult.NotAtBase;
             if (p.IsBesieged) return ItemResult.Besieged;
             if (p.Materials.Wood < _settings.Bench.Wood || p.Materials.Stone < _settings.Bench.Stone || p.Materials.Gold < Bench.At(_settings, p.BenchLevel).Gold) return ItemResult.NoResources;
-            return p.BagItems.Count >= _settings.BagSize ? ItemResult.BagFull : ItemResult.Done;
+            return ItemResult.Done; // çıkan silahın boyu belli değil; sığmazsa Step geri çevirir
         }
 
         /// <returns>Hepsi sığdıysa true.</returns>
@@ -251,59 +265,44 @@ namespace RitimOyunu.Game.Esya.Sim
             _events.Clear();
             foreach (ItemCommand command in _commands)
             {
-                ItemResult result = Run(command, out Item item);
+                ItemResult result = Run(command, out ItemSettings item);
                 _events.Add(new ItemEvent(command.Player, command.Action, result, item));
             }
             _commands.Clear();
             Tick++;
         }
 
-        private ItemResult Run(ItemCommand command, out Item item)
+        private ItemResult Run(ItemCommand command, out ItemSettings item)
         {
             item = null;
             Inventory p = _players[command.Player];
-            bool hand = command.Hand >= 0 && command.Hand < Inventory.HandCount, slot = command.Index >= 0 && command.Index < p.BagItems.Count;
+            if (command.Revision >= 0 && p.Revision != command.Revision) return ItemResult.NotAllowed;
+            bool slot = command.Index >= 0 && command.Index < p.Bag.Count;
+            ItemResult can;
             switch (command.Action)
             {
-                case ItemAction.Equip:
-                    if (!hand || !slot) return ItemResult.NotAllowed;
-                    item = p.BagItems[command.Index];
-                    if (!item.IsWeapon) return ItemResult.NotAllowed;
-                    if (p.InFight) return ItemResult.InFight;
-                    Item old = p.HandSlots[command.Hand];
-                    p.HandSlots[command.Hand] = item;
-                    if (old == null) p.BagItems.RemoveAt(command.Index);
-                    else p.BagItems[command.Index] = old;
-                    return ItemResult.Done;
-                case ItemAction.Unequip:
-                    if (!hand || p.HandSlots[command.Hand] == null) return ItemResult.NotAllowed;
-                    item = p.HandSlots[command.Hand];
-                    if (p.InFight) return ItemResult.InFight;
-                    if (p.BagItems.Count >= _settings.BagSize) return ItemResult.BagFull;
-                    p.HandSlots[command.Hand] = null;
-                    p.BagItems.Add(item);
-                    return ItemResult.Done;
                 case ItemAction.Craft:
-                    ItemResult can = CanCraft(command.Player, command.Index);
-                    if (can != ItemResult.NotAllowed) item = new Item(_settings.Items[command.Index]);
+                    can = CanCraft(command.Player, command.Index);
                     if (can != ItemResult.Done) return can;
-                    p.Materials.Spend(item.Base.Wood, item.Base.Stone, 0);
-                    p.BagItems.Add(item);
+                    item = Roll(_settings.Items[command.Index]);
+                    if (!p.Add(item)) return ItemResult.BagFull;
+                    p.Materials.Spend(item.Wood, item.Stone, 0);
                     return ItemResult.Done;
                 case ItemAction.Forge:
                     can = CanForge(command.Player);
                     if (can != ItemResult.Done) return can;
                     item = Bench.Forge(_settings, p.BenchLevel, p.Open, Next);
                     if (item == null) return ItemResult.NotAllowed;
+                    if (!p.Add(item)) return ItemResult.BagFull;
                     p.Materials.Spend(_settings.Bench.Wood, _settings.Bench.Stone, Bench.At(_settings, p.BenchLevel).Gold);
-                    p.BagItems.Add(item);
                     return ItemResult.Done;
                 case ItemAction.Store:
                     if (!slot) return ItemResult.NotAllowed;
                     if (!p.AtBase || p.Stash == null) return ItemResult.NotAtBase;
-                    item = p.BagItems[command.Index];
+                    item = p.Bag[command.Index];
+                    if (item.IsFlask) return ItemResult.NotAllowed; // İksir kişiseldir, yere de bırakılmaz
                     if (!p.Stash.Add(item)) return ItemResult.StashFull;
-                    p.BagItems.RemoveAt(command.Index);
+                    p.Remove(command.Index);
                     return ItemResult.Done;
                 case ItemAction.StoreMaterials:
                     if (!p.AtBase || p.Stash == null) return ItemResult.NotAtBase;
@@ -321,22 +320,18 @@ namespace RitimOyunu.Game.Esya.Sim
                     return Deposit(p, command.Index) ? ItemResult.Done : ItemResult.StashFull;
                 case ItemAction.Fetch:
                     if (!p.AtBase || p.Stash == null) return ItemResult.NotAtBase;
-                    return Move(p, p.Stash, command.Index, out item);
+                    return Fetch(p, p.Stash, command.Index, out item);
                 case ItemAction.Loot:
                     if (p.Pile == null) return ItemResult.NotAllowed;
                     bool full = false;
-                    for (int i = p.Pile.Slots.Count - 1; i >= 0; i--) full |= Move(p, p.Pile, i, out item) != ItemResult.Done;
+                    for (int i = p.Pile.Slots.Count - 1; i >= 0; i--) full |= Fetch(p, p.Pile, i, out item) != ItemResult.Done;
                     return full ? ItemResult.BagFull : ItemResult.Done;
-                default:
-                    if (!slot) return ItemResult.NotAllowed;
-                    item = p.BagItems[command.Index];
-                    p.BagItems.RemoveAt(command.Index);
-                    return ItemResult.Done;
+                default: return p.Transfer(command, out item);
             }
         }
 
         /// <summary>Depodan ya da yığından çantaya. Kaynağın yalnız sığanı alınır.</summary>
-        private ItemResult Move(Inventory p, Stash from, int index, out Item item)
+        private static ItemResult Fetch(Inventory p, Stash from, int index, out ItemSettings item)
         {
             item = null;
             if (index < 0 || index >= from.Slots.Count) return ItemResult.NotAllowed;
@@ -344,9 +339,8 @@ namespace RitimOyunu.Game.Esya.Sim
             if (slot.Item != null)
             {
                 item = slot.Item;
-                if (p.BagItems.Count >= _settings.BagSize) return ItemResult.BagFull;
+                if (!p.Add(item)) return ItemResult.BagFull;
                 from.RemoveAt(index);
-                p.BagItems.Add(item);
                 return ItemResult.Done;
             }
             int kind = slot.Kind, wanted = slot.Count, taken = from.TakeAt(index, Math.Min(wanted, p.Materials.Room(kind)));
@@ -354,12 +348,7 @@ namespace RitimOyunu.Game.Esya.Sim
             return taken == wanted ? ItemResult.Done : ItemResult.BagFull;
         }
 
-        private double Next()
-        {
-            _random ^= _random << 13;
-            _random ^= _random >> 17;
-            _random ^= _random << 5;
-            return _random / 4294967296.0;
-        }
+        private double Next() => _random.Next(1 << 30) / (double)(1 << 30);
+
     }
 }

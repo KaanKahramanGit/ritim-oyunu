@@ -21,9 +21,9 @@ namespace RitimOyunu.Harita
         };
 
         private const float Delik = .48f; // çerçevenin deliği, resmin yarısına göre (paketleyicideki sayı)
-        private Material _agMat, _agResim, _agPortre; private int[] _agMadalyon;
+        private Material _agMat, _agResim, _agPortre, _agPortreEk; private int[] _agMadalyon;
 
-        private void AgacGorselSil() { if (_agMat) Destroy(_agMat); if (_agResim) Destroy(_agResim); if (_agPortre) Destroy(_agPortre); }
+        private void AgacGorselSil() { if (_agMat) Destroy(_agMat); if (_agResim) Destroy(_agResim); if (_agPortre) Destroy(_agPortre); if (_agPortreEk) Destroy(_agPortreEk); }
 
         private static Rect AgUv(float x, float y, float s) => new Rect(x / 2048, 1 - (y + s) / 2048, s / 2048, s / 2048);
         private static Rect OzellikUv(SkillStat s) { int n = (int)s; return AgUv(n % 16 * 128, 1024 + n / 16 * 128, 128); }
@@ -101,7 +101,7 @@ namespace RitimOyunu.Harita
         {
             if (_agResim) return;
             Material M(Texture t) { var m = new Material(Resources.Load<Shader>("Harita/HaritaResim")) { hideFlags = HideFlags.HideAndDontSave }; m.SetTexture("_Atlas", t); return m; }
-            _agResim = M(_c.AgacGorsel); _agPortre = M(_c.Portreler);
+            _agResim = M(_c.AgacGorsel); _agPortre = M(_c.Portreler); _agPortreEk = M(_c.PortreEk);
             IReadOnlyList<SkillNode> d = _yetenek.Tree.Nodes; _agMadalyon = new int[d.Count];
             foreach (SkillNode n in d)
             {
@@ -189,7 +189,8 @@ namespace RitimOyunu.Harita
                 Rect uv = PortreUv(DilimKlas(n.Sector)); float k = n.Sector == b.Sector ? 1 : .6f;
                 ResimDaire(AgacEkran(n) * _ol, NodeYari(n.Kind) * birim * 1.06f, new Rect(uv.x + uv.width * .22f, uv.y + uv.height * .4f, uv.width * .56f, uv.height * .56f), new Color(k, k, k), 32);
             }
-            float q0 = (float)SkillTree.CentreRadius * birim * Delik; ResimDaire(orta, q0 * 1.06f, PortreUv(_secili), Color.white, 72);
+            float q0 = (float)SkillTree.CentreRadius * birim * Delik; if (_secili >= KlasKahin) { Kapat(); Ac(_agPortreEk); }
+            ResimDaire(orta, q0 * 1.06f, _secili >= KlasKahin ? PortreEkUv(_secili) : PortreUv(_secili), Color.white, 72);
             Kapat();
 
             Ac(_agResim);

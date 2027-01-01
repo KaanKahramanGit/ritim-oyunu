@@ -65,8 +65,10 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 - **Savaş üç durumda başlar:** oyuncu saldırınca veya karşılık verince; yakın dövüşte darbe yiyince ya da bloklayınca; pusuya düşünce.
 - **Uzakçı kimseyi savaşa zorlayamaz.** Ok hasar verir ve anlık sendeletir ama savaşı başlatmaz. Atan da yayı gererken yavaşlar; ıskalarsa rakibi elinden kaçırabilir. Kaçan oyuncu oku dodge ile boşa çıkarabilir; birden fazla uzakçıya karşı da cevap budur. Uzakçının zayıflığı, ondan rahat kaçılabilmesidir.
 - **Yetenekler eşyadan gelir**, ayrı bir yetenek ağacı yoktur. (**ÖNERİ, 31 Aralık 2026:** yalnız pasif güçlendirme veren ağaç kodda denenebilir, onay bekliyor: [Docs/Yetenek.md](Docs/Yetenek.md))
-- **ÖNERİ, 31 Aralık 2026: iksirler (pot).** Can doldurma yetenekten değil, taşınan ve biten bir eşyadan gelsin. Bu yüzden Simyacının ve Ustanın can veren yetenekleri kalktı. Kaç tane taşınır, içmek ne kadar sürer, savaşta içilir mi: **AÇIK**.
+- **2 Ocak 2027 · Ekipman.** Normal modsuz, Magic 2, Rare 3–6, Unique sabit modlu. Zırhlar ve takılar karakterin görünüşünü değiştirmez. Savaşçı eline takılan silahı tutar, öteki karakterler sırada. [Ayrıntı](Docs/Esya.md#nadirlik).
+- **2 Ocak 2027 · İksirler.** Can ve mana iksirleri takılır, savaşta da kullanılabilir. Her yudum %20 harcar, 5 saniyeye yayılır. Aynı iksir etkinken tekrar çalışmaz. Öldürülen yaratığın türü %1–5 dolum sağlar. [Ayrıntı](Docs/Esya.md).
 - **ÖNERİ, 31 Aralık 2026: kamp.** Kapısı açılınca dalga dalga yaratık gelen, sonunda boss'u, anahtarı ve sandığı olan kamp kodda denenebilir ([Docs/Harita.md](Docs/Harita.md), "Kamp"). Seviye, yaratıkların yere bıraktığı tecrübe toplarıyla kazanılır, en çok 15. 2 Ocak 2027: haritada 23 kamp var, sandıktan havuzdan rastgele bir silah çıkar, biten kamp o maçta açılmaz, kampın içinde PvP hep açıktır ([Docs/HaritaPlani.md](Docs/HaritaPlani.md), H3).
+- **KARAR, 2 Ocak 2027 (Rol 1, Kaan'ın onayı bekliyor):** taşıma bantları kalktı. Maden binası kalır: yatağı kazar, çıkanı **kendi içinde** saklar, oyuncu gidip oradan alır. Silah ve zırh atölyeleri tek tezgâhta birleşti. Okçu kulesi ve mancınığın yerine ordu sistemi; kodda şimdilik koruyucu boss ve yardımcıları var, oyuncunun ordusu **AÇIK**.
 - **KARAR, 2 Ocak 2027 (Rol 1):** boss'tan düşen eşya ortaktır: bütün oyuncular görür, biri alınca başkası alamaz. Yenilen boss aynı maçta geri gelmez, alanında PvP hep açıktır. Her yaratığın kendi eşya havuzu olacak; eşyaların türü ve olasılığı **AÇIK** ([Docs/HaritaPlani.md](Docs/HaritaPlani.md), H4).
 - **ÖNERİ, 1 Ocak 2027: dört yeni karakter.** Hiçbiri kodda yok, seçim bekliyor. Her biri eldeki sekizin boş bıraktığı bir işi alır:
   - **Arıcı** (sürü): pasif, arılar son vurduğuna gider. 1 Sürüyü Sal: arılar hedefi kovalar, her sokuş ayrı birikir. 2 Bal Peteği: yapışkan bal; rakibi yavaşlatır, dosta can verir. 3 Tütsü: dumanın içindekini yaratıklar hedef almaz. Ulti Kraliçe: 8 saniye alanı arı basar, ölen her yaratıktan yeni sürü çıkar.
@@ -140,7 +142,8 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 ## 5. Kaynaklar ve kasaba
 
 **KARAR (geçerli)**
-- Altın: otomasyon. Odun: kule ve duvar. Et: karakter gelişimi. Etin ana kaynağı Elitler ve zindanlar; avcı kulübesi yavaş ama güvenli miktar verir.
+- **YENİ (1 Ocak 2027):** altın beklemekle artmaz. Haritadan toplanır, sınırlı madenlerden bantla çekilir, ölenin üstünden düşer.
+- Altın: otomasyon ve bina seviyeleri. Odun: kule ve duvar. Et: karakter gelişimi. Etin ana kaynağı Elitler ve zindanlar; avcı kulübesi yavaş ama güvenli miktar verir.
 - Kasabanın yerini oyuncu seçer. Yapılar kaynak taşındıkça büyür.
 - Riskli ve değerli kaynaklar herkese benzer uzaklıkta, ortadadır. **YENİ (2 Ocak 2027, Rol 1, Kaan'ın onayı bekleniyor):** ortada değil, zor bölgelerde, kenarlardadır; kod böyle ([Docs/HaritaPlani.md](Docs/HaritaPlani.md)).
 - Bant iki nesne arasında kurulur, oyuncuyu taşır ama savunmasız bırakır. Üstünden atılmak taşınan malı kırar.

@@ -1,5 +1,5 @@
 Shader "RitimOyunu/Harita/Nesne"{
-Properties{[NoScaleOffset]_Atlas("Atlas",2D)="black"{} _Krk("Karakter",Float)=0 _YurF("Yuruyus",Float)=0 _AdimF("Adim",Float)=0 _GizU("Gizli",Float)=0 _RimU("Kenar",Float)=0 _Ton("Yaratik",Float)=0 _Zem("Etekli",Float)=0 _Kop("Golge kopya",Float)=0}
+Properties{[NoScaleOffset]_Atlas("Atlas",2D)="black"{} _Krk("Karakter",Float)=0 _YurF("Yuruyus",Float)=0 _AdimF("Adim",Float)=0 _GizU("Gizli",Float)=0 _RimU("Kenar",Float)=0 _Ton("Yaratik",Float)=0 _Zem("Etekli",Float)=0 _Kop("Golge kopya",Float)=0 _Boya("Boya",Vector)=(1,1,1,1)}
 SubShader{Tags{"RenderPipeline"="UniversalPipeline" "Queue"="Geometry+20"}
 Pass{Tags{"LightMode"="UniversalForward"} Cull Off ZWrite On AlphaToMask On
 HLSLPROGRAM
@@ -7,14 +7,14 @@ HLSLPROGRAM
 #pragma vertex vert
 #pragma fragment frag
 #include "HaritaBinaOrtak.hlsl"
-TEXTURE2D(_Atlas);SAMPLER(sampler_Atlas);float _Krk,_YurF,_AdimF,_GizU,_RimU,_Ton,_Zem,_Kop;
+TEXTURE2D(_Atlas);SAMPLER(sampler_Atlas);float _Krk,_YurF,_AdimF,_GizU,_RimU,_Ton,_Zem,_Kop;float4 _Boya;
 struct V{float4 poz:SV_POSITION;float2 u:TEXCOORD0;float2 w:TEXCOORD1;float3 v:TEXCOORD2;float3 e:TEXCOORD3;float2 z:TEXCOORD4;};
 V vert(float3 poz:POSITION,float3 kb:TEXCOORD0,float3 uvd:TEXCOORD1){V o;float2 uv=uvd.xy;krk=_Krk;float3 yer=float3(poz.x,-poz.z,poz.y);float2 kose=kb.xy;float boy=kb.z;
 float b=abs(boy);float2 r=float2(cos(yaw),sin(yaw));o.u=uv;o.w=yer.xy;o.v.y=kose.y;o.e=float3(kose.x*b+yer.x*3.7,kose.y*b*1.3,b);o.v.x=lerp(.80+.36*h1(floor(yer.xy*7.)),1.,max(krk,_Ton));
   // etekli nesne: cizimin alt ucu etegin on kenaridir, o yuzden govdenin onune (kameraya dogru) kayar
   if(_Zem>.5){float2 on=yer.xy+float2(-sin(yaw),cos(yaw))*uvd.z;yer=float3(on,min(yer.z,YukOku(on)));o.w=on;}o.z=float2(kose.x*b,kose.y*b*1.16);
   float sal=boy>0.?sin(time*1.1+yer.x*.4+yer.y*.3)*kose.y*kose.y*.018*b:0.;
-  o.poz=One(Izdus(yer.xy+r*(kose.x*b+sal),yer.z-.12*(1.-krk)+kose.y*b*1.3),krk*.012);
+  o.poz=One(Izdus(yer.xy+r*(kose.x*b+sal),yer.z-.12*(1.-krk)+kose.y*b*1.3),krk*(.012+uvd.z*.0001)); // uvd.z: katman; eldeki silah karakterin önünde ya da arkasında, yumruk silahın önünde
   // karakterin onunu kapatan nesne butunuyle ve yumusakca saydamlasir (yaratiklar haric: _Ton)
   float2 g=yer.xy-cam;float on=dot(g,float2(-sin(yaw),cos(yaw))),yn=abs(dot(g,r));
   float tt=on*.745/(.867*b),en=lerp(lerp(b*.05+.8,b*.29+.7,smoothstep(.10,.30,tt)),b*.42+.9,step(b,9.));
@@ -30,6 +30,7 @@ float4 frag(V i):SV_Target{piksel=i.poz.xy;krk=_Krk;float2 q=i.u,w=i.w;float ton
   float3 h0=t.rgb/t.a;float ek=0.,par=1.;
   if(_Zem>.5){float m=min(h0.r,h0.b);ek=saturate((m-1.3*h0.g-abs(h0.r-h0.b))/.40);par=ek>.5?max(h0.r,h0.b):.8;h0=max(0.,h0-ek*.8*float3(1.,0.,1.))/max(.25,1.-ek*.9);}
   float3 c=h0*ton*lerp(lerp(.62,1.04,smoothstep(.0,.45,ky)),lerp(.70,1.,smoothstep(.0,.16,ky))*(.88+.42*clamp(amb.g/.45,0.,1.)),krk);
+  if(krk>.5)c*=_Boya.rgb; // kendi cizimi olmayan karakterin temsili boyasi
   if(_Kop>.5){float p=dot(h0,float3(.3,.5,.2));c=lerp(float3(.10,.03,.20),float3(.78,.50,1.),p*p*1.5)*(.8+.5*(1.-ky));} // golge kopya: karakterin mor silueti
   if(_Zem>.5){ // mor anahtar: etek, altindaki zeminle ayni topraktir
     c*=lerp(1.,leke(w)*1.06,.75);float id=zeminNo(w);float2 y=w+float2(cos(yaw),sin(yaw))*i.z.x+float2(sin(yaw),-cos(yaw))*i.z.y;

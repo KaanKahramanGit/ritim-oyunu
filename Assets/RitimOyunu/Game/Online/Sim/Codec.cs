@@ -21,6 +21,8 @@ namespace RitimOyunu.Game.Online.Sim
         /// <summary>Bundan eski tikler "hiç olmadı" diye gider; hiçbir kural bu kadar geriye bakmaz.</summary>
         private const int OldestTick = 60 * 60 * 5;
         private const int Never = int.MinValue / 2;
+        /// <summary>Haritadaki son karakterin sıra numarası.</summary>
+        private const int LastClass = 9;
 
         private readonly List<AbilitySettings> _abilities = new List<AbilitySettings>();
         private readonly Dictionary<AbilitySettings, int> _numbers = new Dictionary<AbilitySettings, int>();
@@ -44,6 +46,11 @@ namespace RitimOyunu.Game.Online.Sim
             {
                 foreach (AbilitySettings a in kit.Abilities) Add(a, ref key);
                 foreach (AbilitySettings a in kit.Masteries) Add(a, ref key);
+                foreach (HeroForm form in kit.Forms) foreach (AbilitySettings a in form.Abilities) Add(a, ref key);
+                if (kit.Trait.Kind == TraitKind.None) continue;
+                AddEffect(kit.Trait.Devil, "Şeytan");
+                AddEffect(kit.Trait.Angel, "Melek");
+                AddFields(kit.Trait, ref key);
             }
             if (weapons != null) foreach (WeaponSettings w in weapons) Add(w, ref key);
             unchecked { SettingsKey = key * 31 + (int)Math.Round(heroes.HealthPerLevel * 1000) + heroes.MaxLevel * 7 + heroes.XpPerLevel * 101 + heroes.XpGrowth * 1009; }
@@ -78,16 +85,24 @@ namespace RitimOyunu.Game.Online.Sim
         /// <summary>Numaranın silahı; 0 ve bilinmeyen numara boş el.</summary>
         public WeaponSettings Weapon(int number) => number > 0 && number <= _weapons.Count ? _weapons[number - 1] : null;
 
+        private void AddEffect(AbilityEffect effect, string name)
+        {
+            _effects[effect] = _effectList.Count;
+            _effectList.Add((effect, name));
+        }
+
         private void Add(AbilitySettings a, ref int key)
         {
             _numbers[a] = _abilities.Count;
-            _effects[a.SelfEffect] = _effectList.Count;
-            _effectList.Add((a.SelfEffect, a.Name));
-            _effects[a.TargetEffect] = _effectList.Count;
-            _effectList.Add((a.TargetEffect, a.Name));
+            AddEffect(a.SelfEffect, a.Name);
+            AddEffect(a.TargetEffect, a.Name);
             _abilities.Add(a);
+            AddFields(a.Lasting, ref key);
+            AddFields(a.Summon, ref key);
             foreach (double v in new[] { (double)a.Shape, (double)a.Type, a.Windup, a.Strike, a.Recovery, a.Damage, a.Hits, a.Range, a.Radius, a.Cooldown, a.Dash, a.Speed, a.Push, a.MoveScale, a.SelfEffect.Duration, a.TargetEffect.Duration,
-                a.TargetEffect.DamagePerSecond, a.ManaCost, a.Heal, a.AllyRadius, a.Channel ? 1 : 0, a.Pulse ? 1 : 0, (double)a.Turret })
+                a.TargetEffect.DamagePerSecond, a.ManaCost, a.Heal, a.AllyRadius, a.Channel ? 1 : 0, a.Pulse ? 1 : 0, (double)a.Turret,
+                a.HealthCost, a.HealthShare, a.HealPerTarget, a.CalmTime, a.CharmTime, a.Shield, a.ShieldTime, a.Balance, a.BalanceOnward, a.BalanceRate, a.FormTime, (double)a.Mark, a.SealBonus,
+                a.Spreads ? 1 : 0, a.BreaksBalance ? 1 : 0, a.SealRefreshes ? 1 : 0 })
                 unchecked { key = key * 31 + (int)Math.Round(v * 1000); }
         }
 
@@ -101,7 +116,7 @@ namespace RitimOyunu.Game.Online.Sim
             classIndex = 0;
             if (r.Int() != OnlineRules.Version || r.Int() != SettingsKey) return false;
             classIndex = r.Byte();
-            if (classIndex > 7) throw new PacketException("Böyle bir karakter yok.");
+            if (classIndex > LastClass) throw new PacketException("Böyle bir karakter yok.");
             return true;
         }
 
@@ -123,8 +138,15 @@ namespace RitimOyunu.Game.Online.Sim
                 InputFrame f = frames[i];
                 int commands = Math.Min(f.Commands.Count, MaxCommands);
                 if (i == 0) w.Int(f.Tick); // ötekiler ardışıktır
-                w.Flags(f.Ran, f.IsMoving, f.IsRunning, f.IsCrouching, commands > 0, f.IsLit);
-                w.Float(f.X); w.Float(f.Y); w.Angle(f.Facing);
+                // A packet is self-contained. Consecutive ticks normally share the same immutable loadout.
+                bool changed = i == 0 ? f.Gear.Count > 0 : !ReferenceEquals(f.Gear, frames[i - 1].Gear);
+                w.Flags(f.Ran, f.IsMoving, f.IsRunning, f.IsCrouching, commands > 0, f.IsLit, changed);
+                if (changed)
+                {
+                    w.Int(f.Gear.Count);
+                    for (int slot = 0; slot < f.Gear.Count; slot++) w.Int(f.Gear[slot]);
+                }
+                w.Int(f.Equipment); w.Float(f.X); w.Float(f.Y); w.Angle(f.Facing);
                 if (commands == 0) continue;
                 w.Int(commands);
                 for (int k = 0; k < commands; k++)
@@ -145,10 +167,17 @@ namespace RitimOyunu.Game.Online.Sim
             {
                 if (i == 0) first = r.Int();
                 int flags = r.Byte();
+                IReadOnlyList<int> gear = i > 0 ? frames[i - 1].Gear : Array.Empty<int>();
+                if ((flags & 64) != 0)
+                {
+                    var codes = new int[r.Count(10)];
+                    for (int slot = 0; slot < codes.Length; slot++) codes[slot] = r.Int();
+                    gear = codes;
+                }
                 var f = new InputFrame
                 {
                     Tick = first + i, Ran = (flags & 1) != 0, IsMoving = (flags & 2) != 0, IsRunning = (flags & 4) != 0, IsCrouching = (flags & 8) != 0, IsLit = (flags & 32) != 0,
-                    X = r.Float(), Y = r.Float(), Facing = r.Angle()
+                    Gear = gear, Equipment = r.Int(), X = r.Float(), Y = r.Float(), Facing = r.Angle()
                 };
                 frames.Add(f);
                 if ((flags & 16) == 0) continue;
@@ -208,7 +237,7 @@ namespace RitimOyunu.Game.Online.Sim
                 s.Fighters[i].IsPresent = (flags & 1) != 0;
                 if ((flags & 1) == 0) { s.Fighters[i].Phase = FighterPhase.Dead; continue; }
                 var p = new PlayerState { IsPresent = true, IsMoving = (flags & 2) != 0, IsRunning = (flags & 4) != 0, IsCrouching = (flags & 8) != 0, IsLit = (flags & 16) != 0, Class = r.Byte(), Level = r.Int(), Xp = r.Int(), X = r.Float(), Y = r.Float(), Facing = r.Angle() };
-                if (p.Class > 7) throw new PacketException("Böyle bir karakter yok.");
+                if (p.Class > LastClass) throw new PacketException("Böyle bir karakter yok.");
                 s.Players[i] = p;
                 ReadFighter(r, s.Fighters[i], s.Tick, i == s.You);
             }
@@ -237,7 +266,7 @@ namespace RitimOyunu.Game.Online.Sim
             if (c.KeyOnGround) { w.Float(c.KeyX); w.Float(c.KeyY); }
             int orbs = Math.Min(c.Orbs.Count, MaxOrbs), dangers = Math.Min(s.Dangers.Count, MaxDangers);
             w.Int(orbs);
-            for (int i = 0; i < orbs; i++) { XpOrb o = c.Orbs[i]; w.Int(o.Id); w.Int(o.Amount); w.Float(o.X); w.Float(o.Y); }
+            for (int i = 0; i < orbs; i++) { XpOrb o = c.Orbs[i]; w.Int(o.Id); w.Int(o.Amount); w.Bool(o.IsGold); w.Float(o.X); w.Float(o.Y); }
             w.Int(dangers);
             for (int i = 0; i < dangers; i++)
             {
@@ -252,7 +281,7 @@ namespace RitimOyunu.Game.Online.Sim
             c.Number = r.Byte(); c.Opened = r.Int(); c.Stage = (CampStage)r.Byte(); c.Wave = r.Byte(); c.Left = r.Byte(); c.KeyHolder = r.Int(); c.KeyOnGround = r.Bool(); c.Broken = r.Int();
             if (c.Number >= CampWorld.MaxCamps || c.Stage > CampStage.Open || c.KeyHolder < -1 || c.KeyHolder >= OnlineRules.MaxPlayers) throw new PacketException("Bozuk kamp.");
             if (c.KeyOnGround) { c.KeyX = r.Float(); c.KeyY = r.Float(); }
-            for (int i = r.Count(MaxOrbs); i > 0; i--) c.Orbs.Add(new XpOrb { Id = r.Int(), Amount = r.Int(), X = r.Float(), Y = r.Float() });
+            for (int i = r.Count(MaxOrbs); i > 0; i--) c.Orbs.Add(new XpOrb { Id = r.Int(), Amount = r.Int(), IsGold = r.Bool(), X = r.Float(), Y = r.Float() });
             for (int i = r.Count(MaxDangers); i > 0; i--)
             {
                 var d = new DangerState { Id = r.Int(), Creature = r.Int(), Attack = r.Byte(), Start = r.Int(), Hit = r.Int(), X = r.Float(), Y = r.Float() };
@@ -299,6 +328,15 @@ namespace RitimOyunu.Game.Online.Sim
             foreach (WeaponSettings weapon in f.Weapons) w.Byte(WeaponNumber(weapon));
             w.Byte(f.Team); w.Angle(f.Facing); w.Angle(f.ActionDirection); w.Angle(f.Aim); w.Float(f.AimDistance);
             w.Float(f.Health); w.Float(f.Stamina); w.Float(f.Mana);
+            w.Byte((int)f.Form); w.Float(f.Balance); w.Float(f.Shield);
+            if (f.Form != BodyForm.Human) WriteTick(w, f.FormEnd, now);
+            if (f.Shield > 0) WriteTick(w, f.ShieldEnd, now);
+            w.Int(f.Equipment);
+            if (own)
+            {
+                w.Byte(f.HealthFlask.Charge); w.Int(f.HealthFlask.Left); w.Float((float)f.HealthFlask.Rate);
+                w.Byte(f.ManaFlask.Charge); w.Int(f.ManaFlask.Left); w.Float((float)f.ManaFlask.Rate);
+            }
             int casting = Number(f.Casting);
             w.Int(casting);
             if (casting >= 0) { w.Byte(f.CastingSlot); w.Float(f.CastingPower); }
@@ -351,6 +389,17 @@ namespace RitimOyunu.Game.Online.Sim
             }
             f.Team = r.Byte(); f.Facing = r.Angle(); f.ActionDirection = r.Angle(); f.Aim = r.Angle(); f.AimDistance = r.Float();
             f.Health = r.Float(); f.Stamina = r.Float(); f.Mana = r.Float();
+            int form = r.Byte();
+            if (form > (int)BodyForm.Angel) throw new PacketException("Böyle bir beden yok.");
+            f.Form = (BodyForm)form; f.Balance = r.Float(); f.Shield = r.Float();
+            f.FormEnd = f.Form != BodyForm.Human ? ReadTick(r, now) : Never;
+            f.ShieldEnd = f.Shield > 0 ? ReadTick(r, now) : Never;
+            f.Equipment = r.Int();
+            if (own)
+            {
+                f.HealthFlask = new FlaskState(r.Byte(), r.Int(), r.Float());
+                f.ManaFlask = new FlaskState(r.Byte(), r.Int(), r.Float());
+            }
             f.Casting = Ability(r.Int());
             if (f.Casting != null) { f.CastingSlot = r.Byte(); f.CastingPower = r.Float(); if (f.CastingSlot >= HeroSettings.AbilityCount) throw new PacketException("Böyle bir tuş yok."); }
             for (int i = r.Count(MaxEffects); i > 0; i--)

@@ -378,8 +378,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
 
         // ---- Vurulma ----
 
-        /// <summary>Oyuncunun darbesi: iter, canını düşürür; gezen yaratık karşılık verir ve ailesini çağırır.</summary>
-        public void Hit(Creature c, float damage, float dirX, float dirY, float pushSeconds)
+        /// <summary>Oyuncunun darbesi: iter, canını düşürür; gezen yaratık karşılık verir ve ailesini çağırır. source: vuran dövüşçü.</summary>
+        public void Hit(Creature c, float damage, float dirX, float dirY, float pushSeconds, int source = -1)
         {
             if (!c.IsSolid) return;
             float d = MathF.Sqrt(dirX * dirX + dirY * dirY);
@@ -388,8 +388,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
             if (c.IsShow || c.IsCamp && c.Mood == Mood.Sleep) return; // Boss sırası gelene kadar uyandırılamaz
             if (c.Species != Species.Caller && c.Species != Species.Hearth) // Köklüler yerinden oynamaz
             { c.PushX = dirX / d; c.PushY = dirY / d; c.PushEnd = Tick + Ticks(pushSeconds); }
-            if (c.IsTrial || c.IsCamp || c.IsGuard) { Hurt(c, damage); return; }
-            Hurt(c, damage);
+            if (c.IsTrial || c.IsCamp || c.IsGuard) { Hurt(c, damage, source); return; }
+            Hurt(c, damage, source);
             if (!c.IsAlive) return;
             if (c.Mood == Mood.Pile) Spill(c);
             Provoke(c);

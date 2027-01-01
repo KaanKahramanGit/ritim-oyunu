@@ -66,6 +66,10 @@ namespace RitimOyunu.Game.Combat.Sim
         public double Facing { get; internal set; }
         /// <summary>Hamlenin yönü: önü ya da iki çaprazı. Dodge'da kaçış yönüdür.</summary>
         public double ActionDirection { get; internal set; }
+        public int Equipment { get; internal set; }
+        internal int HeroLevel = 1;
+        public FlaskState HealthFlask { get; internal set; } = new FlaskState(100);
+        public FlaskState ManaFlask { get; internal set; } = new FlaskState(100);
         public double Health { get; internal set; }
         public double Stamina { get; internal set; }
         public FighterPhase Phase { get; internal set; }
@@ -124,6 +128,16 @@ namespace RitimOyunu.Game.Combat.Sim
         public bool IsChannelling { get; internal set; }
         /// <summary>Yere nişanın uzaklığı, metre.</summary>
         public double AimDistance { get; internal set; }
+        /// <summary>Karakterin hep işleyen özelliği.</summary>
+        public TraitSettings Trait { get; internal set; } = new TraitSettings();
+        /// <summary>Terazi: -100 şeytan, 0 insan, +100 melek.</summary>
+        public double Balance { get; internal set; }
+        /// <summary>Terazisi kırık; hep insan kalır.</summary>
+        public bool IsBroken { get; internal set; }
+        public BodyForm Form { get; internal set; }
+        public int FormEnd { get; internal set; } = Never;
+        /// <summary>Candan önce giden koruma.</summary>
+        public double Shield { get; internal set; }
         public IReadOnlyList<ActiveEffect> Effects => EffectList;
         public bool IsAlive => Phase != FighterPhase.Dead;
 
@@ -174,6 +188,19 @@ namespace RitimOyunu.Game.Combat.Sim
         internal int TetherTarget = CombatSim.NoTarget, TetherEnd = Never;
         internal double TetherLength, TetherX, TetherZ;
         internal int LastHurtBy = -1;
+        internal int ShieldEnd = Never;
+        /// <summary>Bu ana kadar yeteneklerle sersemlemez ve korkmaz.</summary>
+        internal int CalmEnd = Never;
+        internal double BalanceRate = 1;
+        /// <summary>Terazinin son kaydığı an.</summary>
+        internal int BalanceTick = Never;
+        /// <summary>Teraziye son puan veren silah darbesi; birkaç hedefe değen bir darbe bir kez sayılır.</summary>
+        internal int BalanceKey = Never;
+        /// <summary>Tuştayken hep işleyen etkisi olan yetenek.</summary>
+        internal AbilitySettings Lasting;
+        /// <summary>Dönüşmüşken silah vuruşlarının sayısı; sayılan son darbe ve onun güçlü olup olmadığı.</summary>
+        internal int ClawCount, BurstKey = Never;
+        internal bool IsClaw, HasBurst;
         /// <summary>Çekebileceği uzaklıkta bir işaretlisi var. MagnetMarks bildirir.</summary>
         internal bool HasMarks;
 

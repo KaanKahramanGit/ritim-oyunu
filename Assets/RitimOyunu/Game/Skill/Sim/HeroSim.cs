@@ -63,6 +63,8 @@ namespace RitimOyunu.Game.Skill.Sim
                 if (kit.Abilities.Length != HeroSettings.AbilityCount) throw new ArgumentException("Her karakterin dört yeteneği olmalı: " + kit.PassiveName, nameof(settings));
             foreach (HeroKit kit in settings.Kits)
                 if (kit.Masteries == null || kit.Masteries.Length != 2) throw new ArgumentException("Ustalığın iki hali olmalı: " + kit.PassiveName, nameof(settings));
+            foreach (HeroKit kit in settings.Kits)
+                if (kit.Forms.Length != 0 && kit.Forms.Length != 2) throw new ArgumentException("Dönüşen karakterin iki bedeni olmalı: " + kit.PassiveName, nameof(settings));
         }
 
         /// <summary>Sıradaki adımın numarası.</summary>
@@ -148,13 +150,17 @@ namespace RitimOyunu.Game.Skill.Sim
 
         /// <summary>Atlanan seviyelerin verdiği en çok can; 1. seviyede 0.</summary>
         public double LevelHealth(int player) => (Level(player) - 1) * _settings.HealthPerLevel;
+        /// <summary>Atlanan seviyelerin en çok manaya eklediği.</summary>
+        public double LevelMana(int player) => (Level(player) - 1) * _settings.ManaPerLevel;
 
         /// <summary>Yeteneklerin tuşlara oturmuş hali. totals: ağaç ve pasif birlikte.</summary>
         public AbilitySlot[] Slots(int player, SkillTotals totals)
         {
             var slots = new AbilitySlot[HeroSettings.AbilityCount];
+            HeroForm[] forms = Kit(player).Forms;
+            AbilitySettings Turned(int form, int slot) => form < forms.Length && slot < forms[form].Abilities.Length ? forms[form].Abilities[slot] : null;
             for (int i = 0; i < slots.Length; i++)
-                slots[i] = new AbilitySlot(Ability(player, i), IsOpen(player, i), Power(player, i, totals), totals.Scale(SkillStat.SkillRecharge), Kit(player).Abilities[i]);
+                slots[i] = new AbilitySlot(Ability(player, i), IsOpen(player, i), Power(player, i, totals), totals.Scale(SkillStat.SkillRecharge), Kit(player).Abilities[i], Turned(0, i), Turned(1, i));
             return slots;
         }
 

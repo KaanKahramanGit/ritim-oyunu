@@ -246,7 +246,7 @@ namespace RitimOyunu.Harita
                 case CampEventKind.KeyTaken: Cal(_sesSavustur, ses); Yaz(benim ? "Anahtar sende: arkadaki sandığı aç" : "Anahtarı " + kim + " aldı"); break;
                 case CampEventKind.KeyLost: Yaz("Anahtar yere düştü"); break;
                 case CampEventKind.ChestOpened:
-                    Item silah = NumaradanSilah(o.Value); FilmOynat(Film.Kivilcim, o.X, o.Y, 5, .9f, AltinAk); IzOynat(Iz.Aura, o.X, o.Y, 1, 6, 1.2f, AltinAk); Cal(_sesSavustur, ses);
+                    ItemSettings silah = NumaradanSilah(o.Value); FilmOynat(Film.Kivilcim, o.X, o.Y, 5, .9f, AltinAk); IzOynat(Iz.Aura, o.X, o.Y, 1, 6, 1.2f, AltinAk); Cal(_sesSavustur, ses);
                     if (silah != null) { if (!Misafir) _ortak.Add(o.Value, k.S.Plan.ChestX, k.S.Plan.ChestY + 3); DususGoster(k.S.Plan.ChestX, k.S.Plan.ChestY + 3, silah); }
                     Yaz((benim ? "Sandığı açtın: " : kim + " sandığı açtı: ") + (silah == null ? "kamp tamamlandı" : silah.Name + " (" + NadirYazi(silah) + ")"), 7); break;
                 case CampEventKind.CrateBroken: FilmOynat(Film.Tas, o.X, o.Y, 2.4f, .6f, new Color(.95f, .8f, .6f)); FilmOynat(Film.Duman, o.X, o.Y, 1.8f, .5f, Ak); Cal(_sesKirik, ses * .5f); break;
@@ -254,6 +254,7 @@ namespace RitimOyunu.Harita
                     if (!Gorur(o.X, o.Y)) break;
                     HalkaEkle(o.X, o.Y, .3f, 1.8f, .35f, .4f, XpRenk); FilmOynat(Film.Kivilcim, o.X, o.Y, 1.3f, .4f, AltinAk); Cal(_sesTik, ses * .7f);
                     if (benim) _sayilar.Add(new Sayi { X = _x, Y = _y, H = _h + KarakterBoy, Yazi = "+" + o.Value + " XP", Renk = XpRenk, Boy = 18 }); break;
+                case CampEventKind.GoldTaken: AltinAlindi(o, benim, ses); break;
                 case CampEventKind.Reset: KapiTozu(o.Y); if (Icinde(Kutu2(k.S.Plan.All), _x, _y, 0) && !Olu) MeydanaDon(k.S); Yaz("Kamp yeniden kuruldu, kapı kapandı", 4); break;
             }
         }
@@ -306,6 +307,7 @@ namespace RitimOyunu.Harita
             foreach (XpOrb t in _savaslar.Orbs.All)
             {
                 if (!Gorur(t.X, t.Y)) continue;
+                if (t.IsGold) { AltinCiz(E, t, sag, ust); continue; }
                 float sal = Mathf.Sin(_t * 2.6f + t.Id * 1.7f), boy = .42f + Mathf.Min(.3f, t.Amount * .009f), nab = 1 + .1f * Mathf.Sin(_t * 6 + t.Id); Vector3 o = Dunya(t.X, t.Y, _v.Yukseklik(t.X, t.Y) + 1.25f + sal * .22f);
                 YerDaire(E, t.X, t.Y, 0, 1.5f * nab, Alfa(XpRenk, .20f)); // yere vuran ışığı
                 E.Daire(o, sag, ust, boy * 3.6f * nab, Alfa(XpRenk, .10f)); E.Daire(o, sag, ust, boy * 2.3f * nab, Alfa(XpRenk, .20f)); E.Daire(o, sag, ust, boy * 1.35f, new Color(1, .74f, .12f, .75f)); E.Daire(o, sag, ust, boy, new Color(1, .9f, .38f)); E.Daire(o + ust * boy * .22f - sag * boy * .18f, sag, ust, boy * .5f, new Color(1, 1, .86f));

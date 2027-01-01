@@ -36,6 +36,7 @@ namespace RitimOyunu.Harita
 
         private CreatureSim _yar; private YaratikDunya _yarDunya;
         private readonly CreatureTarget[] _yarHedef = new CreatureTarget[OnlineRules.MaxPlayers];
+        private readonly int?[] _altinYer = new int?[OnlineRules.MaxPlayers]; // misafirin bildirdiği: daha ne kadar altın taşıyabilir
         private readonly List<VillageSpot> _yarKoy = new List<VillageSpot>();
         private readonly List<Catlak> _catlak = new List<Catlak>();
         private AudioClip _sesKukre;
@@ -62,11 +63,11 @@ namespace RitimOyunu.Harita
         // ------------------------------------------------------------------ tik
         private void YaratikAdim()
         {
-            _yarHedef[0] = new CreatureTarget { X = _x, Y = _y, LookX = _dx, LookY = _dy, IsHidden = _gizli, IsCrouching = _ad == "egilme", IsIgnored = Olu, IsLit = FenerYanik };
+            _yarHedef[0] = new CreatureTarget { X = _x, Y = _y, LookX = _dx, LookY = _dy, IsHidden = _gizli, IsCrouching = _ad == "egilme", IsIgnored = Olu, IsLit = FenerYanik, GoldRoom = Mathf.Max(0, _baseAyar.GoldLimit - _canta[_altinNo]) };
             foreach (Rakip r in _otekiler) // deneme rakibi yaratıkları ilgilendirmez
             {
                 Fighter f = _sim.Fighters[r.Id];
-                _yarHedef[r.Id] = new CreatureTarget { X = r.X, Y = r.Y, LookX = r.Dx, LookY = r.Dy, IsHidden = f.IsHidden, IsCrouching = r.Cokmus, IsIgnored = !Online || !f.IsAlive, IsGuardPrey = f.IsAlive, IsLit = r.Fenerli };
+                _yarHedef[r.Id] = new CreatureTarget { X = r.X, Y = r.Y, LookX = r.Dx, LookY = r.Dy, IsHidden = f.IsHidden, IsCrouching = r.Cokmus, IsIgnored = !Online || !f.IsAlive, IsGuardPrey = f.IsAlive, IsLit = r.Fenerli, GoldRoom = _altinYer[r.Id] };
             }
             _yarKoy.Clear(); if (Koyum != null) _yarKoy.Add(new VillageSpot { X = (float)Koyum.Grid.CentreX, Y = (float)Koyum.Grid.CentreY, Works = Koyum.Main.IsDone ? _kusatilan ??= new Kusatilan(this) : null });
             _yar.Step(YaratikHedefleri(), _yarKoy, IsikSaati, _gunNo); // "hep gece" seçiliyse yaratıklar için de gecedir
@@ -110,6 +111,8 @@ namespace RitimOyunu.Harita
                 case CreatureEventKind.Called: Cember(8, .6f, Turkuaz); Cember(6, .5f, Turkuaz, .2f); Cal(_sesKukre, ses * .6f); break;
             }
             if (c.IsShow) return;
+            if (!Misafir && o.Kind == CreatureEventKind.Died && o.Killer >= 0)
+                _sim.RefillFlasks(o.Killer, yaratikAyari.Creatures.FlaskRefill[(int)c.Species]);
             if (o.Kind == CreatureEventKind.Died) _silahAlani.AddCorpse((int)c.Species, c.X / Olcek, -c.Y / Olcek);
             if (c.IsTrial)
             {

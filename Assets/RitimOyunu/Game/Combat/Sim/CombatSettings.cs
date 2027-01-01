@@ -61,6 +61,8 @@ namespace RitimOyunu.Game.Combat.Sim
         public double ManaRegenPerSecond = 1;
         /// <summary>Deneme: yetenekler mana istemez ve harcamaz. Can bedeli ve bekleme süresi değişmez. Asıl oyunda kapalı olmalı.</summary>
         public bool FreeMana;
+        public int FlaskCost = 20;
+        public double FlaskBase = 30, FlaskPerLevel = 5, FlaskSeconds = 5;
 
         // Saldırı
         public double Windup = 0.5;

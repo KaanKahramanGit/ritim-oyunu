@@ -224,7 +224,8 @@ namespace RitimOyunu.Harita
             if (n.Kind == SkillNodeKind.Start)
             {
                 int klas = yetenekAyari.Skills.Classes[n.Sector].Class;
-                satir.Add((_v.Klaslar[klas].ad, 18, AgAltin, true)); satir.Add((klas == _secili ? "Buradan başlarsın" : "Bu karakterin başlangıcı, buradan geçilmez", 13, soluk, false));
+                bool konuk = n.Sector == b.Sector && klas != _secili; // kendi dalı henüz tasarlanmadı
+                satir.Add((_v.Klaslar[konuk ? _secili : klas].ad, 18, AgAltin, true)); satir.Add((konuk ? "Şimdilik " + _v.Klaslar[klas].ad + " ile aynı daldan başlarsın" : klas == _secili ? "Buradan başlarsın" : "Bu karakterin başlangıcı, buradan geçilmez", 13, soluk, false));
             }
             else
             {

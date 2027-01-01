@@ -254,9 +254,9 @@ namespace RitimOyunu.Game.Yaratik.Tests
             Assert.AreEqual(0, rig.Camp.KeyHolder);
             Assert.IsFalse(rig.Camp.OpenChest(0, rig.Players)); // uzaktan da
             rig.Players[0].X = rig.Plan.ChestX; rig.Players[0].Y = rig.Plan.ChestY + 3;
-            int before = rig.World.Orbs.All.Sum(o => o.Amount);
+            int xp = Lying(rig, false), gold = Lying(rig, true);
             Assert.IsTrue(rig.Camp.OpenChest(0, rig.Players));
-            Assert.AreEqual(before + 100, rig.World.Orbs.All.Sum(o => o.Amount));
+            Assert.AreEqual(xp + 100, Lying(rig, false)); Assert.AreEqual(gold + rig.Set.Camp.ChestGold, Lying(rig, true));
             Assert.AreEqual(CampStage.Open, rig.Camp.Stage);
         }
 
@@ -401,9 +401,9 @@ namespace RitimOyunu.Game.Yaratik.Tests
             rig.Put(0, 100, -100);
             Creature boss = rig.Sim.AddTrial(Species.GreatHorn, 700, 700, 1);
             rig.Kill(boss); rig.Run(0.1f);
-            Assert.AreEqual(120, rig.World.Orbs.All.Sum(o => o.Amount));
-            Assert.AreEqual(6, rig.World.Orbs.All.Count);
-            rig.Players[1].IsIgnored = false; rig.Players[1].X = rig.World.Orbs.All[0].X; rig.Players[1].Y = rig.World.Orbs.All[0].Y;
+            Assert.AreEqual(120, Lying(rig, false));
+            Assert.AreEqual(6, rig.World.Orbs.All.Count(o => !o.IsGold));
+            rig.Players[1].IsIgnored = false; XpOrb first = rig.World.Orbs.All.First(o => !o.IsGold); rig.Players[1].X = first.X; rig.Players[1].Y = first.Y;
             rig.Run(0.2f);
             Assert.IsFalse(rig.Saw(CampEventKind.OrbTaken)); // önce düştüğü görülür
             rig.Run(1);
@@ -412,6 +412,8 @@ namespace RitimOyunu.Game.Yaratik.Tests
             for (int i = 0; i < 40 && rig.World.Orbs.All.Count > 0; i++) { rig.Players[1].X = rig.World.Orbs.All[0].X; rig.Players[1].Y = rig.World.Orbs.All[0].Y; rig.Run(0.1f); }
             Assert.AreEqual(120, rig.Seen.Where(e => e.Kind == CampEventKind.OrbTaken).Sum(e => e.Value)); // ne eksik ne fazla
         }
+
+        private static int Lying(Rig rig, bool gold) => rig.World.Orbs.All.Where(o => o.IsGold == gold).Sum(o => o.Amount);
 
         [Test]
         public void OrbsWorkWithoutACamp()
@@ -422,11 +424,50 @@ namespace RitimOyunu.Game.Yaratik.Tests
             var players = new[] { new CreatureTarget { X = 100, Y = 100 } };
             for (int i = 0; i < 500; i++) { Creature c = sim.AddTrial(Species.Cub, 300 + i, 300, 1); sim.Hit(c, 1000, 1, 0, 0); }
             sim.Step(players, new List<VillageSpot>(), 12, 1); camp.Step(players);
-            Assert.IsTrue(camp.Orbs.All.Count <= 400 && camp.Orbs.All.Sum(o => o.Amount) == 500 * 8);
+            Assert.IsTrue(camp.Orbs.All.Count <= 400 && camp.Orbs.All.Where(o => !o.IsGold).Sum(o => o.Amount) == 500 * 8 && camp.Orbs.All.Where(o => o.IsGold).Sum(o => o.Amount) == 500 * set.Camp.Gold[(int)Species.Cub]);
             var state = new CampState(); camp.Capture(state, 300, 300); // misafire yalnız yakınındakiler gider
             Assert.IsTrue(state.Orbs.Count == 80 && state.Orbs.All(o => o.X < 400));
             Assert.IsFalse(camp.OpenGate(0, players) || camp.OpenChest(0, players)); camp.Restart();
             Assert.IsTrue(camp.Nearest(0, 0) == null);
+        }
+
+        [Test]
+        public void DeadPlayersGoldFallsWholeAndWhoeverStepsOnItTakesIt()
+        {
+            var rig = new Rig();
+            rig.Put(0, 100, -100); rig.Players[0].IsIgnored = true; // ölü
+            rig.World.Orbs.DropGold(137, 700, 700);
+            Assert.AreEqual(137, rig.World.Orbs.All.Sum(o => o.Amount));
+            Assert.IsTrue(rig.World.Orbs.All.All(o => o.IsGold) && rig.World.Orbs.All.Count <= 6);
+            rig.Camp.Reset(); rig.Run(1);
+            Assert.AreEqual(137, rig.World.Orbs.All.Sum(o => o.Amount)); // beklemekle eksilmez, artmaz
+            rig.Players[1].IsIgnored = false;
+            for (int i = 0; i < 40 && rig.World.Orbs.All.Count > 0; i++) { rig.Players[1].X = rig.World.Orbs.All[0].X; rig.Players[1].Y = rig.World.Orbs.All[0].Y; rig.Run(0.1f); }
+            Assert.AreEqual(137, rig.Seen.Where(e => e.Kind == CampEventKind.GoldTaken && e.Player == 1).Sum(e => e.Value));
+            Assert.IsFalse(rig.Saw(CampEventKind.OrbTaken));
+        }
+
+        [Test]
+        public void GoldIsTakenOnlyUpToWhatCanBeCarried()
+        {
+            var rig = new Rig(); rig.Put(0, 100, -100); rig.Players[0].IsIgnored = true;
+            rig.World.Orbs.DropGold(20, 700, 700);
+            rig.Players[1].IsIgnored = false; rig.Players[1].X = rig.World.Orbs.All[0].X; rig.Players[1].Y = rig.World.Orbs.All[0].Y; rig.Players[1].GoldRoom = 0;
+            rig.Run(1); int before = rig.World.Orbs.All.Sum(o => o.Amount); Assert.AreEqual(20, before);
+            rig.Players[1].GoldRoom = 3; rig.Run(1 / 60f);
+            int taken = rig.Seen.Where(e => e.Kind == CampEventKind.GoldTaken).Sum(e => e.Value);
+            Assert.IsTrue(taken > 0); Assert.AreEqual(20, taken + rig.World.Orbs.All.Sum(o => o.Amount)); // kalan yerde durur
+        }
+
+        [Test]
+        public void CreaturesBossAndChestDropGold()
+        {
+            var rig = new Rig();
+            rig.Put(0, 100, -100);
+            rig.Kill(rig.Sim.AddTrial(Species.Rammer, 700, 700, 1)); rig.Run(0.1f);
+            Assert.AreEqual(4, rig.World.Orbs.All.Where(o => o.IsGold).Sum(o => o.Amount));
+            rig.Kill(rig.Sim.AddTrial(Species.GreatHorn, 700, 800, 1)); rig.Run(0.1f);
+            Assert.AreEqual(64, rig.World.Orbs.All.Where(o => o.IsGold).Sum(o => o.Amount));
         }
 
         // ---- Misafirin gördüğü ----

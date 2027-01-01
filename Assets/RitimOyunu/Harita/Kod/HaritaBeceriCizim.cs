@@ -30,8 +30,9 @@ namespace RitimOyunu.Harita
     /// </summary>
     public sealed partial class HaritaOyun
     {
-        private enum Iz { Halka, Yay, Catlak, Buz, Ses, Asit, Bal, Aura, Golge, Ors, Kalkan, Cekic, Kale, Siper, Duman, Nota, Cark, Krater, Yanik, Diken }
-        private enum Film { Patlama, Asit, Duman, Sifa, Buz, Veba, Mermi, Golge, Kivilcim, Tas, Meteor, Nota }
+        private enum Iz { Halka, Yay, Catlak, Buz, Ses, Asit, Bal, Aura, Golge, Ors, Kalkan, Cekic, Kale, Siper, Duman, Nota, Cark, Krater, Yanik, Diken,
+            Girdap, Yarik, KanHilal, Fisilti, Pence, IsikHalka, Kor, Terazi } // Girdap ve sonrası AtlasEfektEk dokusundadır (HaritaYeniKlas.cs)
+        private enum Film { Patlama, Asit, Duman, Sifa, Buz, Veba, Mermi, Golge, Kivilcim, Tas, Meteor, Nota, IsikSutun, Ucurum, KanPatla } // IsikSutun ve sonrası AtlasEfektEk dokusunda, sekiz kare
         private enum MermiResim { Ok, GucluOk, Ates, Bicak, Sise, Kavanoz, Bomba, Goktasi, Iksir }
 
         /// <summary>Bir kez oynayıp biten efekt.</summary>
@@ -40,9 +41,10 @@ namespace RitimOyunu.Harita
 
         private const int YetenekSutun = 9; private const float YetenekGenis = 1.25f, YetenekPay = 1f / YetenekSutun - .002f;
 
-        private static Rect IzUv(Iz i) { int n = (int)i, m = n < 8 ? n : n - 8, sat = n < 8 ? m / 6 : 4 + m / 6; return new Rect((m % 6 * 512 + 3) / 3072f, 1 - (sat * 512 + 509) / 4096f, 506 / 3072f, 506 / 4096f); }
+        private static Rect IzUv(Iz i) { if (i >= Iz.Girdap) return EkIzUv(i); int n = (int)i, m = n < 8 ? n : n - 8, sat = n < 8 ? m / 6 : 4 + m / 6; return new Rect((m % 6 * 512 + 3) / 3072f, 1 - (sat * 512 + 509) / 4096f, 506 / 3072f, 506 / 4096f); }
         private static Rect FilmUv(Film f, int kare)
         {
+            if (f >= Film.IsikSutun) return EkUv((f - Film.IsikSutun + 2) * 8 + kare);
             int c = (int)f * 9 + kare, r = c < 16 ? 2 + c / 8 : 4 + (c - 16) / 12, q = c < 16 ? 4 + c % 8 : (c - 16) % 12;
             if (f >= Film.Golge) { c -= 7 * 9; r = 12 + c / 12; q = c % 12; } // ikinci takım dokunun alt yarısında
             return new Rect((q * 256 + 2) / 3072f, 1 - (r * 256 + 254) / 4096f, 252 / 3072f, 252 / 4096f);
@@ -76,19 +78,19 @@ namespace RitimOyunu.Harita
         private void YereSer(Iz ne, float x, float y, float r, float don, Color renk, float yuk = .3f)
         {
             if (renk.a <= .003f || r <= .01f) return;
-            const int n = 8; Rect uv = IzUv(ne); float c = Mathf.Cos(don), s = Mathf.Sin(don); int ilk = -1;
+            const int n = 8; EfektAgi A = ne >= Iz.Girdap ? _c.ResimliEk : _c.Resimli; Rect uv = IzUv(ne); float c = Mathf.Cos(don), s = Mathf.Sin(don); int ilk = -1;
             for (int j = 0; j <= n; j++)
                 for (int i = 0; i <= n; i++)
                 {
                     float a = i * 2f / n - 1, b = j * 2f / n - 1, dx = (a * c + b * s) * r, dy = (a * s - b * c) * r; // b: resmin yukarısı = don yönü
-                    int k = _c.Resimli.Nokta(Dunya(x + dx, y + dy, _v.Yukseklik(x + dx, y + dy) + yuk), new Vector2(Mathf.Lerp(uv.xMin, uv.xMax, i / (float)n), Mathf.Lerp(uv.yMin, uv.yMax, j / (float)n)), renk);
+                    int k = A.Nokta(Dunya(x + dx, y + dy, _v.Yukseklik(x + dx, y + dy) + yuk), new Vector2(Mathf.Lerp(uv.xMin, uv.xMax, i / (float)n), Mathf.Lerp(uv.yMin, uv.yMax, j / (float)n)), renk);
                     if (ilk < 0) ilk = k;
                 }
-            for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) { int k = ilk + j * (n + 1) + i; _c.Resimli.Ucgen(k, k + 1, k + n + 2); _c.Resimli.Ucgen(k, k + n + 2, k + n + 1); }
+            for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) { int k = ilk + j * (n + 1) + i; A.Ucgen(k, k + 1, k + n + 2); A.Ucgen(k, k + n + 2, k + n + 1); }
         }
 
         /// <summary>Ekrana dönük kare. Yerden taşmasın diye kameraya doğru biraz öne alınır.</summary>
-        private void Dik(Film f, int kare, Vector3 o, float yari, Color renk, Vector3 sag, Vector3 ust) => _c.Resimli.Kare(o - kamera.transform.forward * 1.5f, sag * yari, ust * yari, FilmUv(f, kare), renk);
+        private void Dik(Film f, int kare, Vector3 o, float yari, Color renk, Vector3 sag, Vector3 ust) => (f >= Film.IsikSutun ? _c.ResimliEk : _c.Resimli).Kare(o - kamera.transform.forward * 1.5f, sag * yari, ust * yari, FilmUv(f, kare), renk);
 
         /// <summary>Mermi resmi; sağa bakan çizim uçtuğu yöne çevrilir. Ekranda sola uçarken baş aşağı durmaz.</summary>
         private void MermiCiz(MermiResim ne, Vector3 o, Vector3 yon, float yari, float isik)
@@ -102,7 +104,7 @@ namespace RitimOyunu.Harita
 
         // ------------------------------------------------------------------ bir kez oynayanlar
         private void IzOynat(Iz ne, float x, float y, float r0, float r1, float sure, Color renk, float don = 0, float gecikme = 0) => _oynayan.Add(new Oynayan { Yerde = true, Iz = ne, X = x, Y = y, R0 = r0, R1 = r1, Sure = sure, Renk = renk, Don = don, T = -gecikme });
-        private void FilmOynat(Film ne, float x, float y, float yari, float sure, Color renk, float h = -1, float gecikme = 0) => _oynayan.Add(new Oynayan { Film = ne, X = x, Y = y, R0 = yari, R1 = yari, Sure = sure, Renk = renk, H = h < 0 ? yari * (ne == Film.Patlama || ne == Film.Duman ? .55f : ne >= Film.Golge ? .7f : .82f) : h, T = -gecikme });
+        private void FilmOynat(Film ne, float x, float y, float yari, float sure, Color renk, float h = -1, float gecikme = 0) => _oynayan.Add(new Oynayan { Film = ne, X = x, Y = y, R0 = yari, R1 = yari, Sure = sure, Renk = renk, H = h < 0 ? yari * (ne >= Film.IsikSutun ? .86f : ne == Film.Patlama || ne == Film.Duman ? .55f : ne >= Film.Golge ? .7f : .82f) : h, T = -gecikme });
 
         private void OynayanIlerle() { for (int i = _oynayan.Count - 1; i >= 0; i--) if ((_oynayan[i].T += _dt) >= _oynayan[i].Sure) _oynayan.RemoveAt(i); }
 
@@ -113,17 +115,18 @@ namespace RitimOyunu.Harita
                 if (o.T < 0) continue;
                 float p = o.T / o.Sure, r = Mathf.Lerp(o.R0, o.R1, 1 - (1 - p) * (1 - p) * (1 - p));
                 if (o.Yerde) YereSer(o.Iz, o.X, o.Y, r, o.Don, Isikli(o.Renk, isik, o.Renk.a * Mathf.Clamp01((1 - p) * 2)));
-                else Dik(o.Film, Mathf.Min(8, (int)(p * 9)), Dunya(o.X, o.Y, _v.Yukseklik(o.X, o.Y) + o.H), r, Isikli(o.Renk, Mathf.Lerp(isik, 1, .5f), o.Renk.a), sag, ust);
+                else Dik(o.Film, o.Film >= Film.IsikSutun ? Mathf.Min(7, (int)(p * 8)) : Mathf.Min(8, (int)(p * 9)), Dunya(o.X, o.Y, _v.Yukseklik(o.X, o.Y) + o.H), r, Isikli(o.Renk, Mathf.Lerp(isik, 1, .5f), o.Renk.a), sag, ust);
             }
         }
 
         private static readonly Color Ak = Color.white, MorAk = new Color(.82f, .66f, 1), AltinAk = new Color(1, .86f, .5f), YesilAk = new Color(.68f, 1, .6f), KizilAk = new Color(1, .62f, .42f), UykuAk = new Color(.78f, .95f, .5f, .92f);
-        private static readonly Color[] KlasIsik = { Ak, AltinAk, MorAk, YesilAk, new Color(.8f, .9f, 1), KizilAk, new Color(.85f, 1, .45f), new Color(1, .8f, .55f) };
+        private static readonly Color[] KlasIsik = { Ak, AltinAk, MorAk, YesilAk, new Color(.8f, .9f, 1), KizilAk, new Color(.85f, 1, .45f), new Color(1, .8f, .55f),
+            new Color(.62f, .4f, .82f), new Color(1, .86f, .7f), new Color(1, .55f, .25f), new Color(1, .95f, .72f) }; // Kâhin, Araf, şeytan, melek
 
         /// <summary>Yetenek çıktığı an. Her karakterin izi kendine özgüdür; aynı biçimdeki yetenekler bile benzemez.</summary>
         private void BeceriResmi(int kim, AbilitySettings a, int tus, float x, float y, float r, float boy, float yon)
         {
-            int klas = KlasOf(kim); Color isik = KlasIsik[klas]; bool ulti = tus == HeroSettings.Ultimate; float don = yon * Mathf.Deg2Rad, dx = Mathf.Sin(don), dy = -Mathf.Cos(don);
+            int klas = KlasOf(kim); Color isik = KlasIsik[GorunusKlas(kim)]; bool ulti = tus == HeroSettings.Ultimate; float don = yon * Mathf.Deg2Rad, dx = Mathf.Sin(don), dy = -Mathf.Cos(don);
             void Cevre(Film f, int n, float uzak, float yari, float sure, Color c, float h = -1, float gec = .03f) { for (int i = 0; i < n; i++) { float q = i * 6.283f / n + .4f; FilmOynat(f, x + Mathf.Sin(q) * uzak, y + Mathf.Cos(q) * uzak, yari, sure, c, h, gec * (i % 3)); } }
             switch (a.Shape)
             {
@@ -134,6 +137,7 @@ namespace RitimOyunu.Harita
                     for (int i = 1; i <= 4; i++) FilmOynat(Film.Tas, x + dx * boy * i * .24f, y + dy * boy * i * .24f, 1.1f + i * .42f, .7f, Ak, -1, i * .05f); break;
                 case AbilityShape.Cone when klas == 7: // çekicin dumanlı yayı
                     IzOynat(Iz.Cekic, x + dx * boy * .35f, y + dy * boy * .35f, boy * .8f, boy * .9f, .5f, Ak, don); FilmOynat(Film.Kivilcim, x + dx * boy * .8f, y + dy * boy * .8f, 2, .45f, Ak, -1, .06f); break;
+                case AbilityShape.Cone when klas >= KlasKahin: EkDilim(GorunusKlas(kim), tus, x, y, dx, dy, boy, don); break;
                 case AbilityShape.Cone: IzOynat(Iz.Yay, x + dx * boy * .3f, y + dy * boy * .3f, boy * .75f, boy * .9f, .38f, isik, don); break; // hilalin merkezi resmin biraz altında
                 case AbilityShape.Circle:
                     if (a.Hits > 1) { if (klas == 2) FilmOynat(Film.Duman, x, y, 3, .5f, MorAk); break; } // sürerken çizilir
@@ -150,6 +154,10 @@ namespace RitimOyunu.Harita
                         FilmOynat(Film.Asit, x, y, 2.2f, .5f, Ak); IzOynat(Iz.Duman, x, y, r * .3f, r, 1.3f, UykuAk, _t);
                         Cevre(Film.Duman, 8, r * .7f, r * .36f, 1.3f, UykuAk); Cevre(Film.Duman, 4, r * .3f, r * .34f, 1.1f, UykuAk);
                     }
+                    else if (klas == KlasAraf) // ışık halkası büyür; meleğinki çevresine ışık indirir
+                    {
+                        IzOynat(Iz.IsikHalka, x, y, r * .35f, r * 1.05f, .85f, Ak, _t); bool melek = GorunusKlas(kim) == KlasMelek; if (melek) Cevre(Film.IsikSutun, 6, r * .72f, 2.6f, .7f, Ak, -1, .05f); else FilmOynat(Film.IsikSutun, x, y, 2.4f, .6f, Ak);
+                    }
                     else { IzOynat(Iz.Catlak, x, y, r * .5f, r, ulti ? 1.6f : 1.1f, Ak, _t); Cevre(Film.Duman, 7, r * .85f, 1.5f, .55f, new Color(.85f, .74f, .58f)); }
                     break;
                 case AbilityShape.Dash:
@@ -162,7 +170,8 @@ namespace RitimOyunu.Harita
                     if (klas == 1) { IzOynat(ulti ? Iz.Kale : Iz.Siper, x, y, ulti ? 5.2f : 3.6f, ulti ? 3.1f : 2.3f, .35f, Ak); if (ulti) Cevre(Film.Tas, 4, 3, 1.6f, .6f, AltinAk); break; } // dışarıdan kapanıp yerine oturur
                     if (a.SelfEffect.Hidden) { IzOynat(Iz.Duman, x, y, .8f, 4, .8f, Ak, _t); Cevre(Film.Duman, 5, 1.5f, 2.4f, .8f, MorAk, -1, .04f); break; }
                     if (a.Heals) FilmOynat(Film.Sifa, x, y, 2.9f, .8f, Ak);
-                    if (klas == 5) { IzOynat(Iz.Nota, x, y, .8f, 3, .7f, Ak, _t); FilmOynat(Film.Nota, x, y, 2.4f, .6f, Ak, 2.4f); }
+                    if (klas == KlasAraf) { IzOynat(Iz.Terazi, x, y, 1, 4.2f, 1.2f, Ak); FilmOynat(Film.IsikSutun, x, y, 3.4f, .7f, Ak); }
+                    else if (klas == 5) { IzOynat(Iz.Nota, x, y, .8f, 3, .7f, Ak, _t); FilmOynat(Film.Nota, x, y, 2.4f, .6f, Ak, 2.4f); }
                     else if (klas == 7) { IzOynat(Iz.Cark, x, y, .8f, 2.9f, .8f, Ak, _t); FilmOynat(Film.Kivilcim, x, y, 1.8f, .6f, Ak); }
                     else IzOynat(Iz.Aura, x, y, .6f, 2.8f, .7f, isik, _t);
                     break;
@@ -182,7 +191,7 @@ namespace RitimOyunu.Harita
         /// <summary>Atılma bitti. Ulti sıçrayışı yeri çatlatır, ışınlanma vardığı yerde duman bırakır, suikastçı gölgeden biçer.</summary>
         private void AtilmaBitti(int kim, int tus)
         {
-            Vector2 y = Yeri(kim); int klas = KlasOf(kim);
+            Vector2 y = Yeri(kim); int klas = KlasOf(kim); if (klas >= KlasKahin) { EkInis(GorunusKlas(kim), y); return; }
             if (tus == HeroSettings.Ultimate) { IzOynat(Iz.Catlak, y.x, y.y, 1.5f, 4.6f, 1.5f, Ak, _t); FilmOynat(Film.Patlama, y.x, y.y, 2.6f, .5f, Ak); FilmOynat(Film.Tas, y.x, y.y, 3.2f, .7f, Ak); Cal(_sesDarbe, .9f); }
             else if (klas == 4) FilmOynat(Film.Duman, y.x, y.y, 2.6f, .5f, MorAk);
             else if (klas == 2) FilmOynat(Film.Golge, y.x, y.y, 2.6f, .4f, Ak, 2.2f);
@@ -228,7 +237,7 @@ namespace RitimOyunu.Harita
         /// <summary>Yerdeki alanın bir vuruşu.</summary>
         private void AlanResmi(AbilitySettings a, float x, float y, float r, bool ilk)
         {
-            bool tek = a.Hits == 1;
+            bool tek = a.Hits == 1; if (a.Summon.Kind != SummonKind.None) return; // çağrılan kendi çizer
             if (a.Type == DamageType.Poison) { if (ilk) { FilmOynat(Film.Asit, x, y, r * .75f, .6f, a.Damage >= 3 ? Ak : AltinAk); if (tek) IzOynat(Iz.Asit, x, y, r * .6f, r, 1.2f, Ak, x + y); } }
             else if (a.Type == DamageType.Spell) { IzOynat(Iz.Krater, x, y, r * .7f, r * 1.02f, 2.6f, Ak, x); FilmOynat(Film.Meteor, x, y, r * .95f, 1.1f, Ak); for (int i = 0; i < 5; i++) FilmOynat(Film.Tas, x + Mathf.Sin(i * 1.257f) * r * .8f, y + Mathf.Cos(i * 1.257f) * r * .8f, 1.8f, .7f, Ak, -1, .04f * i); }
             else if (a.Type == DamageType.Melee)

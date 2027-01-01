@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using RitimOyunu.Game.Combat.Sim;
 using RitimOyunu.Game.Online.Sim;
+using RitimOyunu.Game.Esya.Sim;
 using RitimOyunu.Game.Skill.Client;
 using RitimOyunu.Game.Skill.Sim;
 using UnityEngine;
@@ -45,13 +46,40 @@ namespace RitimOyunu.Harita
         }
         private void YeniKosu() => SeviyeKomut(HeroAction.NewRun);
 
+        private readonly GearLoadout[] _loadouts = new GearLoadout[OnlineRules.MaxPlayers];
+        private readonly int[] _gearHands = new int[OnlineRules.MaxPlayers];
+        private readonly WeaponSettings[] _gearWeapons = new WeaponSettings[OnlineRules.MaxPlayers];
+        private GearLoadout _localLoadout;
+        private int _gearRevision;
+
+        private void SyncGear(int id, IReadOnlyList<int> codes)
+        {
+            var fighter = _sim.Fighters[id];
+            if (_loadouts[id] == null || !_loadouts[id].Matches(codes))
+                _loadouts[id] = id == Ben && _localLoadout.Matches(codes) ? _localLoadout : new GearLoadout(_esyaAyar, codes);
+            else if (_gearHands[id] == fighter.Hand && _gearWeapons[id] == fighter.Weapon) return;
+            ApplyStats(id, _yetenek.Build(id).Totals.With(_kahraman.Passive(id), yetenekAyari.Skills));
+        }
+
+        private void ApplyStats(int id, SkillTotals skills)
+        {
+            var fighter = _sim.Fighters[id];
+            var stats = skills.ForFighter();
+            stats.ExtraHealth += _kahraman.LevelHealth(id); stats.ExtraMana += _kahraman.LevelMana(id);
+            _gearHands[id] = fighter.Hand;
+            _gearWeapons[id] = fighter.Weapon;
+            _loadouts[id]?.Apply(stats, fighter.Hand, fighter.Weapon);
+            _sim.SetStats(id, stats);
+        }
+
         /// <summary>Ağaç, seviye ya da karakter değişince güçlendirmeleri ve tuşları dövüşe geçirir.</summary>
         private void GucUygula(int kim)
         {
             if (kim != Ben && !Online) return; // deneme rakibi hep aynı güçtedir
             SkillTotals t = _yetenek.Build(kim).Totals.With(_kahraman.Passive(kim), yetenekAyari.Skills);
-            FighterStats g = t.ForFighter(); g.ExtraHealth += _kahraman.LevelHealth(kim);
-            _sim.SetStats(kim, g); _sim.SetAbilities(kim, _kahraman.Slots(kim, t));
+            ApplyStats(kim, t);
+            _sim.SetHeroLevel(kim, _kahraman.Level(kim));
+            _sim.SetAbilities(kim, _kahraman.Slots(kim, t), _kahraman.Kit(kim).Trait);
             if (kim != Ben) return;
             _gucum = t; int sv = _kahraman.Level(Ben);
             if (sv > _sonSeviye)
@@ -59,7 +87,7 @@ namespace RitimOyunu.Harita
                 string yeni = "";
                 for (int i = 0; i < HeroSettings.AbilityCount; i++)
                     if (Kahramanlar.UnlockLevels[i] > _sonSeviye && Kahramanlar.UnlockLevels[i] <= sv) yeni += (yeni.Length > 0 ? ", " : "") + _kahraman.Ability(Ben, i).Name + " (" + (i + 1) + ")";
-                Mesaj("Seviye " + sv + ", +" + Say((sv - _sonSeviye) * Kahramanlar.HealthPerLevel) + " can" + (yeni.Length > 0 ? ": " + yeni + " açıldı" : _kahraman.UltimatePoints(Ben) > 0 ? ": ulti puanın var" : ""));
+                Mesaj("Seviye " + sv + ", +" + Say((sv - _sonSeviye) * Kahramanlar.HealthPerLevel) + " can, +" + Say((sv - _sonSeviye) * Kahramanlar.ManaPerLevel) + " mana" + (yeni.Length > 0 ? ": " + yeni + " açıldı" : _kahraman.UltimatePoints(Ben) > 0 ? ": ulti puanın var" : ""));
                 IzOynat(Iz.Aura, _x, _y, .6f, 4, .9f, AltinAk); FilmOynat(Film.Kivilcim, _x, _y, 3, .7f, AltinAk, 2.4f); Cal(_sesSavustur, .7f);
             }
             _sonSeviye = sv;
@@ -87,10 +115,11 @@ namespace RitimOyunu.Harita
         private static Color[][] BeceriRenkleri => _beceriRenk ??= new[]
         {
             new[] { Celik, Ates, Celik, Ates }, new[] { Altin, Altin, Toprak, Altin }, new[] { Mor, Yesil, new Color(.62f, .62f, .68f), Mor }, new[] { Celik, Yesil, Turkuaz, Yesil },
-            new[] { Ates, Buz, Mor, Ates }, new[] { Davul, Yesil, Altin, Davul }, new[] { Zehir, Zehir, new Color(.8f, .6f, .2f), Zehir }, new[] { Toprak, Celik, Ates, Ates }
+            new[] { Ates, Buz, Mor, Ates }, new[] { Davul, Yesil, Altin, Davul }, new[] { Zehir, Zehir, new Color(.8f, .6f, .2f), Zehir }, new[] { Toprak, Celik, Ates, Ates },
+            new[] { Mor, Mor, Hastalik, Hastalik }, new[] { Kor, SolukAltin, Celik, SolukAltin }, new[] { Kor, Kor, Kor, Kor }, new[] { SolukAltin, SolukAltin, SolukAltin, SolukAltin } // Kâhin, Araf, şeytan, melek
         };
 
-        private Color BeceriRenk(int kim, int tus) => BeceriRenkleri[KlasOf(kim)][Mathf.Clamp(tus, 0, 3)];
+        private Color BeceriRenk(int kim, int tus) => BeceriRenkleri[GorunusKlas(kim)][Mathf.Clamp(tus, 0, 3)];
 
         // ------------------------------------------------------------------ olaylar
         private void BeceriBasladi(int kim) => Cal(_sesAgir, _sim.Fighters[kim].CastingSlot == HeroSettings.Ultimate ? .8f : .35f);
@@ -173,7 +202,7 @@ namespace RitimOyunu.Harita
         }
 
         /// <summary>Alandaki yaratıklara vurur. Hasarsız yetenek (iyileştirme, güçlendirme) onları ürkütmez.</summary>
-        private void BeceriPatlat(AbilitySettings a, double guc, int sahip, float x, float y, float r, float sure) { if (a.Element == DamageElement.Fire) _silahAlani.Ignite(x / Olcek, -y / Olcek, r / Olcek); if (a.Damage > 0) Patlat(x, y, r, sure, _sim.AbilityDamage(sahip, a, guc), sahip, a.Type, a, guc); }
+        private void BeceriPatlat(AbilitySettings a, double guc, int sahip, float x, float y, float r, float sure) { if (a.Element == DamageElement.Fire) _silahAlani.Ignite(x / Olcek, -y / Olcek, r / Olcek); if (a.Damage > 0 || a.Shield > 0 && a.Push > 0) Patlat(x, y, r, sure, _sim.AbilityDamage(sahip, a, guc), sahip, a.Type, a, guc); }
 
         /// <summary>Atılırken ve dönerken değilen yaratıklar: her vuruşta her yaratığa bir kez, dövüşçülerdeki kuralın aynısı.</summary>
         private void BeceriYaratikTara(Fighter f, float x, float y, float r)
@@ -211,6 +240,7 @@ namespace RitimOyunu.Harita
                 Vector2 y; if (f.Casting.Dash != 0) y = Yeri(kim); else CikisYeri(kim, out y, out _, out _, out _); float r = (float)f.Casting.Radius * Olcek * Alan(kim);
                 if (f.Casting.Dash != 0) AtilmaIzi(kim, f, y);
                 if (GolgeInfazi(f)) InfazVurusu(f, y, r);
+                DilimVurusu(f);
                 if (f.Casting.Dash != 0 || CokVuran(f)) BeceriYaratikTara(f, y.x, y.y, r);
             }
             for (int i = _golge.Count - 1; i >= 0; i--) if ((_golge[i].T += _dt) >= GolgeSure) _golge.RemoveAt(i);
@@ -221,6 +251,7 @@ namespace RitimOyunu.Harita
                 if (a.T >= a.Beceri.Delay + a.Vurus * a.Beceri.Interval)
                 {
                     a.Vurus++; BeceriPatlat(a.Beceri, a.Guc, a.Sahip, a.X, a.Y, a.R, .15f); BeceriAlanVur(a.Beceri, a.Guc, a.Sahip, a.X, a.Y, a.R);
+                    if (a.Vurus == 1) Cagir(a);
                     bool tek = a.Beceri.Hits == 1 || a.Beceri.Type == DamageType.Melee; AlanResmi(a.Beceri, a.X, a.Y, a.R, a.Vurus == 1);
                     if (tek) { HalkaEkle(a.X, a.Y, .4f, a.R, .4f, .5f, a.Renk); Cal(_sesDarbe, .9f); }
                 }
@@ -278,6 +309,7 @@ namespace RitimOyunu.Harita
             foreach (Golge g in _golge) { if (g.Klas >= 0) continue; float k = 1 - g.T / GolgeSure; Vector3 o = Dunya(g.X, g.Y, _v.Yukseklik(g.X, g.Y) + 1.9f); E.Daire(o, sag, ust, 1.1f * k + .1f, Alfa(g.Renk, .06f * k)); E.Daire(o - ust * .9f, sag, ust, .8f * k, Alfa(g.Renk, .14f * k)); }
             OynayanDiz(sag, ust, isik);
             foreach (YerAlani a in _yerAlani) AlanDiz(E, a, sag, ust, isik);
+            YeniKlasDiz(E, sag, ust, isik);
         }
 
         /// <summary>Üstünde süren etkiler ayağının altında halka olarak görünür.</summary>
@@ -319,6 +351,7 @@ namespace RitimOyunu.Harita
             {
                 Uyari(E, a.X, a.Y, a.R, p, a.Renk);
                 if (a.Beceri.Type == DamageType.Projectile) return;
+                if (a.Beceri.Summon.Kind != SummonKind.None) { YereSer(Iz.Yarik, a.X, a.Y, a.R * p, a.X, Isikli(Ak, Mathf.Lerp(isik, 1, .35f), .9f * p)); return; } // yer yarılıyor
                 if (a.Beceri.Type == DamageType.Spell)
                 {
                     Vector3 iz = (ust * .9f + sag * .32f).normalized; // gökten eğik düşen kaya
@@ -345,8 +378,10 @@ namespace RitimOyunu.Harita
 
         private void BeceriMermi(Mermi m, Vector3 o, Vector3 d, float isik)
         {
+            if (m.Beceri.Push < 0) { ZincirCiz(m, o, isik); return; }
             if (m.Tur == MermiTur.Bicak) { float a = m.Yol * .9f; MermiCiz(MermiResim.Bicak, o, d * Mathf.Cos(a) + Vector3.Cross(d, kamera.transform.forward) * Mathf.Sin(a), 1, isik); } // dönerek uçar
             else if (m.Tur == MermiTur.Ok) MermiCiz(m.Beceri.Pierce ? MermiResim.GucluOk : MermiResim.Ok, o, d, m.Beceri.Pierce ? 2 : 1.4f, isik);
+            else if (m.Beceri.Mark == AbilityMark.Seal) EkMermi(EkResim.IsikMizragi, o, d, 2.7f, 1.15f);
             else MermiCiz(MermiResim.Ates, o - d * .5f, d, 2.1f, 1);
         }
 
@@ -387,6 +422,7 @@ namespace RitimOyunu.Harita
             Yazi(new Rect(x, by - 1, en, 17), (f.IsAlive ? Math.Max(1, Math.Round(f.Health)) : 0) + " / " + Say(Math.Round(_sim.MaxHealth(Ben))) + (f.Health < _sim.MaxHealth(Ben) ? dol : ""), 12, Color.white, TextAnchor.MiddleCenter, true);
             Yazi(new Rect(x, by + 17, en, 15), Math.Floor(f.Mana + 1e-6) + " / " + Say(Math.Round(_sim.MaxMana(Ben))) + (dovusAyari.Combat.FreeMana ? "  (deneme: gitmez)" : f.Mana < _sim.MaxMana(Ben) ? dol : ""), 11, Color.white, TextAnchor.MiddleCenter, true);
 
+            DrawFlaskBar(x - 108, y);
             if (e.type == EventType.Repaint) BeceriKareleri(kareler, f, usta);
             for (int i = 0; i < 4; i++)
             {
@@ -394,12 +430,12 @@ namespace RitimOyunu.Harita
                 if (!acik) Yazi(k, "Svy " + Kahramanlar.UnlockLevels[i], 13, new Color(.78f, .73f, .62f), TextAnchor.MiddleCenter, true);
                 else if (kalan > 0) Yazi(k, kalan >= 1 ? Math.Ceiling(kalan).ToString("0") : kalan.ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ','), 20, Color.white, TextAnchor.MiddleCenter, true);
                 Yazi(new Rect(k.x + 4, k.y + 1, 20, 16), (i + 1).ToString(), 13, acik ? Altin : Kagit, TextAnchor.UpperLeft, true);
-                if (acik) Yazi(new Rect(k.x, k.yMax - 16, k.width - 4, 15), Say(_kahraman.Ability(Ben, i).ManaCost), 11, f.Mana >= _kahraman.Ability(Ben, i).ManaCost ? new Color(.62f, .78f, 1) : AgYetmez, TextAnchor.LowerRight, true);
+                if (acik) Yazi(new Rect(k.x, k.yMax - 16, k.width - 4, 15), BedelYazi(i), 11, !_sim.CanPay(Ben, i) ? AgYetmez : _sim.HealthCost(Ben, i) > 0 ? new Color(1, .5f, .44f) : new Color(.62f, .78f, 1), TextAnchor.LowerRight, true);
                 if (i == usta && _kahraman.Mastery(Ben) >= 0 && e.type == EventType.MouseDown && k.Contains(e.mousePosition)) { _ustaAcik = !_ustaAcik; e.Use(); }
             }
             Yazi(new Rect(kareler[4].x - 6, kareler[4].y - 14, pasif + 12, 14), "Svy " + sv, 12, Altin, TextAnchor.MiddleCenter, true);
 
-            float ust = by - 8;
+            float ust = by - 8 - TeraziCiz(x, by, en, f);
             if (puan > 0) { if (Dugme(new Rect(x + en - 118, ust - 28, 118, 26), "Ulti +1  (" + puan + ")", true, 13)) SeviyeKomut(HeroAction.RankUltimate); ust -= 32; }
             int ipucu = -1; bool sec = _kahraman.CanChooseMastery(Ben) && (_kahraman.Mastery(Ben) < 0 || _ustaAcik); AbilitySettings secenek = null;
             if (sec)
@@ -421,13 +457,13 @@ namespace RitimOyunu.Harita
             }
             for (int i = 0; i < 5; i++) if (kareler[i].Contains(e.mousePosition)) ipucu = i;
             if (e.type != EventType.Repaint) return;
-            if (secenek != null) BeceriIpucu(secenek, usta, by - 8); else if (ipucu == 4) PasifIpucu(by - 8); else if (ipucu >= 0) BeceriIpucu(_kahraman.Ability(Ben, ipucu), ipucu, by - 8);
+            if (secenek != null) BeceriIpucu(secenek, usta, by - 8); else if (ipucu == 4) PasifIpucu(by - 8); else if (ipucu >= 0) BeceriIpucu(Tusta(ipucu), ipucu, by - 8);
         }
 
         /// <summary>Karakterin simgesi. no: 0 pasif, 1-4 tuşlar; usta: seçilen ustalık, yoksa -1.</summary>
         private void SimgeKoy(Rect k, int no, int usta, Color c)
         {
-            int sat = usta >= 0 ? 5 + usta : no; Color eski = GUI.color; GUI.color = c;
+            int sat = usta >= 0 ? 5 + usta : no; Color eski = GUI.color; GUI.color = c; if (EkSimge(k, no, usta)) { GUI.color = eski; return; }
             GUI.DrawTextureWithTexCoords(k, _c.BeceriSimge, new Rect((_secili + .02f) / 8f, 1 - (sat + .98f) / 8f, .96f / 8f, .96f / 8f)); GUI.color = eski;
         }
 
@@ -437,8 +473,8 @@ namespace RitimOyunu.Harita
             for (int i = 0; i < 5; i++)
             {
                 Rect a = kareler[i], r = new Rect(a.x * _ol, a.y * _ol, a.width * _ol, a.height * _ol); bool pasif = i == 4, ulti = i == HeroSettings.Ultimate;
-                bool acik = pasif || _kahraman.IsOpen(Ben, i), suruyor = !pasif && f.Casting != null && f.CastingSlot == i, mana = pasif || f.Mana >= _kahraman.Ability(Ben, i).ManaCost, red = i == _redTus && _t - _redAn < .3f;
-                Color c = pasif ? Altin : BeceriRenkleri[_secili][i], cerceve = red ? AgYetmez : suruyor ? Color.white : !acik ? new Color(.32f, .29f, .25f) : ulti ? AgAltin : Kagit;
+                bool acik = pasif || _kahraman.IsOpen(Ben, i), suruyor = !pasif && f.Casting != null && f.CastingSlot == i, mana = pasif || _sim.CanPay(Ben, i), red = i == _redTus && _t - _redAn < .3f;
+                Color c = pasif ? Altin : BeceriRenkleri[GorunusKlas(Ben)][i], cerceve = red ? AgYetmez : suruyor ? Color.white : !acik ? new Color(.32f, .29f, .25f) : ulti ? AgAltin : Kagit;
                 float k = (ulti || suruyor ? 3 : 2) * _ol; Rect Ic(float m) => new Rect(r.x + m, r.y + m, r.width - 2 * m, r.height - 2 * m);
                 if (suruyor) Dolu(Ic(-3 * _ol), Alfa(c, .7f), Alfa(c, .7f));
                 Dolu(r, cerceve, cerceve); r = Ic(k);
@@ -447,7 +483,7 @@ namespace RitimOyunu.Harita
             GL.End(); GL.PopMatrix();
             for (int i = 0; i < 5; i++)
             {
-                bool pasif = i == 4, acik = pasif || _kahraman.IsOpen(Ben, i), mana = pasif || f.Mana >= _kahraman.Ability(Ben, i).ManaCost; float k = i == HeroSettings.Ultimate ? 3 : 2; Rect a = kareler[i];
+                bool pasif = i == 4, acik = pasif || _kahraman.IsOpen(Ben, i), mana = pasif || _sim.CanPay(Ben, i); float k = i == HeroSettings.Ultimate ? 3 : 2; Rect a = kareler[i];
                 SimgeKoy(new Rect(a.x + k, a.y + k, a.width - 2 * k, a.height - 2 * k), pasif ? 0 : i + 1, i == usta ? _kahraman.Mastery(Ben) : -1, !acik ? new Color(.3f, .3f, .32f) : mana ? Color.white : new Color(.45f, .5f, .75f));
             }
             CizimAc();
@@ -469,12 +505,13 @@ namespace RitimOyunu.Harita
             var s = new List<(string, int, Color)> { (a.Name, 18, AgAltin), (a.Description, 14, Kagit) }; var mavi = new Color(.62f, .78f, 1); var soluk = new Color(.72f, .68f, .6f);
             AbilitySlot k = _sim.Ability(Ben, tus); FighterStats st = Benim.Stats; bool simdiki = k.Ability == a;
             double hasar = simdiki ? _sim.AbilityDamage(Ben, tus) : a.Damage * k.Power * (a.Type == DamageType.Projectile ? st.ProjectileDamage : a.Type == DamageType.Spell ? st.SpellDamage : a.Type == DamageType.Poison ? st.PoisonDamage : st.MeleeDamage);
-            string bedel = a.ManaCost > 0 ? "Mana " + Say(a.ManaCost) : ""; if (a.HealthCost > 0) bedel += "Can " + Say(a.HealthCost);
+            string bedel = a.ManaCost > 0 ? "Mana " + Say(a.ManaCost) : ""; if (a.HealthCost > 0) bedel += "Can " + Say(a.HealthCost); if (a.HealthShare > 0) bedel += "O anki canının %" + Say(a.HealthShare * 100) + "'u";
             if (a.Pulse) bedel += " (her vuruşta)";
             s.Add((bedel + "     Bekleme " + Say(a.Cooldown / k.Recharge) + " sn" + (a.Channel ? " (bitince başlar)" : ""), 13, mavi));
             if (a.Pulse) s.Add(("Saniyede bir vurur. Aynı tuş durdurur; başka yetenek ya da dash de keser", 13, AgYetmez));
             else if (a.Channel) s.Add(("Aynı tuşla durur. Saniyede " + (a.HealthPerSecond > 0 ? Say(a.HealthPerSecond) + " can" : Say(a.ManaPerSecond) + " mana") + " yer", 13, AgYetmez));
             if (a.Damage > 0) s.Add(("Hasar " + Say(hasar) + (a.Hits > 1 ? " x " + a.Hits + (a.Channel ? " (her " + Say(a.Strike) + " sn)" : "") : a.Count > 1 ? " x " + a.Count + " mermi" : ""), 14, Color.white));
+            YeniIpucu(s, a, k.Power);
             if (a.Heals) s.Add(("Can +" + Say((a.Heal + a.SelfEffect.HealPerSecond * (a.Channel ? 1 : a.SelfEffect.Duration)) * k.Power * st.HealPower) + (a.Pulse ? " (her vuruşta)" : a.Channel ? " / sn" : ""), 14, Yesil));
             if (a.AllyRadius > 0) s.Add((Say(a.AllyRadius * st.AreaSize) + " metre içindeki dostlara da işler", 13, Yesil));
             if (a.Turret != TurretUse.None) TaretIpucu(a.Turret, k.Power, s);
@@ -503,10 +540,11 @@ namespace RitimOyunu.Harita
 
         private void PasifIpucu(float alt)
         {
-            HeroKit k = _kahraman.Kit(Ben); var s = new List<(string, int, Color)> { (k.PassiveName, 18, AgAltin), ("Pasif, her seviyede güçlenir", 13, new Color(.72f, .68f, .6f)) }; SkillAmount[] t = _kahraman.Passive(Ben);
+            HeroKit k = _kahraman.Kit(Ben); var s = new List<(string, int, Color)> { (k.PassiveName, 18, AgAltin), (k.PassivePerLevel.Length > 0 ? "Pasif, her seviyede güçlenir" : "Pasif", 13, new Color(.72f, .68f, .6f)) }; if (k.PassiveDescription.Length > 0) s.Add((k.PassiveDescription, 14, Kagit)); SkillAmount[] t = _kahraman.Passive(Ben);
             for (int i = 0; i < t.Length; i++) s.Add((Miktar(t[i].Stat, t[i].Value) + "  " + OzellikAd[(int)t[i].Stat] + "   (seviye başına " + Miktar(t[i].Stat, k.PassivePerLevel[i].Value) + ")", 14, Kagit));
             s.Add((_kahraman.XpToNext(Ben) > 0 ? "Tecrübe " + _kahraman.Xp(Ben) + " / " + _kahraman.XpToNext(Ben) + "   (yaratıkların bıraktığı sarı toplardan)" : "En yüksek seviyedesin", 14, XpRenk));
             s.Add(("+" + Say(_kahraman.LevelHealth(Ben)) + " can   (her seviyede +" + Say(Kahramanlar.HealthPerLevel) + ")", 14, Kagit));
+            s.Add(("+" + Say(_kahraman.LevelMana(Ben)) + " mana   (her seviyede +" + Say(Kahramanlar.ManaPerLevel) + ")", 14, Kagit));
             IpucuKutu(s, alt);
         }
 
@@ -528,10 +566,11 @@ namespace RitimOyunu.Harita
                 case "usta": SeviyeKomut(HeroAction.ChooseMastery, (int)S(2)); break;
                 case "kosu": YeniKosu(); break;
                 case "bas": BeceriBas((int)S(2) - 1); break;
+                case "terazi": _sim.SetBalance(Ben, S(2)); break; // -100 şeytan, 100 melek; sonra "beceri bas 4"
                 case "uzak": _nisan = S(2) * Olcek; break; // nişanın uzaklığı, metre
             }
-            var s = new List<string>(); for (int i = 0; i < HeroSettings.AbilityCount; i++) s.Add($"{_kahraman.Ability(Ben, i).Name} {(_kahraman.IsOpen(Ben, i) ? "açık" : "kapalı")} güç {_sim.Ability(Ben, i).Power:0.00} bekleme {_sim.CooldownLeft(Ben, i):0.0}");
-            return $"{_v.Klaslar[_secili].ad} svy {_kahraman.Level(Ben)} ulti {_kahraman.UltimateRank(Ben)}+{_kahraman.UltimatePoints(Ben)} usta {_kahraman.Mastery(Ben)} can {Benim.Health:0.0} mana {Benim.Mana:0.0}/{_sim.MaxMana(Ben):0} rakip {Rakibim.Health:0.0} evre {Benim.Phase} açık {Benim.IsChannelling}: {string.Join("; ", s)}";
+            var s = new List<string>(); for (int i = 0; i < HeroSettings.AbilityCount; i++) s.Add($"{Tusta(i).Name} {(_kahraman.IsOpen(Ben, i) ? "açık" : "kapalı")} güç {_sim.Ability(Ben, i).Power:0.00} bekleme {_sim.CooldownLeft(Ben, i):0.0}");
+            return $"{_v.Klaslar[_secili].ad} svy {_kahraman.Level(Ben)} ulti {_kahraman.UltimateRank(Ben)}+{_kahraman.UltimatePoints(Ben)} usta {_kahraman.Mastery(Ben)} beden {Benim.Form} terazi {Benim.Balance:0} kalkan {Benim.Shield:0.0} çağrı {_cagri.Summons.Count} can {Benim.Health:0.0} mana {Benim.Mana:0.0}/{_sim.MaxMana(Ben):0} rakip {Rakibim.Health:0.0} evre {Benim.Phase} açık {Benim.IsChannelling}: {string.Join("; ", s)}";
         }
     }
 }
