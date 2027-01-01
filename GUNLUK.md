@@ -2,6 +2,15 @@
 
 En yeni kayıt en üsttedir. Bu dosyayı her push'tan sonra GitHub yazar; elle düzenlemeyin.
 
+## 01.01.2027 23:11 · suttonur · s6-karakterler
+
+**Değişen yerler:** Oyun kodu (15 dosya değişti); Harita ve karakterler (5 dosya değişti); Diğer dosyalar (2 dosya değişti)
+
+**2 commit** (yeniden eskiye):
+
+- [ec77ded](https://github.com/KaanKahramanGit/ritim-oyunu/commit/ec77deda2b9a0ed0bd8565fd8fa4a8ce0bd470d3) Kalkanlar ve yenilenen karakterler aynı sürümde buluştu · suttonur
+- [7b50bbb](https://github.com/KaanKahramanGit/ritim-oyunu/commit/7b50bbbf523d075cf5178ae061434b783dcc8394) Kalkanlar geldi: blokladığın güç sana kalır; Kunai artık kaçan rakibin son yerine atılır · Rauniee
+
 ## 01.01.2027 23:05 · suttonur · s6-karakterler
 
 **Değişen yerler:** Görüntü ayarları (23 dosya değişti, 6 dosya yeni); Oyun kodu (161 dosya değişti, 106 dosya yeni, 8 dosya silindi); Harita ve karakterler (179 dosya değişti, 102 dosya yeni); Diğer dosyalar (67 dosya değişti, 8 dosya yeni); README (24 dosya değişti); Yardımcı araçlar (15 dosya değişti, 49 dosya yeni); Kasaba (48 dosya değişti, 27 dosya yeni); Unity paketleri (1 dosya değişti, 2 dosya yeni); Unity proje ayarları (2 dosya değişti, 28 dosya yeni); Köy (29 dosya değişti, 35 dosya yeni, 4 dosya silindi); Ortak dünya kuralları (12 dosya değişti, 13 dosya yeni, 7 dosya silindi); Ortak dünya testleri (4 dosya değişti, 7 dosya silindi, 11 dosya yeni); Unity editör araçları (2 dosya değişti, 6 dosya yeni); Sahneler (2 dosya silindi, 1 dosya değişti, 4 dosya yeni); Ritim ve tempo kuralları (12 dosya silindi, 12 dosya yeni); Ritim testleri (5 dosya silindi, 5 dosya yeni); Ritim deneme ekranı (8 dosya silindi, 8 dosya yeni); Oyun varlıkları (2 dosya yeni)
