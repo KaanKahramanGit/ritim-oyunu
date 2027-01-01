@@ -257,9 +257,10 @@ Tablonun haritadaki karşılığı, zorluk 1'den 5'e:
 
 *Bitti: 5. dakikayla 20. dakika arasındaki fark oyuncuya söylenmeden anlaşılıyor.*
 
-### [ ] H13. Haritanın odada paylaşılması
+### [~] H13. Haritanın odada paylaşılması
 
-Odada bugün kapalı olanlar: kaynak toplama, çıkış, ağaç kesme, köy ve bina. Çanta herkesin kendi bilgisayarında durur.
+2 Ocak 2027: kaynak toplama, çıkış, ağaç kesme, base, depo, tezgâh, maden ve yaratık ganimeti odada paylaşılıyor ([Online.md](Online.md), protokol 11).
+Kalan: çantanın oda sahibine geçmesi, maç döngüsünün odada işlemesi, takımlar ve 4'ten fazla oyuncu. Çanta herkesin kendi bilgisayarında durur.
 
 - Yeni kartların her biri kendi durumunu paketlere ekler, `Online.md` dosyasını günceller ve `OnlineRules.Version` değerini artırır.
 - Çanta oda sahibine geçmeden eşya düşürme ve çalma açılmaz.

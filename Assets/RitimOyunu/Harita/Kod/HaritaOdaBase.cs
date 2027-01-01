@@ -134,7 +134,7 @@ namespace RitimOyunu.Harita
                 }
                 case RoomAction.TakeMine:
                 {
-                    Mine m = _madenler.At(deger); Kaynak k = KaynakBul(deger); if (m == null || !bizim || !Yakin(k.x, k.y, MadenUzak)) break;
+                    Mine m = _madenler.At(deger); Kaynak k = KaynakBul(deger); if (m == null || !bizim && Koyum != null || !Yakin(k.x, k.y, MadenUzak)) break;
                     KaynakVer(kim, _altinNo, _madenler.Take(m, ek)); break;
                 }
                 case RoomAction.FellTree when kim != Ben && deger >= 0 && deger < _orman.Trees.Count:
@@ -341,12 +341,12 @@ namespace RitimOyunu.Harita
         // ------------------------------------------------------------------ haberler
         private void BaseOldu(BaseNote ne, int kim)
         {
-            bool ben = kim == Ben; string ad = ben ? "" : OyuncuAdi(kim) + ": ";
+            bool ben = kim == Ben; void Yaz(string m, float sure) => Mesaj(ben ? m : OyuncuAdi(kim) + ": " + char.ToLower(m[0]) + m.Substring(1), sure);
             switch (ne)
             {
-                case BaseNote.Founded: Mesaj(ad + "ana bina kuruluyor", 4); break;
-                case BaseNote.Upgrading: Mesaj(ad + "base yükseliyor: tezgâh, sur, depo ve boss birlikte", 4); Cal(_sesBlok, .6f); break;
-                case BaseNote.MineBuilt: Mesaj(ad + "maden binası kuruluyor, çıkan altın içinde birikir", 4); if (ben) Cal(_sesBlok, .6f); break;
+                case BaseNote.Founded: Yaz("Ana bina kuruluyor", 4); break;
+                case BaseNote.Upgrading: Yaz("Base yükseliyor: tezgâh, sur, depo ve boss birlikte", 4); Cal(_sesBlok, .6f); break;
+                case BaseNote.MineBuilt: Yaz("Maden binası kuruluyor, çıkan altın içinde birikir", 4); if (ben) Cal(_sesBlok, .6f); break;
                 case BaseNote.Refused when ben: Mesaj("Şu an olmuyor", 3); break;
                 case BaseNote.NoResources when ben: Mesaj("Kaynak yetmiyor", 3); break;
                 case BaseNote.StashFull when ben: Mesaj("Depo dolu: base’ini yükselt ya da yer aç", 3); break;

@@ -6,7 +6,7 @@ klasöründe ve kendi sahnesindedir. Köyün kuralları `Game/Town` ve `Game/Koy
 ## Açmak
 
 Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play'deyken kurulur, öncesinde sahne boştur.
-Önce yükleme ekranı, sonra açılış filmi (bir tuş geçer), sonra ana menü gelir; **Oyna** base'de, **Kampın kapısında başla** kampın önünde başlatır.
+Önce yükleme ekranı, sonra açılış filmi (bir tuş geçer), sonra ana menü gelir; **Oyna** lobiyi açar, oradan maça girilir; **Deneme modu** eski serbest gezintidir (sis kapalı, deneme düğmeleri açık), **Kampın kapısında başla** kampın önünde başlatır.
 
 | Tuş | İş |
 | --- | --- |
@@ -118,7 +118,7 @@ Sayılar `Harita/Resources/Harita/GanimetAyarlari.asset` ve `YaratikAyarlari.ass
 **Ganimet (ÖNERİ).** Ölen yaratık tecrübe topları, bazen ailesinin malzemesini (boynuz, yankı tozu, kor taşı), çok nadiren bir silah bırakır.
 İhtimaller türün ailedeki yerine bağlıdır: malzeme %10, 20, 35, 100; silah %0,5, 1, 3, 10. Silahın nadirliği bölgenin zorluğundan gelir ve
 blueprint'i kapalı silahlar da düşer. Yere düşeni F ile ilk alan alır. Malzemeler henüz bir yerde harcanmıyor, yerdeki çizimleri geçicidir.
-Dalgalı kamptakiler (ödülleri sandıktadır), base koruyucuları ve deneme alanındakiler eşya düşürmez; odada gezen yaratıklar da düşürmez.
+Dalgalı kamptakiler (ödülleri sandıktadır), base koruyucuları ve deneme alanındakiler eşya düşürmez. Odada düşen ortaktır: herkes görür, ilk alan alır.
 
 ## Kod
 
@@ -143,6 +143,7 @@ Dalgalı kamptakiler (ödülleri sandıktadır), base koruyucuları ve deneme al
 | `Kod/HaritaAnaMenu.cs` | yükleme ekranı, ana menü, karakter seçme, Esc menüsü |
 | `Kod/HaritaAyar.cs` | oyuncunun ayarları ve sayfası |
 | `Kod/HaritaKamp.cs` | deneme alanı, can çubukları, hasar sayıları |
+| `Kod/HaritaMac.cs` | lobi, maçın başı ve sonu, maç paneli, sonuç ekranı |
 | `Kod/HaritaKampSavas.cs` | kamp: yeri, çitleri, kapıları, saldırı uyarıları, tecrübe topları, anahtar, sandık |
 | `Kod/HaritaBoss.cs` | sekiz boss yeri, yerdeki ortak ganimet |
 | `Kod/HaritaYetenek.cs` | pasif yetenek ağacının ekranı ve oyuna bağlantısı |
@@ -169,7 +170,7 @@ uzakta olan yerdir. Bina konunca karakter ağaç, su ve bina arasında kapalı k
 Binaların altında kalan ot, saz ve çiçek çizilmez, yıkınca geri gelir. Ölü karakter kuramaz ve inşa edemez. Base iki haritada da
 çerçeveli kamp simgesiyle görünür.
 
-**Grup.** Base grubundur: her ek oyuncu yükseltme bedelini %60 artırır, depoya 5 göz ekler (`BaseSettings`). Odada base kapalı olduğu için şimdilik herkes tek kişidir.
+**Grup.** Base grubundur: her ek oyuncu yükseltme bedelini %60 artırır, depoya 5 göz ekler (`BaseSettings`). Odada oradaki herkes sayılır.
 
 **Seviye.** Tezgâh, boss, depo ve sur hep base'in seviyesindedir. Yükselirken base eski seviyesiyle çalışmayı sürdürür.
 
@@ -207,12 +208,18 @@ base ve depo sıfırlanır, yataklar dolar.
 **Tek başına denemek için:** base'in yakınındayken menünün üstündeki **Deneme: base'ine saldır** düğmesi kendi base'ini sana düşman yapar: boss
 saldırır, kapı kapanır, sur ve ana bina vurulabilir. **Deneme: baskın çağır** en yakın Boynuzlu kampını beklemeden getirir (`yaratik baskin`). Envanterin tezgâh sayfasındaki **Kaynak ver** odun, taş ve altın verir.
 
-Odada base hâlâ kapalıdır; odaya girince base'in kalkar. Görseller geçicidir: sur için haritanın kazık, duvar ve kapı çizimleri, yardımcılar ve
+**Maden binası** (2 Ocak 2027, `Game/Koy/Sim/Mine.cs`, `HaritaMaden.cs`): bant yoktur. Bitmiş base'i olan, altın yatağının yanındaki düğmeyle yatağın üstüne
+maden kurar; maden çıkardığını **kendi içinde** biriktirir, dolunca durur, oyuncu gidip F ile alır (yine en çok 50 taşınır). Yatak elle de kazılabilir.
+**ÖNERİ** sayılar (`BaseAyarlari.asset`): 20 odun ve 10 taş, 10 saniyede kurulur, 2 saniyede 1 altın, içine 50 sığar. Base düşerse maden işlemeyi sürdürür ve
+herkes alabilir (**ÖNERİ**). **AÇIK:** düşman ayaktaki base'in madeninden çalabilir ya da onu yıkabilir mi, bir base kaç maden kurabilir? Bugün çalamaz, yıkamaz, sınır yok.
+Görseli geçicidir: haritanın kulübesi.
+
+Base odada da çalışır ([Online.md](Online.md), protokol 11); iki "Deneme" düğmesi odada yoktur. Görseller geçicidir: sur için haritanın kazık, duvar ve kapı çizimleri, yardımcılar ve
 boss'lar için yaratık çizimleri kullanılır.
 
 Sayılar: `Harita/Resources/Harita/BaseAyarlari.asset` (seviye, sur, altın), `EsyaAyarlari.asset` (tezgâh), `Ayarlar/YaratikAyarlari.asset` içinde
 **Guard** (boss). Yer seçme sayıları `Game/Koy/Sim/VillageSettings.cs` dosyasındadır: hücre 2 birim, inşa yarıçapı 15, eğim sınırı 1.
-Kasabanın maden ve bant kodu (`Game/Town`) duruyor ama haritada kullanılmıyor.
+Kasabanın bant, kule ve atölye kodu (`Game/Town`) duruyor ama haritada kullanılmıyor; haritaya bağlayan `HaritaInsa.cs` `KOY_BANTLI` ile kapalıdır.
 
 **Çizimler.** PNG'ler `Assets/RitimOyunu/Game/Koy/Unity/Resources/Koy/Cizim` klasörüne aşağıdaki adlarla konur; dosya yoksa kodla
 boyanan yer tutucu görünür. İçe aktarma ayarları kendiliğinden yapılır. Boylar ve ayak noktaları `Game/Koy/Sim/ArtTable.cs` dosyasındadır.
@@ -406,12 +413,13 @@ Kurallar `Game/Yaratik/Sim/CreatureSim.Trial.cs`, ekran `Harita/Kod/HaritaKamp.c
 - Yükleme aşama aşama yapılır, çubuk gerçek ilerlemeyi gösterir. Bir aşama hata verirse ekranda hangisi olduğu yazar.
 - Açılış filmi oyuna her girişte oynar (editörde her Play), oyundan menüye dönünce oynamaz. Sahnesi (orman, doğan güneş, Koca Boynuz'un kalesi, ufukta Kök ve Taş yaratıklarının kaleleri, kükreme, tepedeki sekiz karakter) kullanıcının tarifidir; tema için **ekip onayı bekliyor**. Yeniden çekmek: `Tools/Sinematik/README.md`.
 - Ana menüde dünya henüz başlamamıştır. **Esc menüsünde dünya durmaz**, çünkü oyun çevrim içi olacak.
-- Ana menüye dönünce sahne baştan kurulur, koşudan hiçbir şey kalmaz. İlerleme henüz kaydedilmiyor.
+- Ana menüye dönünce sahne baştan kurulur, koşudan hiçbir şey kalmaz. Lobi sandığı ve blueprint'ler bilgisayarda saklanır.
+- **Maç** (`Kod/HaritaMac.cs`, kuralları `Game/Esya/Sim/Vault.cs`, testleri `VaultTests`): lobi, soldaki maç paneli, ölüm ve çıkışta sonuç ekranı. Deneme düğmeleri, rakip ve serbest ışınlanma maçta yoktur. Tek kişiliktir, odalar eskisi gibi çalışır.
 - Ayarlar bilgisayarda saklanır: ekran, çözünürlük, VSync, kare sınırı, kenar yumuşatma, oyun içi yazı boyu, ses, ışık, kenar ışığı, hasar sayıları.
   Ekran ve çözünürlük yalnız derlenmiş oyunda değişir.
 - Oyunun adı seçilince `HaritaAnaMenu.cs` başındaki `OyunAdi` değişecek. Şimdiki "Adsız Oyun" yer tutucudur.
 - `Harita.unity` derleme listesine eklendi.
-- `harita-dene` komutları: `menu oyna|kamp|esc|ana|durum`, `menu sayfa Karakter|Ayarlar|Nasil|Kok`, `menu film`, `menu film gec`. Öteki komutlar menüyü kendiliğinden geçer.
+- `harita-dene` komutları: `menu oyna|kamp|esc|ana|durum`, `menu sayfa Karakter|Ayarlar|Nasil|Kok`, `menu film`, `menu film gec`. Öteki komutlar menüyü kendiliğinden geçip deneme moduna girer. Maç için `mac lobi|gir|ayir n|geri n|iksir|ol|lobiye|durum`.
 
 ## Hâlâ açık
 

@@ -40,8 +40,8 @@ namespace RitimOyunu.Harita
                 Keyboard k = Keyboard.current;
                 if (k != null && !SayfaAcik)
                 {
-                    if (k.bKey.wasPressedThisFrame) { if (BinaSergide) BaseGit(); else SergiGit(); }
-                    if (k.yKey.wasPressedThisFrame) { if (YaratikSergide) BaseGit(); else YaratikSergiGit(); }
+                    if (!_mac && k.bKey.wasPressedThisFrame) { if (BinaSergide) BaseGit(); else SergiGit(); }
+                    if (!_mac && k.yKey.wasPressedThisFrame) { if (YaratikSergide) BaseGit(); else YaratikSergiGit(); }
                 }
                 if (YaratikSergide) _gorus = Mathf.Max(_gorus, Mathf.Lerp(75, 60, _gece));
                 if (_bina == null || !SergiIci(_x, _y, 25)) continue;
@@ -212,7 +212,7 @@ namespace RitimOyunu.Harita
                     Yazi(new Rect(e.x - 120, e.y + 19, 240, 18), _v.Klaslar[b.klas].ad + ", seviye " + b.seviye, 13, Kagit, TextAnchor.UpperCenter);
                 }
             if (yaratikta) YaratikSergiYazi();
-            if (_panel) return;
+            if (_panel || _mac) return;
             // üç yere ışınlanma: base, binalar, yaratıklar
             if (Dugme(new Rect(66, _yuk - 52, 72, 44), "Base", !icinde && !yaratikta)) BaseGit();
             if (Dugme(new Rect(142, _yuk - 52, 110, 44), "Binalar (B)", icinde)) SergiGit();

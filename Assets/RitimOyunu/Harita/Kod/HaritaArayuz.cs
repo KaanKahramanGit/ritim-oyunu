@@ -75,6 +75,7 @@ namespace RitimOyunu.Harita
             _alan.Clear();
             if (_ekran == Ekranlar.Yukleme) { YuklemeEkrani(); return; }
             if (_ekran == Ekranlar.Film) { FilmEkrani(); return; }
+            if (_ekran == Ekranlar.Sonuc) { SonucEkrani(); return; }
             if (!oyunda) { if (_hazir) MenuEkrani(); return; }
             if (Event.current.type == EventType.Repaint && _t - _sonMini > .3f) { _sonMini = _t; SisCiz(); }
             if (_agac) { AgacEkrani(); return; }
@@ -96,7 +97,7 @@ namespace RitimOyunu.Harita
             if (d.Length > 0) Yazi(r, d, 17, _bakan.Count > 0 ? new Color32(255, 138, 74, 255) : new Color32(169, 211, 160, 255), TextAnchor.UpperCenter);
             Yazi(new Rect(12, 10, 200, 20), "Çanta", 15, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(12, 29, 300, 20), Liste(_canta), 14, Kagit);
             Yazi(new Rect(12, 50, 200, 20), "Base deposu", 15, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(12, 69, 420, 20), DepoYazi(), 14, Kagit);
-            Yazi(new Rect(12, 90, 420, 20), "Haritadan çıkardığın: " + Liste(_depo), 12, Alfa(Kagit, .8f));
+            Yazi(new Rect(12, 90, 420, 20), _mac ? "" : "Haritadan çıkardığın: " + Liste(_depo), 12, Alfa(Kagit, .8f));
         }
 
         private string Liste(int[] c)
@@ -165,13 +166,13 @@ namespace RitimOyunu.Harita
                 if ((_sisYok || p.kesif) && !Disarida(p.x, p.y)) Simge(((_sisYok ? p.mik : p.gMik) == 0 ? 40 : 24) + p.tur, x + p.x / N * s, y + p.y / N * s, q * (p.Yatak == null ? .85f : .85f + p.Yatak.Size * .35f), Gorur(p.x, p.y) ? 1 : .62f);
             foreach (Yer p in _v.Yerler)
             {
-                if (!_sisYok && !p.kesif || Disarida(p.x, p.y)) continue;
-                int no = p.t == "baz" ? 16 + p.no : p.t == "cikis" && !(_sisYok ? Acik(p) : p.gAcik) ? 10 : System.Array.IndexOf(SimgeSira, p.t);
+                if (!_sisYok && !p.kesif && !(_mac && p.t == "cikis") || Disarida(p.x, p.y)) continue;
+                int no = p.t == "baz" ? 16 + p.no : p.t == "cikis" && !(_sisYok || _mac ? Acik(p) : p.gAcik) ? 10 : System.Array.IndexOf(SimgeSira, p.t);
                 Simge(no, x + p.x / N * s, y + p.y / N * s, q * (p.t == "baz" ? 1.9f : 1.5f), BossYenildi(p) ? .3f : Gorur(p.x, p.y, p.r) ? 1 : .62f);
             }
             foreach (KampYeri k in _savasKamp) // dalgalı kamp: kızıl çerçeveli kamp simgesi, biteni soluk
             {
-                float X = k.S.Plan.GateX, Y = k.S.Plan.Yard.MinY; if (!_sisYok && _sis[(int)(Y / SisK) * SisN + (int)(X / SisK)] < 128 || Disarida(X, Y)) continue;
+                float X = k.S.Plan.GateX, Y = k.S.Plan.Yard.MinY; if (!_sisYok && k != _macKamp && _sis[(int)(Y / SisK) * SisN + (int)(X / SisK)] < 128 || Disarida(X, Y)) continue;
                 float a = x + X / N * s, b = y + Y / N * s, w = q * 1.6f; bool bitti = k.S.Stage == CampStage.Open; Simge(SimgeKamp, a, b, w, bitti ? .4f : 1); Cerceve(new Rect(a - w, b - w, w * 2, w * 2), bitti ? new Color(.6f, .6f, .6f, .5f) : Isaret, 1.5f);
             }
             if (Zindan && !_koruyucu.IsCleared) Simge(System.Array.IndexOf(SimgeSira, "boss"), x + _zindanYer.x / N * s, y + _zindanYer.y / N * s, q * 1.9f, 1);
@@ -206,6 +207,7 @@ namespace RitimOyunu.Harita
             }
             Simge(11, r.x + _x / N * s, r.y + _y / N * s, 10, 1);
             Event e = Event.current;
+            if (_mac) return;
             IsinlanmaListesi(r);
             if (e.type == EventType.MouseDown && r.Contains(e.mousePosition)) { Isinlan((e.mousePosition.x - r.x) / s * N, (e.mousePosition.y - r.y) / s * N); e.Use(); }
         }
@@ -213,6 +215,7 @@ namespace RitimOyunu.Harita
         // ---- karakter seçme ----
         private void Karakterler()
         {
+            if (_mac) { MacPaneli(); return; }
             var r = new Rect(12, 150, 168, 329); _alan.Add(r); Kutu(r, new Color(.08f, .067f, .055f, .82f)); Cerceve(r, Kagit);
             Yazi(new Rect(22, 157, 150, 20), _v.Klaslar[_secili].ad, 16, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(22, 178, 150, 18), _v.Klaslar[_secili].rol, 13, Kagit);
             for (int i = 0; i < KlasSayi; i++)
@@ -238,6 +241,7 @@ namespace RitimOyunu.Harita
         {
             string ey = _harita || _sayacVar ? null : Eylem(out _, out _, out _); float y = _yuk - 48;
             if (_harita) { if (Dugme(new Rect(_gen / 2 - 100, y, 200, 38), "Haritayı kapat (M)")) _harita = false; return; }
+            if (_mac) { MacDugmeleri(ey); return; }
             if (Dugme(new Rect(_gen - 184, 192, 172, 34), "Işınlan (M)")) _harita = true;
             if (Dugme(new Rect(12, y - 4, 44, 44), "Tab", _panel, 14)) _panel = !_panel;
             if (_panel)

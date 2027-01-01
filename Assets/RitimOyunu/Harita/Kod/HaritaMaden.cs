@@ -7,7 +7,7 @@ namespace RitimOyunu.Harita
 {
     /// <summary>
     /// Maden binası haritada: bitmiş base'i olan takım altın yatağının üstüne kurar, çıkan altın binanın içinde birikir ve F ile
-    /// gidip alınır. Kural Game/Koy/Sim/Mine.cs'dedir. Çizim geçicidir: haritanın kulübesi kullanılır.
+    /// gidip alınır. Base düşerse maden işlemeyi sürdürür ve herkese açılır. Kural Game/Koy/Sim/Mine.cs'dedir. Çizim geçicidir: haritanın kulübesi kullanılır.
     /// </summary>
     public sealed partial class HaritaOyun
     {
@@ -31,7 +31,7 @@ namespace RitimOyunu.Harita
 
         private Mine MadenYakin()
         {
-            if (Olu || !BaseBizim) return null; Mine en = null; float d = MadenUzak;
+            if (Olu || Koyum != null && !BaseBizim) return null; Mine en = null; float d = MadenUzak;
             foreach (Mine m in _madenler.All) { Kaynak k = _v.Kaynaklar[m.Node]; float u = Uz(k.x - _x, k.y - _y); if (m.IsDone && m.Stored > 0 && u < d) { d = u; en = m; } }
             return en;
         }

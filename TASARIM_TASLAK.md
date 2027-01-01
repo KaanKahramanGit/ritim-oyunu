@@ -154,7 +154,7 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 **YENİ**
 - Kasaba görünmez sabit saatle çalışır. Kuleler, madenler ve bantlar bu saate bağlıdır.
 - **KARAR (2 Ocak 2027, Rol 1 ve Kaan; kodda, oynanıp onaylanmadı):** base tek bir seviyedir (0-3). Crafting bench, boss, stash ve sur onunla birlikte yükselir. Hedef: seviye 1 yaklaşık 4., seviye 2 9., seviye 3 15. dakikada. Bedel: seviye 1 odun ve altın, seviye 2 aynılarının fazlası, seviye 3 daha da fazlası ve taş. Boss parçası istenmez: yalnız base'de oynamak da bir seçenek olarak kalır. Nasıl oynandığı ve bütün sayılar: [Docs/Harita.md](Docs/Harita.md), "Base".
-  - **Altın kaynağı:** haritada hazır durur, base kurulunca yanında çıkmaz; base ona göre stratejik bir yere kurulur. **Bant ve maden kalktı.** Oyuncu altını kazıp sınırlı miktarda elle taşır. Yatak tükenir ve aynı yatağı birden çok oyuncu kullanabilir. Taş altından daha yaygındır. Yukarıdaki bantlı KARAR maddeleri (oyuncu taşıma, zehir taşıma, rezonans modülü) ve Yağmacıların bant hedefi bu yüzden sahipsiz kaldı: **AÇIK**.
+  - **Altın kaynağı:** haritada hazır durur, base kurulunca yanında çıkmaz; base ona göre stratejik bir yere kurulur. **Bant kalktı, maden binası kaldı** (altını kendi içinde biriktirir). Oyuncu altını kazıp sınırlı miktarda elle taşır. Yatak tükenir ve aynı yatağı birden çok oyuncu kullanabilir. Taş altından daha yaygındır. Yukarıdaki bantlı KARAR maddeleri (oyuncu taşıma, zehir taşıma, rezonans modülü) ve Yağmacıların bant hedefi bu yüzden sahipsiz kaldı: **AÇIK**.
   - **Crafting bench:** seviye 0 beyaz (modsuz), 1 mavi (2 rastgele mod), 2 üç rastgele mod, 3 üç rastgele mod ve %5 unique (seviye 2'den tek farkı unique şansıdır). Çıkan silah seçilmez, blueprint'i açık silahlardan rastgele gelir.
   - **Blueprint:** bir silahla haritadan çıkış yapınca açılır. Unique için de gerekir; açık unique blueprint'i yoksa sıradan silah çıkar. Yalnız base'de oynayan yeni blueprint alamaz, bu bilerek dışarı çıkmaya teşvik eder. Baştan açık silahlar: Kınlı Kılıç, Üçleme Hançerleri, Dönen Balta, Kor Çekici. Ban sistemi şimdilik yalnız fikir: oyuncu belli sayıda silahı havuzundan çıkarır, baştan açık olanlar banlanamaz, havuzda en az 8 silah kalır.
   - **Boss:** ateş eden kulenin yerine geçer. Her base'in kendi boss'u vardır, yalnız savunur, saldırıya gönderilemez. Hangi boss'un geleceğini base'in kurulduğu bölge belirler, hepsi aynı güçtedir. Seviye atladıkça yeni özellik açılır, 2. seviyeden sonra yardımcıları gelir. Ölünce bekleme süresinden sonra geri gelir.
@@ -181,7 +181,7 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 
 **ÖNERİ (zindanın sayıları; kodda, onay bekliyor):** boss 6 saniye sonra 1,5 kat canla, bir fazla yetenekle ve 2 fazla yardımcıyla kalkar; herkese, eski sahibine de saldırır; ölünce geri gelmez. Sandığı o ölünce açılır: içinde deponun tamamı, yükseltmelere harcananın yarısı ve 30 altın vardır.
 
-**SIRADA (kodda yok):** grup ve base'in odada çalışması. Modların etkisi sonraya kaldı.
+**Kodda (2 Ocak 2027):** base odada ortaktır, oda başına bir tane ([Docs/Online.md](Docs/Online.md)). **SIRADA:** takımlar ve takım başına base. Modların etkisi sonraya kaldı.
 
 **ÖNERİ**
 - Binalar istenen yere ve açıya konur. Bantlar serbest çizilir, ucu makinenin giriş veya çıkış noktasına yaklaşınca oraya oturur. Kaan'ın bant kodunda akış ve üretim kuralları korunur, yerleşim ve yön kısmı yeniden yazılır.
@@ -219,7 +219,16 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 - Meta başarımlarla açılır; güç değil, yeni build ve açılış seçeneği verir. Meta gelişim ve gerekli bina varsa diriltme mümkündür.
 - Rahat bir ping sistemi olacak.
 
+**VAR, ilk oynanabilir sürüm (2 Ocak 2027, Rol 1 istedi; ekip onayı bekliyor, yalnız tek kişilik)**
+- Lobi → maç → sonuç ekranı → lobi. Maça iksirlerle ve lobide yanına ayırdığın eşyalarla girilir; harita kapalı başlar.
+- **Ölüm maçı bitirir:** getirdiğin ve bulduğun her şey kaybolur, lobi sandığı ve blueprint'ler kalır. Maçı bırakmak da ölmek gibidir.
+  Oyun maç ortasında kapanırsa (çökme, elektrik) yanında getirdiklerin sandığa döner, bulduklarınsa kaybolur.
+- **Çıkış geçici olarak çekirdeksiz:** açık çıkışta F. Yukarıdaki çekirdek kararı durur, bu sürümde kodda yok.
+- Ölenin eşyaları şimdilik yere düşmez, silinir; düşmesi odalı maçla birlikte gelecek.
+
 **ÖNERİ**
+- Maçın başında çıkışlar ve en yakın kamp haritada bilinir; soldaki panel yapılacakları ve en yakın kamp, altın ve çıkışı metreyle gösterir.
+- Lobi sandığı şimdilik sınırsız. Çıkarılan kaynaklar sandıkta sayılır ama henüz harcanacak yeri yok (Enchantmaster bekleniyor).
 - Maç 20-25 dakika. 12 oyuncu, 400x400 metre.
 - Çekirdek ilk 8-10 dakikada sökülemez. Mahzenin açılması gibi olaylar belirli sürelerde gerçekleşir ve tehlikeyi artırır.
 - Kaçış süresi 64 / 80 / 96 / 120 sn, çıkarılan eşya 1 / 2 / 3 / 4 + 1.

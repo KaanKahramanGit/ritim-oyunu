@@ -338,8 +338,8 @@ namespace RitimOyunu.Harita
                 if (Dug("Kapı" + bedel, _arac == BaseArac.Kapi, odun)) AracSec(BaseArac.Kapi);
                 if (Dug("Yık", _arac == BaseArac.Yik, acik)) AracSec(BaseArac.Yik);
                 if (Dug("Yükselt", false, acik && yeter && !Koyum.Main.IsUpgrading)) Yukselt();
-                if (acik && !Online && Dugme(new Rect(_gen - 222, ustY - 58, 210, 24), "Deneme: baskın çağır", false, 12) && !_yar.BringSiege(0)) Mesaj("Baskın zaten sürüyor", 3);
-                if (acik && !Online && Dugme(new Rect(_gen - 222, ustY - 30, 210, 24), _baseRakip ? "Deneme: base sana düşman" : "Deneme: base’ine saldır", _baseRakip, 12)) { _baseRakip = !_baseRakip; Mesaj(_baseRakip ? "Kendi base’in artık rakip sayılıyor: boss, sur ve kapı sana karşı" : "Base yine senin", 5); }
+                if (acik && !_mac && !Online && Dugme(new Rect(_gen - 222, ustY - 58, 210, 24), "Deneme: baskın çağır", false, 12) && !_yar.BringSiege(0)) Mesaj("Baskın zaten sürüyor", 3);
+                if (acik && !_mac && !Online && Dugme(new Rect(_gen - 222, ustY - 30, 210, 24), _baseRakip ? "Deneme: base sana düşman" : "Deneme: base’ine saldır", _baseRakip, 12)) { _baseRakip = !_baseRakip; Mesaj(_baseRakip ? "Kendi base’in artık rakip sayılıyor: boss, sur ve kapı sana karşı" : "Base yine senin", 5); }
             }
             if (_kurYer.HasValue) KurOnay(ustY);
         }
@@ -400,6 +400,12 @@ namespace RitimOyunu.Harita
                 Kaynak en = null; foreach (Kaynak k in _v.Kaynaklar) if (k.Yatak == null && k.mik > 0 && (en == null || Uz(k.x - _x, k.y - _y) < Uz(en.x - _x, en.y - _y))) en = k;
                 Git(en.x, en.y + 2); GorGuncelle(); return "nokta " + KaynakNo(en) + " " + en.mik + "/" + en.Ilk;
             }
+            if (is_ == "cikis") // en yakın açık çıkışa gider
+            {
+                Yer en = null; foreach (Yer q in _v.Yerler) if (q.t == "cikis" && Acik(q) && (en == null || Uz(q.x - _x, q.y - _y) < Uz(en.x - _x, en.y - _y))) en = q;
+                if (en == null) return "açık çıkış yok"; Git(en.x, en.y + 1); GorGuncelle(); return DunyaDurum();
+            }
+            if (is_ == "malzeme") { _ortak.Add(-1 - (int)S(2), _x + 1, _y); return DunyaDurum(); } // yalnız oda sahibinde
             if (is_ == "f") { string ne = Eylem(out _, out _, out _); EylemYap(); return "F: " + (ne ?? "iş yok") + "; " + DunyaDurum(); }
             if (is_ == "kur") return Kur(S(2), S(3)) + "; " + KoyDurum();
             if (Olu && is_ != "durum" && !(is_ == "arac" && p[2] == "yok")) return OluNeden;

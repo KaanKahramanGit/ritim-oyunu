@@ -199,11 +199,11 @@ Silah, miğfer, gövdelik, çizme, eldiven, kemer, yüzük ve kolye bu kurallar�
 ### Online'da
 
 - Kın, karşılık, fırlatılan balta, el değiştirme ve fener odada da çalışır. Karara oda sahibi verir; sen kendi hamleni beklemeden görürsün.
-- Odaya elindekilerle ve çantanla girersin. Yapım, toplama ve olta odada kapalı; silah G panelinden ya da çantadaki deneme düğmesinden alınır.
+- Odaya elindekilerle ve çantanla girersin. Yapım ve toplama odada da çalışır: bedeli oda sahibi harcar, eşya kendi çantana girer. Silah ayrıca G panelinden ya da çantadaki deneme düğmesinden alınır.
 - Yankesici'nin aşırdığını kurbanın kendi bilgisayarı seçer, oda sahibi hırsıza iletir. Deneme rakibinin çantası yoktur: 3 odun çıkar.
 - Elindeki silahı kendi bilgisayarın bildirir, oda sahibi çantanı denetlemez. Eşya düşürme ve çalma gelmeden önce çanta da oda sahibine geçmeli.
 - Savaşçı oynayan rakibin elindeki silah görünür, ötekilerinki henüz görünmez. Kınının dolduğu da görünmez.
-- Yere bırakılan eşyayı odada yalnız bırakan görür ve alır; paylaşılması için önce çanta oda sahibine geçmeli.
+- Yere bırakılan eşya odada ortaktır: herkes görür, ilk alan alır.
 
 ## 4. Sırada
 
@@ -492,6 +492,7 @@ Kodlaması en zor olan Emanet Asa'dır, çünkü yeteneklerin çıkış yeri de�
 
 - `Game/Combat/Sim`: `WeaponSettings` (silahın sayıları), `CombatSimWeapons` (kın, karşılık, el değiştirme), `ThrownWeapons` (uçuş).
 - `Game/Esya`: envanter, yapım, tezgâh (`Bench`), depo (`Stash`), olta kuralları ve testleri (`BenchTests`). Sayılar: `Harita/Resources/Harita/EsyaAyarlari.asset`.
+- `Vault`: maçlar arasında kalan lobi sandığı: ayır, yanında götür, çıkar, kaybet; metne yazılır. Testleri: `VaultTests`. Ekranı `Harita/Kod/HaritaMac.cs`.
 - `WeaponRules` (tür kurallarının sayıları), `CombatSimArsenal` ve `WeaponTouch` (isabetin sonucu), `WeaponField` (mermi, yağ, dikilen silah, ceset).
 - `Game/Esya/Sim/WeaponCatalog`: 52 silahın listesi. `CreatureSim.Arsenal`: yaratığa uyku, büyülenme, zincir. Testleri: `ArsenalTests`.
 - `Harita/Kod/HaritaSilahlar.cs`: bunların haritadaki yanı, çizimi ve G paneli.

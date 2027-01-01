@@ -28,12 +28,29 @@ Ana menü > **Arkadaşınla oyna**. En çok 4 kişi. Herkes kampın kapısının
 
 | Paylaşılıyor | Henüz değil |
 | --- | --- |
-| Oyuncuların yeri, hareketi, karakteri, seviyesi, tecrübesi | Kaynak toplama ve çıkış (odada kapalı) |
-| Saldırı, blok, dash, yetenekler, can, stamina, etkiler, iksir tüketimi ve dolumu | Ağaç kesme (odada kapalı) |
-| Eldeki silahlar, kın, karşılık, uçan balta, mermiler, yağ, dikilen silahlar, zincir, aşırma, yanan fener ([Esya.md](Esya.md)) | Çanta: herkesinki kendi bilgisayarında durur |
-| Bütün haritadaki yaratıklar, saldırıları, kamp, hasar sayıları | Köy ve bina (odada kapalı) |
+| Oyuncuların yeri, hareketi, karakteri, seviyesi, tecrübesi | Maç döngüsü (lobi, sandık, sonuç ekranı): yalnız tek kişilikte |
+| Saldırı, blok, dash, yetenekler, can, stamina, etkiler, iksir tüketimi ve dolumu | Çanta: herkesinki kendi bilgisayarında durur |
+| Eldeki silahlar, kın, karşılık, uçan balta, mermiler, yağ, dikilen silahlar, zincir, aşırma, yanan fener ([Esya.md](Esya.md)) | Savaş sisi, "hep gündüz" gibi görünüş ayarları: herkesin kendisinindir |
+| Bütün haritadaki yaratıklar, saldırıları, kamp, hasar sayıları | Başkasının bir ağaca vurduğu vuruşlar: devrilince görünür |
 | Ustanın taretleri (kurar, ateş eder, hasar yer: karar oda sahibinde), davulcunun dostlara verdiği can, yaratıklardaki zehir sayısı | |
-| Saat ve gün | Savaş sisi, "hep gündüz" gibi görünüş ayarları: herkesin kendisinindir |
+| Saat ve gün | |
+| **Base:** ana bina, seviye, sur, kapı, depo, tezgâh, koruyucu boss ve yardımcıları, yıkılınca zindan ve sandığı | |
+| **Kaynaklar:** toplama noktaları, altın yatakları, maden binaları, kesilen ağaçlar, yerdeki yığınlar | |
+| **Ganimet:** yaratıktan düşen ve yere bırakılan her şey; herkes görür, ilk alan alır | |
+| Çıkış: çıkan kaynağını kurtarır, kapıda yeniden başlar, oda sürer | |
+
+## Base ve dünya odada · protokol 11
+
+- **Bir odada bir base vardır**, kuran kişi sahibidir. PvP kapalıyken herkes takımdır: depo, tezgâh, sur ve maden ortaktır. PvP açılınca base
+  yalnız sahibinindir; koruyucusu ötekilere saldırır, kapı onlara kapanır, sur ve ana bina vurulabilir. Takımlar ve takım başına base **AÇIK**.
+- Sahibi odadan çıkarsa base kalır ve odayı kurana geçer. Geri dönen eski sahip de geri alamaz (**ÖNERİ**).
+- Oyuncu sayısı yükseltme bedelini ve depo gözünü büyütür (`BaseSettings`).
+- Misafir isteğini yollar (`RoomAction.FoundBase`, `BuildWall`, `Gather`, `TakeMine`...), oda sahibi uzaklığı ve bedeli denetler, sonucu
+  `RoomNote` ile bildirir. Bedele çantasından kattığını önce uzatır (`Offer`), harcanmayan geri gelir.
+- Ortak dünya ayrı bir pakettir (`WorldState`, `PacketKind.World`): yalnız değişince, en çok saniyede 10 kez yazılır, alındığı girdi paketinde
+  bildirilene kadar yinelenir. Değişmeyen hiçbir şey taşımaz: dokunulmamış yatak, dolu nokta, ayakta ağaç yazılmaz. Sonradan giren de bununla öğrenir.
+- Koruyucular durum paketinde 1000000'dan başlayan numarayla gider, çünkü yaratık listesindeki yerleri her bilgisayarda farklıdır.
+- Odaya girince kaynak çantan boşalır, ağaçlar ve kaynaklar yenilenir; herkes aynı dünyayla başlar.
 
 ## Nasıl çalışır?
 
@@ -50,7 +67,7 @@ Ana menü > **Arkadaşınla oyna**. En çok 4 kişi. Herkes kampın kapısının
 | `Game/Online/Unity` | hat (Unity Transport) ve kodla girilen oda |
 | `Game/Combat/Sim/CombatSimOnline.cs` | odaya giriş çıkış, durumu alıp koyma, misafir tarafı |
 | `Game/Yaratik/Sim/CreatureSim.Online.cs` | yaratıkların görünen durumu |
-| `Harita/Kod/HaritaOnline.cs`, `HaritaOda.cs` | haritaya bağlandığı yer, menü sayfası ve PvP düğmesi |
+| `Harita/Kod/HaritaOnline.cs`, `HaritaOda.cs`, `HaritaOdaBase.cs` | haritaya bağlandığı yer, menü sayfası ve PvP düğmesi |
 
 Unity Netcode kullanılmadı: kurallar zaten tikte ve Unity'den bağımsız işliyor, kendi durumunu geri alıp yeniden oynatmak için
 yalnız paket taşıyan bir hat yetti.
@@ -60,6 +77,8 @@ yalnız paket taşıyan bir hat yetti.
 - **Sürüm 8** (Kâhin ve Araf ile yenilenen Simyacı, Usta, Davulcu aynı oyunda): dövüşçünün durumuna beden (insan, şeytan, melek), terazi ve kalkan eklendi; odadaki herkeste aynı sürüm olmalı. Çağrılan kol, sürü ve girdap ayrı
   paketle gitmez: her bilgisayar yetenek çıkınca kendi kopyasını yürütür, hasarı oda sahibi verir. Sürünün yeri iki ekranda biraz farklı olabilir. İki bilgisayarla denenmedi.
 - **Sürüm 10** (2 Ocak 2027): 8 ile 9 birleşti; dövüşçünün durumunda hem beden, terazi ve kalkan hem de ekipman ve iksirler var. 7, 8 ve 9 bu sürümle aynı odaya giremez. İki bilgisayarla denenmedi.
+- **Sürüm 11** (2 Ocak 2027): base, depo, kaynaklar, maden ve ağaçlar paylaşılır. Eski sürümlerle aynı odaya girilemez.
+- Çantadaki kaynağı ve eşyayı oda sahibi bilmez: misafirin "elimde var" dediğine güvenir.
 - **Gecikme telafisi yok.** Darbe, oda sahibinin o andaki dünyasına göre ölçülür; misafir hareketli hedefi biraz ilerisinden vurur.
 - **Son an blok** da oda sahibinin saatine göre ölçülür. Savunanın ekranına göre mi ölçülsün, hâlâ açık (`Dovus.md`, bölüm 5).
 - Misafirin yerine güvenilir ve gizlenenin yeri rakibe de yollanır: hileye karşı koruma yok.
@@ -69,6 +88,9 @@ yalnız paket taşıyan bir hat yetti.
 
 Geliştirme derlemesi `-dene <klasör>` ile açılınca klasördeki `komut.txt` satırlarını çalıştırır (`HaritaDene.cs`); aynı bilgisayarda
 birkaç oyuncu böyle denenir. `online kotu <gecikme ms> <oynama ms> <kayıp %>` kötü internet taklit eder, yalnız o tarafın gönderdiğine uygulanır.
+
+2 Ocak 2027: protokol 11 aynı bilgisayarda iki oyunla denendi (60-100 ms gecikme, %8 kayıpla da): base'i misafirin ve oda sahibinin kurması, sur, kapı, tezgâh, depo,
+maden, kazma, toplama, ağaç, ortak ganimet, sonradan katılma, çıkış ve base'in yıkılması. İki ayrı bilgisayarla ve internetten denenmedi.
 
 ## Ekipman ve iksirler · protokol 10
 

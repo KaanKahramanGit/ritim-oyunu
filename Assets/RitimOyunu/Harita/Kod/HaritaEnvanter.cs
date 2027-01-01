@@ -325,7 +325,7 @@ namespace RitimOyunu.Harita
             else
             {
                 Yazi(new Rect(26, 706, 200, 30), "Dışarı sürükle: yere bırak", 14, Kagit, TextAnchor.MiddleLeft);
-                if (InventoryButton(new Rect(280, 704, 210, 34), "Deneme eşyaları al")) HepsiniVer();
+                if (!_mac && InventoryButton(new Rect(280, 704, 210, 34), "Deneme eşyaları al")) HepsiniVer();
             }
             Yazi(new Rect(26, 748, 466, 27), _mesajBitis > Time.unscaledTime && _mesaj.Length < 61 ? _mesaj : "5  Can iksiri       6  Mana iksiri       X  El değiştir", 14, Altin, TextAnchor.MiddleCenter);
             GUI.EndGroup();

@@ -371,7 +371,7 @@ namespace RitimOyunu.Harita
         {
             bool bitti = _savas.Stage == CampStage.Open; var r = new Rect(x, y, 172, 142); _alan.Add(r); Kutu(r, new Color(.08f, .067f, .055f, .86f)); Cerceve(r, Kagit);
             Yazi(new Rect(x, y + 6, 172, 20), "Kamp, zorluk " + _savas.Tier + "/5", 16, Altin, TextAnchor.UpperCenter, true); Yazi(new Rect(x, y + 28, 172, 20), SavasDurumu(), 14, Color.white, TextAnchor.UpperCenter);
-            if (bitti) Yazi(new Rect(x + 6, y + 54, 160, 36), "Bu maçta yeniden açılmaz", 13, Kagit, TextAnchor.MiddleCenter); else if (Dugme(new Rect(x + 10, y + 54, 152, 36), "Baştan kur", false, 14)) OdaKomut(RoomAction.ResetCamp);
+            if (bitti) Yazi(new Rect(x + 6, y + 54, 160, 36), "Bu maçta yeniden açılmaz", 13, Kagit, TextAnchor.MiddleCenter); else if (!_mac && Dugme(new Rect(x + 10, y + 54, 152, 36), "Baştan kur", false, 14)) OdaKomut(RoomAction.ResetCamp);
             if (KampVar && Dugme(new Rect(x + 10, y + 98, 152, 34), "Deneme alanı (N)", false, 14)) AlanGit();
         }
 
