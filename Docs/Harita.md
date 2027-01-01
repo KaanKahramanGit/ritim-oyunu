@@ -15,7 +15,7 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 | Sol tık basılı | ağır saldırı |
 | Sağ tık | blok (basılı tut); saldırı hazırlığındayken saldırıyı iptal eder |
 | İnşa aracı seçiliyken | sol tık yer seçer ve inşa eder, sağ tık aracı bırakır; saldırı ve blok araç bırakılınca döner |
-| Shift + sol tık basılı | atılarak saldırı |
+| Boşluk + sol tık | atılarak saldırı; dash'in ardından basılan sol tık hızlı ve hafif vurur |
 | Boşluk | dash |
 | Tab | çanta, ele alma, base'de yapım ([Esya.md](Esya.md)) |
 | X | öteki eldeki silaha geç |

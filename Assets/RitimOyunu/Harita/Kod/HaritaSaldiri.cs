@@ -23,12 +23,12 @@ namespace RitimOyunu.Harita
         /// <summary>Vuranın hamle yönündeki koninin içindekilere vurur (cos: koninin genişliği).</summary>
         private void Savur(int kim, float menzil, float cos, float sure, double hasar, DamageType tur = DamageType.Melee, AbilitySettings beceri = null, double guc = 1)
         {
-            Vector2 y = Yeri(kim), on = Yonu(_sim.Fighters[kim].ActionDirection);
+            Vector2 y = Yeri(kim), on = Yonu(_sim.Fighters[kim].ActionDirection); if (beceri != null) CikisYeri(kim, out y, out on, out _, out _);
             foreach (Yaratik m in _v.Yaratiklar)
             {
                 if (!m.Var) continue;
                 float a = m.x - y.x, b = m.y - y.y, d = Mathf.Max(.001f, Uz(a, b)), e = (a * on.x + b * on.y) / d;
-                if (d < menzil + m.Govde && (e > cos || d < 1.6f)) { Vur(m, a, b, sure, beceri == null ? SilahHasari(kim, m, hasar) : hasar, kim, tur, beceri, guc); if (beceri == null) SilahDegdi(kim, m); }
+                if (d < menzil + m.Govde && (e > cos || d < 1.6f)) { if (beceri != null) Vur(m, a, b, sure, hasar, kim, tur, beceri, guc); else YaratigaVur(kim, m, a, b, sure); }
             }
             KutuKir(kim, (x, z, r) => { float a = x - y.x, b = z - y.y, d = Mathf.Max(.001f, Uz(a, b)); return d < menzil + r && ((a * on.x + b * on.y) / d > cos || d < r + 1); });
         }
@@ -201,7 +201,7 @@ namespace RitimOyunu.Harita
                     E.Daire(o, sag, ust, .34f, L(Zehir)); E.Daire(o + ust * .08f - sag * .1f, sag, ust, .11f, L(new Color(.95f, .97f, .7f)));
                 }
             }
-            BeceriDiz(E, sag, ust, isik); EsyaEfekt(E, sag, ust, isik);
+            BeceriDiz(E, sag, ust, isik); EsyaEfekt(E, sag, ust, isik); SilahEfekt(E, sag, ust, isik);
             YaratikEfekt(E, sag, ust, isik); SavasEfekt(E, sag, ust, isik); AgacEfekt(E, sag, ust, isik);
             E.Bitir(); _c.Resimli.Bitir();
         }

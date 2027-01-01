@@ -77,8 +77,33 @@ namespace RitimOyunu.Game.Combat.Sim
         public bool IsHeavy { get; internal set; }
         /// <summary>Süren darbe atılarak yapılıyor.</summary>
         public bool IsDashing { get; internal set; }
-        /// <summary>Koşu tuşu basılı; saldırıyla birlikte tutulunca atılarak vurur.</summary>
-        public bool DashHeld { get; internal set; }
+        /// <summary>Hazırlanan saldırı atılarak çıkacak: dash ve saldırıya birlikte basıldı.</summary>
+        public bool IsLunging { get; internal set; }
+        /// <summary>Dash'in ardından gelen hızlı saldırı.</summary>
+        public bool IsQuick { get; internal set; }
+        /// <summary>Süren darbe mermi atıyor; yakındakine değmez.</summary>
+        public bool IsShooting { get; internal set; }
+        /// <summary>Süren darbe silahın kısa menzilli ateşi.</summary>
+        public bool IsConing { get; internal set; }
+        /// <summary>Süren darbe vurmuyor, silahın işini yapıyor.</summary>
+        public bool IsActing { get; internal set; }
+        /// <summary>Saldırı hazır, tuş bırakılana kadar bekliyor.</summary>
+        public bool IsHolding { get; internal set; }
+        /// <summary>Uyuyor; hasar uyandırır.</summary>
+        public bool IsAsleep { get; internal set; }
+        /// <summary>Silahı PlantX, PlantZ'de dikili; sıradaki yetenek oradan çıkar.</summary>
+        public bool IsPlanted { get; internal set; }
+        public double PlantX { get; internal set; }
+        public double PlantZ { get; internal set; }
+        /// <summary>Kitabın açık sayfası: 0 ateş, 1 buz, 2 yıldırım.</summary>
+        public int Page { get; internal set; }
+        /// <summary>Son merminin elementi ve yayın gerginliği, 0-1.</summary>
+        public DamageElement ShotElement { get; internal set; }
+        public double ShotTension { get; internal set; }
+        /// <summary>Eldeki silahın atılmaya hazır mermisi.</summary>
+        public int Ammo => AmmoOf[Hand];
+        /// <summary>Öldürdüklerinin puanı; ölünce sıfırlanır.</summary>
+        public double Heads { get; internal set; }
         /// <summary>Son temasın üstünden henüz FightTime geçmedi.</summary>
         public bool InFight { get; internal set; }
         /// <summary>Çalının içinde. Haritadan bildirilir.</summary>
@@ -114,6 +139,28 @@ namespace RitimOyunu.Game.Combat.Sim
         internal int ComboTarget, ComboNext, ComboTick = Never;
         internal bool ComboLanded;
         internal int LeapReadyTick = Never;
+        internal readonly int[] AmmoOf = new int[CombatSim.HandCount];
+        internal int LoadTicks;
+        internal bool GuardUsed;
+        /// <summary>Yerinin son değiştiği an.</summary>
+        internal int MovedTick = Never;
+        internal bool WantsLunge;
+        internal int HoldTick, BurstFired;
+        internal int QuickEnd = Never, LungeBonusEnd = Never, DashLockEnd = Never, RevealedEnd = Never, StealReadyTick = Never;
+        internal bool HasDiscount, HasRetrieved, AmbushUsed;
+        /// <summary>Çalıda olduğu son an.</summary>
+        internal int CoverTick = Never;
+        internal int OathTarget = CombatSim.NoTarget;
+        internal DamageElement RuneElement;
+        internal int RuneEnd = Never;
+        /// <summary>Bıçağının saplandığı hedef; ağır saldırı yanına atar.</summary>
+        internal int StuckTarget = CombatSim.NoTarget, StuckEnd = Never;
+        internal double LeapLength;
+        internal double BlockTax;
+        internal int TaxCount, TaxEnd = Never;
+        internal int TetherTarget = CombatSim.NoTarget, TetherEnd = Never;
+        internal double TetherLength, TetherX, TetherZ;
+        internal int LastHurtBy = -1;
         /// <summary>Çekebileceği uzaklıkta bir işaretlisi var. MagnetMarks bildirir.</summary>
         internal bool HasMarks;
 

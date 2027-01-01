@@ -25,7 +25,7 @@ Bütün sayılar başlangıç değeridir; yetenekler ve ultiler deneme için se�
 - Hasar veren her yeteneğin en az 0,5 sn hazırlığı vardır ve vuracağı yer yerde görünür. Yalnız kaçış yetenekleri hızlıdır (Geri Sıçrama 0,15 sn, Işınlanma 0,25 sn).
 - Hazırlıktaki yetenek saldırı gibi sağ tıkla iptal edilir ve darbeyle kesilir.
 - Yetenek tam imlece gider; imleç arkadaysa önce gövde döner (0,15 sn).
-- **Dash (Boşluk) ile:** hazırlıktaki ya da çıkan yetenek dash ile kesilmez; önce sağ tıkla iptal edilir. Yetenek biterken basılan dash hemen ardından çıkar. Koşu tuşu basılıyken yetenek atılarak saldırıya dönmez.
+- **Dash (Boşluk) ile:** hazırlıktaki ya da çıkan yetenek dash ile kesilmez; önce sağ tıkla iptal edilir. Yetenek biterken basılan dash hemen ardından çıkar. Yetenek atılarak saldırıya dönmez.
 - **Çalıda:** hasar veren yetenek karakteri görünür yapar; iyileştirme ve güçlendirme gizliliği bozmaz.
 - **Yaratıklara karşı:** her vuruş, dövüşçülere verdiğinin zırhtan önceki hasarı kadar vurur; atılan ya da dönen yetenek aynı vuruşta aynı yaratığa bir kez değer. Yavaşlatma ve zehir canı olan yaratıklara (Dikenli, kamp ve deneme alanı) işler; canı olmayan yalnız itilir.
 - **Süren zehir oyuncuya saniyede bir vurur** ve %70'i işler (`Poison Beat`, `Poison On Players`). Üstündeki bütün zehirler aynı anda, tek sayı olarak iner; bir oyuncunun üst üste binen bulutları tek bulut sayılır. Yavaşlatma hemen başlar. Tek seferlik patlamalar (Asit Şişesi'nin ilk vuruşu, Patlayıcı Asit) ve yaratıklara işleyen zehir değişmedi.

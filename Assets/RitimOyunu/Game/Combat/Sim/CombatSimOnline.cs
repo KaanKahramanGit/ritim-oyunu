@@ -41,7 +41,7 @@ namespace RitimOyunu.Game.Combat.Sim
             fighter.EffectList.Clear();
             fighter.Gas.Clear();
             Combine(fighter);
-            fighter.AttackHeld = fighter.DashHeld = fighter.BlockHeld = fighter.FaceHeld = fighter.InFight = fighter.IsHidden = false;
+            fighter.AttackHeld = fighter.BlockHeld = fighter.FaceHeld = fighter.InFight = fighter.IsHidden = false;
             fighter.PressTick = Fighter.Never;
             Enter(fighter, FighterPhase.Dead, 0);
         }
@@ -96,6 +96,11 @@ namespace RitimOyunu.Game.Combat.Sim
             state.IsPresent = f.IsPresent; state.ShootsBare = f.ShootsBare; state.Team = f.Team;
             for (int i = 0; i < HandCount; i++) state.Weapons[i] = f.Weapons[i];
             state.Hand = f.Hand; state.IsWeaponAway = f.IsWeaponAway; state.IsSwapping = f.IsSwapping; state.IsDrawing = f.IsDrawing; state.IsThrowing = f.IsThrowing; state.IsBlasting = f.IsBlasting; state.IsLeaping = f.IsLeaping; state.Heat = f.Heat; state.ComboCount = f.ComboCount;
+            state.IsLunging = f.IsLunging; state.IsQuick = f.IsQuick; state.IsShooting = f.IsShooting; state.IsConing = f.IsConing; state.IsActing = f.IsActing; state.IsHolding = f.IsHolding; state.IsAsleep = f.IsAsleep; state.IsPlanted = f.IsPlanted;
+            state.Page = f.Page; state.PlantX = f.PlantX; state.PlantZ = f.PlantZ; state.ShotTension = f.ShotTension; state.ShotElement = f.ShotElement;
+            for (int i = 0; i < HandCount; i++) state.Ammo[i] = f.AmmoOf[i];
+            state.WantsLunge = f.WantsLunge; state.HasDiscount = f.HasDiscount; state.LoadTicks = f.LoadTicks; state.QuickEnd = f.QuickEnd; state.HoldTick = f.HoldTick; state.DashLockEnd = f.DashLockEnd; state.TaxEnd = f.TaxEnd; state.StuckEnd = f.StuckEnd;
+            state.BlockTax = f.BlockTax; state.TetherEnd = f.TetherEnd; state.TetherX = f.TetherX; state.TetherZ = f.TetherZ; state.TetherLength = f.TetherLength; state.Heads = f.Heads;
             state.IsCounterReady = f.IsCounterReady; state.SwapEnd = f.SwapEnd; state.SheathReadyTick = f.SheathReadyTick; state.HeatTick = f.HeatTick; state.LeapReadyTick = f.LeapReadyTick;
             state.X = f.X; state.Z = f.Z; state.Facing = f.Facing; state.ActionDirection = f.ActionDirection; state.Aim = f.Aim; state.AimDistance = f.AimDistance;
             state.Health = f.Health; state.Stamina = f.Stamina; state.Mana = f.Mana;
@@ -104,7 +109,7 @@ namespace RitimOyunu.Game.Combat.Sim
             state.IsBlocking = f.IsBlocking; state.IsTurningBack = f.IsTurningBack; state.IsHeavy = f.IsHeavy; state.IsDashing = f.IsDashing; state.IsChannelling = f.IsChannelling;
             state.InFight = f.InFight; state.InCover = f.InCover; state.IsHidden = f.IsHidden; state.IsResting = f.IsResting;
             state.Casting = f.Casting; state.CastingSlot = f.CastingSlot; state.CastingPower = f.CastingPower; state.CastingKey = f.CastingKey; state.CastingRecharge = f.CastingRecharge; state.HitIndex = f.HitIndex;
-            state.AttackHeld = f.AttackHeld; state.DashHeld = f.DashHeld; state.BlockHeld = f.BlockHeld; state.BlockPaid = f.BlockPaid; state.BlockMet = f.BlockMet; state.FaceHeld = f.FaceHeld;
+            state.AttackHeld = f.AttackHeld; state.BlockHeld = f.BlockHeld; state.BlockPaid = f.BlockPaid; state.BlockMet = f.BlockMet; state.FaceHeld = f.FaceHeld;
             state.Pressed = f.Pressed; state.PressSlot = f.PressSlot; state.PressAim = f.PressAim; state.PushDirection = f.PushDirection; state.PushDistance = f.PushDistance;
             state.PressTick = f.PressTick; state.FaceHoldEnd = f.FaceHoldEnd; state.BlockPressTick = f.BlockPressTick; state.BlockReadyTick = f.BlockReadyTick; state.BackTurnEnd = f.BackTurnEnd;
             state.LastHarmTick = f.LastHarmTick; state.LastSpendTick = f.LastSpendTick; state.LastFightTick = f.LastFightTick; state.RunReadyTick = f.RunReadyTick; state.RevealTick = f.RevealTick;
@@ -133,6 +138,9 @@ namespace RitimOyunu.Game.Combat.Sim
             f.Casting = state.Casting; f.CastingSlot = state.CastingSlot; f.CastingPower = state.CastingPower;
             for (int i = 0; i < HandCount; i++) f.Weapons[i] = state.Weapons[i];
             f.Hand = state.Hand; f.IsWeaponAway = state.IsWeaponAway; f.IsSwapping = state.IsSwapping; f.IsDrawing = state.IsDrawing; f.IsThrowing = state.IsThrowing; f.IsBlasting = state.IsBlasting; f.IsLeaping = state.IsLeaping; f.Heat = state.Heat; f.ComboCount = state.ComboCount;
+            f.IsLunging = state.IsLunging; f.IsQuick = state.IsQuick; f.IsShooting = state.IsShooting; f.IsConing = state.IsConing; f.IsActing = state.IsActing; f.IsHolding = state.IsHolding; f.IsAsleep = state.IsAsleep; f.IsPlanted = state.IsPlanted;
+            f.Page = state.Page; f.PlantX = state.PlantX; f.PlantZ = state.PlantZ; f.ShotTension = state.ShotTension; f.ShotElement = state.ShotElement;
+            for (int i = 0; i < HandCount; i++) f.AmmoOf[i] = state.Ammo[i];
             f.EffectList.Clear();
             foreach (FighterState.Effect e in state.Effects)
                 f.EffectList.Add(new ActiveEffect(e.Settings, e.Name, e.Source) { StartTick = At(e.StartTick), EndTick = At(e.EndTick), Scale = e.Scale, Power = e.Power });
@@ -145,7 +153,9 @@ namespace RitimOyunu.Game.Combat.Sim
             Combine(f);
             f.IsCounterReady = state.IsCounterReady; f.SwapEnd = At(state.SwapEnd); f.SheathReadyTick = At(state.SheathReadyTick); f.HeatTick = At(state.HeatTick); f.LeapReadyTick = At(state.LeapReadyTick);
             f.CastingKey = state.CastingKey; f.CastingRecharge = state.CastingRecharge; f.HitIndex = state.HitIndex;
-            f.AttackHeld = state.AttackHeld; f.DashHeld = state.DashHeld; f.BlockHeld = state.BlockHeld; f.BlockPaid = state.BlockPaid; f.BlockMet = state.BlockMet; f.FaceHeld = state.FaceHeld;
+            f.WantsLunge = state.WantsLunge; f.HasDiscount = state.HasDiscount; f.LoadTicks = state.LoadTicks; f.QuickEnd = At(state.QuickEnd); f.HoldTick = At(state.HoldTick); f.DashLockEnd = At(state.DashLockEnd); f.TaxEnd = At(state.TaxEnd); f.StuckEnd = At(state.StuckEnd);
+            f.BlockTax = state.BlockTax; f.TetherEnd = At(state.TetherEnd); f.TetherX = state.TetherX; f.TetherZ = state.TetherZ; f.TetherLength = state.TetherLength; f.Heads = state.Heads;
+            f.AttackHeld = state.AttackHeld; f.BlockHeld = state.BlockHeld; f.BlockPaid = state.BlockPaid; f.BlockMet = state.BlockMet; f.FaceHeld = state.FaceHeld;
             f.Pressed = state.Pressed; f.PressSlot = state.PressSlot; f.PressAim = state.PressAim; f.PushDirection = state.PushDirection; f.PushDistance = state.PushDistance;
             f.PressTick = At(state.PressTick); f.FaceHoldEnd = At(state.FaceHoldEnd); f.BlockPressTick = At(state.BlockPressTick); f.BlockReadyTick = At(state.BlockReadyTick); f.BackTurnEnd = At(state.BackTurnEnd);
             f.LastHarmTick = At(state.LastHarmTick); f.LastSpendTick = At(state.LastSpendTick); f.LastFightTick = At(state.LastFightTick); f.RunReadyTick = At(state.RunReadyTick); f.RevealTick = At(state.RevealTick);

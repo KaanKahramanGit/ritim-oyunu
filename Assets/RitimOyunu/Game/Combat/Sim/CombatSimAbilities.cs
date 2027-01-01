@@ -92,6 +92,7 @@ namespace RitimOyunu.Game.Combat.Sim
             if (!ability.Channel) StartCooldown(fighter);
             fighter.Struck.Clear();
             fighter.HitIndex = 0;
+            CarryRune(fighter, ability.Element);
             Enter(fighter, FighterPhase.Strike, ToTicks(ability.Strike));
             fighter.IsChannelling = ability.Channel;
             if (ability.Cleanses)
@@ -156,14 +157,15 @@ namespace RitimOyunu.Game.Combat.Sim
             attacker.HitIndex = index;
             double reach = (ability.Shape == AbilityShape.Cone ? ability.Range : ability.Radius) * attacker.Stats.AreaSize;
             if (reach <= 0) return;
+            CastPoint(attacker.Id, out double x, out double z, out double direction, out _);
             foreach (Fighter target in _fighters)
             {
                 if (!CanHarm(attacker.Id, target.Id) || !target.IsAlive || attacker.Struck.Contains(target.Id) || IsSafe(target)) continue;
-                double dx = target.X - attacker.X, dz = target.Z - attacker.Z;
+                double dx = target.X - x, dz = target.Z - z;
                 if (dx * dx + dz * dz > reach * reach) continue;
-                if (ability.Shape == AbilityShape.Cone && !Within(attacker, target.X, target.Z, ability.Arc)) continue;
+                if (ability.Shape == AbilityShape.Cone && !Within(x, z, direction, target.X, target.Z, ability.Arc)) continue;
                 attacker.Struck.Add(target.Id);
-                _ranged.Add(new RangedHit(ability, attacker.CastingPower, attacker.Id, target.Id, attacker.X, attacker.Z));
+                _ranged.Add(new RangedHit(ability, attacker.CastingPower, attacker.Id, target.Id, x, z));
             }
         }
 
@@ -172,6 +174,13 @@ namespace RitimOyunu.Game.Combat.Sim
             AbilitySettings ability = hit.Ability;
             Fighter attacker = _fighters[hit.Attacker], target = _fighters[hit.Target];
             if (ability.StartsFight) attacker.LastFightTick = target.LastFightTick = Tick;
+            if (outcome == Outcome.Guarded)
+            {
+                target.GuardUsed = true;
+                Emit(CombatEventKind.Blocked, attacker, target);
+                return;
+            }
+            if (outcome == Outcome.Deflected) GrantDiscount(target);
             if (outcome != Outcome.Hit)
             {
                 target.BlockMet = true;
@@ -196,6 +205,7 @@ namespace RitimOyunu.Game.Combat.Sim
             {
                 damage *= ability.Type == DamageType.Poison ? target.Stats.PoisonTaken : target.Stats.DamageTaken * Taken(ability.Element, target);
                 target.Health = Math.Max(0, target.Health - damage);
+                if (damage > 0) CountHarm(attacker, target);
             }
             if (ability.StartsFight) target.RunReadyTick = Tick + ToTicks(_settings.RunBlockedTime);
             if (ability.StaminaDamage > 0) Spend(target, ability.StaminaDamage * attacker.Stats.StaminaDamage);
@@ -322,6 +332,8 @@ namespace RitimOyunu.Game.Combat.Sim
             {
                 fighter.Health = Math.Max(0, fighter.Health - poison * _settings.PoisonOnPlayers * fighter.Stats.PoisonTaken);
                 fighter.LastHarmTick = Tick;
+                fighter.LastHurtBy = source;
+                if (fighter.IsAsleep) Enter(fighter, FighterPhase.Free, 0);
                 _events.Add(new CombatEvent(Tick, CombatEventKind.Poisoned, source, fighter.Id));
             }
             if (ended) Combine(fighter);

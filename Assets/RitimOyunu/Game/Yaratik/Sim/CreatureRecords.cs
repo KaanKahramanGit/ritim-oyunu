@@ -104,6 +104,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         internal long WaitUntil, Cooldown, LostSince = -1, NextLook;
         internal int Blocked, Side = 1, Target = -1, DeadDay, PathAt;
         internal bool ClearHome;
+        internal long HeldEnd, CharmEnd, CharmStrike; internal bool HeldLightly; // uyutan ve büyüleyen silahlar
         internal readonly long[] Ready = new long[8]; // Saldırılarının yeniden hazır olduğu tikler
         internal int Struck;                    // Süren hücumun vurduğu oyuncular, bit bit
         internal DistanceField Chase; internal long ChaseSince = -1; // Geride kalan gözcünün yolu
@@ -125,6 +126,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public float PerSecond { get; internal set; }
         /// <summary>Hareket hızının çarpanı.</summary>
         public float Pace { get; internal set; } = 1;
+        /// <summary>Verdiği hasarın çarpanı.</summary>
+        public float Might { get; internal set; } = 1;
         public long EndTick { get; internal set; }
     }
 

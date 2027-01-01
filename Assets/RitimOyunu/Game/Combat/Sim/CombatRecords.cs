@@ -12,9 +12,6 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Tuş basıldı ve tutuluyor. Hazırlık bitene kadar bırakılmazsa saldırı ağırlaşır.</summary>
         AttackHold,
         AttackRelease,
-        /// <summary>Koşu tuşu basıldı ve tutuluyor. Saldırı da tutuluyorsa hazırlığın sonunda atılarak vurur.</summary>
-        DashHold,
-        DashRelease,
         /// <summary>Slot: yetenek tuşu, 0'dan. Distance: yere nişanın uzaklığı.</summary>
         Ability,
         /// <summary>Öteki eldeki silaha geçer.</summary>
@@ -44,7 +41,7 @@ namespace RitimOyunu.Game.Combat.Sim
         }
     }
 
-    public enum RangedKind { Arrow, Magic, Drum, Poison, HeavyArrow, HeavyMagic, HeavyDrum, HeavyPoison, FallingTree, Creature, CreatureSkill, ThrownWeapon, Magnet, Ember }
+    public enum RangedKind { Arrow, Magic, Drum, Poison, HeavyArrow, HeavyMagic, HeavyDrum, HeavyPoison, FallingTree, Creature, CreatureSkill, ThrownWeapon, Magnet, Ember, Weapon, Minion }
 
     /// <summary>Haritadaki bir merminin ya da alanın bir dövüşçüye değdiği. Sonucuna CombatSim karar verir.</summary>
     public readonly struct RangedHit
@@ -63,6 +60,11 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>İsabet edince hedef PullDirection yönünde bu kadar sürüklenir, metre. Bloklanınca sürüklenmez.</summary>
         public readonly double Pull;
         public readonly double PullDirection;
+        /// <summary>Kind Weapon ise mermiyi atan silah; Damage atanın gücüyle hazırdır.</summary>
+        public readonly WeaponSettings Weapon;
+        public readonly DamageElement Element;
+        /// <summary>İtilen arkasındaki engele çivilenir; Pull o engele kadardır.</summary>
+        public readonly bool IsPinned;
 
         public RangedHit(RangedKind kind, int attacker, int target, double fromX, double fromZ, double damage = 0, double pull = 0, double pullDirection = 0)
         {
@@ -76,6 +78,18 @@ namespace RitimOyunu.Game.Combat.Sim
             Damage = damage;
             Ability = null;
             Power = 1;
+            Weapon = null;
+            Element = DamageElement.None;
+            IsPinned = false;
+        }
+
+        /// <param name="push">Atandan uzağa itme, metre.</param>
+        public RangedHit(WeaponSettings weapon, int attacker, int target, double fromX, double fromZ, double damage, DamageElement element, double push, bool pinned)
+            : this(RangedKind.Weapon, attacker, target, fromX, fromZ, damage, push)
+        {
+            Weapon = weapon;
+            Element = element;
+            IsPinned = pinned;
         }
 
         public RangedHit(AbilitySettings ability, double power, int attacker, int target, double fromX, double fromZ)
@@ -123,7 +137,21 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Actor'ın silahı Target'ı mıknatısladı. MagnetMarks'tan gelir.</summary>
         Marked,
         /// <summary>Actor işaretlilerini çekti; ardından StrikeStarted gelir.</summary>
-        Pulsed
+        Pulsed,
+        /// <summary>Silahtan mermi çıktı. Uçuşunu WeaponField yürütür.</summary>
+        ShotFired,
+        /// <summary>Aynı saldırının sonraki vuruşu.</summary>
+        StrikeRepeated,
+        /// <summary>Silah vurmak yerine işini yaptı: dikildi, kaldırdı ya da ağaç devirmeye yeltendi.</summary>
+        Acted,
+        Loaded,
+        /// <summary>Actor, Target'ın çantasından aşırdı.</summary>
+        Stole,
+        Slept,
+        /// <summary>Actor, Target'ı kendine bağladı.</summary>
+        Tethered,
+        /// <summary>Saplı oklar ya da iğneler söküldü.</summary>
+        Popped
     }
 
     /// <summary>Animasyon ve ses için. Ekrana yazı olarak basılmaz.</summary>

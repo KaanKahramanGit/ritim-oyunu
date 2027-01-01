@@ -110,6 +110,7 @@ namespace RitimOyunu.Harita
                 case CreatureEventKind.Called: Cember(8, .6f, Turkuaz); Cember(6, .5f, Turkuaz, .2f); Cal(_sesKukre, ses * .6f); break;
             }
             if (c.IsShow) return;
+            if (o.Kind == CreatureEventKind.Died) _silahAlani.AddCorpse((int)c.Species, c.X / Olcek, -c.Y / Olcek);
             if (c.IsTrial)
             {
                 if (o.Kind != CreatureEventKind.Died) return;
@@ -180,7 +181,7 @@ namespace RitimOyunu.Harita
                 if (yurur) W.Ekle(X, m.gy, yer, (m.Tur.dal ? b : -b) * m.Tur.yuruBoy, m.Tur.yuru + (int)(Mathf.Repeat(m.adim, 1) * YuruKare) % YuruKare, 10, .096f, m.f, e);
                 else (c.Sink > .05f ? G : U).Ekle(X, m.gy, yer, m.Tur.dal ? b : -b, m.Tur.hucre, 4, .2402f, m.f, e);
             }
-            U.Yaz(); W.Yaz(); G.Yaz();
+            OluDiz(U, W, k); U.Yaz(); W.Yaz(); G.Yaz();
         }
 
         /// <summary>Kıpırdayan toprak, yerdeki çatlak, sersemleme ve uzaktan görünen fener. EfektDiz çağırır.</summary>

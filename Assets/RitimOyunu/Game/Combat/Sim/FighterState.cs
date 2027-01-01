@@ -40,7 +40,11 @@ namespace RitimOyunu.Game.Combat.Sim
         public readonly WeaponSettings[] Weapons = new WeaponSettings[CombatSim.HandCount];
         public int Hand;
         public bool IsWeaponAway, IsSwapping, IsDrawing, IsThrowing, IsBlasting, IsLeaping;
-        public int Heat, ComboCount;
+        public bool IsLunging, IsQuick, IsShooting, IsConing, IsActing, IsHolding, IsAsleep, IsPlanted;
+        public int Heat, ComboCount, Page;
+        public readonly int[] Ammo = new int[CombatSim.HandCount];
+        public double PlantX, PlantZ, ShotTension;
+        public DamageElement ShotElement;
 
         public AbilitySettings Casting;
         public int CastingSlot;
@@ -53,7 +57,10 @@ namespace RitimOyunu.Game.Combat.Sim
         public object CastingKey;
         public double CastingRecharge = 1;
         public int HitIndex;
-        public bool AttackHeld, DashHeld, BlockHeld, BlockPaid, BlockMet, FaceHeld;
+        public bool WantsLunge, HasDiscount;
+        public int LoadTicks, QuickEnd, HoldTick, DashLockEnd, TaxEnd, TetherEnd, StuckEnd;
+        public double BlockTax, TetherX, TetherZ, TetherLength, Heads;
+        public bool AttackHeld, BlockHeld, BlockPaid, BlockMet, FaceHeld;
         public CombatAction Pressed;
         public int PressSlot;
         public double PressAim, PushDirection, PushDistance;

@@ -35,15 +35,20 @@ MonoBehaviour:
     HeavyBlockedCost: 50
     HeavyStagger: 0.5
     HeavyLunge: 0
+    TogetherTime: 0.1
     DashDistance: 3
     DashStrike: 0.2
     DashCost: 30
+    DashStrikeWindup: 0.3
+    DashStrikeScale: 0.6
+    DashStrikeCost: 10
     AttackCost: 20
     CancelCost: 10
     BlockPressCost: 10
     BlockedHitCost: 25
     DeflectDamage: 15
     DodgeCost: 25
+    RunInFight: 0
     RunCostPerSecond: 10
     RegenDelay: 0.5
     RegenPerSecond: 30
@@ -141,6 +146,86 @@ MonoBehaviour:
       StaminaDamage: 0
       Push: 0
       Element: 0
+    FallingTree:
+      Damage: 20
+      Stagger: 0.6
+      CanBeBlocked: 0
+      BlockedCost: 0
+      StartsFight: 1
+      Radius: 0
+      StaminaDamage: 0
+      Push: 1
+      Element: 0
+    ThrownWeapon:
+      Damage: 18
+      Stagger: 0.3
+      CanBeBlocked: 1
+      BlockedCost: 25
+      StartsFight: 0
+      Radius: 0
+      StaminaDamage: 0
+      Push: 0
+      Element: 0
+    Magnet:
+      Damage: 0
+      Stagger: 0.35
+      CanBeBlocked: 1
+      BlockedCost: 25
+      StartsFight: 1
+      Radius: 0
+      StaminaDamage: 0
+      Push: 0
+      Element: 0
+    Ember:
+      Damage: 3
+      Stagger: 0
+      CanBeBlocked: 0
+      BlockedCost: 0
+      StartsFight: 0
+      Radius: 0
+      StaminaDamage: 0
+      Push: 0
+      Element: 1
+    WeaponShot:
+      Damage: 0
+      Stagger: 0.2
+      CanBeBlocked: 1
+      BlockedCost: 15
+      StartsFight: 0
+      Radius: 0
+      StaminaDamage: 0
+      Push: 0
+      Element: 0
+    Minion:
+      Damage: 5
+      Stagger: 0
+      CanBeBlocked: 1
+      BlockedCost: 8
+      StartsFight: 1
+      Radius: 0
+      StaminaDamage: 0
+      Push: 0
+      Element: 0
+    Creature:
+      Damage: 5
+      Stagger: 0.15
+      CanBeBlocked: 1
+      BlockedCost: 12
+      StartsFight: 1
+      Radius: 0
+      StaminaDamage: 0
+      Push: 0
+      Element: 0
+    CreatureSkill:
+      Damage: 15
+      Stagger: 0.4
+      CanBeBlocked: 0
+      BlockedCost: 0
+      StartsFight: 1
+      Radius: 0
+      StaminaDamage: 0
+      Push: 1
+      Element: 0
     HeavyPoisonTime: 2
     HeavyPoisonDistance: 1.5
     PoisonInterval: 0.5
@@ -149,6 +234,179 @@ MonoBehaviour:
     PoisonOnPlayers: 0.7
     VenomTime: 4
     VenomStacks: 5
+    SwapTime: 0.5
+    StickTime: 12
+    ElementTime: 6
+    ThrownStagger: 0.5
+    PlayerScore: 20
+    Fists:
+      Type: 0
+      DeflectDiscount: 0
+      FeintCost: 0
+      QuickWindup: 0
+      QuickTime: 0
+      FullDashStrike: 0
+      BlockedExtra: 0
+      TipFrom: 0
+      CloseDamage: 0
+      WindupMoveScale: 0
+      StrikeMoveScale: 0
+      LungeCost: 0
+      Hits: 0
+      HitGap: 0
+      HoldTime: 0
+      HoldCostPerSecond: 0
+      AutoStrikes: 0
+      InterruptStagger: 0
+      NoHeavy: 0
+      NoFeint: 0
+      SteadyWindup: 0
+      DropsArrows: 0
+      Shot: 0
+      HeavyShoots: 0
+      MeleeWithin: 0
+      ShotDamage: 0
+      ShotRange: 0
+      ShotSpeed: 0
+      ShotRadius: 0.6
+      ShotBlockedCost: 0
+      ShotStagger: 0
+      ShotCount: 1
+      ShotArc: 0
+      ShotMinRange: 0
+      FlightTime: 0
+      BlastSize: 0
+      TensionTime: 0
+      TensionDamage: 1
+      TensionRange: 1
+      WallBounces: 0
+      BounceDamage: 0
+      ChainTargets: 0
+      ChainRange: 5
+      BurstCount: 1
+      BurstGap: 0
+      ShowsAim: 0
+      Recoil: 0
+      ShotPush: 0
+      PinTime: 0
+      AmmoMax: 0
+      LoadTime: 0
+      LoadsStanding: 0
+      LoadGuard: 0
+      AmmoDrops: 0
+      RetrievedDamage: 0
+      StaminaDamage: 0
+      HeavyStaminaDamage: 0
+      HeavyPush: 0
+      WeakDamage: 0
+      SlowedBonus: 0
+      FoeEffect:
+        Duration: 0
+        MoveSpeed: 1
+        AttackRate: 1
+        Damage: 1
+        DamageTaken: 1
+        StaminaRegen: 1
+        HealPerSecond: 0
+        DamagePerSecond: 0
+        Unstoppable: 0
+        Hidden: 0
+      StickMax: 0
+      StickDamage: 0
+      PopsOnLunge: 0
+      LeapsToStuck: 0
+      LungeBonus: 0
+      LungeBonusTime: 0
+      OathShare: 0
+      AmbushDamage: 0
+      AmbushTime: 0
+      HeadShare: 0
+      BlockTax: 0
+      BlockTaxMax: 0
+      BlockTaxTime: 0
+      SilenceTime: 0
+      RevealTime: 0
+      StackHits: 0
+      StackTime: 0
+      SleepTime: 0
+      DashLockTime: 0
+      StealCooldown: 0
+      Harvests: 0
+      TetherTime: 0
+      TetherLength: 0
+      ThrowBehind: 0
+      CharmTime: 0
+      Elements: 0
+      RuneTime: 0
+      ElementSet: 0
+      ElementBonus: 0
+      AllyEffect:
+        Duration: 0
+        MoveSpeed: 1
+        AttackRate: 1
+        Damage: 1
+        DamageTaken: 1
+        StaminaRegen: 1
+        HealPerSecond: 0
+        DamagePerSecond: 0
+        Unstoppable: 0
+        Hidden: 0
+      AllyHits: 0
+      AllyGuards: 0
+      KillMax: 0
+      Act: 0
+      ActsAlways: 0
+      ActRange: 0
+      ActTime: 0
+      ActCooldown: 0
+      ActMax: 0
+      ActDamage: 0
+      ZoneTime: 0
+      BurnTime: 0
+      BurnDamage: 0
+      Damage: 4
+      Windup: 0.5
+      Recovery: 0.4
+      Range: 1.6
+      Arc: 90
+      Cost: 15
+      HeavyDamage: 8
+      HeavyRecovery: 0.6
+      HeavyCost: 25
+      SheathTime: 0
+      DrawDamage: 0
+      DrawRange: 0
+      DrawArc: 60
+      ThrowDistance: 0
+      ThrowSpeed: 0
+      ThrowDamage: 0
+      ThrowRadius: 0.8
+      ThrowPull: 0
+      ThrowCatches: 0
+      HeatMax: 0
+      HeatPerBlock: 1
+      HeatPerDeflect: 2
+      HeatCoolTime: 4
+      BlockedScale: 1
+      BlastDamage: 0
+      BlastRadius: 0
+      EmberTime: 0
+      EmberDamage: 0
+      LeapDistance: 0
+      LeapTime: 0.35
+      LeapDamage: 0
+      LeapRange: 1.5
+      LeapPush: 1
+      LeapCooldown: 8
+      MarkTime: 0
+      PulseRange: 6
+      PulseDamage: 0
+      PulsePull: 3
+      MarksWorld: 0
+      ComboHits: 0
+      ComboTime: 5
+      ComboDamage: 0
+      ComboAnyTarget: 0
     PullGap: 1.2
     DiagonalAngle: 45
     DirectionChangeSpeed: 180

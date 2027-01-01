@@ -64,10 +64,19 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Ağır saldırının ileri atılması. Önceden 2,2.</summary>
         public double HeavyLunge = 0;
 
-        // Atılarak saldırı: koşu ve saldırı tuşu birlikte tutulursa. Hasarı ve hazırlığı hafif saldırınınkidir
+        // Atılarak saldırı: dash ve saldırı tuşuna birlikte basılırsa. Hasarı ve hazırlığı hafif saldırınınkidir
+        /// <summary>İki basış arasında en çok bu kadar varsa birlikte sayılır.</summary>
+        public double TogetherTime = 0.1;
         public double DashDistance = 3;
         public double DashStrike = 0.2;
         public double DashCost = 30;
+
+        // Dash saldırısı: dash'in yolu bitince çıkan hızlı, zayıf vuruş
+        /// <summary>Dash'in yolu (DodgeMoveTime) ile birlikte uyarı 0,5 saniyeyi geçer. Yavaş silahta aynı oranda uzar.</summary>
+        public double DashStrikeWindup = 0.3;
+        public double DashStrikeScale = 0.6;
+        /// <summary>Dash'in bedelinin üstüne.</summary>
+        public double DashStrikeCost = 10;
 
         // Stamina. Saldırının bedeli darbe çıkınca, iptalinki iptal anında ödenir.
         public double AttackCost = 20;
@@ -135,6 +144,10 @@ namespace RitimOyunu.Game.Combat.Sim
         public RangedSettings Magnet = new RangedSettings { Stagger = 0.35, CanBeBlocked = true, BlockedCost = 25, StartsFight = true };
         /// <summary>Yerdeki korun tek dokunuşu. Hasarı silahtan gelir (EmberDamage).</summary>
         public RangedSettings Ember = new RangedSettings { Element = DamageElement.Fire, Damage = 3 };
+        /// <summary>Silahtan çıkan mermi. Hasarı, itmesi ve istenirse blok bedeli silahtan gelir.</summary>
+        public RangedSettings WeaponShot = new RangedSettings { Stagger = 0.2, CanBeBlocked = true, BlockedCost = 15 };
+        /// <summary>Kaldırılan ölünün vuruşu. Hasarı silahtan gelir (ActDamage).</summary>
+        public RangedSettings Minion = new RangedSettings { Damage = 5, CanBeBlocked = true, BlockedCost = 8, StartsFight = true };
         /// <summary>Yaratığın düz vuruşu. Hasarı yaratık ayarlarından gelir.</summary>
         public RangedSettings Creature = new RangedSettings { Damage = 5, Stagger = 0.15, CanBeBlocked = true, BlockedCost = 12, StartsFight = true };
         /// <summary>Yaratığın yerde uyarısı görünen yeteneği: bloklanmaz, alandan çıkarak ya da dash ile kaçılır.</summary>
@@ -158,6 +171,13 @@ namespace RitimOyunu.Game.Combat.Sim
         // Silah
         /// <summary>Öteki eldeki silaha geçme süresi.</summary>
         public double SwapTime = 0.5;
+        /// <summary>Hedefteki saplı ok, element ve uyku birikimi bu kadar temassız kalınca silinir.</summary>
+        public double StickTime = 12;
+        public double ElementTime = 6;
+        /// <summary>Uyutulan ve çivilenen dışında, arkaya savrulanın sendelediği süre.</summary>
+        public double ThrownStagger = 0.5;
+        /// <summary>Öldürülen oyuncunun kelle puanı. Yaratıklarınkini harita bildirir.</summary>
+        public double PlayerScore = 20;
         /// <summary>Silahı uçarken dövüşen eli.</summary>
         public WeaponSettings Fists = new WeaponSettings { Damage = 4, HeavyDamage = 8, Range = 1.6, Cost = 15, HeavyCost = 25 };
         /// <summary>Çeken darbe hedefi atanın bu kadar yakınında bırakır.</summary>
@@ -211,6 +231,8 @@ namespace RitimOyunu.Game.Combat.Sim
             copy.ThrownWeapon = ThrownWeapon.Clone();
             copy.Magnet = Magnet.Clone();
             copy.Ember = Ember.Clone();
+            copy.WeaponShot = WeaponShot.Clone();
+            copy.Minion = Minion.Clone();
             copy.Fists = Fists.Clone();
             copy.Creature = Creature.Clone();
             copy.CreatureSkill = CreatureSkill.Clone();

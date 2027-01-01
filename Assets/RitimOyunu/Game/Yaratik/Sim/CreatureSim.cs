@@ -139,6 +139,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             {
                 if (c.IsShow) { StepShow(c); continue; }
                 StepAfflictions(c);
+                if (StepHeld(c)) continue;
                 if (c.IsCamp || c.IsTrial && TrialsFight) { StepFoe(c); continue; }
                 if (c.IsTrial) { StepTrial(c); continue; }
                 if (!c.IsAlive) { if (day > c.DeadDay && morning) Revive(c); continue; }

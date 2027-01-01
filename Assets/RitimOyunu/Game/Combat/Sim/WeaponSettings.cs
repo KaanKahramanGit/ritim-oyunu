@@ -7,7 +7,7 @@ namespace RitimOyunu.Game.Combat.Sim
     /// (darbe süresi, sendeletme, blok bedelleri) CombatSettings'ten gelir ve bütün silahlarda aynıdır.
     /// </summary>
     [Serializable]
-    public sealed class WeaponSettings
+    public sealed partial class WeaponSettings
     {
         public double Damage = 12;
         /// <summary>Hazırlık. CombatSettings.Windup'tan kısa olamaz.</summary>

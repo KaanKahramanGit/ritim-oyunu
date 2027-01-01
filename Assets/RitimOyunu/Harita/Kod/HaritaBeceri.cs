@@ -99,13 +99,14 @@ namespace RitimOyunu.Harita
         private void BeceriCikti(int kim)
         {
             Fighter f = _sim.Fighters[kim]; AbilitySettings a = f.Casting; if (a == null) return;
-            Vector2 y = Yeri(kim), on = Yonu(f.ActionDirection); Color renk = BeceriRenk(kim, f.CastingSlot);
+            CikisYeri(kim, out Vector2 y, out Vector2 on, out double yon, out double uzak); Color renk = BeceriRenk(kim, f.CastingSlot);
             float r = (float)a.Radius * Olcek * Alan(kim), boy = (float)a.Range * Olcek * Alan(kim);
             Cal(a.Heals ? _sesSavustur : _sesDarbe, f.CastingSlot == HeroSettings.Ultimate ? 1 : .5f);
             switch (a.Shape)
             {
                 case AbilityShape.Cone:
                     Savur(kim, boy, Mathf.Cos((float)a.Arc * .5f * Mathf.Deg2Rad), .3f, _sim.AbilityDamage(kim, a, f.CastingPower), a.Type, a, f.CastingPower);
+                    if (a.Element == DamageElement.Fire) _silahAlani.Ignite((y.x + on.x * boy * .5f) / Olcek, -(y.y + on.y * boy * .5f) / Olcek, boy * .5f / Olcek);
                     break;
                 case AbilityShape.Circle:
                     if (a.Hits > 1) break; // sürerken çizilir
@@ -115,7 +116,7 @@ namespace RitimOyunu.Harita
                 case AbilityShape.Projectile:
                     for (int i = 0; i < a.Count; i++)
                     {
-                        Vector2 d = Yonu(f.ActionDirection + (a.Count > 1 ? a.Arc * (i / (a.Count - 1.0) - .5) : 0)); float h = _v.Yukseklik(y.x, y.y) + 2.7f;
+                        Vector2 d = Yonu(yon + (a.Count > 1 ? a.Arc * (i / (a.Count - 1.0) - .5) : 0)); float h = _v.Yukseklik(y.x, y.y) + 2.7f;
                         _mermi.Add(new Mermi
                         {
                             Tur = a.Type == DamageType.Projectile ? MermiTur.Ok : a.Type == DamageType.Melee ? MermiTur.Bicak : MermiTur.Buyu, Sahip = kim, Beceri = a, Guc = f.CastingPower, Renk = renk, Vurulan = new HashSet<int>(),
@@ -124,14 +125,21 @@ namespace RitimOyunu.Harita
                     }
                     break;
                 case AbilityShape.Ground:
-                    Vector2 k = y + on * YereUzaklik(f);
+                    Vector2 k = y + on * YereUzaklik(f, uzak);
                     _yerAlani.Add(new YerAlani { Beceri = a, Guc = f.CastingPower, Sahip = kim, X = k.x, Y = k.y, X0 = y.x, Y0 = y.y, R = r, Renk = renk });
                     break;
             }
-            BeceriResmi(kim, a, f.CastingSlot, y.x, y.y, r, boy, (float)f.ActionDirection);
+            BeceriResmi(kim, a, f.CastingSlot, y.x, y.y, r, boy, (float)yon);
         }
 
-        private static float YereUzaklik(Fighter f) => Mathf.Min((float)f.AimDistance, (float)f.Casting.Range) * Olcek;
+        private static float YereUzaklik(Fighter f, double uzak) => Mathf.Min((float)uzak, (float)f.Casting.Range) * Olcek;
+
+        /// <summary>Yeteneğin çıktığı yer: kendisi ya da yere diktiği asa.</summary>
+        private void CikisYeri(int kim, out Vector2 yer, out Vector2 on, out double yon, out double uzak)
+        {
+            _sim.CastPoint(kim, out double x, out double z, out yon, out uzak); on = Yonu(yon); Fighter f = _sim.Fighters[kim];
+            yer = f.IsPlanted && (x != f.X || z != f.Z) ? Haritada(x, z) : Yeri(kim);
+        }
 
         private void BeceriVur(AbilitySettings a, double guc, int sahip, int kim, float x, float y) => _sim.Report(new RangedHit(a, guc, sahip, kim, x / Olcek, -y / Olcek));
 
@@ -163,7 +171,7 @@ namespace RitimOyunu.Harita
         }
 
         /// <summary>Alandaki yaratıklara vurur. Hasarsız yetenek (iyileştirme, güçlendirme) onları ürkütmez.</summary>
-        private void BeceriPatlat(AbilitySettings a, double guc, int sahip, float x, float y, float r, float sure) { if (a.Damage > 0) Patlat(x, y, r, sure, _sim.AbilityDamage(sahip, a, guc), sahip, a.Type, a, guc); }
+        private void BeceriPatlat(AbilitySettings a, double guc, int sahip, float x, float y, float r, float sure) { if (a.Element == DamageElement.Fire) _silahAlani.Ignite(x / Olcek, -y / Olcek, r / Olcek); if (a.Damage > 0) Patlat(x, y, r, sure, _sim.AbilityDamage(sahip, a, guc), sahip, a.Type, a, guc); }
 
         /// <summary>Atılırken ve dönerken değilen yaratıklar: her vuruşta her yaratığa bir kez, dövüşçülerdeki kuralın aynısı.</summary>
         private void BeceriYaratikTara(Fighter f, float x, float y, float r)
@@ -198,7 +206,7 @@ namespace RitimOyunu.Harita
                 if (!atilir && _atilan[kim] >= 0 && f.IsAlive) AtilmaBitti(kim, _atilan[kim]);
                 _atilan[kim] = atilir ? f.CastingSlot : -1;
                 if (f.Phase != FighterPhase.Strike || f.Casting == null) continue;
-                Vector2 y = Yeri(kim); float r = (float)f.Casting.Radius * Olcek * Alan(kim);
+                Vector2 y; if (f.Casting.Dash != 0) y = Yeri(kim); else CikisYeri(kim, out y, out _, out _, out _); float r = (float)f.Casting.Radius * Olcek * Alan(kim);
                 if (f.Casting.Dash != 0) AtilmaIzi(kim, f, y);
                 if (GolgeInfazi(f)) InfazVurusu(f, y, r);
                 if (f.Casting.Dash != 0 || CokVuran(f)) BeceriYaratikTara(f, y.x, y.y, r);
@@ -248,12 +256,13 @@ namespace RitimOyunu.Harita
                 EtkiDiz(E, f, x, y);
                 if (a == null) continue;
                 Color c = BeceriRenk(kim, f.CastingSlot); float r = (float)a.Radius * Olcek * Alan(kim), p = Mathf.Clamp01((_sim.Tick - f.PhaseStart) / (float)Mathf.Max(1, f.PhaseEnd - f.PhaseStart)), yon = (float)f.ActionDirection * Mathf.Deg2Rad;
+                CikisYeri(kim, out Vector2 cikis, out Vector2 on, out double aci, out double uzak); yon = (float)aci * Mathf.Deg2Rad; if (f.IsPlanted) { x = cikis.x; y = cikis.y; }
                 if (f.Phase == FighterPhase.Windup)
                 {
-                    Vector2 on = Yonu(f.ActionDirection); float yari = (float)a.Arc * .5f * Mathf.Deg2Rad, boy = (float)a.Range * Olcek;
+                    float yari = (float)a.Arc * .5f * Mathf.Deg2Rad, boy = (float)a.Range * Olcek;
                     switch (a.Shape)
                     {
-                        case AbilityShape.Ground: Vector2 k = new Vector2(x, y) + on * YereUzaklik(f); Uyari(E, k.x, k.y, r, p, c); break;
+                        case AbilityShape.Ground: Vector2 k = new Vector2(x, y) + on * YereUzaklik(f, uzak); Uyari(E, k.x, k.y, r, p, c); break;
                         case AbilityShape.Circle: Uyari(E, x, y, r, p, c); break;
                         case AbilityShape.Cone: boy *= Alan(kim); YerSerit(E, x, y, .8f, .8f + (boy - .8f) * p, yon - yari, yon + yari, Alfa(c, .2f)); YerSerit(E, x, y, boy - .2f, boy, yon - yari, yon + yari, Alfa(c, .7f)); break;
                         case AbilityShape.Projectile: case AbilityShape.Dash:

@@ -74,6 +74,68 @@ Unique, bir temel silahın sayısını değil kuralını değiştirir. Haritada 
 | Ters Akıntı | Gemi Çapası | Sen gitmezsin: çapa 6 m uçar, ilk değdiğini yanına çeker (14 hasar). Bloklayan çekilmez |
 | Kutup | Mıknatıs Gürz | Ağacı, kayayı ve binayı da işaretler, rakip ona çarpar. İşaret 4 sn |
 
+### 50 yeni silah (VAR, yalnız G panelinde; 1 Ocak 2027)
+
+Denemek için şartsız verilir: yapılmaz, düşmez. Beğenilmeyen birlikte oynayıp çıkarılacak. Kendi çizimleri yoktur.
+Tür kuralları aşağıda, "Silah türleri" bölümünde; on bir eski silah da kendi türünün kuralını aldı, öbür sayıları aynı kaldı.
+
+| Silah | Tür | Kuralı |
+| --- | --- | --- |
+| Kelle Kılıcı | Kılıç | Öldürdükçe güçlenir: küçük 1, orta 3, elit 15, oyuncu 20, boss 40 puan. Ölünce sıfırlanır. |
+| Yemin Kılıcı | Kılıç | Savaşta ilk vurduğun yeminlin olur: ona %20 çok, başkasına %20 az vurursun. |
+| Yalancı Kılıç | Büyük Kılıç | Yavaş ve ağır. Sağ tıkla iptal ucuzdur; iptalden sonraki 2 sn içinde başlayan saldırı çok daha çabuk gelir. |
+| Mezar Taşı | Büyük Kılıç | Hazırlığı hafif darbeyle kesilmez, ama iptal de edilemez. |
+| Devirici | Balta | Ağır saldırı yakındaki ağacı imlecin yönüne devirir, 12 sn'de bir. |
+| Cellat Baltası | Balta | Yavaşlamış, sendelemiş ya da yorulmuş hedefe yarı yarıya fazla vurur. |
+| Çalı Bıçağı | Hançer | Çalıdan çıktıktan sonraki 2 sn içinde ilk isabet 22 vurur. |
+| Yankesici | Hançer | Arkadan isabet, rakibin çantasından bir şey aşırır. 10 sn'de bir. |
+| Kurşun Tokmak | Gürz | Canı değil nefesi bitirir: isabet 20, ağır isabet 35 stamina götürür. |
+| Rün Eldiveni | Eldiven | Yürürken vurur. Yetenekten sonraki 4 sn vuruşlar onun elementini taşır; aynı hedefte ateş ile buz buluşunca +14. |
+| Kapan Eldiveni | Eldiven | Yürürken vurur. Son anda savuşturduğun rakibi tutup 2 m arkana savurursun. |
+| Düello Meçi | Meç | Dar ve uzun. Atılarak isabetten sonraki 1,5 sn içinde ilk hafif isabet +5. |
+| İğne | Meç | İsabet rakipte iğne bırakır, en çok 4. Atılarak saldırı hepsini söker, her biri 6 hasar. |
+| Ekin Tırpanı | Tırpan | Çevreni tümüyle biçer. Öldürdüğün her yaratık 10 sn %5 hız verir, en çok 3 kat. |
+| Ateş ve Buz | İkiz Silah | Her saldırı iki kez vurur: ilki yavaşlatır, ikincisi yavaşlamışa +4. Son an bloğu yalnız ilkini savuşturur. |
+| Sancak Mızrağı | Mızrak | Ucu sert, dibi zayıf. Ağır saldırı mızrağı yere diker: 4 m içindeki dostların staminası %30 hızlı dolar, 10 sn. Rakip söküp atabilir. |
+| Uç Mızrağı | Mızrak | Ucu sert, dibi zayıf. Ağır saldırının ucu 1 m iter. |
+| Hasat Orağı | Zincirli | Ağır isabet, hedefteki zehrin kalanını bir anda işletir. |
+| Zincir Orak | Zincirli | Ağır isabet ikinizi 4 sn zincirler: 5 m'den fazla ayrılamazsınız. Dash zinciri koparır ama iki kat stamina yer. |
+| Dönen Zincir | Zincirli | Blok önden gelen ok ve mermiyi bedelsiz düşürür, yakın darbeyi karşılamak iki kat stamina yer. |
+| Ölü Çağıran Asa | Asa | Vurmaz. Yakındaki ölü yaratığı kaldırır: en çok 3, 60 sn senin için dövüşür. |
+| Emanet Asa | Asa | Ağır saldırı asayı 8 m'ye kadar yere diker; sıradaki yetenek ondan çıkar. Dikiliyken yumrukla dövüşürsün. |
+| Susturan Asa | Asa | İsabet, hedefin süren yetenek beklemelerine 1 sn ekler. |
+| Kapı Bekçisi | Teber | Basılı tutarsan ağır saldırı 1,5 sn'ye kadar havada bekler; beklerken önüne giren kendiliğinden vurulur. |
+| Terbiyeci | Kamçı | Vurduğun yaratık 5 sn en yakınındaki yaratığa saldırır. Boss'a işlemez. |
+| Kırbaç | Kamçı | Her isabet rakibin bloğunu 4 sn 5 stamina pahalılaştırır, en çok 3 kat. |
+| Yağ Tulumu | Şişe | Yere atılır, yavaşlatan yağ bırakır. Ateş değince 3 sn yanar. |
+| Üç Sayfa | Kitap | Atışlar sırayla ateş, buz, yıldırım olur; sağ tıkla iptal sayfayı çevirir. Üçü de aynı hedefe değerse +14. |
+| Ninni Flütü | Çalgı | Çevredeki rakipler 4 sn %20 zayıf vurur. |
+| Savaş Borusu | Çalgı | Çalınca sen ve 3,5 m içindeki dostlar 6 sn: sonraki 3 isabet %15 güçlü. Silah değiştirince sürer. |
+| Koşu Zili | Çalgı | Çalınca sen ve 3,5 m içindeki dostlar 6 sn %15 hızlı yürür. |
+| Taş Davul | Çalgı | Çalınca sen ve 3,5 m içindeki dostlar 6 sn: yenen ilk darbe %40 az vurur. |
+| Çatlak Keman | Çalgı | Güç vermez: 8 m'lik dar bir çizgiye vurur. |
+| Saçılan Bıçaklar | Karma Bıçak | Yakında keser, uzağa fırlatır. Atılan yerde kalır; üstünden geçip alınca sonraki atış 12 vurur. 3 bıçak. |
+| Çember Bıçak | Karma Bıçak | Yakında keser, uzağa fırlatır. En yakındaki 2 kişiye daha seker, sonra döner; dönene kadar yumruk. |
+| Şuriken | Karma Bıçak | Yakında keser, uzağa üçlü yelpaze atar, her biri 4 hasar. |
+| Kunai | Karma Bıçak | Yakında keser, uzağa fırlatır. Saplandıktan sonraki 3 sn içinde ağır saldırı seni hedefin yanına atar. |
+| Seken Yay | Yay | Basılı tuttukça gerilir. Ok taştan ve binadan bir kez seker, seken ok daha sert vurur. |
+| İğneli Yay | Yay | Basılı tuttukça gerilir. Ok saplı kalır, en çok 4; öteki eldeki yakın silahla vurunca sökülür, her biri 6 hasar. |
+| Çıngıraklı Yay | Yay | Basılı tuttukça gerilir. Vurulan 8 sn çalıda gizlenemez. |
+| Kurmalı Arbalet | Arbalet | Tek ok. Yalnız yerinde dururken kurulur, darbe yemek kurmayı sıfırlar. |
+| Kazık Arbaleti | Arbalet | 2,5 m iter; arkasında ağaç, kaya ya da bina varsa 1 sn oraya çivilenir. Yerinde dururken kurulur. |
+| Siperli Arbalet | Arbalet | Yerinde kurarken önden gelen ilk darbeyi kendisi karşılar. |
+| Ağızdan Dolma | Tüfek | Uzun nişan, çizgisi yerde görünür, çok sert vurur. 4 sn yerinde durarak dolar. |
+| Tekrarlı Tüfek | Tüfek | Üst üste 3 atış, çizgisi yerde görünür. Sonra 2,5 sn dolar. |
+| Geri Tepen | Tüfek | 5 m'lik koniye vurur ve seni 3 m geri fırlatır. 2 sn dolar. |
+| Uyku Dikeni | Üfleme Borusu | 6 sn içindeki 3. isabet 1 sn uyutur. Hasar uyandırır. |
+| Felç Dikeni | Üfleme Borusu | 6 sn içindeki 3. isabetten sonra hedef 1,5 sn dash atamaz. |
+| Kuşatma Havanı | Havan | Engelin üstünden 6-20 m'ye atar. Düşeceği yer 1,2 sn önceden görünür. 2,5 sn dolar. |
+| Av Ciriti | Cirit | Yakında saplar, ağır saldırı fırlatır; değdiği 2 sn %30 yavaşlar. 3 cirit taşırsın, atılanı yerden alırsın. |
+
+Kodlarken seçilen sayılar (ÖNERİ, oynayınca değişir): yay 0,8 sn'de tam gerilir ve 1,5 kat uzağa ve serte gider; arbalet okunu bloklamak
+25 stamina; aşırma 10 sn'de bir; havan 2,5 sn'de dolar; karma bıçakta 3 bıçak; yağ 6 sn durur, yanarken 0,5 sn'de bir 4 hasar; eldivenle
+vururken hız 0,7 katı; kaldırılan ölü 6 vurur; asa yerde 12 sn kalır; yerdeki cirit ve bıçak 25 sn sonra kendi döner.
+
 ### Nadirlik
 
 Common: Kınlı Kılıç, Üçleme Hançerleri. Uncommon: Dönen Balta, Kor Çekici. Rare: Gemi Çapası, Mıknatıs Gürz. Üstlerinde unique,
@@ -92,6 +154,7 @@ onun da üstünde çok nadir **Artifact** (KONUŞULDU, 31 Aralık 2026): maç i�
 
 - Kın, karşılık, fırlatılan balta, el değiştirme ve fener odada da çalışır. Karara oda sahibi verir; sen kendi hamleni beklemeden görürsün.
 - Odaya elindekilerle ve çantanla girersin. Yapım, toplama ve olta odada kapalı; silah G panelinden ya da çantadaki deneme düğmesinden alınır.
+- Yankesici'nin aşırdığını kurbanın kendi bilgisayarı seçer, oda sahibi hırsıza iletir. Deneme rakibinin çantası yoktur: 3 odun çıkar.
 - Elindeki silahı kendi bilgisayarın bildirir, oda sahibi çantanı denetlemez. Eşya düşürme ve çalma gelmeden önce çanta da oda sahibine geçmeli.
 - Rakibin elindeki silah ve kınının dolduğu henüz görünmez: silah çizimi yok.
 
@@ -99,14 +162,270 @@ onun da üstünde çok nadir **Artifact** (KONUŞULDU, 31 Aralık 2026): maç i�
 
 | Ne | Kararlar |
 | --- | --- |
-| Uç Mızrağı (common) | 3 m; ucuyla vurmak 16, içeriden 4 hasar. Ağırı ucuyla 22 ve 1 m iter. |
-| Cellat Baltası (common) | 14 hasar, 0,7 sn hazırlık; yavaşlamış, sersemlemiş ya da yorgun hedefe 21. |
-| Rün Eldiveni (uncommon) | Yetenekten sonraki 4 sn vuruşlar onun elementini taşır; aynı hedefte ateş ile buz buluşunca +14. |
-| Yankesici Hançer (rare, en son) | Arkadan vurunca çantadan rastgele dolu bir göz çalar. |
-| Kelle Kılıcı (**Artifact**) | 9 hasarla başlar, bonus yüzde 4 x karekök(puan). Puan sınırsız: küçük 1, orta 3, elit 15, oyuncu 20, boss 40. Ölünce sıfırlanır, sahibine bağlıdır, her maç 0'dan başlar; rekor kılıcın üstüne kazınır. |
-| Ölü Çağıran Asa | Kendisi saldıramaz, ceset kaldırır: en çok 3, 60 sn. |
+| Kelle Kılıcı (**Artifact**) | Maç içindeki büyümesi VAR; rekorun kazınması ve sahibine bağlanması yok. 9 hasarla başlar, bonus yüzde 4 x karekök(puan). Puan sınırsız: küçük 1, orta 3, elit 15, oyuncu 20, boss 40. Ölünce sıfırlanır, sahibine bağlıdır, her maç 0'dan başlar; rekor kılıcın üstüne kazınır. |
 | Yemek ve tarif | Her biri ayrı güçlendirme verir. |
 | İksir | Anında içilir, açık bırakmaz. ÖNERİ: 20 sn ortak bekleme. Malzemesi açık (şifalı ot kalktı): balık ve yaratık parçası önerildi. |
+
+### Başlangıç silahları (KONUŞULDU, 1 Ocak 2027; kodda yok)
+
+Rol 1: karakterin şimdiki kendi saldırısı, çantada görünen gerçek başlangıç silahı olsun.
+
+| Karakter | Başlangıç silahı | Tür |
+| --- | --- | --- |
+| Savaşçı | Asker Kılıcı | Kılıç |
+| Koruyucu | Nöbetçi Topuzu | Gürz |
+| Suikastçı | Eğri Hançer | Hançer |
+| Avcı | Av Yayı | Yay |
+| Büyücü | Buz Asası | Asa |
+| Savaş davulcusu | Kabile Davulu | Çalgı |
+| Simyacı | Zehir Şişesi | Şişe |
+| Usta | Ocak Çekici | Gürz |
+
+ÖNERİ olan ayrıntılar:
+- Sayıları ve ağır saldırıları bugünküyle aynıdır. Tür kuralını taşımaz: sade ve öğrenmesi kolaydır, yeni silahlar kuralıyla öne geçer.
+- Bedava, açma şartı yok. Düşmez, çalınmaz, sökülmez, satılmaz, yıpranmaz; çantada göz tutmaz. Karakter hiç silahsız kalmaz.
+- Başka karakter onu kullanamaz.
+
+### Yeni silahların şartları (KONUŞULDU: açma, üretme ve erişme şartı olacak; ayrıntılar ÖNERİ, 1 Ocak 2027; kodda yok)
+
+Üç ayrı kapı var:
+
+| Kapı | Ne zaman | Soru |
+| --- | --- | --- |
+| **Açma** | kalıcı, maçlar arası | Bu silahın planını biliyor musun? |
+| **Erişme** | maç içinde | Köyünde onu yapacak tezgah var mı? |
+| **Üretme** | maç içinde | Malzemen var mı? |
+
+- Plan iki yoldan açılır: **görevi yap** ya da o silahı **bulup maçtan çıkar**. İkincisi kaçışı değerli yapar.
+- Şart yalnız **yapmak** içindir. Yerde bulduğunu ya da arkadaşının verdiğini planın olmasa da kullanırsın ("silah yasağı yok" kararı korunur).
+- Plan güç vermez, seçenek açar (taslaktaki meta kararıyla aynı).
+- Karakter kendi başlangıç türünün görevini yapılmış sayar.
+
+| Kademe | Açma | Erişme | Üretme |
+| --- | --- | --- | --- |
+| Common | türün görevi (aşağıda) | ana bina | odun, taş |
+| Uncommon | o türle 30 yaratık öldür | Silah Tezgahı | odun, taş, cevher |
+| Rare | o türle bir kamp boss'unu yen | Silah Tezgahı 2 | cevher ve boss parçası |
+| Unique, Artifact | yok | yapılmaz | yalnız bulunur |
+
+Ortak tezgahlar (taslaktaki harita craft yerleri) Silah Tezgahı 2 yerine geçer: köyünü büyütmeden de rare yapılır ama yerin belli olur.
+Türün common silahı yoksa görev, türün en düşük kademeli silahını açar; o silah yine kendi kademesinin tezgahını ve malzemesini ister.
+
+**Tür görevleri:** her biri o türün istediği beceriyi önceden öğretir.
+
+| Tür | Görev |
+| --- | --- |
+| Kılıç | 3 darbeyi savuştur |
+| Büyük Kılıç | Bir saldırını iptal et, 2 sn içinde isabet ettir; 10 kez |
+| Balta | 10 ağaç devir |
+| Hançer | Dash'ten hemen sonra 10 isabet |
+| Gürz | Bir oyuncunun ya da deneme rakibinin staminasını bitir |
+| Eldiven | Bir maçta kampın 8 kutusunu kır |
+| Meç | Atılarak saldırıyla 15 isabet |
+| Tırpan | Tek darbede 3 yaratığa vur |
+| Kalkan | 25 darbe karşıla |
+| İkiz Silah | Aynı savaşta iki elindeki silahla da isabet ettir; 10 kez |
+| Mızrak | Hücum eden Tosvuran'a 5 kez vur |
+| Zincirli | Oltayla 5 balık tut |
+| Fırlatılan | Devirdiğin ağaçla bir yaratığa hasar ver |
+| Asa | Yeteneklerinle 30 isabet |
+| Teber | 15 ağır saldırı isabeti |
+| Kamçı | 20 Yavru öldür |
+| Şişe | Zehirliyken 10 yaratık öldür |
+| Kitap | 10. seviyeye çıkıp ultini aç |
+| Çalgı | Odada en az bir arkadaşınla bir kampı bitir |
+| Yay | 3 Dikenli öldür |
+| Arbalet | Bir kamp dalgasını hasar almadan bitir |
+| Tüfek | Köyünde 100 cevher üret |
+| Cirit | Kaçan bir yaratığı 5 kez vur |
+| Karma Bıçak | Aynı yaratığa önce uzaktan, sonra yakından vur; 5 kez |
+| Üfleme Borusu | Yavaşlamış 10 yaratık öldür |
+| Havan | Köyüne gelen bir baskını dağıt |
+
+**Kodda eksik olanlar:** maçlar arası kalıcı kayıt, görev sayacı, Silah Tezgahı (ana binanın şimdi yalnız 0. seviyesi var), yaratık ve boss
+parçası, sandıktan silah düşmesi. Tezgah ve bina seviyeleri Rol 2'nin alanı, Kaan'la konuşulacak.
+
+### Silah ağacı (ÖNERİ, 1 Ocak 2027)
+
+Rol 1 istedi: önce **mesafe**, sonra **tür**, sonra **rol**; fikirler bu kutulara üretilir. Yakın 2,6 m'ye kadar, orta 3-8 m, uzak 10 m ve üstü.
+Roller: **Çevre** (ağaç, kaya, çalı, ceset, zemin), **Kombo** (sırayla yapılınca güçlenen), **Debuff**, **Buff**, **Ham hasar**. Öneri olarak iki
+rol eklendi: **Konum** (çeken, iten, bağlayan) ve **Savunma** (blok ve savuşturmadan güç alan), çünkü eldeki silahların çoğu bunlara düşüyor.
+
+**Kalın** kodda var, düz yazı önceden konuşulan, *eğik* 1 Ocak 2027'de üretilen. Boş kutu kalabilir, hepsi dolmak zorunda değil.
+
+| Mesafe | Tür | Çevre | Kombo | Debuff | Buff | Ham hasar | Konum | Savunma |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Yakın | Kılıç |  |  |  | Kelle Kılıcı, *Yemin Kılıcı* |  |  | **Kınlı Kılıç** |
+| Yakın | Büyük Kılıç |  | Yalancı Kılıç |  |  | *Mezar Taşı* |  |  |
+| Yakın | Balta | Devirici |  |  |  | Cellat Baltası |  |  |
+| Yakın | Hançer | *Çalı Bıçağı* | **Üçleme Hançerleri**, **Kalabalık** | Yankesici |  |  |  |  |
+| Yakın | Gürz | **Köz**, **Kutup** |  | Kurşun Tokmak |  |  | **Mıknatıs Gürz** | **Kor Çekici** |
+| Yakın | Eldiven |  |  |  | Rün Eldiveni |  |  | *Kapan Eldiveni* |
+| Yakın | Meç |  | *Düello Meçi*, *İğne* |  |  |  |  |  |
+| Yakın | Tırpan |  |  |  | *Ekin Tırpanı* |  |  |  |
+| Yakın | Kalkan |  |  |  |  |  |  |  |
+| Yakın | İkiz Silah |  |  | *Ateş ve Buz* |  |  |  |  |
+| Orta | Mızrak |  |  |  | *Sancak Mızrağı* | Uç Mızrağı |  |  |
+| Orta | Zincirli |  |  | Hasat Orağı |  |  | **Gemi Çapası**, **Ters Akıntı**, Zincir Orak | *Dönen Zincir* |
+| Orta | Fırlatılan |  |  |  |  | **Dönen Balta** | **Kanca** |  |
+| Orta | Asa | Ölü Çağıran Asa | Emanet Asa | *Susturan Asa* |  |  |  |  |
+| Orta | Teber |  |  |  |  | *Kapı Bekçisi* |  |  |
+| Orta | Kamçı | *Terbiyeci* |  | *Kırbaç* |  |  |  |  |
+| Orta | Şişe | *Yağ Tulumu* |  |  |  |  |  |  |
+| Orta | Kitap |  | *Üç Sayfa* |  |  |  |  |  |
+| Orta | Çalgı |  |  | *Ninni Flütü* | *Savaş Borusu*, *Koşu Zili*, *Taş Davul* | *Çatlak Keman* |  |  |
+| Orta | Karma Bıçak |  | *Saçılan Bıçaklar*, *Çember Bıçak* |  |  | *Şuriken* | *Kunai* |  |
+| Uzak | Yay | *Seken Yay* | *İğneli Yay* | *Çıngıraklı Yay* |  |  |  |  |
+| Uzak | Arbalet |  |  |  |  | Kurmalı Arbalet | *Kazık Arbaleti* | *Siperli Arbalet* |
+| Uzak | Tüfek |  |  |  |  | *Ağızdan Dolma*, *Tekrarlı Tüfek* | *Geri Tepen* |  |
+| Uzak | Üfleme Borusu |  |  | *Uyku Dikeni*, *Felç Dikeni* |  |  |  |  |
+| Uzak | Havan |  |  |  |  | *Kuşatma Havanı* |  |  |
+| Uzak | Cirit |  |  |  |  | *Av Ciriti* |  |  |
+
+**Bu turda üretilenler (kodda yok; sayılar başlangıç değeri)**
+
+| Silah | Kuralı | Zayıf yanı |
+| --- | --- | --- |
+| Seken Yay | Ok taştan ve binadan bir kez seker; seken ok 10 yerine 16 vurur | Açık alanda sıradan |
+| İğneli Yay | Ok 6 vurur ve saplı kalır (en çok 4). Öteki eldeki yakın silahla vurunca hepsi sökülür, her biri 6 hasar | Yakına girmek gerekir |
+| Çıngıraklı Yay | 8 hasar. Vurulan 8 sn çalıda gizlenemez, yürüdükçe çıngırağı duyulur | Hasarı düşük |
+| Kazık Arbaleti | 14 hasar, 2,5 m iter. Arkasında ağaç, kaya ya da bina varsa 1 sn oraya çivilenir | Arkası boşsa yalnız iter |
+| Siperli Arbalet | 15 hasar. Yerinde kurarken önden gelen ilk darbeyi kendisi karşılar | Arkası açık |
+| Ağızdan Dolma | 40 hasar, 18 m. 1,2 sn nişan alır, çizgisi yerde görünür | 4 sn durarak dolar, sesi uzaktan duyulur |
+| Geri Tepen | 5 m'lik kısa koni, 22 hasar. Ateş edeni 3 m geri fırlatır | Uzak türün en kısası; arkan duvarsa kaçamazsın |
+| Sancak Mızrağı | Ağırı mızrağı yere diker: 4 m içindeki dostların staminası %30 hızlı dolar, 10 sn | Dikiliyken yumrukla dövüşülür, rakip söküp atabilir |
+| Saçılan Bıçaklar | Karma Bıçak türünde. Atılan bıçak yerde kalır. Üstünden geçince geri alınır ve sonraki atış 7 yerine 12 vurur | Bıçaklar rakibin arkasında kalır |
+| Susturan Asa | 7 hasar. İsabet, hedefin yeteneklerinin beklemesine 1 sn ekler | Yetenek kullanmayana karşı zayıf |
+| Dönen Zincir | Blok tutulurken zincir döner, önden gelen okları düşürür | Yakın darbeyi karşılamak iki kat stamina yer |
+| Kapan Eldiveni | Savuşturduğun rakibi tutup 2 m arkana savurur | Menzili en kısa silah |
+| Yemin Kılıcı | Savaşta ilk vurduğun kişi yeminlin olur: ona %20 çok, başkasına %20 az vurursun | Kalabalıkta kötü |
+| Mezar Taşı | Ağırı 40 hasar, hazırlığı hafif darbeyle kesilmez | Feint atılamaz |
+| Çalı Bıçağı | Çalıdan çıktıktan sonraki 2 sn'de ilk vuruş 7 yerine 22 | Çalı yoksa sıradan |
+
+### Silah türleri (VAR, 1 Ocak 2027; Kalkan dışında)
+
+Rol 1: özelleştirmeden önce türler netleşsin; büyük kılıç ve arbalet birer tür olsun. Tür, sayıları ve tek bir **tür kuralını** belirler.
+Aynı türdeki silahlar bu kuralı paylaşır, her silah üstüne kendi özelliğini ekler.
+
+| Tür | Hazırlık | Hafif / ağır hasar | Menzil | Tür kuralı | Silahlar |
+| --- | --- | --- | --- | --- | --- |
+| Kılıç | 0,5 sn | 9 / 20 | 2 m | Savuşturunca sonraki saldırı 10 stamina ucuz | Kınlı Kılıç |
+| Büyük Kılıç | 0,8 sn | 18 / 34 | 2,6 m | Feint ucuz (5), ardından gelen saldırının hazırlığı 0,55 sn | Yalancı Kılıç |
+| Hançer | 0,5 sn | 7 / 14 | 1,6 m | Dash'ten sonraki saldırı tam hasar verir | Üçleme, Yankesici |
+| Balta | 0,6 sn | 11 / 22 | 2 m | Geniş savurur (150 derece), birden çok kişiye vurur | Cellat, Devirici |
+| Gürz | 0,6 sn | 10 / 20 | 2 m | Bloklanan darbesi 25 yerine 40 stamina götürür | Kor Çekici, Mıknatıs Gürz, Kurşun Tokmak |
+| Mızrak | 0,6 sn | 16 uçta, 4 içeride | 3 m | Ucuyla vurmak sert, dibi zayıf | Uç Mızrağı |
+| Fırlatılan | 0,5 sn | 11 / 18 | 8 m | Silah elden çıkar ve geri dönmesi gerekir | Dönen Balta, Kanca |
+| Zincirli | 0,7 sn | 9-12 / 22 | 2,2 m | Ağırı yer değiştirir: çeker, çekilir ya da bağlar | Gemi Çapası, Zincir Orak, Hasat Orağı |
+| Arbalet | 0,5 sn | 20 | 14 m | Yalnız yerinde dururken kurulur. Yürümek kurmayı bekletir, darbe yemek sıfırlar | Kurmalı Arbalet |
+| Asa | 0,5 sn | 7 / - | 2 m | Ağırı vurmaz, yetenekle ya da çağırmayla ilgili bir iş yapar | Emanet Asa, Ölü Çağıran Asa |
+
+**İkinci tur: yeni türler (VAR, 1 Ocak 2027)**
+
+Rol 1 baktı. **Beğenildi (KONUŞULDU):** Yay, Tüfek, Eldiven, Meç, İkiz Silah, Teber, Kamçı, Şişe, Kitap, Çalgı ve Havan'ın kuralları; Düello Meçi,
+Ateş ve Buz, Kapı Bekçisi, Terbiyeci, Yağ Tulumu, Üç Sayfa, Uyku Dikeni, Kuşatma Havanı. **Yeniden yazıldı:** Tırpan, Üfleme
+Borusu. **Kuralı yok (AÇIK):** Kalkan, tür olarak duruyor. **Çıktı:** Sapan. **Yeni (Rol 1 istedi, sayıları ÖNERİ):** Cirit ve Karma Bıçak.
+
+Ölçü: tür, oyuncudan ötekilerin istemediği bir şey istemeli; yalnız görünüşü farklıysa yeni tür değil, yeni silahtır.
+
+| Tür | Tür kuralı | İlk silahı | Zayıf yanı |
+| --- | --- | --- | --- |
+| Yay | Gerdikçe uzağa ve sert gider; gererken yavaş yürünür | (ağaçta) | Yakında geremez |
+| Tüfek | Hızlı ateş eder ama nişan çizgisi yerde görünür | Tekrarlı Tüfek: 3 atış üst üste (8'er hasar, aralarında 0,35 sn), sonra 2,5 sn dolar. Ağızdan Dolma yavaş istisnadır | Nereye sıkacağı belli |
+| Eldiven | 1,4 m. Yürürken vurabilen tek tür ("saldıran yerinde durur" kuralının bilerek istisnası) | (ağaçta) | En kısa menzil |
+| Meç | Dar (30 derece), 2,6 m. Atılarak saldırısı 30 yerine 20 stamina | Düello Meçi: atılarak isabetten sonraki 1,5 sn'de ilk hafif +5 | Yana adım atan kurtulur |
+| Tırpan | Çok geniş biçer: 360 derece, 3,5 m (öteki yakın türler 2 m). 0,8 sn hazırlık | Ekin Tırpanı: öldürdüğü her yaratık 10 sn %5 hız verir, en çok 3 kez | En yavaş yakın türlerden, hasarı orta (12) |
+| Kalkan | **AÇIK:** ucuz blok kuralı ve Koçbaşı beğenilmedi | yok | |
+| İkiz Silah | Her saldırı iki kez vurur (5 + 5). Son an bloğu yalnız birincisini savuşturur | Ateş ve Buz: ilki yavaşlatır, ikincisi yavaşlamışa +4 | Normal blok ikisini de durdurur |
+| Teber | 3 m, 16 / 32 hasar (temel hasarı yüksek tür). Ağırlaşan saldırı 1,5 sn'ye kadar havada bekletilir, bırakınca iner | Kapı Bekçisi: bekletirken önüne giren kendiliğinden vurulur | Beklerken saniyede 10 stamina gider |
+| Kamçı | 4 m, 6 hasar. Hazırlıktaki rakibe değerse sendelemesi 0,3 yerine 0,6 sn | Terbiyeci: vurduğu yaratık 5 sn en yakındaki rakibine saldırır, boss'a işlemez | Hasarı düşük, erken vuran bir şey kazanmaz |
+| Şişe | Kişiye değil yere atılır, 2 m'lik zemin bırakır; iki ayrı zemin birleşince tepki verir | Yağ Tulumu: yavaşlatan yağ, ateş değince 3 sn yanar | Zeminden çıkan kurtulur |
+| Kitap | Vuruşlar sırayla ateş, buz, yıldırım olur. İptal etmek (feint) sayfayı çevirir | Üç Sayfa: üçü de aynı kişiye değerse +14 | Sıradaki elementi rakip de görür |
+| Çalgı | Çalınca 3,5 m'deki dostlar **ve çalan** 6 sn güçlenir; silah değiştirince sürer. Dalganın hasarı azdır | Savaş Borusu: sonraki 3 vuruş %15 güçlü | Çalarken açık kalınır |
+| Üfleme Borusu | 3 hasar. İsabetler birikir, 6 sn içinde 3.'sü dolar ve silahın etkisi başlar | Uyku Dikeni: 1 sn uyutur, hasar uyandırır | Blok ve dash birikmeyi keser |
+| Havan | Engelin üstünden aşar, 6-20 m. Düşeceği yer 1,2 sn önceden görünür | Kuşatma Havanı: 2 m çevreye 30 hasar | 6 m'den yakına atamaz |
+
+| Cirit (uzak) | Mızrağın fırlatılanı: 3 tane taşınır, yakında saplar (3 m), ağırı 12 m fırlatır. Atılan, yerden ya da hedeften geri alınır | Av Ciriti: 18 hasar, saplandığı kişi 2 sn %30 yavaşlar | Üçü de atılınca yumruk kalır |
+| Karma Bıçak (orta) | Aynı tuş iki iş görür: imleçteki rakip 2 m içindeyse keser, uzaktaysa 8 m'ye kadar fırlatır | Kunai (aşağıda) | İki işte de uzmanından zayıf |
+
+**Bu türlere eklenen silahlar (VAR, 1 Ocak 2027)**
+
+| Silah | Tür | Kuralı |
+| --- | --- | --- |
+| Kunai | Karma Bıçak | 8 hasar. Saplandıktan sonraki 3 sn'de ağır saldırı seni onun yanına atar |
+| Şuriken | Karma Bıçak | 3'lü yelpaze, her biri 4 hasar: yakında üçü de değer, uzakta biri |
+| Çember Bıçak | Karma Bıçak | 9 hasar. En yakındaki 2 kişiye daha seker, sonra döner; dönene kadar yumruk |
+| Kırbaç | Kamçı | 6 hasar. Her isabet rakibin bloğunu 4 sn 5 stamina pahalılaştırır, en çok 3 kez |
+| İğne | Meç | İsabet rakipte iğne bırakır, en çok 4. Atılarak saldırı hepsini söker, her biri 6 hasar (İğneli Yay'ın fikri) |
+| Koşu Zili | Çalgı | Buff: 6 sn %15 hızlı yürürsünüz |
+| Taş Davul | Çalgı | Buff: yediğiniz sonraki darbe %40 az vurur |
+| Ninni Flütü | Çalgı (istisna) | Çevredeki rakipler 4 sn %20 zayıf vurur |
+| Çatlak Keman | Çalgı (istisna) | Buff vermez: 8 m'lik dar çizgi, 14 hasar |
+| Felç Dikeni | Üfleme Borusu | Dolunca 1,5 sn dash atılamaz |
+| Tekrarlı Tüfek | Tüfek | Yukarıda |
+
+Çalgı, tek başına oynayana da yarar: ikinci elde taşınır, çalınır, X ile asıl silaha geçilir ve güç onunla sürer.
+
+**Çakışma ve açık konular:**
+- Çalgı çalana da işler, tek kişilikte hemen denenir. "Dosta işlesin mi?" sorusu [Dovus.md](Dovus.md)'de hâlâ **AÇIK**.
+- Tekrarlı Tüfek'in 2. ve 3. atışı 0,5 sn hazırlık kuralından kısadır; uyarı, hiç kaybolmayan nişan çizgisidir.
+- Teber'in beklemesi, konuşulan "geciktirilebilen saldırı" fikrini karşılar.
+- **Çizim:** önce kurallar yazılır ve eldeki çizimlerle denenir; beğenilen silaha özel çizim yaptırılır (Rol 1, KARAR).
+
+- Büyük Kılıç'ta feint'e kanan 0,4 sn açık kalır, sonraki darbe en erken 0,55 sn'de gelir: kesin vuruş çıkmaz, üstünlük verir.
+- Uzun Yay yine bırakılmış durumda, geri gelen yalnız yay türü.
+
+**Başka oyunlardan bakılanlar**
+
+| Oyun | Orada ne var | Bizde |
+| --- | --- | --- |
+| Mordhau | Her hazırlık iptal edilebilir, feint 10 stamina | Aynısı zaten var; Büyük Kılıç'ta 5'e iner |
+| Dark and Darker, PoE2 | Arbaletin kurulması yavaşlatır ya da yerine çiviler (kaynaklar sayıda ayrışıyor) | Arbalet yalnız dururken kurulur |
+| V Rising | Büyük kılıcın iki yeteneği de yaklaştırır: ileri atılıp savurma ve sıçrama | Yavaş silah atılarak saldırıyla yaklaşır |
+| Elden Ring | Koşu ve takla sonrası saldırılar ayrı; büyük silahlar daha ağır sendeletir | Dash sonrası saldırı |
+| Albion | Silah yetenekleri belirler, mızrak en uzun yakın menzil | Mızrak 3 m |
+
+### İkinci silah dalgası (VAR, 1 Ocak 2027)
+
+Var olan altı silahın dokunmadığı sistemlere birer silah: stamina, feint, zehir, dash, kaçış, ağaç, yetenek. Hazırlıklar en az 0,5 sn.
+
+| Silah | Sistemi | Kuralı | Zayıf yanı |
+| --- | --- | --- | --- |
+| Kurşun Tokmak (common) | stamina | 5 hasar ama isabet 20 stamina götürür (ağırı 10 hasar, 35 stamina). Canı değil nefesi bitirir, öldüren kırılma bitiricisidir | Staminası olmayan yaratığa karşı zayıf |
+| Yalancı Kılıç (uncommon) | feint | Büyük Kılıç türünün ilk silahı oldu (Rol 1, 1 Ocak 2027). İptal bedeli 10 yerine 5; iptalden sonraki 2 sn içinde başlayan saldırının hazırlığı 0,8 yerine 0,55 sn | Kanmayan rakibe karşı yavaş ve pahalı |
+| Hasat Orağı (uncommon) | zehir | 8 hasar. Ağırı hedefte kalan zehrin tamamını bir anda işletir ve zehri bitirir | Zehir yoksa ağırı yalnız 14 |
+| Kurmalı Arbalet (uncommon) | konum | Arbalet türünün ilk silahı oldu (Rol 1, 1 Ocak 2027). Tek ok: 20 hasar, 14 m. Yalnız **yerinde dururken** kurulur, 1,5 sn | Attıktan sonra uzaklaşıp durmak gerekir |
+| Zincir Orak (rare) | kaçış | 9 hasar. Ağırı isabet ederse 4 sn zincirler: ikiniz de 5 m'den fazla ayrılamazsınız. Dash zinciri koparır ama o dash iki kat stamina yer | Sen de kaçamazsın |
+| Devirici (rare) | ağaç | 12 hasar. Ağırı ağaca gelirse ağacı imlecin yönüne devirir (8-60 hasar), 12 sn'de bir | Ağaçsız yerde sıradan |
+| Emanet Asa (rare) | yetenek | 7 hasar. Ağırı asayı 8 m'ye kadar yere diker; sıradaki yetenek senden değil asadan çıkar | Asa dikiliyken yumrukla dövüşülür (4) |
+
+Kodlaması en zor olan Emanet Asa'dır, çünkü yeteneklerin çıkış yeri değişir. Bu dalganın unique'leri temelleri oynandıktan sonra tasarlanır.
+
+### Eşya nereden gelir (ÖNERİ, 1 Ocak 2027; kodda yok)
+
+Çapa, Gürz ve bütün unique'ler "bulunur" diye yazılı ama kampın sandığı şimdi yalnız tecrübe veriyor.
+
+| Kaynak | Verdiği |
+| --- | --- |
+| Ana bina, Silah Tezgahı | planı açılmış common, uncommon ve rare, yapılır ("Yeni silahların şartları") |
+| Kamp sandığı | 1 silah: %60 uncommon, %33 rare, %7 unique |
+| Büyük boss'lar (8 yer) | 1 rare kesin, %25 unique, %2 Artifact |
+| Ölen oyuncu | üstündekilerin hepsi (TASARIM_TASLAK'ta karar, kodda yok; önce çanta oda sahibine geçmeli) |
+
+### Zırh setleri (ÖNERİ, 1 Ocak 2027; kodda yok)
+
+İstek: zırhlarda bir tane savunma yeteneği olsun ya da support gem mantığıyla ilerlesin. Öneri ikisini birleştirir:
+
+- Üç parça: başlık, gövdelik, ayakkabı. Yeteneği yalnız **gövdelik** verir, tek tuştur. Bedeli stamina ve bekleme süresidir.
+- Aynı setten 3 parça, gövdeliğin yeteneğine hazır takılı bir support gibi işler. Support gemler gelince aynı yere takılır.
+
+| Set | Gövdeliğin yeteneği | 3 parça |
+| --- | --- | --- |
+| Kaya | 1,5 sn darbeyle kesilmez, hasarı tam yer | Yediği her darbe sonraki ağır saldırıya +5 (en çok +15) |
+| Borç | 3 sn alınan hasar ertelenir, sonra 6 sn'de ödenir | Ödeme sürerken her isabet kalan borçtan 6 siler |
+| Yankı | Yere iz bırakır; 4 sn içinde yeniden basınca oraya döner | Dönünce izin çevresindekiler 2 m itilir |
+| Yılan Derisi | Derisini bırakıp 3 m çekilir, zehri ve yavaşlatmayı siler | Kalan deri 1 sn sonra zehir bulutu olur |
+| Paratoner | 2 sn gelen ok ve büyüyü tutar (en çok 3) | Tutulan her biri sonraki vuruşa +5 |
 
 ## 5. Ekiple konuşulacak
 
@@ -124,7 +443,10 @@ onun da üstünde çok nadir **Artifact** (KONUŞULDU, 31 Aralık 2026): maç i�
 
 - `Game/Combat/Sim`: `WeaponSettings` (silahın sayıları), `CombatSimWeapons` (kın, karşılık, el değiştirme), `ThrownWeapons` (uçuş).
 - `Game/Esya`: envanter, yapım, olta kuralları ve testleri. Sayılar: `Harita/Resources/Harita/EsyaAyarlari.asset`.
+- `WeaponRules` (tür kurallarının sayıları), `CombatSimArsenal` ve `WeaponTouch` (isabetin sonucu), `WeaponField` (mermi, yağ, dikilen silah, ceset).
+- `Game/Esya/Sim/WeaponCatalog`: 50 silahın listesi. `CreatureSim.Arsenal`: yaratığa uyku, büyülenme, zincir. Testleri: `ArsenalTests`.
+- `Harita/Kod/HaritaSilahlar.cs`: bunların haritadaki yanı, çizimi ve G paneli.
 - `MagnetMarks` (işaret ve çarpıştırma) da orada. Testleri: `NewWeaponTests`.
 - `Harita/Kod/HaritaEsya.cs`: haritaya bağlandığı yer ve ekranı.
-- `harita-dene` komutları: `esya hepsi`, `esya al <göz> <el>`, `esya cikar <el>`, `esya yap <no>`, `esya degis`, `esya fener`,
+- `harita-dene` komutları: `esya ver <kimlik>`, `esya panel`, `esya hepsi`, `esya al <göz> <el>`, `esya cikar <el>`, `esya yap <no>`, `esya degis`, `esya fener`,
   `esya kaynak <n>`, `esya olta`, `esya su`, `esya canta`, `esya bak`.

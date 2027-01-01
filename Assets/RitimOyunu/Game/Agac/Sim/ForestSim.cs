@@ -148,6 +148,12 @@ namespace RitimOyunu.Game.Agac.Sim
             _events.Add(new ForestEvent(ForestEventKind.Felled, tree, worker));
         }
 
+        /// <summary>Ağacı tek seferde bu yöne devirir.</summary>
+        public void FellToward(Tree tree, int worker, float dirX, float dirY)
+        {
+            if (tree.State == TreeState.Standing) Fell(tree, worker, tree.X - dirX, tree.Y - dirY);
+        }
+
         public void Step()
         {
             for (int i = 0; i < _falling.Count; i++)

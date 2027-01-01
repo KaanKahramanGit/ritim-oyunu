@@ -84,7 +84,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
 
         private void Calm(Creature c)
         {
-            c.Watching = -1; c.Cooldown = 0; c.Attack = null; c.HasGoal = false;
+            c.Watching = -1; c.Cooldown = 0; c.Attack = null; c.HasGoal = false; c.HeldEnd = c.CharmEnd = 0;
             Array.Clear(c.Ready, 0, c.Ready.Length);
             DropZones(c);
             Set(c, Mood.Calm);

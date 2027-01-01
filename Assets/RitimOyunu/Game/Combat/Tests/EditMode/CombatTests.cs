@@ -773,15 +773,15 @@ namespace RitimOyunu.Game.Combat.Tests
             Assert.AreEqual(1, rig.Sim.MoveScale(0), 0);
         }
 
-        /// <summary>Koşu ve saldırı birlikte tutulursa hazırlık yerinde yapılır, sonra ileri atılarak bir kez vurulur. Uzakçı da atılır.</summary>
+        /// <summary>Dash ve saldırıya birlikte basılırsa hazırlık yerinde yapılır, sonra ileri atılarak bir kez vurulur. Uzakçı da atılır.</summary>
         [TestCase(false)]
         [TestCase(true)]
-        public void HoldingRunAndAttackDashesForward(bool ranged)
+        public void PressingDodgeAndAttackDashesForward(bool ranged)
         {
             var rig = new Rig();
             rig.Sim.SetRanged(0, ranged);
             rig.Sim.Place(1, 0, 4.5, 180); // yerinde vuran yetişemez
-            rig.Do(rig.A, CombatAction.DashHold);
+            rig.Do(rig.A, CombatAction.Dodge);
             rig.Do(rig.A, CombatAction.AttackHold);
             double z = 0;
             for (int i = 0; i < 90; i++)
@@ -799,26 +799,43 @@ namespace RitimOyunu.Game.Combat.Tests
             Assert.AreEqual(0, rig.Count(CombatEventKind.ChargeStarted));
         }
 
-        /// <summary>Tuşlardan biri hazırlık bitmeden bırakılırsa atılmaz: kısa basış hafif, yalnız saldırıyı tutmak ağırdır.</summary>
-        [TestCase(CombatAction.AttackRelease, 0)]
-        [TestCase(CombatAction.DashRelease, 1)]
-        public void ReleasingEitherKeyInWindupCancelsTheDash(CombatAction release, int heavy)
+        /// <summary>İki tuş 0,1 saniye içinde basılırsa sırası önemli değildir; dash başladıysa geri alınır, bedeli iade edilir.</summary>
+        [TestCase(0, true)]
+        [TestCase(5, true)]
+        [TestCase(5, false)]
+        public void AttackAndDodgeTogetherLunge(int apart, bool attackFirst)
         {
             var rig = new Rig();
-            rig.Do(rig.A, CombatAction.DashHold);
-            rig.Do(rig.A, CombatAction.AttackHold);
-            rig.Step(Windup - 5);
-            rig.Do(rig.A, release);
-            for (int i = 0; i < 120; i++) { Assert.AreEqual(0, rig.Sim.ForcedSpeed(0), 0); rig.Step(); }
-            Assert.AreEqual(heavy, rig.Count(CombatEventKind.ChargeStarted));
+            rig.Do(rig.A, attackFirst ? CombatAction.Attack : CombatAction.Dodge);
+            if (apart > 0) rig.Step(apart);
+            rig.Do(rig.A, attackFirst ? CombatAction.Dodge : CombatAction.Attack);
+            bool dashed = false;
+            for (int i = 0; i < 60; i++) { rig.Step(); dashed |= rig.A.IsDashing; }
+            Assert.IsTrue(dashed);
             Assert.AreEqual(1, rig.Count(CombatEventKind.StrikeStarted));
+        }
+
+        /// <summary>Dash'in ardından basılan saldırı, yol bitince 0,3 saniyelik hazırlıkla ve %60 hasarla çıkar.</summary>
+        [Test]
+        public void AttackAfterDodgeIsQuickAndWeak()
+        {
+            var rig = new Rig();
+            rig.Do(rig.A, CombatAction.Dodge);
+            rig.Step(10);
+            rig.Do(rig.A, CombatAction.Attack);
+            rig.Step(15 - 10 + 18 - 1);
+            Assert.AreEqual(0, rig.Count(CombatEventKind.StrikeStarted));
+            rig.Step(3);
+            Assert.AreEqual(1, rig.Count(CombatEventKind.StrikeStarted));
+            Assert.AreEqual(100 - 12 * 0.6, rig.B.Health, 1e-6);
+            Assert.AreEqual(65, rig.A.Stamina, 1e-6); // 25 dash, 10 saldırı
         }
 
         [Test]
         public void DashCostsItsOwnStaminaAndCanBeDeflected()
         {
             var rig = new Rig();
-            rig.Do(rig.A, CombatAction.DashHold);
+            rig.Do(rig.A, CombatAction.Dodge);
             rig.Do(rig.A, CombatAction.AttackHold);
             rig.Step(Windup - 5);
             rig.Do(rig.B, CombatAction.BlockDown);

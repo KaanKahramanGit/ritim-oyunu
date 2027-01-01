@@ -18,19 +18,21 @@ namespace RitimOyunu.Game.Combat.Sim
         {
             Fighter fighter = _fighters[id];
             WeaponSettings before = fighter.Weapons[fighter.Hand];
+            FillNew(fighter, 0, first);
+            FillNew(fighter, 1, second);
             fighter.Weapons[0] = first;
             fighter.Weapons[1] = second;
             if (before == fighter.Weapons[fighter.Hand]) return;
-            fighter.IsWeaponAway = false;
+            fighter.IsWeaponAway = fighter.IsPlanted = false;
             TakeInHand(fighter);
         }
 
-        /// <summary>Fırlatılan silah sahibine döndü.</summary>
+        /// <summary>Fırlatılan ya da dikilen silah sahibine döndü.</summary>
         public void ReturnWeapon(int id)
         {
             Fighter fighter = _fighters[id];
             if (!fighter.IsWeaponAway) return;
-            fighter.IsWeaponAway = false;
+            fighter.IsWeaponAway = fighter.IsPlanted = false;
             Unsheathe(fighter);
         }
 
@@ -89,10 +91,12 @@ namespace RitimOyunu.Game.Combat.Sim
             double damage = weapon == null
                 ? fighter.IsHeavy ? _settings.HeavyDamage : _settings.AttackDamage
                 : fighter.IsHeavy ? weapon.HeavyDamage : weapon.Damage;
+            if (fighter.IsConing && weapon != null) damage = weapon.ShotDamage;
             if (weapon != null && fighter.IsDrawing) damage = Math.Max(damage, weapon.DrawDamage);
             if (weapon != null && IsComboHit(fighter, weapon, target)) damage = Math.Max(damage, weapon.ComboDamage);
             if (weapon != null && fighter.IsBlasting) damage = weapon.BlastDamage;
             if (weapon != null && fighter.IsLeaping) damage = weapon.LeapDamage;
+            if (fighter.IsQuick && (weapon == null || !weapon.FullDashStrike)) damage *= _settings.DashStrikeScale;
             return damage * fighter.Stats.MeleeDamage;
         }
 
@@ -101,13 +105,13 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Süren ya da şimdi çıkacak darbenin toplam açısı.</summary>
         public double StrikeArc(int id) => StrikeArc(_fighters[id]);
 
-        /// <summary>Eldeki silah; silah uçuyorsa yumruk, el boşsa null.</summary>
-        private WeaponSettings InHand(Fighter fighter) => fighter.IsWeaponAway ? _settings.Fists : fighter.Weapon;
+        /// <summary>Eldeki silah; silah uçuyorsa, dikiliyse ya da hepsi yerdeyse yumruk, el boşsa null.</summary>
+        private WeaponSettings InHand(Fighter fighter) => fighter.IsWeaponAway || IsSpent(fighter) ? _settings.Fists : fighter.Weapon;
 
         private double WindupTime(Fighter fighter)
         {
             WeaponSettings weapon = InHand(fighter);
-            return weapon == null ? _settings.Windup : Math.Max(_settings.Windup, weapon.Windup);
+            return weapon == null ? _settings.Windup : Math.Max(_settings.Windup, weapon.QuickWindup > 0 && Tick <= fighter.QuickEnd ? weapon.QuickWindup : weapon.Windup);
         }
 
         private double RecoveryTime(Fighter fighter)
@@ -119,26 +123,27 @@ namespace RitimOyunu.Game.Combat.Sim
 
         private double StrikeCost(Fighter fighter, bool dash)
         {
-            if (dash) return _settings.DashCost;
             WeaponSettings weapon = InHand(fighter);
+            if (dash) return weapon != null && weapon.LungeCost > 0 ? weapon.LungeCost : _settings.DashCost;
+            if (fighter.IsQuick) return _settings.DashStrikeCost;
             if (weapon == null) return fighter.IsHeavy ? _settings.HeavyCost : _settings.AttackCost;
             return fighter.IsHeavy ? weapon.HeavyCost : weapon.Cost;
         }
 
         /// <summary>Atılarak vuran zaten yol alır; kının uzun menzili ona eklenmez.</summary>
         private bool DrawsLong(Fighter fighter) =>
-            fighter.Phase == FighterPhase.Strike ? fighter.IsDrawing && !fighter.IsDashing : IsSheathed(fighter) && !WillDash(fighter);
+            fighter.Phase == FighterPhase.Strike ? fighter.IsDrawing && !fighter.IsDashing : IsSheathed(fighter) && !fighter.IsLunging;
 
         private double StrikeRange(Fighter fighter)
         {
             WeaponSettings weapon = InHand(fighter);
-            return weapon == null ? _settings.AttackRange : fighter.IsBlasting ? weapon.BlastRadius : fighter.IsLeaping ? weapon.LeapRange : DrawsLong(fighter) ? weapon.DrawRange : weapon.Range;
+            return weapon == null ? _settings.AttackRange : fighter.IsBlasting ? weapon.BlastRadius : fighter.IsLeaping ? weapon.LeapRange : Cones(fighter) ? weapon.ShotRange : DrawsLong(fighter) ? weapon.DrawRange : weapon.Range;
         }
 
         private double StrikeArc(Fighter fighter)
         {
             WeaponSettings weapon = InHand(fighter);
-            return weapon == null ? _settings.AttackArc : fighter.IsBlasting ? 360 : fighter.IsLeaping ? 180 : DrawsLong(fighter) ? weapon.DrawArc : weapon.Arc;
+            return weapon == null ? _settings.AttackArc : fighter.IsBlasting ? 360 : fighter.IsLeaping ? 180 : Cones(fighter) ? weapon.ShotArc : DrawsLong(fighter) ? weapon.DrawArc : weapon.Arc;
         }
 
         private bool IsSheathed(Fighter fighter)
@@ -160,14 +165,15 @@ namespace RitimOyunu.Game.Combat.Sim
             fighter.Heat = fighter.ComboCount = 0;
             fighter.ComboLanded = false;
             fighter.HeatTick = Fighter.Never;
-            fighter.HasMarks = false;
+            fighter.HasMarks = fighter.HasDiscount = false;
+            fighter.LoadTicks = 0;
             Unsheathe(fighter);
         }
 
         internal static double Distance(Fighter a, Fighter b) => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Z - b.Z) * (a.Z - b.Z));
         internal static double Direction(Fighter from, Fighter to) => Math.Atan2(to.X - from.X, to.Z - from.Z) * 180 / Math.PI;
 
-        private const int NoTarget = int.MinValue;
+        internal const int NoTarget = int.MinValue;
 
         private bool IsComboAlive(Fighter fighter, WeaponSettings weapon) =>
             fighter.ComboCount > 0 && (IsMirror || Tick - fighter.ComboTick <= ToTicks(weapon.ComboTime));
@@ -208,7 +214,7 @@ namespace RitimOyunu.Game.Combat.Sim
             // Son temas eskidiği için sıradaki de tam süre bekler
         }
 
-        private bool CanLeap(Fighter fighter) => fighter.IsHeavy && !fighter.IsWeaponAway && fighter.Weapon != null && fighter.Weapon.Leaps && Tick >= fighter.LeapReadyTick;
+        private bool CanLeap(Fighter fighter) => fighter.IsHeavy && !fighter.IsWeaponAway && fighter.Weapon != null && fighter.Weapon.Leaps && Tick >= fighter.LeapReadyTick && (!fighter.Weapon.LeapsToStuck || HasStuck(fighter));
 
         /// <summary>Ağır saldırı çıkıyor: silah kızgınsa patlar, işaretlisi varsa savurmak yerine çeker.</summary>
         private void BlastOrPulse(Fighter fighter)

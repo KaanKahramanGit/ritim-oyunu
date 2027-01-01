@@ -7,7 +7,7 @@ namespace RitimOyunu.Game.Online.Sim
     public static class OnlineRules
     {
         /// <summary>Paketlerin biçimi değişince artar; farklı sürümler birbirine bağlanmaz.</summary>
-        public const int Version = 4;
+        public const int Version = 5;
         /// <summary>Odayı kuran dahil.</summary>
         public const int MaxPlayers = 4;
         /// <summary>Oda sahibi kaç tikte bir durum yollar: saniyede 30.</summary>
@@ -28,7 +28,9 @@ namespace RitimOyunu.Game.Online.Sim
         SetTrialFight,
         OpenGate, OpenChest,
         /// <summary>Kampı baştan kurar.</summary>
-        ResetCamp
+        ResetCamp,
+        /// <summary>Çantamdan aşırılan. Value: eşyanın sırası x 16 + hırsızın odadaki numarası; boşsa sıra 255.</summary>
+        GiveStolen
     }
 
     public enum InputKind
@@ -93,7 +95,7 @@ namespace RitimOyunu.Game.Online.Sim
         public float X, Y;
     }
 
-    public enum RoomNote { Joined, Left, PvpChanged, CampRenewed, TrialFightChanged }
+    public enum RoomNote { Joined, Left, PvpChanged, CampRenewed, TrialFightChanged, ItemStolen }
 
     /// <summary>Oda sahibinin bir tikteki dünyası, bir misafire göre.</summary>
     public sealed class Snapshot

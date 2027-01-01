@@ -288,7 +288,7 @@ namespace RitimOyunu.Harita
 
         private static readonly (string tus, string ne)[] Tuslar =
         {
-            ("WASD, Shift", "yürü, koş"), ("Sol tık", "saldır; basılı tutunca ağır saldırı"), ("Shift + sol tık", "atılarak saldır"), ("Sağ tık", "blok; hazırlıkta saldırıyı iptal eder"),
+            ("WASD, Shift", "yürü, koş"), ("Sol tık", "saldır; basılı tutunca ağır saldırı"), ("Boşluk + sol tık", "atılarak saldır; dash'in ardından basılan hızlı vurur"), ("Sağ tık", "blok; hazırlıkta saldırıyı iptal eder"),
             ("Boşluk", "dash"), ("1, 2, 3", "yetenekler"), ("4", "ulti"), ("F", "topla, çıkış yap; ağacın yanında basılı tutunca keser"), ("Tab", "çanta ve yapım"), ("X", "öteki eldeki silah"), ("L", "fener"), ("G", "silah deneme paneli"), ("P", "yetenek ağacı"), ("M", "harita"), ("Q, E, tekerlek", "kamerayı döndür, yakınlaş"), ("Esc", "geri, menü")
         };
         private static readonly (string tus, string ne)[] DenemeTuslari =

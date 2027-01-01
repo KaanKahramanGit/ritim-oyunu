@@ -158,5 +158,7 @@ namespace RitimOyunu.Game.Combat.Sim
         internal double Scale;
         /// <summary>Zamanla işleyen hasar ve iyileştirmenin gücü.</summary>
         internal double Power;
+        /// <summary>Bu kadar isabet ya da yenen darbe sonra biter; 0: saymaz.</summary>
+        internal int HitsLeft, GuardsLeft;
     }
 }

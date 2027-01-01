@@ -199,7 +199,7 @@ namespace RitimOyunu.Harita
         private void YaratikVurdu()
         {
             foreach (CreatureBlow b in _yar.Blows)
-                if (b.Target < _sim.Fighters.Count && _sim.CanBeHit(b.Target)) _sim.Report(new RangedHit(b.Attack.IsSkill ? RangedKind.CreatureSkill : RangedKind.Creature, b.Target, b.Target, b.X / Olcek, -b.Y / Olcek, b.Attack.Damage));
+                if (b.Target < _sim.Fighters.Count && _sim.CanBeHit(b.Target)) _sim.Report(new RangedHit(b.Attack.IsSkill ? RangedKind.CreatureSkill : RangedKind.Creature, b.Target, b.Target, b.X / Olcek, -b.Y / Olcek, b.Attack.Damage * CreatureSim.Might(b.Creature)));
         }
 
         /// <summary>Vuruşun değdiği kutular kırılır.</summary>

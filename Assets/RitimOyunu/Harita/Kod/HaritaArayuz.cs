@@ -254,7 +254,7 @@ namespace RitimOyunu.Harita
                 y -= 44; x = (_gen - SiraGen(yz) - 130) / 2;
                 for (int i = 0; i < ad.Length; i++) if (DugmeSira(ref x, y, yz[i])) HareketYap(ad[i]);
                 if (DugmeSira(ref x, y, "Koş (Shift)", _kosDugme)) _kosDugme = !_kosDugme;
-                y -= 28; Yazi(new Rect(0, y, _gen, 22), "Yürü WASD, ağır saldırı sol tıkı basılı tut, atılarak saldırı Shift + sol tıkı basılı tut, blok sağ tık, saldırıyı iptal hazırlıkta sağ tık, topla / ağaç kes / kullan F, yetenekler 1-4, yetenek ağacı P, karakter F1-F8, yakınlaş fare tekerleği", 14, Kagit, TextAnchor.UpperCenter);
+                y -= 28; Yazi(new Rect(0, y, _gen, 22), "Yürü WASD, ağır saldırı sol tıkı basılı tut, atılarak saldırı Boşluk + sol tık, blok sağ tık, saldırıyı iptal hazırlıkta sağ tık, topla / ağaç kes / kullan F, yetenekler 1-4, yetenek ağacı P, karakter F1-F8, yakınlaş fare tekerleği", 14, Kagit, TextAnchor.UpperCenter);
             }
             if (ey != null && Dugme(new Rect(_gen / 2 - 125, y - (_panel ? 50 : 4), 250, 42), ey, true, ey.Length > 26 ? 15 : 18)) EylemYap();
         }

@@ -147,7 +147,7 @@ namespace RitimOyunu.Harita
                 float yan = (k.x - a.X) * -a.FallY + (k.y - a.Y) * a.FallX < 0 ? 1 : -1;
                 _sim.Report(new RangedHit(RangedKind.FallingTree, kim, i, (k.x - a.FallY * yan) / Olcek, -(k.y + a.FallX * yan) / Olcek, hasar));
             }
-            foreach (Yaratik m in _v.Yaratiklar) if (m.Var && _orman.Crushes(a, m.x, m.y, m.Govde)) Vur(m, a.FallX, a.FallY, .35f, hasar);
+            foreach (Yaratik m in _v.Yaratiklar) if (m.Var && _orman.Crushes(a, m.x, m.y, m.Govde)) Vur(m, a.FallX, a.FallY, .35f, hasar, Mathf.Max(Ben, kim));
         }
 
         // ------------------------------------------------------------------ görüntü

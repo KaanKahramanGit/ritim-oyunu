@@ -97,7 +97,7 @@ namespace RitimOyunu.Harita
             if (DenemeSuruyor && DenemeNisan != Vector2.zero) { Vector2 e = EkranHarita(a, b); return Derece(e.x, e.y); }
             if (!FareYonu(out _, out _)) return Benim.Facing;
             AbilitySettings yetenek = tus >= 0 ? _sim.Ability(Ben, tus).Ability : Benim.Casting;
-            bool yere = yetenek != null ? yetenek.Shape == AbilityShape.Ground : Benim.Ranged && KlasOf(Ben) == 6; // şişe de yere düşer
+            bool yere = yetenek != null ? yetenek.Shape == AbilityShape.Ground : Benim.Ranged ? KlasOf(Ben) == 6 : Benim.Weapon != null && (Benim.Weapon.Shot == ShotKind.Lob || Benim.Weapon.Act == WeaponAct.PlantStaff); // şişe de yere düşer
             Vector2 d = FareYeri(yere) - new Vector2(_x, _y); _nisan = d.magnitude;
             return _nisan < .3f ? Benim.Facing : Derece(d.x, d.y);
         }
@@ -199,9 +199,8 @@ namespace RitimOyunu.Harita
             _oncX = _x; _oncY = _y; foreach (Rakip r in _otekiler) { r.OncX = r.X; r.OncY = r.Y; }
             if (Misafir) AkisAdim(); else if (Online) KonukAdim();
             YetenekAdim(); EsyaAdim(); BlokGonder();
-            if (Benim.IsAlive && Benim.DashHeld != (_kosTus || _kosDugme)) Komut(Ben, Benim.DashHeld ? CombatAction.DashRelease : CombatAction.DashHold);
-            if (Benim.IsBlocking || Benim.Phase == FighterPhase.Windup) Komut(Ben, CombatAction.Aim, Nisan());
-            KesAdim(); AniHareket(_tikSx, _tikSy, _tikL); _sim.SetCover(Ben, Calida(_x, _y));
+            if (Benim.IsBlocking || Benim.Phase == FighterPhase.Windup || _sim.AimsWhileStriking(Ben)) Komut(Ben, CombatAction.Aim, Nisan());
+            KesAdim(); AniHareket(_tikSx, _tikSy, _tikL); ZincirTut(); _sim.SetCover(Ben, Calida(_x, _y));
             _sim.Place(Ben, _x / Olcek, -_y / Olcek, Derece(_dx, _dy));
             if (!Online)
             {
@@ -213,7 +212,7 @@ namespace RitimOyunu.Harita
             SaldiriIlerle(); KoyAdim(); AgacAdim();
             if (Misafir) { KareYolla(); _sim.StepMirror(Ben); } else _sim.Step();
             UcanAdim();
-            foreach (CombatEvent o in _sim.Events) if (!Misafir || Ongorulur(o.Kind)) Oldu(o);
+            for (int i = 0; i < _sim.Events.Count; i++) if (!Misafir || Ongorulur(_sim.Events[i].Kind)) Oldu(_sim.Events[i]); // yaratığa değen darbe listeye yeni olay ekleyebilir
             if (Online && !Misafir) DurumYolla();
             DovusSayi(); Esitle(); Kaldir();
         }
@@ -436,6 +435,14 @@ namespace RitimOyunu.Harita
                 case CombatEventKind.Marked: if (Misafir) _miknatis.Mark(o.Actor, o.Target); Halka(o.Target, 2.4f, .4f, Mavi); break;
                 case CombatEventKind.Pulsed: if (Misafir) _miknatis.Release(o.Actor); Halka(o.Actor, 6, .7f, Mavi); Cal(_sesAgir, .8f); break;
                 case CombatEventKind.WeaponSwapped: Cal(_sesTik, .7f); break;
+                case CombatEventKind.StrikeRepeated: if (o.Actor == Ben || Online) SilahVurus(o.Actor); break;
+                case CombatEventKind.ShotFired: WeaponSettings ates = _sim.Fighters[o.Actor].Weapon; Cal(ates != null && (ates.Type == WeaponType.Gun || ates.Type == WeaponType.Mortar) ? _sesKirik : _sesTik, .7f); break;
+                case CombatEventKind.Acted: if (_sim.Fighters[o.Actor].IsActing) Cal(_sesBlok, .7f); break;
+                case CombatEventKind.Loaded: if (o.Actor == Ben) Cal(_sesBlok, .4f); break;
+                case CombatEventKind.Stole: Calindi(o.Actor, o.Target); break;
+                case CombatEventKind.Slept: Halka(o.Actor, 2.6f, .5f, Mor); break;
+                case CombatEventKind.Tethered: Halka(o.Actor, 2.4f, .5f, Celik); Cal(_sesBlok, .7f); break;
+                case CombatEventKind.Popped: Cal(_sesDarbe, .9f); break;
                 case CombatEventKind.Exhausted: Cal(_sesKirik, .8f); break;
             }
         }

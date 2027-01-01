@@ -51,7 +51,7 @@ namespace RitimOyunu.Harita
         {
             _odada = true; _numaram = numara; _pvp = false; _oluydum = false; _odaMesgul = false; _odaYazi = ""; Application.runInBackground = true; // arkaya atılan oyun odayı dondurmasın
             _notlar = new NoteLog(); _gecmis = new InputHistory(); _akis = new SnapshotBuffer(); _kare = new InputFrame(); _alinanNot = _islenenNot = 0;
-            _sim.IsMirror = Misafir; _mermi.Clear(); _bulut.Clear(); _yerAlani.Clear();
+            _sim.IsMirror = Misafir; _mermi.Clear(); _bulut.Clear(); _yerAlani.Clear(); SilahAlaniKur();
             foreach (Rakip r in _otekiler) { _sim.Leave(r.Id); r.Pesinde = false; r.Hat = null; }
             _yetenek.ResetPlayer(Ben, _secili); _kahraman.ResetPlayer(Ben, _secili); _sonSeviye = 1; GucUygula(Ben); _sim.SetRanged(Ben, Uzakci); _sim.Revive(Ben); TakimKur();
             _yarNo = new Dictionary<int, Yaratik>(); foreach (Yaratik m in _v.Yaratiklar) { m.SonGelen = -1; _yarNo[m.C.Id] = m; }
@@ -240,7 +240,8 @@ namespace RitimOyunu.Harita
         private static bool Ongorulur(CombatEventKind k) =>
             k == CombatEventKind.WindupStarted || k == CombatEventKind.ChargeStarted || k == CombatEventKind.Cancelled || k == CombatEventKind.StrikeStarted || k == CombatEventKind.DodgeStarted
             || k == CombatEventKind.BlockRaised || k == CombatEventKind.AbilityStarted || k == CombatEventKind.AbilityCast
-            || k == CombatEventKind.WeaponThrown || k == CombatEventKind.WeaponSwapped || k == CombatEventKind.Blasted;
+            || k == CombatEventKind.WeaponThrown || k == CombatEventKind.WeaponSwapped || k == CombatEventKind.Blasted
+            || k == CombatEventKind.ShotFired || k == CombatEventKind.StrikeRepeated || k == CombatEventKind.Acted || k == CombatEventKind.Loaded;
 
         /// <summary>Tikin başında: oda sahibinden gelen dünyayı bir tik akıtır.</summary>
         private void AkisAdim()
@@ -301,6 +302,7 @@ namespace RitimOyunu.Harita
                     var ne = (CombatEventKind)n.What; int say = _sim.Fighters.Count;
                     if (n.A < 0 || n.A >= say || n.B >= say || n.A == Ben && Ongorulur(ne)) return;
                     if (ne == CombatEventKind.WeaponThrown) _ucan.Launch(n.A);
+                    if (ne == CombatEventKind.ShotFired) _silahAlani.Fire(n.A); else if (ne == CombatEventKind.Acted) { _silahAlani.Act(n.A); AgacDevir(n.A); }
                     Oldu(new CombatEvent(_sim.Tick, ne, n.A, n.B)); break;
                 case NoteKind.Creature:
                     if (!_yarNo.TryGetValue(n.A, out Yaratik m)) return;
@@ -330,6 +332,7 @@ namespace RitimOyunu.Harita
                 case RoomAction.OpenGate: _savas.OpenGate(kim, _yarHedef); break; // olanı CampSim bildirir
                 case RoomAction.OpenChest: _savas.OpenChest(kim, _yarHedef); break;
                 case RoomAction.ResetCamp: _savas.Reset(kim); break;
+                case RoomAction.GiveStolen when Online && HirsizlikUygun(kim, deger): Not(RoomNote.ItemStolen, deger); break;
                 case RoomAction.RenewCamp when KampVar: KampAile(_kampAile); Not(RoomNote.CampRenewed); break;
             }
         }
@@ -343,6 +346,7 @@ namespace RitimOyunu.Harita
                 case RoomNote.Left: Mesaj(ad + " odadan çıktı", 6); break;
                 case RoomNote.PvpChanged: Mesaj(deger != 0 ? "PvP açıldı: artık birbirinize vurabilirsiniz" : "PvP kapandı: birbirinize zarar veremezsiniz", 6); Cal(_sesAgir, .7f); break;
                 case RoomNote.CampRenewed: KampDuman(); KampOlcumSil(); Mesaj("Deneme alanı yenilendi", 2.5f); break;
+                case RoomNote.ItemStolen: EsyaCalindi(kim, deger); break;
                 case RoomNote.TrialFightChanged: Mesaj(deger != 0 ? "Deneme alanındaki yaratıklar artık saldırıyor" : "Deneme alanındaki yaratıklar saldırmıyor", 4); Cal(_sesAgir, .6f); break;
             }
         }

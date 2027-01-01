@@ -135,6 +135,21 @@ namespace RitimOyunu.Game.Esya.Sim
             return true;
         }
 
+        /// <summary>Deneme: eşyayı doğrudan ele verir, eldeki çantaya dönmez. null eli boşaltır.</summary>
+        public void GiveToHand(int player, int hand, ItemSettings item) => _players[player].HandSlots[hand] = item;
+
+        /// <summary>Çantadan bir göz aşırıldı; yoksa null.</summary>
+        /// <param name="pick">0-1 arası rastgele sayı.</param>
+        public ItemSettings Take(int player, double pick)
+        {
+            List<ItemSettings> bag = _players[player].BagItems;
+            if (bag.Count == 0) return null;
+            int at = Math.Min(bag.Count - 1, Math.Max(0, (int)(pick * bag.Count)));
+            ItemSettings item = bag[at];
+            bag.RemoveAt(at);
+            return item;
+        }
+
         public ItemResult CanCraft(int player, int recipe)
         {
             if (recipe < 0 || recipe >= _settings.Items.Length) return ItemResult.NotAllowed;

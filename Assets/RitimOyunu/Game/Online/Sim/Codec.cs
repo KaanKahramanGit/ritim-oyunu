@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using RitimOyunu.Game.Combat.Sim;
 using RitimOyunu.Game.Skill.Sim;
 using RitimOyunu.Game.Yaratik.Sim;
@@ -23,6 +24,7 @@ namespace RitimOyunu.Game.Online.Sim
         private readonly List<AbilitySettings> _abilities = new List<AbilitySettings>();
         private readonly Dictionary<AbilitySettings, int> _numbers = new Dictionary<AbilitySettings, int>();
         private readonly Dictionary<AbilityEffect, int> _effects = new Dictionary<AbilityEffect, int>();
+        private readonly List<(AbilityEffect Effect, string Name)> _effectList = new List<(AbilityEffect, string)>();
         private readonly Func<AbilityEffect> _venom;
         private readonly List<WeaponSettings> _weapons = new List<WeaponSettings>();
 
@@ -47,11 +49,25 @@ namespace RitimOyunu.Game.Online.Sim
         private void Add(WeaponSettings w, ref int key)
         {
             _weapons.Add(w);
-            foreach (double v in new[] { w.Damage, w.Windup, w.Recovery, w.Range, w.Arc, w.Cost, w.HeavyDamage, w.HeavyRecovery, w.HeavyCost, w.SheathTime, w.DrawDamage, w.DrawRange, w.DrawArc, w.ThrowDistance, w.ThrowSpeed, w.ThrowDamage, w.ThrowRadius,
-                w.ThrowPull, w.ThrowCatches ? 1 : 0, w.HeatMax, w.HeatPerBlock, w.HeatPerDeflect, w.HeatCoolTime, w.BlockedScale, w.BlastDamage, w.BlastRadius, w.EmberTime, w.EmberDamage,
-                w.LeapDistance, w.LeapTime, w.LeapDamage, w.LeapRange, w.LeapPush, w.LeapCooldown, w.MarkTime, w.PulseRange, w.PulseDamage, w.PulsePull, w.MarksWorld ? 1 : 0,
-                w.ComboHits, w.ComboTime, w.ComboDamage, w.ComboAnyTarget ? 1 : 0 })
+            _effects[w.AllyEffect] = _effectList.Count;
+            _effectList.Add((w.AllyEffect, "Silah"));
+            _effects[w.FoeEffect] = _effectList.Count;
+            _effectList.Add((w.FoeEffect, "Silah"));
+            AddFields(w, ref key);
+        }
+
+        /// <summary>Silahın bütün sayıları ada göre sırayla; yeni eklenen bir alan unutulmasın.</summary>
+        private static void AddFields(object settings, ref int key)
+        {
+            FieldInfo[] fields = settings.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance);
+            Array.Sort(fields, (a, b) => string.CompareOrdinal(a.Name, b.Name));
+            foreach (FieldInfo field in fields)
+            {
+                object value = field.GetValue(settings);
+                if (value is AbilityEffect effect) { AddFields(effect, ref key); continue; }
+                double v = value is bool on ? on ? 1 : 0 : value is double d ? d : Convert.ToInt32(value);
                 unchecked { key = key * 31 + (int)Math.Round(v * 1000); }
+            }
         }
 
         /// <summary>Silahın paketteki numarası; boş el ve bilinmeyen silah 0.</summary>
@@ -62,8 +78,10 @@ namespace RitimOyunu.Game.Online.Sim
         private void Add(AbilitySettings a, ref int key)
         {
             _numbers[a] = _abilities.Count;
-            _effects[a.SelfEffect] = _abilities.Count * 2;
-            _effects[a.TargetEffect] = _abilities.Count * 2 + 1;
+            _effects[a.SelfEffect] = _effectList.Count;
+            _effectList.Add((a.SelfEffect, a.Name));
+            _effects[a.TargetEffect] = _effectList.Count;
+            _effectList.Add((a.TargetEffect, a.Name));
             _abilities.Add(a);
             foreach (double v in new[] { (double)a.Shape, (double)a.Type, a.Windup, a.Strike, a.Recovery, a.Damage, a.Hits, a.Range, a.Radius, a.Cooldown, a.Dash, a.Speed, a.Push, a.MoveScale, a.SelfEffect.Duration, a.TargetEffect.Duration })
                 unchecked { key = key * 31 + (int)Math.Round(v * 1000); }
@@ -240,9 +258,12 @@ namespace RitimOyunu.Game.Online.Sim
             w.Byte((int)f.Phase);
             WriteTick(w, f.PhaseStart, now); WriteTick(w, f.PhaseEnd, now);
             w.Flags(f.IsBlocking, f.IsTurningBack, f.IsHeavy, f.IsDashing, f.IsChannelling, f.InFight, f.InCover, f.IsHidden);
-            w.Flags(f.IsResting, f.ShootsBare, f.AttackHeld, f.DashHeld, f.BlockHeld, f.BlockPaid, f.BlockMet, f.FaceHeld);
+            w.Flags(f.IsResting, f.ShootsBare, f.AttackHeld, f.WantsLunge, f.BlockHeld, f.BlockPaid, f.BlockMet, f.FaceHeld);
             w.Flags(f.Hand == 1, f.IsWeaponAway, f.IsSwapping, f.IsDrawing, f.IsThrowing, f.IsCounterReady, f.IsBlasting, f.IsLeaping);
-            w.Byte(f.Heat); w.Byte(f.ComboCount);
+            w.Flags(f.IsLunging, f.IsQuick, f.IsShooting, f.IsConing, f.IsActing, f.IsHolding, f.IsAsleep, f.IsPlanted);
+            w.Byte(f.Heat); w.Byte(f.ComboCount); w.Byte(f.Page); w.Byte((int)f.ShotElement); w.Float(f.ShotTension);
+            foreach (int ammo in f.Ammo) w.Byte(Math.Max(0, ammo));
+            if (f.IsPlanted) { w.Float(f.PlantX); w.Float(f.PlantZ); }
             foreach (WeaponSettings weapon in f.Weapons) w.Byte(WeaponNumber(weapon));
             w.Byte(f.Team); w.Angle(f.Facing); w.Angle(f.ActionDirection); w.Angle(f.Aim); w.Float(f.AimDistance);
             w.Float(f.Health); w.Float(f.Stamina); w.Float(f.Mana);
@@ -260,6 +281,9 @@ namespace RitimOyunu.Game.Online.Sim
             }
             if (!own) { w.Float(f.ExtraHealth); w.Float(f.ExtraStamina); w.Float(f.AreaSize); return; }
             WriteTick(w, f.SwapEnd, now); WriteTick(w, f.SheathReadyTick, now); WriteTick(w, f.HeatTick, now); WriteTick(w, f.LeapReadyTick, now);
+            w.Flags(f.HasDiscount); w.Int(f.LoadTicks); w.Float(f.BlockTax); w.Float(f.Heads);
+            WriteTick(w, f.QuickEnd, now); WriteTick(w, f.HoldTick, now); WriteTick(w, f.DashLockEnd, now); WriteTick(w, f.TaxEnd, now); WriteTick(w, f.StuckEnd, now); WriteTick(w, f.TetherEnd, now);
+            w.Float(f.TetherX); w.Float(f.TetherZ); w.Float(f.TetherLength);
             w.Int(Number(f.CastingKey)); w.Float(f.CastingRecharge); w.Int(f.HitIndex);
             w.Byte((int)f.Pressed); w.Byte(f.PressSlot); w.Angle(f.PressAim); w.Angle(f.PushDirection); w.Float(f.PushDistance);
             WriteTick(w, f.PressTick, now); WriteTick(w, f.FaceHoldEnd, now); WriteTick(w, f.BlockPressTick, now); WriteTick(w, f.BlockReadyTick, now); WriteTick(w, f.BackTurnEnd, now);
@@ -278,10 +302,15 @@ namespace RitimOyunu.Game.Online.Sim
             f.Phase = (FighterPhase)phase; f.PhaseStart = ReadTick(r, now); f.PhaseEnd = ReadTick(r, now);
             int a = r.Byte(), b = r.Byte();
             f.IsBlocking = (a & 1) != 0; f.IsTurningBack = (a & 2) != 0; f.IsHeavy = (a & 4) != 0; f.IsDashing = (a & 8) != 0; f.IsChannelling = (a & 16) != 0; f.InFight = (a & 32) != 0; f.InCover = (a & 64) != 0; f.IsHidden = (a & 128) != 0;
-            f.IsResting = (b & 1) != 0; f.ShootsBare = (b & 2) != 0; f.AttackHeld = (b & 4) != 0; f.DashHeld = (b & 8) != 0; f.BlockHeld = (b & 16) != 0; f.BlockPaid = (b & 32) != 0; f.BlockMet = (b & 64) != 0; f.FaceHeld = (b & 128) != 0;
+            f.IsResting = (b & 1) != 0; f.ShootsBare = (b & 2) != 0; f.AttackHeld = (b & 4) != 0; f.WantsLunge = (b & 8) != 0; f.BlockHeld = (b & 16) != 0; f.BlockPaid = (b & 32) != 0; f.BlockMet = (b & 64) != 0; f.FaceHeld = (b & 128) != 0;
             int c = r.Byte();
             f.Hand = c & 1; f.IsWeaponAway = (c & 2) != 0; f.IsSwapping = (c & 4) != 0; f.IsDrawing = (c & 8) != 0; f.IsThrowing = (c & 16) != 0; f.IsCounterReady = (c & 32) != 0; f.IsBlasting = (c & 64) != 0; f.IsLeaping = (c & 128) != 0;
-            f.Heat = r.Byte(); f.ComboCount = r.Byte();
+            int e = r.Byte();
+            f.IsLunging = (e & 1) != 0; f.IsQuick = (e & 2) != 0; f.IsShooting = (e & 4) != 0; f.IsConing = (e & 8) != 0; f.IsActing = (e & 16) != 0; f.IsHolding = (e & 32) != 0; f.IsAsleep = (e & 64) != 0; f.IsPlanted = (e & 128) != 0;
+            f.Heat = r.Byte(); f.ComboCount = r.Byte(); f.Page = r.Byte(); f.ShotElement = (DamageElement)r.Byte(); f.ShotTension = r.Float();
+            if (f.Page > 2 || f.ShotElement > DamageElement.Lightning) throw new PacketException("Böyle bir element yok.");
+            for (int i = 0; i < f.Ammo.Length; i++) f.Ammo[i] = r.Byte();
+            if (f.IsPlanted) { f.PlantX = r.Float(); f.PlantZ = r.Float(); }
             for (int i = 0; i < f.Weapons.Length; i++)
             {
                 int number = r.Byte();
@@ -295,16 +324,19 @@ namespace RitimOyunu.Game.Online.Sim
             for (int i = r.Count(MaxEffects); i > 0; i--)
             {
                 int number = r.Int();
-                AbilitySettings from = number == 0 ? null : Ability((number - 1) / 2);
+                if (number < 0 || number > _effectList.Count) throw new PacketException("Böyle bir etki yok.");
                 f.Effects.Add(new FighterState.Effect
                 {
-                    Settings = from == null ? _venom() : (number - 1) % 2 == 0 ? from.SelfEffect : from.TargetEffect, Name = from == null ? "Zehir" : from.Name,
+                    Settings = number == 0 ? _venom() : _effectList[number - 1].Effect, Name = number == 0 ? "Zehir" : _effectList[number - 1].Name,
                     Source = r.Byte(), StartTick = ReadTick(r, now), EndTick = ReadTick(r, now), Scale = r.Float(), Power = r.Float()
                 });
                 if (f.Effects[f.Effects.Count - 1].Source >= OnlineRules.MaxPlayers) throw new PacketException("Böyle bir oyuncu yok.");
             }
             if (!own) { f.ExtraHealth = r.Float(); f.ExtraStamina = r.Float(); f.AreaSize = r.Float(); return; }
             f.SwapEnd = ReadTick(r, now); f.SheathReadyTick = ReadTick(r, now); f.HeatTick = ReadTick(r, now); f.LeapReadyTick = ReadTick(r, now);
+            f.HasDiscount = (r.Byte() & 1) != 0; f.LoadTicks = r.Int(); f.BlockTax = r.Float(); f.Heads = r.Float();
+            f.QuickEnd = ReadTick(r, now); f.HoldTick = ReadTick(r, now); f.DashLockEnd = ReadTick(r, now); f.TaxEnd = ReadTick(r, now); f.StuckEnd = ReadTick(r, now); f.TetherEnd = ReadTick(r, now);
+            f.TetherX = r.Float(); f.TetherZ = r.Float(); f.TetherLength = r.Float();
             f.CastingKey = Ability(r.Int()); f.CastingRecharge = r.Float(); f.HitIndex = r.Int();
             f.Pressed = (CombatAction)r.Byte(); f.PressSlot = r.Byte(); f.PressAim = r.Angle(); f.PushDirection = r.Angle(); f.PushDistance = r.Float();
             f.PressTick = ReadTick(r, now); f.FaceHoldEnd = ReadTick(r, now); f.BlockPressTick = ReadTick(r, now); f.BlockReadyTick = ReadTick(r, now); f.BackTurnEnd = ReadTick(r, now);
@@ -313,7 +345,7 @@ namespace RitimOyunu.Game.Online.Sim
                 f.Cooldowns.Add(new FighterState.Cooldown { Key = Ability(r.Int()) ?? throw new PacketException("Boş bekleme."), StartTick = ReadTick(r, now), EndTick = ReadTick(r, now) });
         }
 
-        /// <summary>0 darbenin zehri; sonrakiler yeteneğin kendine ve hedefe verdiği etki.</summary>
+        /// <summary>0 darbenin zehri; sonrakiler yeteneklerin ve silahların verdiği etkiler.</summary>
         private int EffectNumber(AbilityEffect e) => e == _venom() ? 0 : _effects.TryGetValue(e, out int n) ? n + 1 : -1;
 
         private static void WriteCreature(PacketWriter w, CreatureState c)

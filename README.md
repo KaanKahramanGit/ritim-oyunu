@@ -67,7 +67,7 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
   şimdilik yalnız görüntü ve havadır.
 - **Ağaç kesme** eklendi (F basılı).
 - **Yaratıklar** canlandı: Boynuzlular, Kayıplar, Taşkanlar. Y tuşuyla hepsi yan yana görülür.
-- **Hareket değişti:** zıplama, takla ve eğilme kalktı, Boşluk dash oldu. Shift ile sol tık birlikte basılı tutulunca karakter
+- **Hareket değişti:** zıplama, takla ve eğilme kalktı, Boşluk dash oldu. Boşluk ile sol tığa birlikte basınca karakter
   atılarak vurur. Çalıya giren kendiliğinden eğilir ve görünmez olur.
 - **Karakter yetenekleri** eklendi: 1-3 yetenek, 4 ulti, mana çubuğu ve ekranın altında yetenek çubuğu. Karakter seçimi F1-F8 oldu. Savaş dışında can ve mana yavaşça dolar. Her yeteneğin kendi hareket kareleri, efekti ve simgesi var. Yetenekler rahat denensin diye şimdilik mana gitmez (`DovusAyarlari` > Free Mana). Ayrıntı `Docs/Beceri.md`.
 - **Pasif yetenek ağacı** eklendi (P): büyük ve bedelli node'lar, serbest geri alma. Ayrıntı `Docs/Yetenek.md`.
@@ -102,7 +102,8 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 | Sağ tık | blok; saldırı hazırlığında iptal |
 | Boşluk | dash |
 | Tab, X, L | çanta ve yapım, öteki eldeki silah, fener |
-| Shift + sol tık (basılı tut) | atılarak saldırı |
+| Boşluk + sol tık | atılarak saldırı; dash'in ardından hızlı vuruş |
+| G | silah deneme paneli |
 | Sağ alttaki menü | ana bina, maden, bant, yık |
 | F | kaynak topla, çıkış yap; ağacın yanında basılı tutunca kes |
 | M, T | büyük harita ve ışınlanma, farenin olduğu yere ışınlan (test) |

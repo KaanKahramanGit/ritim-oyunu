@@ -88,6 +88,9 @@ namespace RitimOyunu.Game.Yaratik.Sim
         // Deneme kampı: her türün canı, Species sırasıyla. Boss sürüsünden çok daha dayanıklıdır.
         public float[] TrialHealth = { 40, 140, 90, 900, 60, 110, 90, 800, 35, 220, 160, 1200 };
 
+        /// <summary>Öldürenin Kelle Kılıcı'na yazılan puan, tür sırasıyla: küçük 1, orta 3, elit 15, boss 40.</summary>
+        public int[] KillScores = { 1, 3, 3, 40, 1, 3, 3, 40, 1, 15, 3, 40 };
+
         // Saldıran yaratıklar
         /// <summary>Deneme alanındakiler bu kadar yaklaşana saldırır.</summary>
         public float TrialSight = 20;

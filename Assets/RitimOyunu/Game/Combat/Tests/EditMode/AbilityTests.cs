@@ -597,12 +597,12 @@ namespace RitimOyunu.Game.Combat.Tests
             Assert.AreEqual(stillHidden, sim.Fighters[0].IsHidden);
         }
 
-        /// <summary>Koşu tuşu basılıyken yetenek kendi hareketini yapar, atılarak saldırıya dönmez.</summary>
+        /// <summary>Dash ile birlikte basılan yetenek kendi hareketini yapar, atılarak saldırıya dönmez.</summary>
         [Test]
-        public void HeldRunKeyDoesNotTurnAnAbilityIntoADashAttack()
+        public void DodgePressDoesNotTurnAnAbilityIntoADashAttack()
         {
             CombatSim sim = Duel(Cone());
-            Do(sim, 0, CombatAction.DashHold);
+            Do(sim, 0, CombatAction.Dodge);
             Do(sim, 0, CombatAction.Ability);
             for (int i = 0; i < 120; i++)
             {

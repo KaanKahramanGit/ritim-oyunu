@@ -67,13 +67,13 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <param name="perSecond">Saniyedeki hasar.</param>
         /// <param name="pace">Hareket hızının çarpanı.</param>
         /// <param name="stacks">1'den büyükse hasar, tek darbeninkinin bu katına kadar birikir.</param>
-        public void Afflict(Creature c, string name, float perSecond, float pace, float seconds, float stacks = 1)
+        public void Afflict(Creature c, string name, float perSecond, float pace, float seconds, float stacks = 1, float might = 1)
         {
-            if (!c.IsSolid || c.MaxHealth <= 0 || seconds <= 0 || perSecond <= 0 && pace >= 1) return;
+            if (!c.IsSolid || c.MaxHealth <= 0 || seconds <= 0 || perSecond <= 0 && pace >= 1 && might >= 1) return;
             Affliction a = c.AfflictionList.Find(o => o.Name == name);
             if (a == null) c.AfflictionList.Add(a = new Affliction { Name = name });
             a.PerSecond = stacks > 1 ? Math.Min(a.PerSecond + perSecond, Math.Max(a.PerSecond, perSecond * stacks)) : perSecond;
-            a.Pace = pace; a.EndTick = Tick + Ticks(seconds);
+            a.Pace = pace; a.Might = might; a.EndTick = Tick + Ticks(seconds);
         }
 
         private void StepAfflictions(Creature c)
@@ -98,6 +98,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         private void Hurt(Creature c, float damage)
         {
             c.Taken += Math.Min(damage, c.Health);
+            if (c.HeldLightly && damage > 0) c.HeldEnd = 0;
             c.Health -= damage;
             if (c.Health > 0) return;
             c.Health = 0;
