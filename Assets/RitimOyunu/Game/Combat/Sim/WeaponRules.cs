@@ -7,7 +7,7 @@ namespace RitimOyunu.Game.Combat.Sim
     {
         None, Sword, Greatsword, Axe, Dagger, Mace, Glove, Rapier, Scythe, TwinBlades,
         Spear, Chain, Thrown, Staff, Halberd, Whip, Flask, Book, Instrument, MixedKnife,
-        Bow, Crossbow, Gun, Blowpipe, Mortar, Javelin
+        Bow, Crossbow, Gun, Blowpipe, Mortar, Javelin, Shield
     }
 
     public enum ShotKind
@@ -89,6 +89,18 @@ namespace RitimOyunu.Game.Combat.Sim
         public bool SteadyWindup;
         /// <summary>Blok ok ve mermiyi bedelsiz düşürür.</summary>
         public bool DropsArrows;
+
+        /// <summary>Blokladığı darbenin hasarının bu payı birikir, sıradaki yakın isabete eklenir. En çok ChargeMax, ChargeTime sonra söner.</summary>
+        public double ChargeShare;
+        public double ChargeMax;
+        public double ChargeTime;
+        /// <summary>Bloklanan ve son anda savuşturulan yakın darbenin vurana dönen payı. Dönen birikmez; mermi dönmez, birikir.</summary>
+        public double BlockReflect;
+        public double DeflectReflect;
+        /// <summary>Fırlatılan silah kimseye değmez, düştüğü yerde ThrowStay kadar bekler. Hafif saldırı sahibini en çok bu kadar uzaktan oraya
+        /// zıplatır: LeapTime sürer, inince BlastRadius içine BlastDamage vurur. Silah elden uzaktayken blok yoktur.</summary>
+        public double JumpDistance;
+        public double ThrowStay;
 
         // ---- mermi
         public ShotKind Shot;
@@ -233,6 +245,8 @@ namespace RitimOyunu.Game.Combat.Sim
 
         /// <summary>Hafif saldırısı uzaktan mı çıkar?</summary>
         public bool ShootsLight => (Shot == ShotKind.Straight || Shot == ShotKind.Lob) && !HeavyShoots;
+        public bool Charges => ChargeMax > 0;
+        public bool JumpsToThrown => JumpDistance > 0;
         public bool HasAmmo => AmmoMax > 0;
         public bool Plays => Type == WeaponType.Instrument;
     }

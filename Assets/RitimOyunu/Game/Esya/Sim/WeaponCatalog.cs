@@ -17,6 +17,7 @@ namespace RitimOyunu.Game.Esya.Sim
         private static WeaponSettings Mace() => new WeaponSettings { Type = WeaponType.Mace, Damage = 10, HeavyDamage = 20, Windup = 0.6, BlockedExtra = 15 };
         private static WeaponSettings Glove() => new WeaponSettings { Type = WeaponType.Glove, Damage = 8, HeavyDamage = 16, Range = 1.4, WindupMoveScale = 0.7, StrikeMoveScale = 0.7 };
         private static WeaponSettings Rapier() => new WeaponSettings { Type = WeaponType.Rapier, Damage = 8, HeavyDamage = 16, Range = 2.6, Arc = 30, LungeCost = 20 };
+        private static WeaponSettings Shield() => new WeaponSettings { Type = WeaponType.Shield, Damage = 10, HeavyDamage = 20, Range = 1.8, ChargeShare = 0.5, ChargeMax = 20, ChargeTime = 6 };
         private static WeaponSettings Spear() => new WeaponSettings { Type = WeaponType.Spear, Damage = 16, HeavyDamage = 22, Windup = 0.6, Range = 3, Arc = 40, TipFrom = 2, CloseDamage = 4 };
         private static WeaponSettings Chain() => new WeaponSettings { Type = WeaponType.Chain, Damage = 9, HeavyDamage = 18, Windup = 0.7, Range = 2.2 };
         private static WeaponSettings Staff() => new WeaponSettings { Type = WeaponType.Staff, Damage = 7, HeavyDamage = 7 };
@@ -74,7 +75,7 @@ namespace RitimOyunu.Game.Esya.Sim
             Item("sacilan-bicaklar", "Saçılan Bıçaklar", "Yakında keser, uzağa fırlatır. Atılan yerde kalır; üstünden geçip alınca sonraki atış 12 vurur. 3 bıçak.", With(Knife(), w => { w.AmmoMax = 3; w.AmmoDrops = true; w.RetrievedDamage = 12; })),
             Item("cember-bicak", "Çember Bıçak", "Yakında keser, uzağa fırlatır. En yakındaki 2 kişiye daha seker, sonra döner; dönene kadar yumruk.", With(Knife(), w => { w.Damage = w.ShotDamage = 9; w.ChainTargets = 2; })),
             Item("suriken", "Şuriken", "Yakında keser, uzağa üçlü yelpaze atar, her biri 4 hasar.", With(Knife(), w => { w.ShotDamage = 4; w.ShotCount = 3; w.ShotArc = 24; })),
-            Item("kunai", "Kunai", "Yakında keser, uzağa fırlatır. Saplandıktan sonraki 3 sn içinde ağır saldırı seni hedefin yanına atar.", With(Knife(), w => { w.Damage = w.ShotDamage = 8; w.NoHeavy = false; w.LeapsToStuck = true; w.StackTime = 3; w.LeapDistance = 9; w.LeapDamage = 14; w.LeapPush = 0; w.LeapCooldown = 0; })),
+            Item("kunai", "Kunai", "Yakında keser, uzağa fırlatır. Saplandıktan sonraki 3 sn içinde ağır saldırı seni hedefin yanına atar.", With(Knife(), w => { w.Damage = w.ShotDamage = 8; w.NoHeavy = false; w.LeapsToStuck = true; w.StackTime = 3; w.LeapDistance = 12; w.LeapDamage = 14; w.LeapPush = 0; w.LeapCooldown = 0; })),
 
             // ---- uzak
             Item("seken-yay", "Seken Yay", "Basılı tuttukça gerilir. Ok taştan ve binadan bir kez seker, seken ok daha sert vurur.", With(Bow(), w => { w.WallBounces = 1; w.BounceDamage = 16; })),
@@ -89,7 +90,11 @@ namespace RitimOyunu.Game.Esya.Sim
             Item("uyku-dikeni", "Uyku Dikeni", "6 sn içindeki 3. isabet 1 sn uyutur. Hasar uyandırır.", With(Blowpipe(), w => w.SleepTime = 1)),
             Item("felc-dikeni", "Felç Dikeni", "6 sn içindeki 3. isabetten sonra hedef 1,5 sn dash atamaz.", With(Blowpipe(), w => w.DashLockTime = 1.5)),
             Item("kusatma-havani", "Kuşatma Havanı", "Engelin üstünden 6-20 m'ye atar. Düşeceği yer 1,2 sn önceden görünür. 2,5 sn dolar.", new WeaponSettings { Type = WeaponType.Mortar, Damage = 5, Shot = ShotKind.Lob, ShotDamage = 30, ShotRange = 20, ShotMinRange = 6, FlightTime = 1.2, BlastSize = 2, ShotBlockedCost = 35, ShotStagger = 0.4, NoHeavy = true, AmmoMax = 1, LoadTime = 2.5 }),
-            Item("av-ciriti", "Av Ciriti", "Yakında saplar, ağır saldırı fırlatır; değdiği 2 sn %30 yavaşlar. 3 cirit taşırsın, atılanı yerden alırsın.", new WeaponSettings { Type = WeaponType.Javelin, Damage = 12, HeavyDamage = 18, Range = 3, Arc = 40, Shot = ShotKind.Straight, HeavyShoots = true, ShotDamage = 18, ShotRange = 12, ShotSpeed = 20, AmmoMax = 3, AmmoDrops = true, FoeEffect = new AbilityEffect { Duration = 2, MoveSpeed = Slow } })
+            Item("av-ciriti", "Av Ciriti", "Yakında saplar, ağır saldırı fırlatır; değdiği 2 sn %30 yavaşlar. 3 cirit taşırsın, atılanı yerden alırsın.", new WeaponSettings { Type = WeaponType.Javelin, Damage = 12, HeavyDamage = 18, Range = 3, Arc = 40, Shot = ShotKind.Straight, HeavyShoots = true, ShotDamage = 18, ShotRange = 12, ShotSpeed = 20, AmmoMax = 3, AmmoDrops = true, FoeEffect = new AbilityEffect { Duration = 2, MoveSpeed = Slow } }),
+
+            // ---- kalkan
+            Item("dikenli-kalkan", "Dikenli Kalkan", "Blokladığın yakın darbenin yarısı vurana döner, son anda bloklarsan hepsi. Ok ve büyü dönmez: gücü birikir, sıradaki isabetine eklenir.", With(Shield(), w => { w.Damage = 8; w.HeavyDamage = 16; w.BlockReflect = 0.5; w.DeflectReflect = 1; })),
+            Item("firlatilan-kalkan", "Fırlatılan Kalkan", "Blokladığın güç birikir. Ağır saldırı kalkanı 8 m'ye fırlatır; 3 sn içinde sol tıkla ona zıplar, inişte çevrene vurursun. Kalkan elinde değilken blok yok.", With(Shield(), w => { w.ThrowDistance = 8; w.ThrowSpeed = 14; w.ThrowStay = 3; w.JumpDistance = 12; w.LeapTime = 0.3; w.BlastDamage = 14; w.BlastRadius = 2; w.HeavyCost = 25; }))
         };
     }
 }

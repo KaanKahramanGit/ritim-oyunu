@@ -261,7 +261,7 @@ namespace RitimOyunu.Game.Online.Sim
             w.Flags(f.IsResting, f.ShootsBare, f.AttackHeld, f.WantsLunge, f.BlockHeld, f.BlockPaid, f.BlockMet, f.FaceHeld);
             w.Flags(f.Hand == 1, f.IsWeaponAway, f.IsSwapping, f.IsDrawing, f.IsThrowing, f.IsCounterReady, f.IsBlasting, f.IsLeaping);
             w.Flags(f.IsLunging, f.IsQuick, f.IsShooting, f.IsConing, f.IsActing, f.IsHolding, f.IsAsleep, f.IsPlanted);
-            w.Byte(f.Heat); w.Byte(f.ComboCount); w.Byte(f.Page); w.Byte((int)f.ShotElement); w.Float(f.ShotTension);
+            w.Byte(f.Heat); w.Byte((int)Math.Ceiling(Math.Min(255, f.Charge))); w.Byte(f.ComboCount); w.Byte(f.Page); w.Byte((int)f.ShotElement); w.Float(f.ShotTension);
             foreach (int ammo in f.Ammo) w.Byte(Math.Max(0, ammo));
             if (f.IsPlanted) { w.Float(f.PlantX); w.Float(f.PlantZ); }
             foreach (WeaponSettings weapon in f.Weapons) w.Byte(WeaponNumber(weapon));
@@ -282,7 +282,7 @@ namespace RitimOyunu.Game.Online.Sim
             if (!own) { w.Float(f.ExtraHealth); w.Float(f.ExtraStamina); w.Float(f.AreaSize); return; }
             WriteTick(w, f.SwapEnd, now); WriteTick(w, f.SheathReadyTick, now); WriteTick(w, f.HeatTick, now); WriteTick(w, f.LeapReadyTick, now);
             w.Flags(f.HasDiscount); w.Int(f.LoadTicks); w.Float(f.BlockTax); w.Float(f.Heads);
-            WriteTick(w, f.QuickEnd, now); WriteTick(w, f.HoldTick, now); WriteTick(w, f.DashLockEnd, now); WriteTick(w, f.TaxEnd, now); WriteTick(w, f.StuckEnd, now); WriteTick(w, f.TetherEnd, now);
+            WriteTick(w, f.QuickEnd, now); WriteTick(w, f.HoldTick, now); WriteTick(w, f.DashLockEnd, now); WriteTick(w, f.TaxEnd, now); WriteTick(w, f.StuckEnd, now); w.Int(f.StuckTarget); WriteTick(w, f.TetherEnd, now);
             w.Float(f.TetherX); w.Float(f.TetherZ); w.Float(f.TetherLength);
             w.Int(Number(f.CastingKey)); w.Float(f.CastingRecharge); w.Int(f.HitIndex);
             w.Byte((int)f.Pressed); w.Byte(f.PressSlot); w.Angle(f.PressAim); w.Angle(f.PushDirection); w.Float(f.PushDistance);
@@ -307,7 +307,7 @@ namespace RitimOyunu.Game.Online.Sim
             f.Hand = c & 1; f.IsWeaponAway = (c & 2) != 0; f.IsSwapping = (c & 4) != 0; f.IsDrawing = (c & 8) != 0; f.IsThrowing = (c & 16) != 0; f.IsCounterReady = (c & 32) != 0; f.IsBlasting = (c & 64) != 0; f.IsLeaping = (c & 128) != 0;
             int e = r.Byte();
             f.IsLunging = (e & 1) != 0; f.IsQuick = (e & 2) != 0; f.IsShooting = (e & 4) != 0; f.IsConing = (e & 8) != 0; f.IsActing = (e & 16) != 0; f.IsHolding = (e & 32) != 0; f.IsAsleep = (e & 64) != 0; f.IsPlanted = (e & 128) != 0;
-            f.Heat = r.Byte(); f.ComboCount = r.Byte(); f.Page = r.Byte(); f.ShotElement = (DamageElement)r.Byte(); f.ShotTension = r.Float();
+            f.Heat = r.Byte(); f.Charge = r.Byte(); f.ComboCount = r.Byte(); f.Page = r.Byte(); f.ShotElement = (DamageElement)r.Byte(); f.ShotTension = r.Float();
             if (f.Page > 2 || f.ShotElement > DamageElement.Lightning) throw new PacketException("Böyle bir element yok.");
             for (int i = 0; i < f.Ammo.Length; i++) f.Ammo[i] = r.Byte();
             if (f.IsPlanted) { f.PlantX = r.Float(); f.PlantZ = r.Float(); }
@@ -335,7 +335,8 @@ namespace RitimOyunu.Game.Online.Sim
             if (!own) { f.ExtraHealth = r.Float(); f.ExtraStamina = r.Float(); f.AreaSize = r.Float(); return; }
             f.SwapEnd = ReadTick(r, now); f.SheathReadyTick = ReadTick(r, now); f.HeatTick = ReadTick(r, now); f.LeapReadyTick = ReadTick(r, now);
             f.HasDiscount = (r.Byte() & 1) != 0; f.LoadTicks = r.Int(); f.BlockTax = r.Float(); f.Heads = r.Float();
-            f.QuickEnd = ReadTick(r, now); f.HoldTick = ReadTick(r, now); f.DashLockEnd = ReadTick(r, now); f.TaxEnd = ReadTick(r, now); f.StuckEnd = ReadTick(r, now); f.TetherEnd = ReadTick(r, now);
+            f.QuickEnd = ReadTick(r, now); f.HoldTick = ReadTick(r, now); f.DashLockEnd = ReadTick(r, now); f.TaxEnd = ReadTick(r, now); f.StuckEnd = ReadTick(r, now); f.StuckTarget = r.Int(); f.TetherEnd = ReadTick(r, now);
+            if (f.StuckTarget >= OnlineRules.MaxPlayers) throw new PacketException("Böyle bir oyuncu yok.");
             f.TetherX = r.Float(); f.TetherZ = r.Float(); f.TetherLength = r.Float();
             f.CastingKey = Ability(r.Int()); f.CastingRecharge = r.Float(); f.HitIndex = r.Int();
             f.Pressed = (CombatAction)r.Byte(); f.PressSlot = r.Byte(); f.PressAim = r.Angle(); f.PushDirection = r.Angle(); f.PushDistance = r.Float();
