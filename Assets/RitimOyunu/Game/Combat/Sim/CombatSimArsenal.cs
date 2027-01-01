@@ -16,6 +16,8 @@ namespace RitimOyunu.Game.Combat.Sim
             public double StuckDamage;
             public int Elements, ElementTick = Fighter.Never;
             public int Stacks, StackTick = Fighter.Never;
+            public int BloodEnd = Fighter.Never, SealEnd = Fighter.Never;
+            public AbilityEffect SealEffect;
         }
 
         private readonly Dictionary<(int Attacker, int Target), Traces> _traces = new Dictionary<(int, int), Traces>();
@@ -376,6 +378,7 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Silahın bu isabete kattıkları. Saldıranın ve hedefte biriken izlerin sayaçlarını ilerletir.</summary>
         private WeaponTouch Touch(Fighter attacker, in HitTarget target, WeaponSettings weapon, double damage, bool shot, DamageElement element)
         {
+            damage = Sharpen(attacker, damage, shot);
             var touch = new WeaponTouch { Damage = damage, Element = element };
             Traces traces = TracesOf(attacker.Id, target.Id);
             bool heavy = attacker.IsHeavy && !shot, popper = weapon == null || weapon.StickMax == 0;
@@ -538,8 +541,9 @@ namespace RitimOyunu.Game.Combat.Sim
             double damage = touch.Damage;
             if (target.Phase == FighterPhase.Exhausted) damage *= attacker.Stats.ExhaustedDamage;
             AddVenom(attacker, target, damage);
-            target.Health = Math.Max(0, target.Health - damage * target.Stats.DamageTaken * Taken(hit.Element, target));
+            damage = Harm(target, damage * target.Stats.DamageTaken * Taken(hit.Element, target));
             CountHarm(attacker, target);
+            Dealt(attacker.Id, target.Id, damage, null);
             Emit(CombatEventKind.Hit, attacker, target);
             double stagger = hit.IsPinned ? weapon.PinTime : touch.Stagger > 0 ? touch.Stagger : weapon.ShotStagger > 0 ? weapon.ShotStagger : _settings.WeaponShot.Stagger;
             Stagger(target, stagger);

@@ -132,7 +132,7 @@ namespace RitimOyunu.Harita
                 Yazi(new Rect(p.x - 20, p.y - (gozcu ? 34 : 26), 40, 30), "!", gozcu ? 38 : 28, gozcu ? new Color32(255, 60, 40, 255) : new Color32(255, 122, 46, 255), TextAnchor.UpperCenter, true);
             }
             if (!_dizili) return;
-            for (int i = 0; i < 8; i++) { Vector2 d = DizYer(i); if (!Gorur(d.x, d.y)) continue; Vector2 p = Ekran(d.x, d.y, _v.Yukseklik(d.x, d.y) - .35f); Yazi(new Rect(p.x - 80, p.y + 2, 160, 20), _v.Klaslar[i].ad, 13, Kagit, TextAnchor.UpperCenter, true); }
+            for (int i = 0; i < KlasSayi; i++) { Vector2 d = DizYer(i); if (!Gorur(d.x, d.y)) continue; Vector2 p = Ekran(d.x, d.y, _v.Yukseklik(d.x, d.y) - .35f); Yazi(new Rect(p.x - 80, p.y + 2, 160, 20), _v.Klaslar[i].ad, 13, Kagit, TextAnchor.UpperCenter, true); }
         }
 
         // ---- haritalar ----
@@ -203,24 +203,24 @@ namespace RitimOyunu.Harita
         // ---- karakter seçme ----
         private void Karakterler()
         {
-            var r = new Rect(12, 150, 168, 290); _alan.Add(r); Kutu(r, new Color(.08f, .067f, .055f, .82f)); Cerceve(r, Kagit);
+            var r = new Rect(12, 150, 168, 329); _alan.Add(r); Kutu(r, new Color(.08f, .067f, .055f, .82f)); Cerceve(r, Kagit);
             Yazi(new Rect(22, 157, 150, 20), _v.Klaslar[_secili].ad, 16, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(22, 178, 150, 18), _v.Klaslar[_secili].rol, 13, Kagit);
-            for (int i = 0; i < 8; i++)
+            for (int i = 0; i < KlasSayi; i++)
             {
                 var k = new Rect(20 + i % 4 * 39, 201 + i / 4 * 39, 35, 35);
                 Kutu(new Rect(k.x - 2, k.y - 2, 39, 39), i == _secili ? Turuncu : Murekkep); Kutu(k, new Color32(74, 74, 54, 255));
-                GUI.DrawTextureWithTexCoords(k, _c.Yuzler, new Rect(i / 8f, 0, 1 / 8f, 1));
+                if (i < KlasKahin) GUI.DrawTextureWithTexCoords(k, _c.Yuzler, new Rect(i / 8f, 0, 1 / 8f, 1)); else PortreCiz(k, i, true);
                 Yazi(new Rect(k.x, k.y, 34, 35), "F" + (i + 1), 11, Color.white, TextAnchor.LowerRight, true);
                 if (GUI.Button(k, GUIContent.none, GUIStyle.none)) KarakterSec(i);
             }
-            if (Dugme(new Rect(20, 285, 152, 32), "Hepsini yan yana diz", _dizili, 13))
+            if (Dugme(new Rect(20, 324, 152, 32), "Hepsini yan yana diz", _dizili, 13))
             {
-                _dizili = !_dizili; if (_dizili) { Yer b = _v.Bazlar[_ben]; Git(b.x - 1.6f, b.y - .2f); Mesaj("Sekiz karakter base’inde dizildi"); }
+                _dizili = !_dizili; if (_dizili) { Yer b = _v.Bazlar[_ben]; Git(b.x - 1.6f, b.y - .2f); Mesaj("Bütün karakterler base’inde dizildi"); }
             }
-            if (Dugme(new Rect(20, 323, 152, 32), "Gece kenar ışığı", _kenar, 13)) { _kenar = !_kenar; AyarYaz(); }
-            if (Dugme(new Rect(20, 361, 152, 32), Agacim.Free > 0 ? "Yetenekler (P): " + Agacim.Free : "Yetenekler (P)", Agacim.Free > 0, 13)) AgacAcKapa();
-            if (Dugme(new Rect(20, 399, 74, 32), "+1 seviye", false, 13)) SeviyeKomut(HeroAction.GainLevels, 1); // deneme: oyunda tecrübe toplarıyla gelir
-            if (Dugme(new Rect(98, 399, 74, 32), "+5 seviye", false, 13)) SeviyeKomut(HeroAction.GainLevels, 5);
+            if (Dugme(new Rect(20, 362, 152, 32), "Gece kenar ışığı", _kenar, 13)) { _kenar = !_kenar; AyarYaz(); }
+            if (Dugme(new Rect(20, 400, 152, 32), Agacim.Free > 0 ? "Yetenekler (P): " + Agacim.Free : "Yetenekler (P)", Agacim.Free > 0, 13)) AgacAcKapa();
+            if (Dugme(new Rect(20, 438, 74, 32), "+1 seviye", false, 13)) SeviyeKomut(HeroAction.GainLevels, 1); // deneme: oyunda tecrübe toplarıyla gelir
+            if (Dugme(new Rect(98, 438, 74, 32), "+5 seviye", false, 13)) SeviyeKomut(HeroAction.GainLevels, 5);
         }
 
         // ---- alttaki düğmeler ("i") ----
@@ -254,7 +254,7 @@ namespace RitimOyunu.Harita
                 y -= 44; x = (_gen - SiraGen(yz) - 130) / 2;
                 for (int i = 0; i < ad.Length; i++) if (DugmeSira(ref x, y, yz[i])) HareketYap(ad[i]);
                 if (DugmeSira(ref x, y, "Koş (Shift)", _kosDugme)) _kosDugme = !_kosDugme;
-                y -= 28; Yazi(new Rect(0, y, _gen, 22), "Yürü WASD, ağır saldırı sol tıkı basılı tut, atılarak saldırı Boşluk + sol tık, blok sağ tık, saldırıyı iptal hazırlıkta sağ tık, topla / ağaç kes / kullan F, yetenekler 1-4, yetenek ağacı P, karakter F1-F8, yakınlaş fare tekerleği", 14, Kagit, TextAnchor.UpperCenter);
+                y -= 28; Yazi(new Rect(0, y, _gen, 22), "Yürü WASD, ağır saldırı sol tıkı basılı tut, atılarak saldırı Boşluk + sol tık, blok sağ tık, saldırıyı iptal hazırlıkta sağ tık, topla / ağaç kes / kullan F, yetenekler 1-4, yetenek ağacı P, karakter F1-F10, yakınlaş fare tekerleği", 14, Kagit, TextAnchor.UpperCenter);
             }
             if (ey != null && Dugme(new Rect(_gen / 2 - 125, y - (_panel ? 50 : 4), 250, 42), ey, true, ey.Length > 26 ? 15 : 18)) EylemYap();
         }

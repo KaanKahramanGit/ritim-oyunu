@@ -119,7 +119,7 @@ namespace RitimOyunu.Harita
             r.Hat = new Konuk { Es = es, SonNot = _notlar.Last }; r.Klas = klas; r.Seviye = 1; r.Yuruyor = r.Kosuyor = r.Cokmus = r.Fenerli = false;
             YerBul(MeydanX(r.Id), MeydanY, out r.X, out r.Y); r.OncX = r.GX = r.X; r.OncY = r.GY = r.Y; r.Dx = 0; r.Dy = -1;
             _yetenek.ResetPlayer(r.Id, klas); _kahraman.ResetPlayer(r.Id, klas);
-            _sim.Join(r.Id, r.X / Olcek, -r.Y / Olcek, Derece(r.Dx, r.Dy), klas >= 3 && klas <= 6); GucUygula(r.Id); _sim.Revive(r.Id); TakimKur();
+            _sim.Join(r.Id, r.X / Olcek, -r.Y / Olcek, Derece(r.Dx, r.Dy), UzakciMi(klas)); GucUygula(r.Id); _sim.Revive(r.Id); TakimKur();
             _notlar.Add(_sim.Tick, NoteKind.Room, (int)RoomNote.Joined, r.Id); OdaOldu(RoomNote.Joined, r.Id, 0);
         }
 
@@ -159,7 +159,7 @@ namespace RitimOyunu.Harita
             {
                 case InputKind.Combat when c.Value >= 0 && c.Value < HeroSettings.AbilityCount: _sim.Submit(new CombatCommand(_sim.Tick, r.Id, (CombatAction)c.Action, c.Aim, c.Value, c.Distance)); break;
                 case InputKind.Skill:
-                    if ((SkillAction)c.Action == SkillAction.SelectClass && c.Value >= 0 && c.Value < 8) { r.Klas = c.Value; _sim.SetRanged(r.Id, c.Value >= 3 && c.Value <= 6); }
+                    if ((SkillAction)c.Action == SkillAction.SelectClass && c.Value >= 0 && c.Value < KlasSayi) { r.Klas = c.Value; _sim.SetRanged(r.Id, UzakciMi(c.Value)); }
                     _yetenek.Submit(new SkillCommand(_yetenek.Tick, r.Id, (SkillAction)c.Action, c.Value)); break;
                 case InputKind.Hero when (HeroAction)c.Action != HeroAction.GainXp: _kahraman.Submit(new HeroCommand(_kahraman.Tick, r.Id, (HeroAction)c.Action, c.Value)); break;
                 case InputKind.Room: OdaUygula(r.Id, (RoomAction)c.Action, c.Value); break;

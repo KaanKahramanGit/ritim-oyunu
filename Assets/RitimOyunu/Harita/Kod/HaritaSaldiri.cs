@@ -65,7 +65,7 @@ namespace RitimOyunu.Harita
             Fighter f = _sim.Fighters[kim]; Vector2 y = Yeri(kim), on = Yonu(f.ActionDirection);
             if (f.Weapon != null) { SilahVurus(kim); return; }
             float ox = y.x + on.x * 2.7f, oy = y.y + on.y * 2.7f; bool agir = f.IsHeavy; CombatSettings ayar = dovusAyari.Combat;
-            switch (KlasOf(kim))
+            switch (Benzer(KlasOf(kim)))
             {
                 case 0: Savur(kim, 4.8f, .17f, .22f, ElHasari(kim)); break;
                 case 1: Savur(kim, 4.5f, .3f, .34f, ElHasari(kim)); HalkaEkle(ox, oy, .4f, 2.4f, .3f, .5f, Toprak); break;

@@ -40,6 +40,8 @@ namespace RitimOyunu.Game.Combat.Sim
         public bool Unstoppable;
         /// <summary>Açıkta da görünmez. Vurunca, saldırınca ya da darbe yiyince biter; etkinin kalanı sürer.</summary>
         public bool Hidden;
+        /// <summary>Yalnız yetenek gücüne eklenen pay; Damage gibi her hasarı değil.</summary>
+        public double SpellBonus;
     }
 
     /// <summary>
@@ -113,6 +115,38 @@ namespace RitimOyunu.Game.Combat.Sim
         public AbilityEffect SelfEffect = new AbilityEffect();
         public AbilityEffect TargetEffect = new AbilityEffect();
 
+        /// <summary>O anki canın bedel olarak alınan payı, 0-1.</summary>
+        public double HealthShare;
+        /// <summary>Değdiği her hedef için kendine verdiği can.</summary>
+        public double HealPerTarget;
+        /// <summary>Dilim bir anda değil, darbe sürerken içten dışa açılır; dash ile içinden geçilir.</summary>
+        public bool Spreads;
+        /// <summary>Sendeletmesinden kurtulan bu kadar süre böyle bir yetenekle yeniden sendelemez. 0: sınırsız.</summary>
+        public double CalmTime;
+        /// <summary>Yaratıkları bu kadar süre birbirine saldırtır.</summary>
+        public double CharmTime;
+        public double Shield;
+        public double ShieldTime;
+        /// <summary>Teraziyi kaydırması: eksi şeytana, artı meleğe.</summary>
+        public double Balance;
+        /// <summary>Terazi hangi uca yakınsa oraya kaydırması.</summary>
+        public double BalanceOnward;
+        /// <summary>Tuştayken terazinin kayma hızı; 0 değiştirmez.</summary>
+        public double BalanceRate;
+        /// <summary>Tuştayken terazi işlemez, dönüşüm olmaz.</summary>
+        public bool BreaksBalance;
+        /// <summary>Terazi uçtayken basılınca bu kadar süre dönüştürür.</summary>
+        public double FormTime;
+        /// <summary>Hedefte TargetEffect süresince kalan iz.</summary>
+        public AbilityMark Mark;
+        /// <summary>Mühürlü hedefe ek hasar; mührü tüketir.</summary>
+        public double SealBonus;
+        /// <summary>Mühürlü hedefe değince birinci tuş hemen hazır olur; mührü tüketir.</summary>
+        public bool SealRefreshes;
+        /// <summary>Tuştayken hep işleyen etki (Duration 0 ise yok). SelfEffect sürerken onun yerine SelfEffect geçer.</summary>
+        public AbilityEffect Lasting = new AbilityEffect();
+        public SummonSettings Summon = new SummonSettings();
+
         /// <summary>Nişan alınır; ötekiler farenin nerede olduğuna bakmaz ya da her yöne hemen çıkar.</summary>
         public bool IsAimed => Shape == AbilityShape.Cone || Shape == AbilityShape.Projectile || Shape == AbilityShape.Ground;
         /// <summary>Değdiğine dövüş kuralları karar verir; mermi ve yerdeki alan haritadan bildirilir.</summary>
@@ -133,13 +167,25 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Beklemenin sahibi. Bir yeteneğin farklı halleri aynı beklemeyi paylaşır.</summary>
         internal readonly object Key;
 
-        public AbilitySlot(AbilitySettings ability, bool open = true, double power = 1, double recharge = 1, object key = null)
+        /// <summary>Dönüşmüşken aynı tuşta duran yetenekler; yoksa null.</summary>
+        private readonly AbilitySettings _devil, _angel;
+
+        public AbilitySlot(AbilitySettings ability, bool open = true, double power = 1, double recharge = 1, object key = null, AbilitySettings devil = null, AbilitySettings angel = null)
         {
+            _devil = devil;
+            _angel = angel;
             Ability = ability ?? throw new ArgumentNullException(nameof(ability));
             Open = open;
             Power = power;
             Recharge = recharge;
             Key = key ?? ability;
+        }
+
+        /// <summary>Tuşun bu bedendeki hali. Her bedenin yeteneği kendi beklemesini tutar.</summary>
+        public AbilitySlot In(BodyForm form)
+        {
+            AbilitySettings other = form == BodyForm.Devil ? _devil : form == BodyForm.Angel ? _angel : null;
+            return other == null ? this : new AbilitySlot(other, Open, Power, Recharge);
         }
     }
 

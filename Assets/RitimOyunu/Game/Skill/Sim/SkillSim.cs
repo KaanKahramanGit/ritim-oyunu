@@ -105,7 +105,7 @@ namespace RitimOyunu.Game.Skill.Sim
                     player.Current.RefundAll();
                     return true;
                 case SkillAction.SelectClass:
-                    if (!Array.Exists(_settings.Classes, c => c.Class == command.Value)) return false;
+                    if (!_settings.TryStartOf(command.Value, out _)) return false;
                     Select(player, command.Value);
                     return true;
                 case SkillAction.GrantTrialPoints:

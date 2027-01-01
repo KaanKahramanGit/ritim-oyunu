@@ -916,3 +916,16 @@ MonoBehaviour:
           Value: 25
         - Stat: 23
           Value: -25
+    Guests:
+    - Class: 8
+      Host: 4
+      Style: 2
+      Strength: 7
+      Dexterity: 5
+      Intelligence: 18
+    - Class: 9
+      Host: 0
+      Style: 0
+      Strength: 12
+      Dexterity: 8
+      Intelligence: 10

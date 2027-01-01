@@ -73,7 +73,7 @@ namespace RitimOyunu.Harita
         {
             _kurBas = Time.realtimeSinceStartup;
             if (!kamera) kamera = Camera.main;
-            _hazir = false; _ekran = Ekranlar.Yukleme; _secili = Mathf.Clamp(PlayerPrefs.GetInt(KarakterKaydi, 0), 0, 7);
+            _hazir = false; _ekran = Ekranlar.Yukleme; _secili = Mathf.Clamp(PlayerPrefs.GetInt(KarakterKaydi, 0), 0, KlasSayi - 1);
             kamera.cullingMask = 0; // dünya kurulana ve oyuna girilene kadar yalnız menü çizilir
             kamera.nearClipPlane = 2; kamera.farClipPlane = 200; kamera.fieldOfView = YariAci * 2 * Mathf.Rad2Deg;
             kamera.clearFlags = CameraClearFlags.SolidColor; kamera.backgroundColor = new Color(.010f, .012f, .016f);
@@ -149,8 +149,8 @@ namespace RitimOyunu.Harita
                 _fTus = k.fKey.isPressed; if (k.fKey.wasPressedThisFrame && !SayfaAcik) EylemYap(true);
                 KeyControl[] beceri = { k.digit1Key, k.digit2Key, k.digit3Key, k.digit4Key };
                 for (int i = 0; i < beceri.Length; i++) if (beceri[i].wasPressedThisFrame) BeceriBas(i);
-                KeyControl[] sayi = { k.f1Key, k.f2Key, k.f3Key, k.f4Key, k.f5Key, k.f6Key, k.f7Key, k.f8Key }; // yalnız denemede: oyunda karakter baştan seçilir
-                for (int i = 0; i < 8; i++) if (sayi[i].wasPressedThisFrame) KarakterSec(i);
+                KeyControl[] sayi = { k.f1Key, k.f2Key, k.f3Key, k.f4Key, k.f5Key, k.f6Key, k.f7Key, k.f8Key, k.f9Key, k.f10Key }; // yalnız denemede: oyunda karakter baştan seçilir
+                for (int i = 0; i < sayi.Length; i++) if (sayi[i].wasPressedThisFrame) KarakterSec(i);
                 _kosTus = k.leftShiftKey.isPressed || k.rightShiftKey.isPressed;
                 if (k.spaceKey.wasPressedThisFrame) DodgeBas(sx, sy);
                 if (k.rKey.wasPressedThisFrame && !SayfaAcik) KampYenile();
@@ -386,7 +386,7 @@ namespace RitimOyunu.Harita
                         Vector2 c = CadirYer(p, i);
                         _yakinEngel.Add(new Vector3(c.x - .9f, c.y, 1.6f)); _yakinEngel.Add(new Vector3(c.x + .9f, c.y, 1.6f));
                     }
-            if (_dizili) for (int i = 0; i < 8; i++) { Vector2 d = DizYer(i); _yakinEngel.Add(new Vector3(d.x, d.y, .6f)); }
+            if (_dizili) for (int i = 0; i < KlasSayi; i++) { Vector2 d = DizYer(i); _yakinEngel.Add(new Vector3(d.x, d.y, .6f)); }
         }
 
         private static float Ittir(ref float X, ref float Y, float ex, float ey, float er)
@@ -469,10 +469,10 @@ namespace RitimOyunu.Harita
         private void KarakterDiz()
         {
             _c.KenarIsigi(_kenar && _gece > .62f); foreach (DizAgi a in _c.Yetenek) a.Temizle(); _c.Kopya.Temizle();
-            for (int i = 0; i < 8; i++)
+            for (int i = 0; i < _c.Dizili.Length; i++)
             {
-                DizAgi d = _c.Dizili[i]; d.Temizle(); Vector2 y = DizYer(i); foreach (Rakip r in _otekiler) if (r.Klas == i) RakipDiz(d, r);
-                if (_dizili && Gorur(y.x, y.y))
+                DizAgi d = _c.Dizili[i]; d.Temizle(); Vector2 y = DizYer(i); foreach (Rakip r in _otekiler) if (GorunusKlas(r.Id) == i) RakipDiz(d, r);
+                if (_dizili && i < KlasSayi && Gorur(y.x, y.y))
                 {
                     // dizilenler nefes alır; sen saldırınca, zıplayınca, yuvarlanınca hepsi aynısını kendi çizimiyle yapar
                     bool taklit = !Serbest; Hareket A = _v.Ani[i][taklit ? _ad == Atak ? _v.KlasAni[i].saldiri : _ad : "bekleme"];
@@ -483,9 +483,9 @@ namespace RitimOyunu.Harita
             }
             _c.Oyuncu.Temizle();
             int yetenek = YetenekKaresi(Benim);
-            if (yetenek >= 0) YetenekKareDiz(_secili, yetenek, _x, _y, AyakYuk(_x, _y, _h), _yon, _yon == 0 && _sol);
+            if (yetenek >= 0) YetenekKareDiz(GorunusKlas(Ben), yetenek, _x, _y, AyakYuk(_x, _y, _h), _yon, _yon == 0 && _sol);
             else _c.Oyuncu.Ekle(_x, _y, AyakYuk(_x, _y, _h), -KarakterBoy, KareNo(), 16, .0605f, _yon == 0 && _sol, Egim());
-            _c.Oyuncu.Yaz(); _c.Gizlilik(_secili, _gizG); foreach (DizAgi a in _c.Yetenek) a.Yaz(); KopyaDiz(); _c.Kopya.Yaz();
+            _c.Oyuncu.Yaz(); _c.Gizlilik(GorunusKlas(Ben), _gizG); _c.OyuncuBoya(GorunusKlas(Ben)); foreach (DizAgi a in _c.Yetenek) a.Yaz(); KopyaDiz(); _c.Kopya.Yaz();
         }
 
         /// <summary>Ayak altındaki temas gölgesi.</summary>
@@ -499,7 +499,7 @@ namespace RitimOyunu.Harita
             }
             foreach (Rakip r in _otekiler) if (Gorunur(r.Id)) K(r.GX, r.GY, _sim.Fighters[r.Id].IsAlive ? 3.6f : 4.4f);
             K(_x, _y, _ad == "olme" ? 4.4f : 3.6f);
-            if (_dizili) for (int i = 0; i < 8; i++) { Vector2 d = DizYer(i); if (Gorur(d.x, d.y)) K(d.x, d.y, 3.6f); }
+            if (_dizili) for (int i = 0; i < KlasSayi; i++) { Vector2 d = DizYer(i); if (Gorur(d.x, d.y)) K(d.x, d.y, 3.6f); }
             foreach (Yaratik m in _v.Yaratiklar) if (m.Var && Uz(m.gx - _x, m.gy - _y) < Mathf.Min(80, _gorus * .93f)) K(m.gx, m.gy, m.b * m.Tur.golge * (1 - m.C.Sink * .6f));
             _c.Leke.Yaz();
         }
