@@ -10,11 +10,10 @@ namespace RitimOyunu.Game.Koy.Sim
         public int Max { get; }
         public int Left { get; private set; }
 
-        /// <param name="fromCentre">Haritanın ortasına uzaklığı.</param>
-        public GoldDeposit(BaseSettings settings, double fromCentre)
+        /// <param name="size">Bölgenin zorluğundan gelir (Loot.GoldSize): zengin yatak kenardadır.</param>
+        public GoldDeposit(BaseSettings settings, int size)
         {
-            for (int i = 0; i < settings.Deposits.Length; i++)
-                if (settings.Deposits[i].Within <= 0 || fromCentre < settings.Deposits[i].Within) Size = i;
+            Size = Math.Max(0, Math.Min(settings.Deposits.Length - 1, size));
             Left = Max = settings.Deposits[Size].Gold;
         }
 

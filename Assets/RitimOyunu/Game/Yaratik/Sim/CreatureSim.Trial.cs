@@ -98,12 +98,12 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <summary>Canını düşürür; bitince öldürür.</summary>
         private void Hurt(Creature c, float damage)
         {
-            c.Taken += Math.Min(damage, c.Health);
+            c.Taken += Math.Min(damage, c.Health); c.HurtAt = Tick;
             if (c.HeldLightly && damage > 0) c.HeldEnd = 0;
             c.Health -= damage;
             if (c.Health > 0) return;
             c.Health = 0;
-            Set(c, Mood.Dead); c.Attack = null; DropZones(c);
+            Set(c, Mood.Dead); c.Attack = null; c.IsFighting = c.IsProvoked = false; DropZones(c);
             c.DeadDay = c.IsTrial || c.IsCamp || c.IsGuard ? int.MaxValue : Day;
             Say(CreatureEventKind.Died, c);
         }

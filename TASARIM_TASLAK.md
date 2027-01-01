@@ -141,7 +141,7 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 **KARAR (geçerli)**
 - Altın: otomasyon. Odun: kule ve duvar. Et: karakter gelişimi. Etin ana kaynağı Elitler ve zindanlar; avcı kulübesi yavaş ama güvenli miktar verir.
 - Kasabanın yerini oyuncu seçer. Yapılar kaynak taşındıkça büyür.
-- Riskli ve değerli kaynaklar herkese benzer uzaklıkta, ortadadır.
+- Riskli ve değerli kaynaklar herkese benzer uzaklıkta, ortadadır. **YENİ (2 Ocak 2027, Rol 1, Kaan'ın onayı bekleniyor):** ortada değil, zor bölgelerde, kenarlardadır; kod böyle ([Docs/HaritaPlani.md](Docs/HaritaPlani.md)).
 - Bant iki nesne arasında kurulur, oyuncuyu taşır ama savunmasız bırakır. Üstünden atılmak taşınan malı kırar.
 - Hafif düşmanlar banttan etkilenir, ağırlar etkilenmez. Bantlar zehir gibi maddeler taşır; zehir kulede birikir veya yere yayılır. Rezonans modülü bandı silaha çevirir.
 - Merkez tamamen kapatılırsa moblar duvar kırar. Barakadan at alınır.
@@ -160,7 +160,7 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 
 **ÖNERİ (base'i kodlarken doldurulan boşluklar, 2 Ocak 2027; onay bekliyor)**
 - Taşınan altın en çok 50'dir ve ölünce olduğu yere düşer. Öteki kaynakların taşıma sınırı yok.
-- Üç altın yatağı: zengin olan ortaya yakın ve daha hızlı kazılır. Küçük yatak da seviye 3'e yeter, yalnız daha geç.
+- Üç altın yatağı: zengin olan zor bölgelerde, kenardadır ve daha hızlı kazılır (YENİ, onay bekliyor). Küçük yatak da seviye 3'e yeter, yalnız daha geç.
 - Ana binanın canı vardır (800, 1200, 1700, 2400). Biterse base yıkılır, deposu yerde sandık olarak kalır, o maçta yenisi kurulamaz. Yıkılan base'in zindana dönüşmesi ayrı iştir.
 - Yıkılan sur parçası kendiliğinden gelmez, 2 odunla yeniden çizilir. Kapıdan yalnız sahibi ve takımı geçer, canı surun yarısıdır.
 - Sur ve binalar bütün okları, büyüleri ve mermileri durdurur; savunanınkileri de.

@@ -174,6 +174,32 @@ namespace RitimOyunu.Game.Koy.Tests
             }
         }
 
+        /// <summary>Değerli altın uzakta; ilk base'i kurmaya yetecek küçük yatak her başlangıca aynı uzaklıktadır.</summary>
+        [Test]
+        public void EveryCampHasGoldNearbyWithRoomForABase()
+        {
+            string json = System.IO.File.ReadAllText("Assets/RitimOyunu/Harita/Resources/Harita/HaritaVeri.json");
+            var gold = System.Text.RegularExpressions.Regex.Matches(json, "\"t\":\\s*\"altin\",\\s*\"x\":\\s*(\\d+),\\s*\"y\":\\s*(\\d+)").Cast<System.Text.RegularExpressions.Match>()
+                .Select(m => (x: int.Parse(m.Groups[1].Value), y: int.Parse(m.Groups[2].Value))).ToList();
+            double Far(double x, double y, double a, double b) => Math.Sqrt((x - a) * (x - a) + (y - b) * (y - b));
+            VillageWorld world = New(); int camps = 0;
+            foreach ((string kind, MapFile.Circle camp) in MapFile.Load().Places)
+            {
+                if (kind != "baz") continue;
+                camps++;
+                var near = gold.OrderBy(g => Far(g.x, g.y, camp.X, camp.Y)).First();
+                double away = Far(near.x, near.y, camp.X, camp.Y), site = double.MaxValue;
+                Assert.IsTrue(away > 70 && away < 90);
+                Assert.IsTrue(Enumerable.Range(0, 36).Any(i => CanStand(near.x + 4.5 * Math.Cos(i * Math.PI / 18), near.y + 4.5 * Math.Sin(i * Math.PI / 18))));
+                for (int y = near.y - 40; y <= near.y + 40; y += 2)
+                for (int x = near.x - 40; x <= near.x + 40; x += 2)
+                    if (Far(x, y, near.x, near.y) < site && world.CheckSite(x, y, out _) == SiteVerdict.Ok) site = Far(x, y, near.x, near.y);
+                TestContext.WriteLine($"kamp {camp.X} {camp.Y}: altın {away:F0}, en yakın base yeri yataktan {site:F0} birim");
+                Assert.IsTrue(site <= 40);
+            }
+            Assert.AreEqual(6, camps);
+        }
+
         [Test]
         public void EachReasonIsReported()
         {

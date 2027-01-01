@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using RitimOyunu.Game.Combat.Sim;
+using RitimOyunu.Game.Ganimet.Sim;
 using RitimOyunu.Game.Online.Sim;
 using RitimOyunu.Game.Yaratik.Client;
 using RitimOyunu.Game.Yaratik.Sim;
@@ -46,6 +47,7 @@ namespace RitimOyunu.Harita
             if (!yaratikAyari) { Debug.LogError("Harita: yaratık ayar dosyası bağlı değil, başlangıç değerleri kullanılıyor"); yaratikAyari = ScriptableObject.CreateInstance<CreatureTuning>(); }
             _yarDunya = new YaratikDunya(_v); _catlak.Clear();
             _yar = new CreatureSim(_yarDunya, yaratikAyari.Creatures, (uint)Random.Range(1, int.MaxValue));
+            foreach (Yer p in _v.Yerler) if (p.zor > 0) p.zor = Loot.Tier(Ganimet, _v.Bolge(p.x, p.y)); // ekranda yazan, yaratıkların gücüyle aynı olsun
             var kamp = new Dictionary<Vector2, Clan>();
             foreach (Yaratik m in _v.Yaratiklar)
             {
@@ -53,7 +55,7 @@ namespace RitimOyunu.Harita
                 if (!kamp.TryGetValue(ev, out Clan k))
                 {
                     bool boss = false; foreach (Yer p in _v.Yerler) if (p.t == "boss" && Uz(p.x - m.hx, p.y - m.hy) < p.r) boss = true;
-                    kamp[ev] = k = _yar.AddClan((Family)(m.tur / 4), m.hx, m.hy, boss);
+                    kamp[ev] = k = _yar.AddClan((Family)(m.tur / 4), m.hx, m.hy, boss, Loot.Tier(Ganimet, _v.Bolge(m.hx, m.hy)));
                 }
                 m.C = _yar.Add(k, (Species)m.tur, m.x, m.y, m.Govde); m.Yerles();
             }
@@ -130,11 +132,14 @@ namespace RitimOyunu.Harita
                 case CreatureEventKind.Noticed when c.Species == Species.Scout: Mesaj("Dikenli seni gördü. Kesmezsen köyünü bulup sürüsünü getirir", 6); break;
                 case CreatureEventKind.ScoutLost: Mesaj("Dikenli izini kaybetti"); break;
                 case CreatureEventKind.VillageFound: Mesaj("Dikenli köyünü buldu! Kampına varmadan yakala", 7); break;
-                case CreatureEventKind.Died: Mesaj("Dikenli öldü, kampı yarın yenisini yollar", 5); break;
+                case CreatureEventKind.Died:
+                    GanimetDusur(c);
+                    if (gorunur) FilmOynat(Film.Duman, o.X, o.Y, 2.6f, .6f, Ak); Cal(_sesKirik, ses * .7f);
+                    if (c.Species == Species.Scout) Mesaj("Dikenli öldü, kampı yarın yenisini yollar", 5); break;
                 case CreatureEventKind.RaidGathering: Cal(_sesKukre, Mathf.Max(.55f, uzak)); Mesaj("Boynuzlular kükredi: sürü 30 saniye sonra köyüne yürüyecek", 8); break;
                 case CreatureEventKind.RaidMarching: Mesaj("Sürü köyüne yürüyor", 6); break;
                 case CreatureEventKind.RaidArrived: Mesaj("Sürü köyünü sardı, tezgâh durdu", 7); break;
-                case CreatureEventKind.RaidBroken: Mesaj("Sürü dağıldı", 5); break;
+                case CreatureEventKind.RaidBroken: Mesaj("Baskın bitti", 5); break;
             }
         }
 
@@ -142,7 +147,7 @@ namespace RitimOyunu.Harita
         private string BaskinYazi()
         {
             Clan k = _yar.RaidOn(0); if (k == null) return "";
-            string vur = ", dağıtmak için vuruş " + k.RaidHits + "/" + yaratikAyari.Creatures.RaidHits;
+            string vur = ", kalan " + k.Left + "/" + k.Members.Count;
             return k.Raid == RaidState.Gathering ? "Boynuzlular toplanıyor: " + Mathf.CeilToInt((k.RaidPhaseEnd - _yar.Tick) / 60f) + " sn"
                 : k.Raid == RaidState.Marching ? "Sürü köyüne geliyor" + vur : "Köyün kuşatma altında, tezgâh durdu" + vur;
         }
@@ -277,10 +282,23 @@ namespace RitimOyunu.Harita
             }
         }
 
-        // ------------------------------------------------------------------ editör denemesi: "yaratik sergi | durum"
+        // ------------------------------------------------------------------ editör denemesi: "yaratik sergi | durum | git <tür> [zorluk] | vur <hasar> [tür]"; son ikisi gezenler içindir
         private string YaratikDene(string[] p)
         {
             if (p.Length > 1 && p[1] == "sergi") YaratikSergiGit();
+            if (p.Length > 2)
+            {
+                int sayi = int.Parse(p[2]), zor = p.Length > 3 ? int.Parse(p[3]) : 0; Yaratik en = null; float u = float.MaxValue; bool git = p[1] == "git";
+                foreach (Yaratik m in _v.Yaratiklar)
+                {
+                    Creature c = m.C; float d = Uz(c.X - _x, c.Y - _y); if (!c.IsAlive || c.IsShow || c.IsTrial || c.IsCamp || c.IsGuard || d >= u) continue;
+                    if (git ? (int)c.Species != sayi || zor > 0 && c.Clan.Tier != zor : p.Length > 3 && (int)c.Species != zor) continue;
+                    u = d; en = m;
+                }
+                if (en == null) return "yok";
+                if (git) { Git(en.C.X + 6, en.C.Y + 2); GorGuncelle(); } else Vur(en, 1, 0, .1f, sayi);
+                return $"{en.Tur.ad} zorluk {en.C.Clan.Tier} can {en.C.Health:0}/{en.C.MaxHealth:0} dövüşüyor {en.C.IsFighting} {en.C.Mood} uzaklık {Uz(en.C.X - _x, en.C.Y - _y):0.0} canım {Benim.Health:0} yerde {_yigin.Count} {(_yigin.Count > 0 ? _yigin[_yigin.Count - 1].Ad : "")} top {_savas.Orbs.Count} çanta [{Liste(_canta)}] mesaj {_mesaj}";
+            }
             var say = new SortedDictionary<string, int>(); foreach (Creature c in _yar.Creatures) if (!c.IsShow) { string s = c.Species + "/" + c.Mood; say.TryGetValue(s, out int n); say[s] = n + 1; }
             string y = ""; foreach (KeyValuePair<string, int> s in say) y += s.Key + " " + s.Value + ", ";
             return $"yaratık {_yar.Creatures.Count}, gece {_yar.IsNight}, baskın [{BaskinYazi()}] {y}mesaj {_mesaj}";

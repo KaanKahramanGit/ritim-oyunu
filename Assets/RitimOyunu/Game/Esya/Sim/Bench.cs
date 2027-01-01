@@ -41,12 +41,19 @@ namespace RitimOyunu.Game.Esya.Sim
             return pool.Count == 0 ? null : new Item(pool[Math.Min(pool.Count - 1, (int)(random() * pool.Count))], now.Mods);
         }
 
-        /// <summary>Tezgâhtan çıkabilecek silahlar.</summary>
+        /// <summary>Haritada bulunan silah: blueprint istemez, çünkü blueprint silahı bulup çıkarınca açılır.</summary>
+        public static Item Pick(ItemsSettings settings, bool unique, int mods, Func<double> random)
+        {
+            List<ItemSettings> pool = Pool(settings, null, unique);
+            return pool.Count == 0 ? null : new Item(pool[Math.Min(pool.Count - 1, (int)(random() * pool.Count))], mods);
+        }
+
+        /// <summary>Tezgâhtan çıkabilecek silahlar; open null ise hepsi.</summary>
         public static List<ItemSettings> Pool(ItemsSettings settings, ICollection<string> open, bool unique)
         {
             var pool = new List<ItemSettings>();
             foreach (ItemSettings item in settings.Items)
-                if (item.IsWeapon && item.IsUnique == unique && open.Contains(item.Id)) pool.Add(item);
+                if (item.IsWeapon && item.IsUnique == unique && (open == null || open.Contains(item.Id))) pool.Add(item);
             return pool;
         }
     }

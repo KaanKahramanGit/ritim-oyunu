@@ -27,6 +27,8 @@
     <Compile Include="../../Assets/RitimOyunu/Game/Esya/Tests/EditMode/**/*.cs" LinkBase="EsyaTests" />
     <Compile Include="../../Assets/RitimOyunu/Game/Yaratik/Sim/**/*.cs" LinkBase="YaratikSim" />
     <Compile Include="../../Assets/RitimOyunu/Game/Yaratik/Tests/EditMode/**/*.cs" LinkBase="YaratikTests" />
+    <Compile Include="../../Assets/RitimOyunu/Game/Ganimet/Sim/**/*.cs" LinkBase="GanimetSim" />
+    <Compile Include="../../Assets/RitimOyunu/Game/Ganimet/Tests/EditMode/**/*.cs" LinkBase="GanimetTests" />
     <Compile Include="../../Assets/RitimOyunu/Game/Online/Sim/**/*.cs" LinkBase="OnlineSim" />
     <Compile Include="../../Assets/RitimOyunu/Game/Online/Tests/EditMode/**/*.cs" LinkBase="OnlineTests" />
   </ItemGroup>

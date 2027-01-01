@@ -52,11 +52,8 @@ MonoBehaviour:
     Deposits:
     - Gold: 500
       PerDig: 3
-      Within: 0
     - Gold: 700
       PerDig: 5
-      Within: 1000
     - Gold: 1000
       PerDig: 8
-      Within: 600
     DigTime: 0.8

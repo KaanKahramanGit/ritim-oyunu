@@ -232,5 +232,19 @@ namespace RitimOyunu.Game.Esya.Tests
 
         private static void CollectionAssertSame(IEnumerable<string> expected, IEnumerable<string> actual) =>
             Assert.AreEqual(string.Join(" ", expected.OrderBy(i => i, System.StringComparer.Ordinal)), string.Join(" ", actual.OrderBy(i => i, System.StringComparer.Ordinal)));
+
+        [Test]
+        public void FoundWeaponsNeedNoBlueprint()
+        {
+            var set = new ItemsSettings(); var open = new System.Collections.Generic.HashSet<string>(set.Bench.OpenFromStart); bool locked = false;
+            for (int i = 0; i < 100; i++)
+            {
+                double at = i / 100.0;
+                Item plain = Bench.Pick(set, false, 2, () => at), unique = Bench.Pick(set, true, 3, () => at);
+                Assert.IsTrue(plain.IsWeapon); Assert.AreEqual(2, plain.Mods); Assert.IsTrue(plain.Rarity == Rarity.Blue); Assert.IsTrue(unique.Rarity == Rarity.Unique);
+                locked |= !open.Contains(plain.Id);
+            }
+            Assert.IsTrue(locked);
+        }
     }
 }

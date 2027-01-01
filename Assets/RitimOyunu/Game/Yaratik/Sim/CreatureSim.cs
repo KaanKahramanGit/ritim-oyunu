@@ -6,8 +6,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
 {
     /// <summary>
     /// Yaratıkların yaşamı: üç aile, on iki tür. Boynuzlular kovalar, Kayıplar tuzak kurar, Taşkanlar yerini korur.
-    /// Dünya saatinin tikinde ilerler; rastgelelik seed'den gelir. Yalnız kamptakiler
-    /// ve düğmesi açıkken deneme alanındakiler hasar verir (CreatureSim.Fight.cs); haritada gezenler vermez.
+    /// Dünya saatinin tikinde ilerler; rastgelelik seed'den gelir. Haritada gezenler
+    /// huylarına göre dövüşe girer (CreatureSim.Wild.cs); saldırılar kamptakilerle aynıdır (CreatureSim.Fight.cs).
     /// Türlerin davranışı öteki dosyalardadır; burada ortak hareket, görüş, haber ve vurulma vardır.
     /// </summary>
     public sealed partial class CreatureSim
@@ -45,9 +45,10 @@ namespace RitimOyunu.Game.Yaratik.Sim
 
         // ---- Kurulum ----
 
-        public Clan AddClan(Family family, float x, float y, bool isBoss)
+        /// <param name="tier">Bölgenin zorluğu, 1-5: canı ve hasarı değiştirir. 3, sayıların yazıldığı hâlidir.</param>
+        public Clan AddClan(Family family, float x, float y, bool isBoss, int tier = 3)
         {
-            var clan = new Clan { Id = _clans.Count, Family = family, X = x, Y = y, IsBoss = isBoss };
+            var clan = new Clan { Id = _clans.Count, Family = family, X = x, Y = y, IsBoss = isBoss, Tier = tier };
             _clans.Add(clan);
             return clan;
         }
@@ -86,7 +87,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
         private void Settle(Creature c)
         {
             Clan clan = c.Clan;
-            c.MaxHealth = c.Species == Species.Scout ? _set.ScoutHealth : 0;
+            c.MaxHealth = clan.IsShow ? 0 : (c.Species == Species.Scout ? _set.ScoutHealth : _set.TrialHealth[(int)c.Species]) * TierOf(_set.TierHealth, clan);
+            c.Power = clan.IsShow ? 1 : TierOf(_set.TierDamage, clan);
             c.Health = Math.Max(1, c.MaxHealth); c.AfflictionList.Clear();
             c.Sink = 0;
             switch (c.Species)
@@ -143,9 +145,10 @@ namespace RitimOyunu.Game.Yaratik.Sim
                 if (c.IsCamp || c.IsGuard || c.IsTrial && TrialsFight) { StepFoe(c); continue; }
                 if (c.IsTrial) { StepTrial(c); continue; }
                 if (!c.IsAlive) { if (day > c.DeadDay && morning) Revive(c); continue; }
-                StepPush(c);
-                if (!IsActive(c)) { c.Watching = -1; continue; }
+                if (!c.IsFighting) StepPush(c);
+                if (!IsActive(c)) { c.Watching = -1; if (c.IsFighting) StopFight(c, true); continue; }
                 Look(c);
+                if (StepWild(c)) continue;
                 if (Tick % 30 == c.Id % 30) Growl(c);
                 switch (c.Species)
                 {
@@ -177,7 +180,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             c.X = c.Clan.X; c.Y = c.Clan.Y;
             if (TryAround(c.Clan.X, c.Clan.Y, 2, 9, Body, out float x, out float y)) { c.X = x; c.Y = y; }
             c.SpotX = c.PrevX = c.X; c.SpotY = c.PrevY = c.Y;
-            c.Target = -1; c.HasGoal = false; c.PushEnd = 0;
+            c.Target = -1; c.HasGoal = false; c.PushEnd = 0; c.NextFight = 0; c.IsFighting = c.IsProvoked = false;
             Set(c, Mood.Calm);
             Settle(c);
         }
@@ -374,7 +377,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
 
         // ---- Vurulma ----
 
-        /// <summary>Oyuncunun darbesi: iter, türüne göre tepki doğurur. Yalnız gözcünün ve deneme kampındakilerin canı vardır.</summary>
+        /// <summary>Oyuncunun darbesi: iter, canını düşürür; gezen yaratık karşılık verir ve ailesini çağırır.</summary>
         public void Hit(Creature c, float damage, float dirX, float dirY, float pushSeconds)
         {
             if (!c.IsSolid) return;
@@ -385,16 +388,10 @@ namespace RitimOyunu.Game.Yaratik.Sim
             if (c.Species != Species.Caller && c.Species != Species.Hearth) // Köklüler yerinden oynamaz
             { c.PushX = dirX / d; c.PushY = dirY / d; c.PushEnd = Tick + Ticks(pushSeconds); }
             if (c.IsTrial || c.IsCamp || c.IsGuard) { Hurt(c, damage); return; }
-            RaidHit(c, damage);
-            switch (c.Species)
-            {
-                case Species.Scout: Hurt(c, damage); break;
-                case Species.Cub: if (c.Clan.Raid == RaidState.None) Scare(c); break;
-                case Species.Rammer:
-                    if (c.Mood == Mood.Windup) { Set(c, Mood.Calm); c.Cooldown = Tick + Ticks(_set.RamCooldown / 2); }
-                    break;
-                case Species.Pebble: if (c.Mood == Mood.Pile) Spill(c); break;
-            }
+            Hurt(c, damage);
+            if (!c.IsAlive) return;
+            if (c.Mood == Mood.Pile) Spill(c);
+            Provoke(c);
         }
 
         private void StepPush(Creature c)

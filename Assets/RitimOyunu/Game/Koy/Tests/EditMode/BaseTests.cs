@@ -217,13 +217,13 @@ namespace RitimOyunu.Game.Koy.Tests
         }
 
         [Test]
-        public void DepositsRunOutAndAreRicherNearTheMiddle()
+        public void DepositsRunOutAndRicherOnesDigFaster()
         {
             var set = new BaseSettings();
-            Assert.AreEqual(2, new GoldDeposit(set, 500).Size);
-            Assert.AreEqual(1, new GoldDeposit(set, 800).Size);
-            Assert.AreEqual(0, new GoldDeposit(set, 1100).Size);
-            var small = new GoldDeposit(set, 1100);
+            Assert.AreEqual(2, new GoldDeposit(set, 2).Size);
+            Assert.AreEqual(1, new GoldDeposit(set, 1).Size);
+            Assert.AreEqual(0, new GoldDeposit(set, 0).Size);
+            var small = new GoldDeposit(set, 0);
             int needed = 0;
             foreach (BaseLevel level in set.Levels) needed += level.Gold;
             Assert.IsTrue(small.Max >= needed); // Küçük yatak da 3. seviyeye yeter, yalnız daha yavaş

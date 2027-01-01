@@ -81,8 +81,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
                     return;
                 }
                 FaceTarget(c, t);
-                if (d <= _set.SentryStop + c.Radius) return;
                 if (c.Mood != Mood.Stalk) Set(c, Mood.Stalk);
+                if (d <= _set.SentryStop + c.Radius) return;
                 MoveTo(c, _targets[t].X, _targets[t].Y, _set.SentrySpeed);
                 return;
             }

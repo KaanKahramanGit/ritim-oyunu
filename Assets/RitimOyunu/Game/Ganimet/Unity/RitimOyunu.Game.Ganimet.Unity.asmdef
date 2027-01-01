@@ -1,0 +1,14 @@
+{
+    "name": "RitimOyunu.Game.Ganimet.Unity",
+    "rootNamespace": "RitimOyunu.Game.Ganimet.Client",
+    "references": ["RitimOyunu.Game.Ganimet.Sim"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

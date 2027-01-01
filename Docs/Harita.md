@@ -91,8 +91,32 @@ Kurallar `Game/Yaratik`, sayılar `Ayarlar/YaratikAyarlari.asset`. Her aile kend
 | Taşkanlar | Çakıl: taş sanılır, basınca yuvarlanır. Yontuk: yuvanın yolunu kapatır. Oyucu: yerin altından gelir. Ocakkalp: yuvanın ocağı, yerinden ayrılmaz |
 
 **Baskın:** Dikenli seni görünce izler, köyünü bulursa kampına haber götürür. Sürü 30 saniye toplanır, köye yürür ve kuşatır;
-kuşatmada tezgâh durur. On vuruş sürüyü dağıtır. Dikenli yolda öldürülürse baskın olmaz, kamp ertesi sabah yenisini yollar.
-Haritada dolaşan yaratıklar henüz oyuncunun canını azaltmaz ve Dikenli dışındakiler ölmez. Kamptakiler saldırır ve ölür.
+kuşatmada tezgâh durur. Baskın ancak sürünün hepsi ölünce biter; ekranda kaç tanesinin kaldığı yazar. Köyün çevresinde 30 saniye kimse kalmazsa da biter. Yolda ve kuşatmada dibine gelene saldırırlar. Dikenli yolda öldürülürse baskın olmaz.
+
+**Savaş.** Haritada gezen on iki tür de savaşır ve ölür; saldırıları ve yerdeki uyarıları kamptakilerle aynıdır. Ölen ertesi sabah
+kampında yenilenir. Her tür kendi huyuyla başlar:
+
+| Kim | Ne zaman saldırır |
+| --- | --- |
+| Yavru, Dikenli, Fenerci | yalnız vurulunca ya da yakınındaki ailesi vurulunca |
+| Tosvuran | seni görüp yaklaştığında |
+| Koca Boynuz, Çağıran | önce kükrer ya da Sürünenleri çağırır, sonra saldırır; ikisi de kampından ayrılmaz |
+| Sürünen, Oyucu | topraktan çıkınca |
+| Nöbetçi | sen bakmazken yanına varınca |
+| Çakıl | dağıldıktan sonra |
+| Yontuk, Ocakkalp | fazla yaklaşınca |
+
+Vurulana 16 birimden yakın olan ailesi yardıma gelir. Seni dört saniye göremezse ya da kampından çok uzaklaşırsa bırakır; uzaklaşıp dönenin
+canı dolar. Dövüş dışında kalan yavaş yavaş iyileşir.
+
+**Bölge zorluğu (ÖNERİ).** Her bölgenin 1-5 arası bir zorluğu vardır: orta 1-2, dört yön 3-4, köşeler ve iki özel yer 5. Yaratığın canı
+zorluğa göre %60, 80, 100, 130, 160, hasarı %60, 80, 100, 120, 140 olur. Altın yatağının boyu da bundan gelir.
+Sayılar `Harita/Resources/Harita/GanimetAyarlari.asset` ve `YaratikAyarlari.asset` dosyalarındadır.
+
+**Ganimet (ÖNERİ).** Ölen yaratık tecrübe topları, bazen ailesinin malzemesini (boynuz, yankı tozu, kor taşı), çok nadiren bir silah bırakır.
+İhtimaller türün ailedeki yerine bağlıdır: malzeme %10, 20, 35, 100; silah %0,5, 1, 3, 10. Silahın nadirliği bölgenin zorluğundan gelir ve
+blueprint'i kapalı silahlar da düşer. Yere düşeni F ile ilk alan alır. Malzemeler henüz bir yerde harcanmıyor, yerdeki çizimleri geçicidir.
+Dalgalı kamptakiler, base koruyucuları ve deneme alanındakiler eşya düşürmez; odada hiçbir yaratık düşürmez.
 
 ## Kod
 
@@ -104,6 +128,7 @@ Haritada dolaşan yaratıklar henüz oyuncunun canını azaltmaz ve Dikenli dı�
 | `Kod/HaritaBolge.cs` | element bölgeleri, yapılar, hava, ışınlanma |
 | `Kod/HaritaAgac.cs` | ağaç kesmeyi haritaya bağlar |
 | `Kod/HaritaYaratik.cs` | yaratıkları haritaya bağlar, yaratık sergisi |
+| `Kod/HaritaGanimet.cs` | yaratıktan düşenler; kuralları `Game/Ganimet` |
 | `Kod/HaritaSavasci.cs` | bütün karakterlerin hareketleri ve yönü |
 | `Kod/HaritaSaldiri.cs` | saldırılar, mermiler, dalgalar |
 | `Kod/HaritaEsya.cs` | eşyaları haritaya bağlar: çanta, eldeki silah, uçan balta, fener, olta |
@@ -160,9 +185,10 @@ Yık, sağlam parçanın odununu geri verir. Yaratığın ya da bir oyuncunun de
 böyle). Saldırıları sıra sıra aynı hasarda ve aynı beklemededir. Sahibine ve takımına dokunmaz, base'inden ayrılmaz. Çağıran ve Ocakkalp
 yürümez: rakip uzaktaysa toprağa girip yanında çıkar. Kendi boss'un yolunu kesmez ve sen ona vuramazsın. Düşen yardımcı 45 saniyede döner.
 
-**Altın.** Haritadaki 80 yatak tükenir ve o maçta dolmaz. Yanında F basılı tutulur. En çok 50 altın taşınır; ölünce olduğu yere düşer, yanına
-gidip F ile alınır. Ortaya 600 birimden yakın yatak zengin, 1000'den yakın olan orta, kalanı küçüktür; zengin olan hem daha çok altın
+**Altın.** Haritadaki 86 yatak tükenir ve o maçta dolmaz. Yanında F basılı tutulur. En çok 50 altın taşınır; ölünce olduğu yere düşer, yanına
+gidip F ile alınır. Yatağın boyu bölgenin zorluğundan gelir: 5 zengin, 4 orta, kalanı küçük; zengin olan hem daha çok altın
 taşır hem daha hızlı kazılır. Küçük yatak da 3. seviyeye yeter.
+Altı başlangıç kampının her birine yaklaşık 80 birim uzakta bir küçük yatak vardır.
 
 **Yıkılma ve maç sonu.** Ana binanın canı bitince base kalkar, deposu yerde sandık olarak kalır ve herkes alabilir. Haritadan çıkınca maç biter:
 base ve depo sıfırlanır, yataklar dolar.

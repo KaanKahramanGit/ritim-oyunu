@@ -23,8 +23,6 @@ namespace RitimOyunu.Game.Koy.Sim
         public int Gold;
         /// <summary>Bir kazışta çıkan altın: zengin yatak daha hızlı doldurur.</summary>
         public int PerDig;
-        /// <summary>Yatak haritanın ortasına bundan yakınsa bu boydadır; 0 ise her yerde olabilir.</summary>
-        public float Within;
     }
 
     /// <summary>
@@ -61,8 +59,8 @@ namespace RitimOyunu.Game.Koy.Sim
         public DepositSettings[] Deposits =
         {
             new DepositSettings { Gold = 500, PerDig = 3 },
-            new DepositSettings { Gold = 700, PerDig = 5, Within = 1000 },
-            new DepositSettings { Gold = 1000, PerDig = 8, Within = 600 }
+            new DepositSettings { Gold = 700, PerDig = 5 },
+            new DepositSettings { Gold = 1000, PerDig = 8 }
         };
         /// <summary>İki kazışın arası.</summary>
         public float DigTime = 0.8f;

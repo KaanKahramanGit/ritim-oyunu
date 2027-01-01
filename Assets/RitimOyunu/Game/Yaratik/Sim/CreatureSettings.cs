@@ -27,6 +27,24 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <summary>Kampından bu kadar uzaklaşan peşini bırakır.</summary>
         public float Leash = 45;
 
+        // Gezenlerin dövüşü
+        /// <summary>Bölge zorluğu 1-5 için can ve hasar çarpanı.</summary>
+        public float[] TierHealth = { 0.6f, 0.8f, 1, 1.3f, 1.6f }, TierDamage = { 0.6f, 0.8f, 1, 1.2f, 1.4f };
+        /// <summary>Dövüşürken gördüğü uzaklık; vurulan, okçuyu da görsün diye daha uzağa bakar.</summary>
+        public float WildSight = 26, ProvokedSight = 60;
+        /// <summary>Rakibini bu kadar süre göremezse bırakır; yeniden saldırmadan önce dinlenir.</summary>
+        public float WildForget = 4, WildRest = 5;
+        /// <summary>Kendi başlattığı dövüşte ilk saldırıdan önceki bekleyiş.</summary>
+        public float WildPause = 0.4f;
+        /// <summary>Vurulana bu kadar yakın olan ailesi yardıma gelir.</summary>
+        public float HelpRange = 16;
+        /// <summary>Son darbeden bu kadar sonra saniyede canının bu payı kadar iyileşir.</summary>
+        public float RecoverDelay = 6, RecoverShare = 0.05f;
+        /// <summary>Koca Boynuz kampından en çok bu kadar uzaklaşır.</summary>
+        public float LeaderReach = 14;
+        /// <summary>Bu kadar yaklaşana saldırırlar: baskındakiler, Yontuk ve Ocakkalp.</summary>
+        public float RaidAggro = 8, CarvedAggro = 6, HearthAggro = 12;
+
         // Yavru
         public float CubRoamMin = 14, CubRoamMax = 32, CubFollow = 7, CubScare = 4.5f, CubFleeSpeed = 11;
 
@@ -48,13 +66,11 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public float RaidGather = 30;
         public float RaidSpeed = 7;
         public float RaidRing = 16;
-        /// <summary>Bu kadar vuruş yiyen sürü dağılır. Öteki yaratıkların canı gelince kalkacak.</summary>
-        public int RaidHits = 10;
-        /// <summary>Aynı savuruşun değdiği birkaç yaratık tek vuruş sayılsın.</summary>
-        public float RaidHitGap = 0.35f;
+        /// <summary>Köyün çevresinde bu kadar süre kimse kalmazsa kuşatma biter: uzakta takılan tek yaratık köyü kilitlemesin.</summary>
+        public float RaidEmpty = 30;
 
         // Tosvuran
-        public float RamRange = 20, RamWindup = 1, RamSpeed = 24, RamDistance = 28, RamStun = 2.5f, RamCooldown = 3;
+        public float RamRange = 20, RamStun = 2.5f;
 
         // Koca Boynuz
         public float RoarTime = 1.6f, RoarCooldown = 18;
@@ -85,7 +101,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         // Oyucu
         public float DiggerSense = 28, DiggerSpeed = 7.5f, DiggerGap = 5.5f, DiggerRumble = 0.9f, DiggerUp = 3.5f, DiggerCooldown = 8;
 
-        // Deneme kampı: her türün canı, Species sırasıyla. Boss sürüsünden çok daha dayanıklıdır.
+        // Her türün canı (deneme alanı, kamp ve 3. zorluktaki gezenler; gezen Dikenli dışında), Species sırasıyla. Boss sürüsünden çok daha dayanıklıdır.
         public float[] TrialHealth = { 40, 140, 90, 900, 60, 110, 90, 800, 35, 220, 160, 1200 };
 
         /// <summary>Öldürenin Kelle Kılıcı'na yazılan puan, tür sırasıyla: küçük 1, orta 3, elit 15, boss 40.</summary>

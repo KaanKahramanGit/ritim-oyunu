@@ -1,0 +1,299 @@
+# Harita planı
+
+Haritaya yapılması planlanan her şey, iş kartlarına bölünmüş hâliyle. 2 Ocak 2027'de `TASARIM_TASLAK.md`, [Harita.md](Harita.md),
+[Dovus.md](Dovus.md), [Esya.md](Esya.md), [Online.md](Online.md) ve base konuşmasından toplandı. Burada yeni bir kural uydurulmadı;
+yeni olan her öneri **ÖNERİ** diye yazılı. Bugün neyin nasıl çalıştığı `Harita.md` dosyasındadır, burası yalnız yapılacaklardır.
+
+**Etiketler** taslaktakilerle aynıdır: **KARAR** ekip onayladı, **YENİ** Rol 1 istedi, **ÖNERİ** onay bekliyor, **AÇIK** cevap yok,
+sorulmadan kodlanmaz.
+
+**Durum:** `[ ]` başlanmadı, `[~]` sürüyor, `[x]` bitti ve oynanıp onaylandı.
+
+## Haritada bugün ne var, ne eksik
+
+Sayılar `HaritaVeri.json` dosyasından. Yerlerin çoğu çizili ve büyük haritada işaretli, ama içlerinde oynanış yok.
+
+| Yer | Sayı | Bugün | Eksik | Kart |
+| --- | --- | --- | --- | --- |
+| Başlangıç kampı | 6 | çalışıyor | | |
+| Altın yatağı | 86 | kazılır ve tükenir; zengin olan zor bölgede | | H1 |
+| Taş, odun | 196, 206 | toplanır, yapımda harcanır | | |
+| Kömür, demir, yankı kristali | var | toplanır | hiçbir yerde harcanmıyor | H10 |
+| Yaratık kampı | 361 | yaratıklar dolaşır, savaşır, ölür, eşya düşürür, baskın yapar | sandığı | H2, H3 |
+| Dalgalı kamp | 1 | çalışıyor, onay bekliyor | başka yerlerde de olması, sandıktan eşya | H3 |
+| Boss yeri | 8 | yalnız işaretli | boss dövüşü | H4 |
+| Ortak çıkış | 10 | 8 sn bekleyip çıkılır, 4 saatte bir değişir | zindan çekirdeğiyle kaçışa dönüşmesi | H5, H7 |
+| Mağara kapısı | 156 | yalnız kapı | içi | H7 |
+| Bölge | 42 | yalnız görüntü | zorluk, hasar, direnç, yavaşlatma | H8 |
+| Kule | 21 | yaklaşınca çevreyi haritada açar | | |
+| Taş çemberi | 12 | yalnız görüntü | bir işi yok | H10 |
+| Harabe | 24 | yalnız görüntü | bir işi yok | H10 |
+
+Yıkılan base'in zindana dönüşmesi (H6), ortak craft yerleri (H9), ses (H11), zamanla artan tehlike (H12) ve her maçta değişen
+harita (H14) ise haritada hiç yok.
+
+## Yeni kararlar (2 Ocak 2027, Rol 1)
+
+Hepsi **YENİ**: Kaan onaylayınca KARAR olur ve `TASARIM_TASLAK.md` dosyasına geçer.
+
+1. Haritadaki bütün yaratıklar savaşır, ölenler ertesi sabah yenilenir. (H2)
+2. Yaratıklar MMO'lardaki gibi belli eşyaları belli şanslarla düşürür. (H2)
+3. Bölgelerin zorluğu farklıdır, **değerli kaynaklar ortada değil zor bölgelerde, kenarlardadır**. Taslaktaki "riskli ve değerli kaynaklar
+   ortadadır" KARAR'ının yerine geçer. (H1, H8)
+4. Kamp sayısı çok olur, zorluk kamptan kampa değişir. Sandık ödülü havuzdan rastgele gelir, zorluk arttıkça nadirliği artar. (H3)
+5. Kaçış çekirdekle olur, 1 dakika sürer (eski 8 saniye kalktı) ve çekirdeğin bütün kaynakları çalışır: kendi base'in, hazır zindanlar, yıktığın base'in zindanı. (H5, H6, H7)
+6. Bir maçta 4'ten fazla oyuncu olur. En az kaç kişi olacağı haritanın boyuna, kaynaklara ve içeriğe göre sonra belirlenir. (H13)
+
+## Önerilen sıra (ÖNERİ)
+
+| Sıra | Kart | Neden burada |
+| --- | --- | --- |
+| 1 | H1 Altın, base, sur, boss | kodda, denenecek |
+| 2 | H2 Yaratıklar savaşır, eşya düşürür; H8'in zorluk tablosu | kodda, denenecek |
+| 3 | H3 Kamplar ve sandık | dışarı çıkmanın ödülü |
+| 4 | H4 Boss yerleri | H2 ve H3'ün üstüne kurulur |
+| 5 | H5 Çekirdek ve kaçış | maçın sonu; kazandığını çıkarmak |
+| 6 | H6 Yıkılan base zindan olur | H1 ve H5 gerekir; ikinci kaçış yolu |
+| 7 | H7 Hazır zindanlar ve mahzen | kalan kaçış yolları |
+| 8 | H8'in etkileri, H9 - H12 | çekirdek döngü oynandıktan sonra |
+| 9 | H13 Online paylaşımı | her kart bitince kendi payı, kalanı burada |
+| 10 | H14 Her maçta değişen harita | KARAR: "ilerleyen süreçte"; yerlerin kuralı oturmadan yapılmaz |
+
+## Kartlar
+
+### [~] H1. Altın yatakları, base seviyeleri, sur, depo ve base boss'u
+
+Dal `e4-base`. Kaan'la 1 Ocak 2027'de konuşuldu, kodu yazıldı (72b126b), denenmesi bekleniyor; kuralların kendisi `TASARIM_TASLAK.md` bölüm 5'te.
+Haritayı ilgilendiren kısmı:
+
+- **YENİ:** altın haritada hazır durur; base ona göre kurulur, yanında kendiliğinden altın çıkmaz. Yatak paylaşılır ve **tükenir**.
+- **YENİ:** bantlar kalkar. Altın elle, sınırlı miktarda taşınır. ÖNERİ: en çok 50, ölünce düşer.
+- **YENİ:** base'in boss'unu kurulduğu bölge belirler. Başlangıçta orta Koca Boynuz, batı (karanlık) Çağıran, güney (ateş) Ocakkalp;
+  kuzey ve doğu kendi boss'u çizilene kadar bu üçünden birini kullanır.
+- **YENİ, değişti:** üç yatak: küçük, orta, zengin; **zengin olan zor bölgelerde, kenarda**. ÖNERİ: küçük yatak da seviye 3'e yeter, yalnız daha geç.
+  Yatağın boyu bölgenin zorluğundan gelir (H8'deki tablo); eski "ortaya yakın olan zengindir" kuralı `e5-yaratik-ganimet` dalında kalktı.
+
+*Bitti: oyuncu base yerini altına ve boss'a bakarak seçiyor; dört seviye, sur, depo ve boss haritada oynanabiliyor.*
+
+### [~] H2. Haritadaki yaratıklar savaşır, ölür ve eşya düşürür
+
+Dal `e5-yaratik-ganimet`, kodu yazıldı, denenmesi bekleniyor. Nasıl çalıştığı [Harita.md](Harita.md), "Yaratıklar" bölümünde.
+
+- **YENİ:** kamptaki can, saldırı, yerde görünen uyarı ve tecrübe kuralları haritadaki 12 türe de gelir. Ölen ertesi sabah kampında yenilenir.
+- **YENİ:** her türün bir ganimet tablosu olur: hangi eşya, hangi şansla.
+- KARAR: tehdit güçten çok sayıdan gelir; yaratık build'e karşı değildir.
+- İş iki parçadır: önce savaşmaları ve ölmeleri, sonra ganimet. Şanslar ayar dosyasında durur, zar seed'den atılır.
+
+**Ganimet tablosu (ÖNERİ, başlangıç değerleri).** Her satır ayrı zardır, yani bir yaratık ikisini de düşürebilir.
+
+| Rol | Boynuzlular | Kayıplar | Taşkanlar | Aile malzemesi | Silah |
+| --- | --- | --- | --- | --- | --- |
+| Sürü | Yavru | Sürünen | Çakıl | %10 | %0,5 |
+| Dövüşçü | Tosvuran | Nöbetçi | Yontuk | %20 | %1 |
+| Özel | Dikenli | Fenerci | Oyucu | %35 | %3 |
+| Lider | Koca Boynuz | Çağıran | Ocakkalp | %100 | %10 |
+
+- Düşen silahın nadirliği, yaratığın kampının zorluğuna göre H3'teki tablodan gelir.
+- ÖNERİ: aile malzemesi üç tanedir: boynuz, yankı tozu, kor taşı. Koda böyle girdi. Enchantmaster'ın istediği malzeme bunlar olabilir; o gelene kadar biriktirilir.
+- KARAR'daki **et** liderlerden de düşsün mü: **AÇIK**, çünkü etle ne yapılacağı henüz yok.
+- **AÇIK:** düşen eşyayı kim alır: ilk alan mı, öldüren mi? ÖNERİ: ilk alan; oyun ihaneti yasaklamaz. Şimdi ilk alan alır.
+- **YENİ:** sürü artık on vuruşta dağılmaz, baskın ancak hepsi ölünce biter.
+
+*Bitti: karşılaşılan her yaratık can götürebiliyor, ölüyor, tecrübe ve şansına göre eşya bırakıyor; ertesi sabah geri geliyor.*
+
+### [ ] H3. Dalgalı kamplar ve sandık
+
+Kapısı, dört dalgası, boss'u, anahtarı ve sandığı olan kamp var; base'e yakın tek yerde ve **ekip onayı bekliyor**.
+
+- **YENİ:** dalgalı kamp haritada çok sayıda olur, zorluğu kamptan kampa değişir, ailesi bölgesine göredir.
+- **YENİ:** sandık, silah havuzundan rastgele bir silah verir. Kamp zorlaştıkça nadir gelme şansı artar.
+- Haritadaki 361 yaratık kampının zorluğu (1-5) veride zaten yazıyor, ama dengesiz: sırayla 23, 32, 12, 16 ve **278**. Kullanılmadan
+  önce H8'deki bölge tablosuna göre yeniden dağıtılmalı.
+
+**Sandığın nadirlik şansı (ÖNERİ, başlangıç değerleri).** Nadirlik mod sayısıdır; modların etkisi henüz yok.
+
+| Kamp zorluğu | Beyaz (modsuz) | Mavi (2 mod) | 3 mod | Unique |
+| --- | --- | --- | --- | --- |
+| 1 | %80 | %20 | | |
+| 2 | %55 | %40 | %5 | |
+| 3 | %30 | %50 | %19 | %1 |
+| 4 | %10 | %50 | %37 | %3 |
+| 5 | | %40 | %54 | %6 |
+
+- ÖNERİ: dalgalı kamp 20-25 tane olsun, 361 yaratık kampının hepsi değil; kalanlar H2'deki gibi dolaşan kamplardır.
+- ÖNERİ: havuzda blueprint'i kapalı silahlar da bulunsun. Blueprint o silahla **çıkış yapınca** açıldığı için dışarıda oynamanın asıl kazancı bu olur.
+- ÖNERİ: biten kamp o maçta yeniden açılmaz, yoksa aynı sandık tekrar tekrar toplanır.
+- **AÇIK:** kampın içinde PvP serbest mi (`Dovus.md`, bölüm 5)?
+
+*Bitti: farklı zorlukta ve ailede kamplar oynanıyor, sandıklar tablodaki şanslarla silah veriyor.*
+
+### [ ] H4. Boss yerleri
+
+| Yer | Merkeze uzaklık (birim) |
+| --- | --- |
+| Boynuzlu Kral'ın halkası | 306 |
+| Bakır taç | 941 |
+| Buzun altındaki | 979 |
+| Kül Devi'nin arenası | 1061 |
+| Fırtına çukurunun dibi | 1064 |
+| Donmuş yanardağın kalbi | 1069 |
+| Şimşek yutan | 1181 |
+| Külün bekçisi | 1191 |
+
+- Kamp boss'u gibi geniş alana vuran, saldırısı yerde görünen dövüş.
+- **AÇIK:** ne düşürürler? Maç içinde geri gelirler mi? Sekizinin de kendi çizimi mi olacak?
+- ÖNERİ: önce yalnız **Boynuzlu Kral** yapılsın; ortada ve Koca Boynuz'un çizimiyle saldırıları hazır. Öteki yedisi çizim bekler.
+
+*Bitti: Boynuzlu Kral'ın halkasında başı, sonu ve ödülü olan bir dövüş var.*
+
+### [ ] H5. Çekirdek ve kaçış
+
+- KARAR: kaçmak için çekirdek gerekir. **YENİ:** aşağıdaki yolların hepsi çalışır.
+
+| Çekirdek nereden | Nasıl | Bağlı olduğu kart |
+| --- | --- | --- |
+| Kendi base'in | sökersin, base patlar ve zindana dönüşür | H1 |
+| Başkasının base'i | surunu aş, base'i patlat, yerine çıkan zindanı temizle | H6 |
+| Hazır zindan | temizle, sonundaki çekirdeği al | H7 |
+| Mühürlü mahzen | tek bir çekirdek, herkes ister | H7 |
+
+- KARAR: çatışma sayacı durdurur; yaratıklar durdurmaz ama çekirdeğe ulaşırsa engel olur. Çekirdeğin yanındaki herkes kaçar.
+- Bugün: 10 ortak çıkıştan açık olana gidilir, 8 saniye beklenir, çekirdek gerekmez. Bir anda 3 ya da 4 çıkış açıktır.
+- **YENİ:** 8 saniyelik bekleme kalkar, çıkış **1 dakika** sürer. KARAR'daki "en az 1 dakika sürer ve duyulur" ile uyumludur.
+- **YENİ:** ortak çıkış ayrı bir kapı değildir; herkese açık zindanların çekirdeğiyle kaçmaktır. 1 dakika çekirdeğin başında geçer, ayrıca bir
+  çıkışa yürünmez.
+- Haritada çizili 10 çıkış kapısı bu yüzden bugünkü işini kaybeder. ÖNERİ: yerleri hazır zindanların girişi olsun (H7).
+- ÖNERİ: kendi base'inle başlanır; öteki yollar kartları bitince eklenir.
+
+*Bitti: bir maç baştan sona oynanabiliyor: gir, güçlen, çekirdeği al, kaç ya da öl.*
+
+### [ ] H6. Yıkılan base zindan olur
+
+- KARAR: merkezi yıkılan ya da çekirdeği sökülen base patlar ve zindana dönüşür. Gücü ve ganimeti base'in gelişimine bağlıdır.
+- YENİ: base yıkılınca deposu yağmalanır.
+- **AÇIK:** zindanın boss'u eski sahibinin yankısı mı, base'in kendi boss'u mu? Sahibi geri dönebilir mi?
+
+*Bitti: seviye 3 bir base'in kalıntısı, seviye 0 olandan hem daha zor hem daha kazançlı.*
+
+### [ ] H7. Mağaraların ve hazır zindanların içi
+
+- KARAR: baştan zindanlar vardır: Elit yuvası (et), terk edilmiş fabrika (malzeme), ortadaki **mühürlü mahzen** (nadir ekipman ve tek bir çekirdek).
+- 156 mağara kapısı çizili, hiçbirinin içi yok.
+- **YENİ:** hazır zindanların sonunda çekirdek vardır, herkes onunla kaçabilir (H5). Taslaktaki KARAR hazır çekirdeği yalnız mahzene veriyordu.
+- **AÇIK:** içerisi ayrı bir yer mi, haritanın üstünde mi? Kaç kapı gerçekten açılsın?
+  ÖNERİ: 156'sının hepsi değil; önce mahzen, sonra iki zindan türü.
+
+*Bitti: mahzene girilip tek çekirdek alınabiliyor.*
+
+### [ ] H8. Bölgelerin zorluğu ve etkisi
+
+- **YENİ:** her bölgenin bir zorluğu vardır; yaratıkların gücü, kampların zorluğu ve kaynakların değeri bundan gelir.
+
+**Zorluk dağılımı (ÖNERİ)**
+
+| Zorluk | Bölgeler | Altın yatağı |
+| --- | --- | --- |
+| 1-2 | orta, yeşil (başlangıç kamplarının çevresi) | küçük |
+| 3 | kuzey buz, doğu yıldırım, güney ateş, batı karanlık | küçük |
+| 4 | aynı dört yönün zor bölgeleri, köşelerin içe bakan parçaları | orta |
+| 5 | köşelerdeki karışımlar, Donmuş yanardağ, Fırtına çukuru | zengin |
+
+Tablonun haritadaki karşılığı, zorluk 1'den 5'e:
+
+| | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| Yaratık kampı | 36 | 16 | 42 | 101 | 166 |
+| Altın yatağı | 10 | 1 | 27 | 19 | 29 |
+| Mağara kapısı | 16 | 4 | 31 | 46 | 59 |
+
+**YENİ:** her başlangıç kampına yaklaşık 80 birim uzağa bir küçük yatak eklendi; ilk base için zor bölgeye gitmek gerekmez.
+
+- H1, H2 ve H3 bu tabloyu kullanır. Bu yüzden tablo ve veriye işlenmesi H2 ile birlikte yapılır, aşağıdaki etkiler sonraya kalır.
+- Buz, yıldırım, ateş ve karanlık bugün yalnız görüntüdür. Planlanan: hasar, direnç ve yavaşlatma.
+- KARAR: haritada kaya, asit, uçurum gibi tehlikeler olur.
+- **AÇIK:** hangi bölge ne yapsın? Etki sürekli mi, yalnız belirli yerlerde mi? Direnç nereden gelsin?
+  ÖNERİ: bölge durduğun için can götürmesin; tehlike yerde görünen yerlerden gelsin ("her riskin okunabilir olması" ilkesi).
+
+*Bitti: oyuncu daha zor bölgeye, daha değerli kaynak için bilerek gidiyor.*
+
+### [ ] H9. Ortak craft yerleri ve tüccar
+
+- KONUŞULDU: haritada herkese açık hazır craft yerleri. Silahlar işlem boyunca tezgahta durur, tezgah ses çıkarır, silah çalınabilir.
+  Craft, bir silahın yeteneğini söküp ötekine takmaktır.
+- KONUŞULDU: malı değişen gezgin ya da sabit bir **tüccar**.
+- ÖNERİ (`Dovus.md`): 3 yer, 45 saniye, çalmak 3-4 saniye.
+- **AÇIK:** base'deki crafting bench rastgele silah çıkarır; ortak yer yetenek söküp takar. İkisi ayrı iş olarak kalsın mı?
+  Tüccar neyle ödenir?
+
+*Bitti: craft yapan oyuncu duyuluyor ve silahı elinden alınabiliyor.*
+
+### [ ] H10. Boşta kalan yerler ve kaynaklar
+
+- Kömür, demir, yankı kristali; 12 taş çemberi; 24 harabe. Hepsi haritada duruyor, hiçbirinin işi yok.
+- **AÇIK:** iş mi verilsin, kaldırılsın mı? Lif, kil ve şifalı ot işi olmadığı için 31 Aralık 2026'da kaldırılmıştı.
+  ÖNERİ: enchantmaster malzeme istiyor; yankı kristali o malzeme olabilir.
+
+*Bitti: haritada toplanan her şeyin harcandığı bir yer var.*
+
+### [ ] H11. Ses ve duyulma
+
+- YENİ: koşu yürüyüşten uzaktan duyulur. ÖNERİ: yavaş yürüyüş 5 m, yürüyüş 12 m, koşu 30 m.
+- KARAR: her makinenin kendi sesi vardır. YENİ: üretmek ses çıkarır, ses avcıları çeker.
+- **AÇIK:** bant ve maden kalkınca base'de ne ses çıkaracak? ÖNERİ: crafting bench ve çekirdek sökme.
+
+*Bitti: oyuncu koşup koşmamayı düşünerek seçiyor (taslaktaki Y2 kartı).*
+
+### [ ] H12. Zamanla artan tehlike
+
+- KARAR: yaratıklar her yönden, sürekli gelir; süre ve gürültü arttıkça güçlenir, yoğunluk gelgit gibi değişir.
+- ÖNERİ: Maç 20-25 dakika; çekirdek ilk 8-10 dakikada sökülemez; mahzen belirli bir sürede açılır.
+- Taslaktaki "kenarlar sakindir" önerisi geçersiz: kenarlar artık en zor ve en değerli yerler.
+- **Değişmesi gereken:** Yağmacılar **bantlara** saldırıyordu (Y8), bantlar kalktı. **AÇIK:** yeni hedefleri ne? ÖNERİ: altın taşıyan oyuncu ve sur.
+
+*Bitti: 5. dakikayla 20. dakika arasındaki fark oyuncuya söylenmeden anlaşılıyor.*
+
+### [ ] H13. Haritanın odada paylaşılması
+
+Odada bugün kapalı olanlar: kaynak toplama, çıkış, ağaç kesme, köy ve bina. Çanta herkesin kendi bilgisayarında durur.
+
+- Yeni kartların her biri kendi durumunu paketlere ekler, `Online.md` dosyasını günceller ve `OnlineRules.Version` değerini artırır.
+- Çanta oda sahibine geçmeden eşya düşürme ve çalma açılmaz.
+- **YENİ:** maçta 4'ten fazla oyuncu olur; oda bugün en çok 4 kişi alır. En az kaç kişi olacağı harita boyu, kaynak ve içerik oturunca belirlenir.
+
+*Bitti: iki bilgisayar aynı yatağı kazıyor, aynı suru görüyor, aynı çıkıştan çıkıyor.*
+
+### [ ] H14. Her maçta değişen harita
+
+- KARAR: kaya, asit ve uçurum her maçta değişir. YENİ: kaynaklar ve craft yerleri dahil bazı bölgeler de. Harita şimdilik sabit.
+- Rastgelelik seed'den gelir; her kaynağa yol olduğu doğrulanır (taslaktaki Y11 kartı).
+- ÖNERİ: zemin ve dağlar sabit kalsın; değişen yalnız yataklar, kamplar, açık mağaralar ve craft yerleri olsun. Zemin, yükseklik ve engel
+  verisi yaklaşık 65 MB'lık hazır dosyalardır, her maçta yeniden üretmek ayrı ve büyük bir iştir.
+
+*Bitti: aynı seed aynı haritayı, başka seed başka yatak dağılımını veriyor ve her kaynağa yürünebiliyor.*
+
+## Çelişkiler
+
+Kodlamadan önce bilinmesi gerekenler.
+
+1. **Ortadaki mahzen:** KARAR, nadir ekipmanlı mahzeni ortaya koyuyor; orta artık en kolay yer. Mahzen zor bir bölgeye mi taşınsın, ortada tek
+   zor yer olarak mı kalsın: **AÇIK**. Ortadaki Boynuzlu Kral da bu yüzden en kolay boss olmalı. (H4, H7)
+2. **Bantlar kalktı** ama taslaktaki eski KARAR maddeleri hâlâ bantlı: bandın oyuncuyu taşıması, zehir taşıması, rezonans modülü, Yağmacılar;
+   ayrıca Y8, Y13 ve Y16 kartları. (H1, H12)
+3. **Harita boyu.** ÖNERİ 400 x 400 metre ve 12 oyuncu. Bugünkü harita 2400 birim, yani yaklaşık 917 metre; kenardan kenara koşmak
+   dümdüz yolda 2,5 dakikaya yakın sürer. Oyuncu sayısı buna göre seçilecek. (H13)
+
+## Ekipten beklenen cevaplar
+
+Sıradaki kartları açanlar. Ötekiler kendi kartında yazıyor.
+
+| No | Soru | Öneri | Kart |
+| --- | --- | --- | --- |
+| 1 | Kaan yeni altı kararı onaylıyor mu? 3. karar eski bir KARAR'ı değiştiriyor | | hepsi |
+| 2 | Ganimet ve sandık tablolarındaki şanslar başlangıç için uygun mu? | uygun, oynadıkça değişir | H2, H3 |
+| 3 | Boynuzlu Kral ne düşürsün? | ortada, en kolay boss olduğu için 3. zorluk sandığı kadar bir silah | H4 |
+
+## Çalışma biçimi
+
+- Her kart ayrı dal. Kart bitince bu dosyadaki işareti ve `Harita.md` aynı commit'te güncellenir.
+- Cevabı gelen soru buradan silinir, karar `TASARIM_TASLAK.md` dosyasına yazılır.
+- Yeni harita fikri önce buraya ÖNERİ olarak girer.

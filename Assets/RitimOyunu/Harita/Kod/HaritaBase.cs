@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using RitimOyunu.Game.Combat.Sim;
 using RitimOyunu.Game.Esya.Sim;
+using RitimOyunu.Game.Ganimet.Sim;
 using RitimOyunu.Game.Koy.Client;
 using RitimOyunu.Game.Koy.Sim;
 using RitimOyunu.Game.Sim;
@@ -20,8 +21,8 @@ namespace RitimOyunu.Harita
     {
         private enum BaseArac { Sur, Kapi, Yik }
 
-        /// <summary>Yerdeki yağma: yıkılan base'in deposu ya da ölenin altını.</summary>
-        private sealed class Yigin { public float X, Y; public Stash Icerik; public bool Sandik; public string Ad; }
+        /// <summary>Yerdeki yağma: yıkılan base'in deposu, ölenin altını ya da yaratıktan düşen.</summary>
+        private sealed class Yigin { public float X, Y; public Stash Icerik; public bool Sandik; public string Ad, Cizim = "altin"; public float Boy = 1.8f; }
 
         /// <summary>Base'in bedelleri önce depodan, yetmezse çantadan ödenir.</summary>
         private sealed class BaseKasa : IBaseStore
@@ -55,7 +56,7 @@ namespace RitimOyunu.Harita
             var ayar = Resources.Load<BaseTuning>("Harita/BaseAyarlari");
             if (!ayar) Debug.LogError("Harita: base ayar dosyası bulunamadı, başlangıç değerleri kullanılıyor");
             _baseAyar = ayar ? ayar.Settings : new BaseSettings(); _kasa = new BaseKasa(this); _stash = null; _koruyucu = null; _baseRakip = _altinDustu = false; _yigin.Clear();
-            foreach (Kaynak k in _v.Kaynaklar) if (k.t == "altin") { k.Yatak = new GoldDeposit(_baseAyar, Uz(k.x - N / 2f, k.y - N / 2f)); k.mik = k.Yatak.Pieces(k.max); }
+            foreach (Kaynak k in _v.Kaynaklar) if (k.t == "altin") { k.Yatak = new GoldDeposit(_baseAyar, Loot.GoldSize(Ganimet, Loot.Tier(Ganimet, _v.Bolge(k.x, k.y)))); k.mik = k.Yatak.Pieces(k.max); }
         }
 
         /// <summary>Maç bitti (haritadan çıkış, oda): base, depo ve yerdekiler kalkar, yataklar dolar.</summary>
@@ -238,7 +239,7 @@ namespace RitimOyunu.Harita
                 }
             }
             foreach (Yigin y in _yigin)
-                if (Uz(y.X - _x, y.Y - _y) < 100 && Gorur(y.X, y.Y)) Ekle(O, y.Sandik ? "sandik" : "altin", y.X, y.Y, _v.Yukseklik(y.X, y.Y), y.Sandik ? -3.2f : -1.8f, false);
+                if (Uz(y.X - _x, y.Y - _y) < 100 && Gorur(y.X, y.Y)) Ekle(O, y.Sandik ? "sandik" : y.Cizim, y.X, y.Y, _v.Yukseklik(y.X, y.Y), y.Sandik ? -3.2f : -y.Boy, false);
         }
 
         /// <summary>Hasarlı yapıların can çubuğu, düşen koruyucunun dönüş süresi.</summary>

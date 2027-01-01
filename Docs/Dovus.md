@@ -39,7 +39,7 @@ Bir şey eklenince ya da karar değişince bu dosya da aynı commit'te güncelle
 | Dinlenme | Savaş dışında saniyede 1 can ve 1 mana dolar. 6 sn hasar alıp vermemek gerekir; ok ve zehir de sayılır. |
 | Ekran | İki tarafın canı ve yalnız kendi stamina ve manan görünür. Rakibin yorgunluğu animasyondan (nefes, diz çökme) anlaşılır. "Feint'e kandın" gibi sonuç yazısı **yazılmaz**. |
 | Deneme rakibi | Kampın önündeki meydanda (kampa yer yoksa base'in güneyinde) Koruyucu: yaklaşınca saldırır, feint atar, savuşturur, 12 m uzaklaşınca bırakır. |
-| Yaratıkların saldırısı | Kamptakiler ve düğmesi açıkken deneme alanındakiler saldırır. Vuracağı yer yerde görünür, dolunca vurur; alandan çıkan ya da o anda dash atan yemez. Düz vuruş bloklanır (12 stamina), yetenek bloklanmaz ve sendeletir. Yaratık darbesi de savaş başlatır. Ayrıntı: [Harita.md](Harita.md), "Kamp". |
+| Yaratıkların saldırısı | Haritada gezenler, kamptakiler ve düğmesi açıkken deneme alanındakiler saldırır. Gezenlerin ne zaman saldırdığı [Harita.md](Harita.md), "Yaratıklar". Vuracağı yer yerde görünür, dolunca vurur; alandan çıkan ya da o anda dash atan yemez. Düz vuruş bloklanır (12 stamina), yetenek bloklanmaz ve sendeletir. Yaratık darbesi de savaş başlatır. Ayrıntı: [Harita.md](Harita.md), "Kamp". |
 
 ## 2. Ağır saldırı (VAR)
 
@@ -118,6 +118,7 @@ Bloklanan ağır ok itmez. Deneme rakibi saldırılarının bir kısmını ağı
 
 Yeni fikir ve tartışmalar önce buraya tarihle yazılır, netleşince yukarıdaki bölümlere taşınır. En yenisi üstte.
 
+- **2 Ocak 2027** Haritadaki bütün yaratıkların savaşması, ölenlerin ertesi sabah dönmesi ve MMO'lardaki gibi eşya düşürmesi istendi, **eklendi** ([Harita.md](Harita.md), "Yaratıklar"). Hangi türün kendiliğinden saldırdığı, bölgeye göre can ve hasar çarpanları ve düşme ihtimalleri **ÖNERİ**. Sürüyü on vuruşta dağıtma kuralı istek üzerine **kalktı**: baskın ancak hepsi ölünce biter.
 - **2 Ocak 2027** Base savunması **eklendi** ([Harita.md](Harita.md), "Base"): ateş eden kule yerine base'in kendi boss'u, canı olan sur ve ana bina. Boss yalnız base'in düşmanlarına vurur, seviyeyle yetenek açar, ölünce 2-3,5 dakikada döner. Oyuncuların bütün saldırıları rakip base'in suruna ve binasına da işler.
 - **1 Ocak 2027** Zayıf kalan karakterler yenilensin istendi ve **eklendi** ([Beceri.md](Beceri.md)): Simyacının düz vuruşu, 1. yeteneği ve ultisi ayrı zehirler bırakır, zehirler birikir (x3'e kadar). Ustanın 2. yeteneği 50 canlı taret oldu; çekiç onu kaydırıp kızdırır, örs onarıp çoğaltır; yaratıklar ve rakipler tarete saldırabilir. Davulcunun iki davulu aç / kapa oldu, saniyede bir vurur ve her vuruş mana yer; canı ve gücü dostlara da işler. **Bakılacak:** taret ve davul sayıları ilk tahmindir; deneme sürümünde mana gitmediği için davulun bedeli henüz hissedilmez.
 - **1 Ocak 2027** Dört yeni karakter önerildi, kodda yok: Arıcı, Mezarcı, Fenerci, Aynacı ([TASARIM_TASLAK.md](../TASARIM_TASLAK.md), bölüm 4). Seçim bekleniyor.

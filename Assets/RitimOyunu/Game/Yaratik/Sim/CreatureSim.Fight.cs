@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace RitimOyunu.Game.Yaratik.Sim
 {
     /// <summary>
-    /// Oyuncuya saldıran yaratıklar: kamptakiler ve düğmesi açıkken deneme alanındakiler. Her saldırı önce yerde uyarısını gösterir;
+    /// Oyuncuya saldıran yaratıklar: kamptakiler, base koruyucuları, dövüşe giren gezenler ve düğmesi açıkken deneme alanındakiler. Her saldırı önce yerde uyarısını gösterir;
     /// uyarının yeri o anda kilitlenir, yani yana kaçan ya da dash atan kurtulur.
     /// </summary>
     public sealed partial class CreatureSim
@@ -121,7 +121,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
                 Begin(c, a, i, target);
                 return;
             }
-            if (speed > 0 && Tick >= c.PushEnd && gap > arms.Attacks[0].MaxRange * 0.7f) RunAt(c, target, speed);
+            if (speed > 0 && Tick >= c.PushEnd && !IsTethered(c, c.X + c.FaceX, c.Y + c.FaceY) && gap > arms.Attacks[0].MaxRange * 0.7f) RunAt(c, target, speed);
         }
 
         /// <summary>Önü açıksa dümdüz, değilse kutuların ve çadırların çevresinden dolanarak oyuncuya koşar.</summary>
@@ -169,7 +169,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         private int FoeTarget(Creature c)
         {
             int best = -1;
-            float gap = c.IsCamp || c.IsGuard ? float.MaxValue : _set.TrialSight;
+            float gap = c.IsCamp || c.IsGuard ? float.MaxValue : c.IsTrial ? _set.TrialSight : c.IsProvoked ? _set.ProvokedSight : _set.WildSight;
             for (int i = 0; i < _targets.Count; i++)
             {
                 CreatureTarget t = _targets[i];
@@ -238,6 +238,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             CreatureAttack a = c.Attack;
             float step = a.Speed * _step, x = c.X + c.DirX * step, y = c.Y + c.DirY * step;
             if (!Fits(c, x, y)) { Set(c, Mood.Stunned, _set.RamStun); Say(CreatureEventKind.Stunned, c); return; }
+            if (IsTethered(c, x, y)) { Rest(c); return; }
             c.X = x; c.Y = y; c.IsMoving = true; c.Travelled += step;
             for (int i = 0; i < _targets.Count; i++)
             {

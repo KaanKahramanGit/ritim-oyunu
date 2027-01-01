@@ -69,7 +69,8 @@ namespace RitimOyunu.Harita
             v.Yerler = d.poi; v.Kaynaklar = Array.FindAll(d.dugum, k => !Kalkan.Contains(k.t)); v.Yaratiklar = d.mob; v.Calilar = d.sakla; v.Isiklar = d.isik;
             v.YaratikTurleri = JsonUtility.FromJson<YaratikDosya>(Resources.Load<TextAsset>("Harita/YaratikVeri").text).turler;
             foreach (Yaratik m in v.Yaratiklar) m.Tur = v.YaratikTurleri[m.tur];
-            v.Turler = new List<KaynakTuru>(d.kay) { new KaynakTuru { id = "balik", ad = "Balık" } }.ToArray(); // haritada düğümü yok, oltayla gelir
+            v.Turler = new List<KaynakTuru>(d.kay) { // haritada düğümü yok: oltayla ve yaratıktan gelir (HaritaGanimet.cs)
+                new KaynakTuru { id = "balik", ad = "Balık" }, new KaynakTuru { id = "boynuz", ad = "Boynuz" }, new KaynakTuru { id = "yanki", ad = "Yankı tozu" }, new KaynakTuru { id = "kor", ad = "Kor taşı" } }.ToArray();
             v.Bolgeler = d.bolge; v.YerTurleri = d.tur; v.Klaslar = d.klas;
             v.Bazlar = Array.FindAll(d.poi, p => p.t == "baz");
             foreach (Adli s in d.sp) v.Cizim[s.ad] = s.no;
