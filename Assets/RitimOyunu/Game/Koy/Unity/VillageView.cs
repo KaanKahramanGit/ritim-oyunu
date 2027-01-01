@@ -16,9 +16,10 @@ namespace RitimOyunu.Game.Koy.Client
     {
         private const float SmokeSeconds = 2.6f;
         private const int SmokeCount = 3;
+        private const int GridReach = 8; // Izgara odağın çevresinde bu kadar hücre çizilir
         private const float BuildingAlphaWhileBuilding = 0.45f; // Araç seçiliyken arkasındaki hücreler de görünsün
 
-        internal static readonly Color Ore = new Color(0.86f, 0.52f, 0.24f), Bad = new Color(0.78f, 0.24f, 0.18f),
+        internal static readonly Color Ore = new Color(0.95f, 0.74f, 0.22f), Bad = new Color(0.78f, 0.24f, 0.18f),
             Good = new Color(0.42f, 0.72f, 0.42f);
         internal static readonly Vector2 North = new Vector2(0f, -1f);
 
@@ -125,7 +126,7 @@ namespace RitimOyunu.Game.Koy.Client
             foreach (TownBuilding building in _village.Town.Buildings)
             {
                 if (building.Item != null) DrawItem(building.Item, progress, isSeen);
-                if (building.Kind != BuildingKind.Mine) continue;
+                if (building.Kind != BuildingKind.Mine || building.Ore != null) continue;
                 Vector2 at = MapPoint(building.Cell);
                 if (isSeen(at.x, at.y)) DrawSmoke(at, building.Cell, time);
             }
@@ -174,7 +175,8 @@ namespace RitimOyunu.Game.Koy.Client
                 _main.Add(centre, main, _art.Aspect(main.File));
             }
             foreach (TownBuilding building in town.Buildings)
-                if (building.Kind == BuildingKind.Mine) _mines.Add(MapPoint(building.Cell), ArtTable.Mine, _art.Aspect(ArtTable.Mine.File));
+                if (building.Ore != null) continue; // Haritadaki madeni harita çizer
+                else if (building.Kind == BuildingKind.Mine) _mines.Add(MapPoint(building.Cell), ArtTable.Mine, _art.Aspect(ArtTable.Mine.File));
                 else if (building.Kind == BuildingKind.Belt) DrawBelt(building);
 
             _beds.Write();
@@ -226,19 +228,23 @@ namespace RitimOyunu.Game.Koy.Client
         }
 
         /// <param name="pointed">İmlecin hücresi; yoksa null.</param>
+        /// <param name="focus">Izgaranın ortası: imleç, yoksa karakter.</param>
         /// <param name="direction">Bant aracında konacak yön.</param>
-        public void DrawMarks(TownTool tool, Cell? pointed, Direction direction, bool blocked = false)
+        public void DrawMarks(TownTool tool, Cell? pointed, Cell focus, Direction direction, bool blocked = false)
         {
             TownSim town = _village.Town;
             _marksObject.SetActive(true);
             _mainObject.SetFloat("_Gorun", BuildingAlphaWhileBuilding);
             _marks.Clear();
-            for (int y = 0; y < _village.World.Height; y++)
-            for (int x = 0; x < _village.World.Width; x++)
+            for (int y = focus.Y - GridReach; y <= focus.Y + GridReach; y++)
+            for (int x = focus.X - GridReach; x <= focus.X + GridReach; x++)
             {
                 var cell = new Cell(x, y);
                 if (!_village.World.IsObstacle(cell) && town.BuildingAt(cell) == null) DrawFrame(cell, 0.05f, 0.03f, Fade(Line, 0.35f));
             }
+
+            foreach (TownBuilding mine in town.Buildings)
+                if (mine.Ore != null) DrawMine(mine.Cell, mine.Ore.Left > 0 ? Ore : Bad);
 
             town.GetPlanned(_planned);
             foreach (PlannedBelt planned in _planned) DrawGhost(planned.Cell, true, planned.Direction);
@@ -262,6 +268,18 @@ namespace RitimOyunu.Game.Koy.Client
             float level = _village.Town.BuildingAt(cell) == null ? 0.1f : 1.3f;
             _marks.Add(at, North, 0.88f, 0.88f, level, Fade(valid ? Good : Bad, 0.6f));
             if (arrow.HasValue) DrawArrow(_marks, at, Forward(arrow.Value), level + 0.1f, Dark);
+        }
+
+        /// <summary>Haritadaki madenin çevresi: bant buradan başlar.</summary>
+        private void DrawMine(Cell corner, Color color)
+        {
+            Vector2 at = MapPoint(new Cell(corner.X + OreMine.Size / 2, corner.Y + OreMine.Size / 2));
+            const float half = 0.12f, edge = OreMine.Size - half;
+            for (int d = 0; d < 4; d++)
+            {
+                Vector2 forward = Forward((Direction)d);
+                _marks.Add(at + forward * edge, forward, OreMine.Size, half, 0.12f, Fade(color, 0.9f));
+            }
         }
 
         private void DrawFrame(Cell cell, float above, float half, Color color)

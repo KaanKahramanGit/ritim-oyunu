@@ -34,7 +34,7 @@ namespace RitimOyunu.Game.Koy.Sim
             _isSolid = cell =>
             {
                 TownBuilding building = Town.BuildingAt(cell);
-                return building != null && building.Kind != BuildingKind.Belt;
+                return building != null && building.Kind != BuildingKind.Belt && building.Ore == null; // Haritadaki madene harita çarptırır
             };
         }
 

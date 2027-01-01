@@ -27,7 +27,7 @@ Herkesin işi bu dalda birleşti; `s1-skill-tree`, `s2-agac-kamp-menu`, `s3-onli
 | Online | En çok 4 kişilik oda, deneme kampında başlar, PvP düğmesi. Harita kaynakları ve köy henüz paylaşılmıyor. Ekip onayı bekliyor |
 | Menü | Yükleme ekranı, ana menü, karakter seçme, ayarlar, tuş listesi, Esc menüsü |
 | Yetenekler | Her karaktere seviyeyle açılan bir pasif, üç yetenek ve ulti; mana harcar. En yüksek seviye olan 15'te bir yetenek iki halden birine dönüşür. Ekip onayı bekliyor; seviye şimdilik deneme düğmesinden |
-| Köy | Haritaya binasız girilir. Oyuncu seçtiği yere **bir kez** ana bina kurar (seviye 0, 10 saniye). Çevresine maden ve bant kurar, cevher ana binaya akıp altın olur |
+| Köy | Haritaya binasız girilir. Oyuncu seçtiği yere **bir kez** ana bina kurar (seviye 0, 10 saniye). Haritadaki altın madenine conveyor bağlar; maden sınırlıdır, bitince durur |
 | Ana bina çizimleri | 8 karakter için 4'er seviye. Şimdilik yalnız sergide (B tuşu); köydeki bina yer tutucudur |
 | Henüz yok | Seviye yükseltme, kule, duvar, haritada dolaşan yaratıkların (Dikenli dışında) canı ve oyuncuya hasarı, bölgelerin hasar ve dirençleri, mağaraların içi, extraction kuralları, online'da kaynak ve köy |
 
@@ -35,6 +35,9 @@ Herkesin işi bu dalda birleşti; `s1-skill-tree`, `s2-agac-kamp-menu`, `s3-onli
 
 En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/GUNLUK.md).
 
+- **Altın değişti (1 Ocak 2027):** beklemekle artmaz. Haritadaki noktalardan F ile toplanır, 69 sınırlı madenden conveyor ile çekilir,
+  yaratık, boss ve sandıktan düşer. Ölen, üstündeki altının hepsini düşürür; ana binaya F ile bırakılan güvendedir. Ekip denemesi bekliyor.
+  Odadaki herkeste aynı sürüm olmalı.
 - **50 yeni silah, 24 silah türü:** her türün kendi kuralı var. Şimdilik yalnız G panelinden alınıp denenir, beğenilmeyen çıkarılacak.
   Ayrıntı `Docs/Esya.md`. Odadaki herkeste aynı sürüm olmalı.
 - **Atılarak saldırı Boşluk + sol tık oldu;** dash'in ardından basılan sol tık hızlı ve hafif vurur. Shift yalnız koşu.
@@ -107,7 +110,7 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 | Tab, X, L | çanta ve yapım, öteki eldeki silah, fener |
 | Boşluk + sol tık | atılarak saldırı; dash'in ardından hızlı vuruş |
 | G | silah deneme paneli |
-| Sağ alttaki menü | ana bina, maden, bant, yık |
+| Sağ alttaki menü | ana bina, conveyor, yık |
 | F | kaynak topla, çıkış yap; ağacın yanında basılı tutunca kes |
 | M, T | büyük harita ve ışınlanma, farenin olduğu yere ışınlan (test) |
 | B, Y | ana bina sergisi, yaratık sergisi; tekrar basınca base'e dön |

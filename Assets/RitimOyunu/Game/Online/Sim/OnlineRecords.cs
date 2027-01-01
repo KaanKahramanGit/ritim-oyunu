@@ -7,7 +7,7 @@ namespace RitimOyunu.Game.Online.Sim
     public static class OnlineRules
     {
         /// <summary>Paketlerin biçimi değişince artar; farklı sürümler birbirine bağlanmaz.</summary>
-        public const int Version = 5;
+        public const int Version = 6;
         /// <summary>Odayı kuran dahil.</summary>
         public const int MaxPlayers = 4;
         /// <summary>Oda sahibi kaç tikte bir durum yollar: saniyede 30.</summary>
@@ -30,7 +30,9 @@ namespace RitimOyunu.Game.Online.Sim
         /// <summary>Kampı baştan kurar.</summary>
         ResetCamp,
         /// <summary>Çantamdan aşırılan. Value: eşyanın sırası x 16 + hırsızın odadaki numarası; boşsa sıra 255.</summary>
-        GiveStolen
+        GiveStolen,
+        /// <summary>Value: ölen oyuncunun üstünden yere düşen altın.</summary>
+        DropGold
     }
 
     public enum InputKind

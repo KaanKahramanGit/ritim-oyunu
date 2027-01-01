@@ -297,7 +297,7 @@ namespace RitimOyunu.Harita
                 for (int i = 0; i < 3; i++)
                 {
                     Kaynak p = _v.Kaynaklar[Rastgele.Range(0, _v.Kaynaklar.Length)];
-                    if (Gorur(p.x, p.y, 6)) continue;
+                    if (p.t == "altin" || Gorur(p.x, p.y, 6)) continue; // altın beklemekle artmaz
                     if (p.mik > 0 && Rastgele.value < .5f) p.mik--; else if (p.mik < p.max) p.mik++;
                 }
             }
@@ -309,8 +309,9 @@ namespace RitimOyunu.Harita
         {
             kaynak = null; yer = default; sn = 0; float m = 5.2f;
             string kamp = KampEylem(out _); if (kamp != null) return kamp;
+            if (AltinBirakilir) return "Altını ana binaya bırak (F)";
             if (Online) return null; // toplama, ağaç ve çıkış odada henüz paylaşılmıyor
-            foreach (Kaynak p in _v.Kaynaklar) { float d = Uz(p.x - _x, p.y - _y); if (d < m && p.mik > 0) { m = d; kaynak = p; } }
+            foreach (Kaynak p in _v.Kaynaklar) { float d = Uz(p.x - _x, p.y - _y); if (d < m && p.mik > 0 && p.Maden == null) { m = d; kaynak = p; } }
             if (kaynak != null) return _v.Turler[kaynak.tur].ad + " topla (F)";
             foreach (Yer p in _v.Yerler)
             {
@@ -326,13 +327,15 @@ namespace RitimOyunu.Harita
         /// <param name="tus">F tuşundan mı? Ekrandaki düğmeyle başlayan kesme tuş tutmayı beklemez.</param>
         private void EylemYap(bool tus = false)
         {
-            if (KampEylemYap() || Eylem(out Kaynak k, out Vector3 yer, out float sn) == null) return;
+            if (KampEylemYap()) return;
+            if (AltinBirakilir) { AltinBirak(); return; }
+            if (Eylem(out Kaynak k, out Vector3 yer, out float sn) == null) return;
             if (k == null && sn == 0) { Tree a = YakinAgacim(); if (a != null) KesBasla(a, !tus); else OltaBasla(!tus); return; }
             if (k != null)
             {
                 if (_t - _toplaAn < .35f / (float)Gucum.Scale(SkillStat.GatherSpeed)) return;
                 _toplaAn = _t; k.mik--; int ver = Mathf.Max(1, k.ver); _canta[k.tur] += ver;
-                Mesaj("+" + ver + " " + _v.Turler[k.tur].ad + (k.mik > 0 ? "" : ". Bu nokta bitti, zamanla yenilenir"), 2.5f);
+                Mesaj("+" + ver + " " + _v.Turler[k.tur].ad + (k.mik > 0 ? "" : k.t == "altin" ? ". Bu nokta bitti" : ". Bu nokta bitti, zamanla yenilenir"), 2.5f);
             }
             else if (!_sayacVar) { _sayacVar = true; _sayacYer = yer; _sayac = sn; }
         }
@@ -345,7 +348,7 @@ namespace RitimOyunu.Harita
             if (_sayac > 0) return;
             _sayacVar = false; int n = 0;
             for (int i = 0; i < _canta.Length; i++) { n += _canta[i]; _depo[i] += _canta[i]; _canta[i] = 0; }
-            Basla(); YeniKosu(); Mesaj(n > 0 ? "Çıkış başarılı, " + n + " kaynak base deposuna girdi" : "Çıkış başarılı, çantan boştu", 6);
+            KoyAltini(); Basla(); YeniKosu(); Mesaj(n > 0 ? "Çıkış başarılı, " + n + " kaynak base deposuna girdi" : "Çıkış başarılı, çantan boştu", 6);
         }
 
         private void BaskaBase()

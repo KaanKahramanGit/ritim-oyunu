@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa2493b1c412430d91da718399f41ffd, type: 3}
+  m_Name: AltinAyarlari
+  m_EditorClassIdentifier: RitimOyunu.Game.Koy.Unity::RitimOyunu.Game.Koy.Client.GoldTuning
+  gold:
+    StartGold: 60
+    NodeGold: 5
+    MineSeconds: 1
+    NearMineGold: 100
+    MinMineGold: 150
+    MaxMineGold: 300
+    NearMines: 2
+    NearFrom: 40
+    NearTo: 130
+    Spread: 200
+    MinGap: 50
+    BuildRadius: 40
+    DepositReach: 7
+    RivalGold: 20

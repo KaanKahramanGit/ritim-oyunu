@@ -62,6 +62,12 @@ namespace RitimOyunu.Game.Town.Sim
             int centre = world.TryBuild(map.CentreCorner, TownSettings.CentreSize, TownSettings.CentreSize);
             if (centre == 0) throw new ArgumentException("Merkezin yeri dolu.", nameof(map));
             Register(new TownBuilding(centre, BuildingKind.Centre, map.CentreCorner, default, 0));
+            foreach ((Cell corner, OreMine ore) in map.Mines)
+            {
+                int mine = world.TryBuild(corner, OreMine.Size, OreMine.Size);
+                if (mine == 0) throw new ArgumentException("Madenin yeri dolu.", nameof(map));
+                Register(new TownBuilding(mine, BuildingKind.Mine, corner, default, 0, ore));
+            }
         }
 
         // ---- Sorular ----
@@ -85,7 +91,15 @@ namespace RitimOyunu.Game.Town.Sim
         public bool CanDemolish(Cell cell)
         {
             TownBuilding building = BuildingAt(cell);
-            return building != null && building.Kind != BuildingKind.Centre;
+            return building != null && building.Kind != BuildingKind.Centre && building.Ore == null;
+        }
+
+        /// <summary>Oyuncunun getirdiği altın.</summary>
+        public void Deposit(int gold)
+        {
+            if (gold < 0) throw new ArgumentOutOfRangeException(nameof(gold));
+            Gold += gold;
+            Ledger.Deposited += gold;
         }
 
         public bool IsBelt(Cell cell) => BuildingAt(cell)?.Kind == BuildingKind.Belt;
@@ -170,6 +184,11 @@ namespace RitimOyunu.Game.Town.Sim
                 else Refuse(tool, cell, PlaceResult.Occupied);
                 return;
             }
+            if (tool == TownTool.Belt && there?.Ore != null)
+            {
+                _held = new BeltStroke(new BeltStroke.Node(there, cell));
+                return;
+            }
             if (tool == TownTool.Belt && CanDemolish(cell))
             {
                 // Var olan bant ya da madenden yol başlar; sürüklenmeden bırakılırsa bant döner.
@@ -210,6 +229,13 @@ namespace RitimOyunu.Game.Town.Sim
 
         private void ExtendHeld(Cell cell)
         {
+            // Yol madenin içinden başladıysa, imlecin madenden çıktığı hücreden sürer.
+            TownBuilding under = BuildingAt(cell);
+            if (under?.Ore != null && !_held.IsDragged && _held.Last.Building == under.Id)
+            {
+                _held = new BeltStroke(new BeltStroke.Node(under, cell));
+                return;
+            }
             // Merkeze bağlanmış yol, imleç merkezin içinde gezinirken duvar boyunca uzamasın.
             TownBuilding goal = BuildingAt(cell);
             if (goal != null && goal.Kind == BuildingKind.Centre &&
@@ -230,7 +256,7 @@ namespace RitimOyunu.Game.Town.Sim
         {
             BeltStroke stroke = _held;
             EndHold();
-            if (stroke == null || stroke.IsDragged || !stroke.Last.Existing) return;
+            if (stroke == null || stroke.IsDragged || !stroke.Last.Existing || BuildingAt(stroke.Last.Cell)?.Ore != null) return;
             if (!Rotate(stroke.Last.Cell, 1)) Refuse(TownTool.Belt, stroke.Last.Cell, PlaceResult.Occupied);
         }
 
@@ -406,12 +432,16 @@ namespace RitimOyunu.Game.Town.Sim
         /// <summary>Çıkışı kapalı maden bekler, üretimi birikmez.</summary>
         private void TryMine(TownBuilding mine)
         {
-            for (int d = 0; d < 4; d++)
+            if (mine.Ore != null && mine.Ore.Left == 0) return;
+            int size = mine.Ore == null ? 1 : OreMine.Size;
+            for (int i = 0; i < size * size * 4; i++)
             {
-                TownBuilding belt = BuildingAt(mine.Cell.Neighbour((Direction)d));
-                if (belt == null || belt.Kind != BuildingKind.Belt || belt.Item != null || !Accepts(mine.Cell, belt.Cell)) continue;
-                belt.Item = new TownItem(++_lastItem, mine.Cell, belt.Cell);
+                var from = new Cell(mine.Cell.X + i / 4 % size, mine.Cell.Y + i / 4 / size);
+                TownBuilding belt = BuildingAt(from.Neighbour((Direction)(i % 4)));
+                if (belt == null || belt.Kind != BuildingKind.Belt || belt.Item != null || !Accepts(from, belt.Cell)) continue;
+                belt.Item = new TownItem(++_lastItem, from, belt.Cell);
                 Ledger.Mined++;
+                if (mine.Ore != null && --mine.Ore.Left == 0) Happened?.Invoke(new TownEvent(TownEventKind.MineEmptied, TownTool.Mine, mine.Cell));
                 // Yalnız bant adımını beklediyse süre kaymaz; çıkışı kapalı kaldıysa yeniden sayar.
                 bool onTime = (_tick - mine.ReadyAt) * _cellsPerTick < 1 - 1e-9;
                 mine.ReadyAt = (onTime ? mine.ReadyAt : _tick) + _mineTicks;
@@ -437,7 +467,7 @@ namespace RitimOyunu.Game.Town.Sim
                 foreach (long value in new[]
                          {
                              _tick, _cellsMoved, Gold, _lastItem, Ledger.Mined, Ledger.Delivered, Ledger.Removed, Ledger.Spent,
-                             Ledger.Refunded, Stats.Placed, Stats.Refused, Stats.Demolished, Stats.Rotated
+                             Ledger.Refunded, Ledger.Deposited, Stats.Placed, Stats.Refused, Stats.Demolished, Stats.Rotated
                          }) Add(value);
                 foreach (TownBuilding b in _buildings)
                 {
@@ -445,6 +475,7 @@ namespace RitimOyunu.Game.Town.Sim
                     Add((int)b.Kind);
                     Add((int)b.Direction);
                     Add(b.ReadyAt);
+                    Add(b.Ore?.Left ?? -1);
                     Add(b.LastSide);
                     if (b.Item == null) continue;
                     Add(b.Item.Id);

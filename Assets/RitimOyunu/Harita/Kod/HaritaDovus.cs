@@ -214,7 +214,7 @@ namespace RitimOyunu.Harita
             UcanAdim();
             for (int i = 0; i < _sim.Events.Count; i++) if (!Misafir || Ongorulur(_sim.Events[i].Kind)) Oldu(_sim.Events[i]); // yaratığa değen darbe listeye yeni olay ekleyebilir
             if (Online && !Misafir) DurumYolla();
-            DovusSayi(); Esitle(); Kaldir();
+            DovusSayi(); Esitle(); AltinDusur(); Kaldir();
         }
 
         /// <summary>Kuralların kararını görünüşe geçirir.</summary>

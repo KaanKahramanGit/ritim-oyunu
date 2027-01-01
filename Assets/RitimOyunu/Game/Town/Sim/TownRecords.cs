@@ -17,7 +17,9 @@ namespace RitimOyunu.Game.Town.Sim
         /// <summary>Karakterin çekilmesini bekleyen yol iptal edildi.</summary>
         Cancelled,
         /// <summary>İstenen yapılamadı (bkz. Refusal).</summary>
-        Refused
+        Refused,
+        /// <summary>Haritadaki madenin son cevheri çıktı.</summary>
+        MineEmptied
     }
 
     /// <summary>Oyuncunun yaptığı işin sonucu; ekrandaki yazı ve ses içindir.</summary>
@@ -83,13 +85,17 @@ namespace RitimOyunu.Game.Town.Sim
         /// <summary>Banttaki cevher; yoksa null.</summary>
         public TownItem Item { get; internal set; }
 
+        /// <summary>Haritadan gelen madenin içi; oyuncunun kurduğu binada null.</summary>
+        public OreMine Ore { get; }
+
         /// <summary>Madenin sonraki cevheri çıkaracağı tik.</summary>
         internal long ReadyAt;
         /// <summary>Banda en son hangi yandan girildi; birleşmede yanlar sırayla geçer.</summary>
         internal int LastSide;
 
-        internal TownBuilding(int id, BuildingKind kind, Cell cell, Direction direction, int paid)
+        internal TownBuilding(int id, BuildingKind kind, Cell cell, Direction direction, int paid, OreMine ore = null)
         {
+            Ore = ore;
             Id = id;
             Kind = kind;
             Cell = cell;
@@ -124,12 +130,14 @@ namespace RitimOyunu.Game.Town.Sim
 
     /// <summary>
     /// Cevher ve altın defteri. Her zaman: Mined = bantlardaki + Delivered + Removed ve
-    /// altın = başlangıç + Delivered - Spent + Refunded.
+    /// altın = başlangıç + Delivered + Deposited - Spent + Refunded.
     /// </summary>
     public sealed class TownLedger
     {
         public int Mined { get; internal set; }
         public int Delivered { get; internal set; }
+        /// <summary>Oyuncunun elle getirip bıraktığı altın.</summary>
+        public int Deposited { get; internal set; }
         /// <summary>Üstünde durduğu bant yıkıldığı için kaybolan cevher.</summary>
         public int Removed { get; internal set; }
         public int Spent { get; internal set; }

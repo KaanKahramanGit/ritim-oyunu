@@ -41,7 +41,7 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 - Altı base, ortak çıkışlar (4 saatte bir değişir), altı kaynak türü (lif, kil ve şifalı ot 31 Aralık 2026'da kalktı) ve balık, çanta ve base deposu.
 - Çarpışma, çalıya saklanma, ağaç kesme, 12 tür yaratık (aşağıda).
 - Sekiz karakter, on hareket, 360 derece yön.
-- Oyuncunun seçtiği yere bir kez kurduğu ana bina ve köyü: maden, bant, altın (aşağıda).
+- Oyuncunun seçtiği yere bir kez kurduğu ana bina ve köyü: conveyor ve altın (aşağıda).
 
 | Karakter | Saldırı |
 | --- | --- |
@@ -132,28 +132,42 @@ Yeni karakter paketi: `Tools/Harita/karakter_paketle.py`. Haritanın tarayıcıd
 
 Oyuna başlangıç kampında, köysüz başlanır. Sağ alttaki menüden **Ana bina** seçilip haritada istenen yere tıklanır, küçük bir
 onaydan sonra kurulur. Hak tektir: ana bina taşınmaz, yıkılmaz, ikinci kez kurulmaz. Ücretsizdir ve 10 saniyede biter; bu sırada
-gezilebilir. Bitince çevresinde iki cevher yatağı ortaya çıkar ve maden, bant, yık açılır (köyün yakınındayken).
+gezilebilir. Bitince conveyor ve yık açılır (köyün yakınındayken).
 
-Yer seçerken 3x3'lük yer, köy alanının sınırı ve cevherin çıkacağı yerler görünür; yeşil uygun, kırmızı değil, nedeni menüde yazar.
-Uygun yer: su, dağ, ağaç, kaya, saklanma çalısı, kaynak, kamp, çıkış, mağara, harabe gibi yerlerin dışında, düz, karaktere en çok 12 birim uzakta
-ve çevresinde iki cevher yatağıyla bant yoluna yer olan yerdir. Bina konunca karakter ağaç, su ve bina arasında kapalı kalacaksa kurulmaz ("Çıkışını kapatır"; hesap
+Yer seçerken 3x3'lük yer, köy alanının sınırı ve alana giren altın madenleri görünür; yeşil uygun, kırmızı değil, nedeni menüde yazar.
+Uygun yer: su, dağ, ağaç, kaya, saklanma çalısı, kaynak, kamp, çıkış, mağara, harabe gibi yerlerin dışında, düz ve karaktere en çok 12 birim uzakta olan yerdir. Bina konunca karakter ağaç, su ve bina arasında kapalı kalacaksa kurulmaz ("Çıkışını kapatır"; hesap
 `Game/Koy/Sim/WalkMap.cs`). Haritanın %12'si, yürünür karanın %17'si uygundur; asıl engel
 ağaçlardır. Yine de yürünen noktaların %97'sinde 12 birim içinde uygun bir yer vardır.
 
-Yaratığın değdiği hücreye maden konmaz, bant konur. Maden ve bantlar karakteri kapatabilir ama her zaman içeriden yıkılabilir.
 Binaların altında kalan ot, saz ve çiçek çizilmez, yıkınca geri gelir. Ölü karakter kuramaz ve inşa edemez. Köyün iki haritada da
 çerçeveli kamp simgesiyle görünür.
 
-Kurallar kasabanınkilerin aynısıdır; altın, F ile toplanan kaynaklardan ve çantadan ayrıdır. Köy dünya saatiyle işler: oyuncu
+Bant kuralları kasabanınkilerin aynısıdır. Köy dünya saatiyle işler: oyuncu
 uzaktayken, çıkış yapınca ya da başlangıç kampı değişince de yerinde kalır ve üretir. Sayılar `Game/Koy/Sim/VillageSettings.cs`
 dosyasındadır, başlangıç değeridir:
 
 | Değer | Şimdi | Neden |
 | --- | --- | --- |
 | hücre | 2 birim | karakterin gövdesi 1,2 birim; bir hücrelik aradan rahat geçer. Ana bina 6 birim, çadır kadar |
-| inşa yarıçapı | 13 birim | yaklaşık 80 hücre; büyüme kuralı sonra |
+| inşa yarıçapı | 40 birim | conveyor uzaktaki madene yetişsin; büyüme kuralı sonra |
 | eğim sınırı | ana binanın altında 1 birim | bina havada ya da gömülü durmasın |
-| cevher yatağı | 2 tane, her biri 2x2 hücre | GEÇİCİ: `TemporaryOre` uydurur. Haritadaki gerçek kaynaklardan mı geleceği ekibe soruldu |
+
+### Altın
+
+**Beklemekle artmaz.** Haritada ne varsa odur; biten nokta ve maden yenilenmez.
+
+| Nereden | Nasıl | Ne kadar |
+| --- | --- | --- |
+| Altın noktası (80 tane) | F ile toplanır, çantaya girer | bir alışta 5 |
+| Altın madeni (69 tane) | conveyor ile ana binaya bağlanır, elle toplanmaz | başlangıç kamplarının yakınındaki ikişer maden 100, ötekiler 150-300; saniyede 1 |
+| Ölen oyuncu | üstündeki altının **hepsi** yere düşer, üstünden geçen alır | taşıdığı kadar |
+| Yaratık, boss, kamp sandığı | ölünce ya da açılınca yere düşer | 1-5, 60-75, 100 |
+
+- Çantadaki altın ölünce düşer. Ana binanın yanında F ile bırakılan altın güvendedir ve köyün altınıdır; conveyor ondan ödenir.
+- Madene conveyor aracıyla basılıp ana binaya sürüklenir. Bağlanmayan maden boşalmaz. Maden yıkılamaz, üstüne bina konmaz.
+- Madenlerin yeri tohumdan seçilir (`GoldMines.cs`), harita sabitken hep aynıdır. Hepsinin yakınında ana binaya yer vardır.
+- Online odada da altın düşer ve toplanır; yere kimin ne bıraktığına oda sahibi karar verir. Toplama ve köy odada hâlâ kapalı.
+- Sayılar `Harita/Resources/Harita/AltinAyarlari.asset` dosyasında, yaratıkların ve sandığınki `YaratikAyarlari` içindedir.
 
 Ana binanın seviyesi ve inşaat süreleri `MainBuilding.cs` dosyasındadır; şimdilik yalnız seviye 0 var.
 
@@ -165,18 +179,16 @@ Hepsi saydam zeminli PNG, eni ve boyu 4'ün katıdır.
 | --- | --- | --- | --- |
 | `ana-bina-0.png` (sonra `-1`, `-2`...) | 1024x1024 | resmin eni 8,5 birim | önden, 48 derece yukarıdan; tabanı yuvarlak ya da sekizgen, ayağı alt ortada, alttan %4 boşluk |
 | `ana-bina-insaat.png` | 1024x1024 | 8,5 birim | ana binayla aynı yer ve taban |
-| `maden.png` | 512x512 | 2,6 birim | ana bina gibi |
 | `cevher.png` | 128x128 | 0,9 birim | önden, ayağı alttan %10 |
 | `duman.png` (istenirse) | 128x128 | 0,8 birim | yumuşak top, ortadan |
 | `bant-duz.png` | 256x256 | bir hücre, 2x2 birim | tam tepeden; akış alttan üste, üst ve alt kenarı kesintisiz |
 | `bant-kose.png` | 256x256 | bir hücre | tam tepeden; soldan girer, üstten çıkar (sağdan giriş aynalanır) |
 | `bant-uc.png` | 256x256 | bir hücre | tam tepeden; alttan gelir, üstte biter |
-| `cevher-yatagi.png` | 256x256 | bir hücre, yan yana dört tane | tam tepeden |
 
 Akış oku ve kırmızı açık uç işareti kodla çizilir, resimlere konmaz. Gölge ve ışık da oyundan gelir.
 
 `harita-dene` komutları: `koy uygun x y` (nedenini yazar), `koy kur x y` (onay sormaz; ikisi de harita noktası), `koy durum`. Köy
-kurulunca, hücreler ana binanın ortasına göre (x doğu, y kuzey): `koy arac ana|maden|bant|yik|yok`, `koy koy x y`,
+kurulunca, hücreler ana binanın ortasına göre (x doğu, y kuzey): `koy arac ana|bant|yik|yok`, `koy koy x y`,
 `koy surukle x1 y1 x2 y2`, `koy cevir x y`.
 
 ## Kararlar (30 Aralık 2026, Kaan)
@@ -261,9 +273,16 @@ Görünüş Don't Starve Together gibidir. Q/E ile harita döndürülünce objel
 maden, cevher hep kameraya döner ve tek ön yüzü görünür. Haritada 3B küp ya da model bina olmaz. Bantlar ve cevher yatakları
 zemin gibi yere yatıktır, haritayla döner; yönleri böyle okunur. `Kasaba` deneme sahnesi küplerle kalır.
 
-### 8. Sonraya bırakılanlar
+### 8. Altın beklemekle artmaz (1 Ocak 2027, Kaan)
 
-Oyunun adı, maden ve bandın inşaat süresi, ana binanın seviye 1 ve sonrası, iş ilerlerken kararlaştırılacak.
+Altın haritada kaynak olarak bulunur, ölenin üstünden düşer, sınırlı madenlerden çekilir; saniye saniye artmaz. Madene conveyor'ı oyuncu
+kendi bağlar, maden bitince biter. Ölen üstündekinin hepsini düşürür, ana binadaki güvendedir. Yaratık, boss ve kamp sandığı da altın verir.
+Altın conveyor ve ana binanın seviyeleri içindir; seviyeler henüz yok. Oyunda kalacak kaynaklar odun, taş, altın ve balıktır (ötekiler daha gizlenmedi).
+Miktarlar, madenlerin sayısı ve inşa alanının 40 birim olması **ÖNERİ**.
+
+### 9. Sonraya bırakılanlar
+
+Oyunun adı, bandın inşaat süresi, ana binanın seviye 1 ve sonrası, iş ilerlerken kararlaştırılacak.
 
 ## Ritmi kaldırırken elden geçenler
 

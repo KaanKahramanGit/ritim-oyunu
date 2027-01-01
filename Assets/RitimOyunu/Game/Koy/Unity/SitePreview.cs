@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace RitimOyunu.Game.Koy.Client
 {
-    /// <summary>Ana bina kurulmadan önceki önizleme: 3x3 yer, köy alanının sınırı ve uygunsa cevherin çıkacağı yerler.</summary>
+    /// <summary>Ana bina kurulmadan önceki önizleme: 3x3 yer, köy alanının sınırı ve uygunsa alana giren madenler.</summary>
     public sealed class SitePreview : IDisposable
     {
         private const int RingParts = 72;
@@ -46,10 +46,17 @@ namespace RitimOyunu.Game.Koy.Client
                 for (int cell = 0; cell < grid.Size * grid.Size; cell++)
                 {
                     var ore = new Cell(cell % grid.Size, cell / grid.Size);
-                    if (map.IsOre(ore)) _marks.Add(MapPoint(grid, ore), VillageView.North, half, half, 0.1f, VillageView.Fade(VillageView.Ore, 0.8f));
+                    if (map.IsOre(ore) || InMine(map, ore)) _marks.Add(MapPoint(grid, ore), VillageView.North, half, half, 0.1f, VillageView.Fade(VillageView.Ore, 0.8f));
                 }
             _marks.Write();
             _object.SetActive(true);
+        }
+
+        private static bool InMine(TownMap map, Cell cell)
+        {
+            foreach ((Cell corner, OreMine _) in map.Mines)
+                if (cell.X >= corner.X && cell.Y >= corner.Y && cell.X < corner.X + OreMine.Size && cell.Y < corner.Y + OreMine.Size) return true;
+            return false;
         }
 
         private static Vector2 MapPoint(VillageGrid grid, Cell cell)

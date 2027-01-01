@@ -83,7 +83,7 @@ namespace RitimOyunu.Game.Online.Tests
             s.Creatures.Add(new CreatureState { Id = 12, X = 5, Y = 6, FaceX = 0.6f, FaceY = 0.8f, Mood = Mood.Charge, Health = 40, MaxHealth = 60, Taken = 20, IsMoving = true, Watching = 1 });
             s.Creatures.Add(new CreatureState { Id = 13, Mood = Mood.Dead, MaxHealth = 60, Taken = 60, Watching = -1 });
             s.Camp.Stage = CampStage.Key; s.Camp.Wave = 4; s.Camp.KeyHolder = 1; s.Camp.Broken = 5;
-            s.Camp.Orbs.Add(new XpOrb { Id = 7, Amount = 20, X = 3, Y = 4 });
+            s.Camp.Orbs.Add(new XpOrb { Id = 7, Amount = 20, IsGold = true, X = 3, Y = 4 });
             s.Dangers.Add(new DangerState { Id = 3, Creature = 12, Attack = 1, Start = -10, Hit = 25, X = 8, Y = 9, DirX = 0.6f, DirY = 0.8f, Radius = 4.5f });
             s.Notes.Add(new Note { Number = 92, Tick = 5000, Kind = NoteKind.Camp, What = (int)CampEventKind.OrbTaken, A = 1, B = 20, X = 3, Y = 4 });
             s.Notes.Add(new Note { Number = 90, Tick = 4998, Kind = NoteKind.Combat, What = (int)CombatEventKind.Hit, A = 0, B = 1 });
@@ -121,7 +121,7 @@ namespace RitimOyunu.Game.Online.Tests
             Assert.IsTrue(s.Notes.Count == 3 && s.Notes[1].Tick == 4998 && s.Notes[2].Y == 4 && s.Notes[0].X == 3 && s.Notes[0].B == 20);
             Assert.IsTrue(s.TrialFight && s.Players[1].Xp == 34);
             Assert.IsTrue(s.Camp.Stage == CampStage.Key && s.Camp.Wave == 4 && s.Camp.KeyHolder == 1 && !s.Camp.KeyOnGround && s.Camp.Broken == 5);
-            Assert.IsTrue(s.Camp.Orbs.Count == 1 && s.Camp.Orbs[0].Id == 7 && s.Camp.Orbs[0].Amount == 20 && s.Camp.Orbs[0].Y == 4);
+            Assert.IsTrue(s.Camp.Orbs.Count == 1 && s.Camp.Orbs[0].Id == 7 && s.Camp.Orbs[0].Amount == 20 && s.Camp.Orbs[0].IsGold && s.Camp.Orbs[0].Y == 4);
             Assert.IsTrue(s.Dangers.Count == 1 && s.Dangers[0].Creature == 12 && s.Dangers[0].Attack == 1 && s.Dangers[0].Start == -10 && s.Dangers[0].Hit == 25 && s.Dangers[0].Radius == 4.5f);
             Assert.AreEqual(0.8, s.Dangers[0].DirY, 0.001);
         }

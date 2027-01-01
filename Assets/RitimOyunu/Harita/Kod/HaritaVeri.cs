@@ -8,7 +8,7 @@ namespace RitimOyunu.Harita
     [Serializable] public sealed class Yer { public string t, ad; public float x, y, r; public int no, sev, zor; [NonSerialized] public bool kesif, acildi, gAcik; [NonSerialized] public int gSev; }
     [Serializable] public sealed class KaynakParca { public float a, b, s; public bool f; }
     /// <summary>ver: bir parçanın verdiği miktar; 0 ise 1. Odun yığınlarının azı da var, bolu da (Tools/Harita/orman.py).</summary>
-    [Serializable] public sealed class Kaynak { public string t; public float x, y, r; public int mik, max, ver; public KaynakParca[] yer; [NonSerialized] public bool kesif; [NonSerialized] public int gMik = -1; [NonSerialized] public int tur; }
+    [Serializable] public sealed class Kaynak { public string t; public float x, y, r; public int mik, max, ver; public KaynakParca[] yer; [NonSerialized] public bool kesif; [NonSerialized] public int gMik = -1; [NonSerialized] public int tur; /* Bantla çekilen maden; toplanan noktada null */ [NonSerialized] public RitimOyunu.Game.Koy.Sim.GoldMine Maden; }
     /// <summary>Yaratığın haritadaki yüzü: tur türün sırası, b çizim hücresinin eni, (gx, gy) ekranda gösterilen yer, f sola mı bakıyor. Davranışı C'dedir.</summary>
     [Serializable] public sealed class Yaratik
     {

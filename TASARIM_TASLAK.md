@@ -134,7 +134,8 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 ## 5. Kaynaklar ve kasaba
 
 **KARAR (geçerli)**
-- Altın: otomasyon. Odun: kule ve duvar. Et: karakter gelişimi. Etin ana kaynağı Elitler ve zindanlar; avcı kulübesi yavaş ama güvenli miktar verir.
+- **YENİ (1 Ocak 2027):** altın beklemekle artmaz. Haritadan toplanır, sınırlı madenlerden bantla çekilir, ölenin üstünden düşer.
+- Altın: otomasyon ve bina seviyeleri. Odun: kule ve duvar. Et: karakter gelişimi. Etin ana kaynağı Elitler ve zindanlar; avcı kulübesi yavaş ama güvenli miktar verir.
 - Kasabanın yerini oyuncu seçer. Yapılar kaynak taşındıkça büyür.
 - Riskli ve değerli kaynaklar herkese benzer uzaklıkta, ortadadır.
 - Bant iki nesne arasında kurulur, oyuncuyu taşır ama savunmasız bırakır. Üstünden atılmak taşınan malı kırar.
