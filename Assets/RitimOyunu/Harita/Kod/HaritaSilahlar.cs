@@ -30,6 +30,7 @@ namespace RitimOyunu.Harita
                     if (_tik == _o._sim.Tick) return _liste;
                     _tik = _o._sim.Tick; _liste.Clear();
                     foreach (Yaratik m in _o._v.Yaratiklar) if (m.Var && !m.C.IsShow && m.C.Mood != Mood.Sleep) _liste.Add(new FieldCreature(~m.C.Id, m.x / Olcek, -m.y / Olcek, m.Govde / Olcek));
+                    foreach (Turret t in _o._taret.Turrets) _liste.Add(new FieldCreature(t.TargetId, t.X, t.Z, _o._taret.Settings.Radius, t.Owner));
                     return _liste;
                 }
             }
@@ -38,7 +39,7 @@ namespace RitimOyunu.Harita
         private WeaponField _silahAlani; private readonly List<WeaponShot> _ucanMermi = new List<WeaponShot>();
         private readonly HashSet<(int Veren, int Alan)> _bekleyenHirsizlik = new HashSet<(int, int)>(); // oda sahibi: kurbanın çantasından ne çıktığını bekler
 
-        private void SilahAlaniKur() { _silahAlani = new WeaponField(_sim, new AlanDunya(this)); _sim.Locate = YaratikYeri; _bekleyenHirsizlik.Clear(); }
+        private void SilahAlaniKur() { var dunya = new AlanDunya(this); _silahAlani = new WeaponField(_sim, dunya); TaretKur(dunya); _sim.Locate = YaratikYeri; _bekleyenHirsizlik.Clear(); }
 
         private static Vector2 Haritada(double x, double z) => new Vector2((float)x * Olcek, -(float)z * Olcek);
 
@@ -69,6 +70,7 @@ namespace RitimOyunu.Harita
 
         private void AlanVurdu(in FieldHit h)
         {
+            if (_taret.Find(h.Target) is Turret t) { if (!Misafir && !h.IsSoak) _taret.Hurt(t, h.Damage); return; }
             Yaratik m = YaratikBul(h.Target); if (Misafir || m == null) return;
             if (h.IsSoak) { _yar.Afflict(m.C, "Yağ", 0, (float)h.Weapon.FoeEffect.MoveSpeed, (float)h.Weapon.FoeEffect.Duration); return; }
             float a = (float)h.DirectionX, b = -(float)h.DirectionZ;

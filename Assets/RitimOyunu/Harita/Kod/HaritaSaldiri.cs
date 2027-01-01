@@ -30,7 +30,8 @@ namespace RitimOyunu.Harita
                 float a = m.x - y.x, b = m.y - y.y, d = Mathf.Max(.001f, Uz(a, b)), e = (a * on.x + b * on.y) / d;
                 if (d < menzil + m.Govde && (e > cos || d < 1.6f)) { if (beceri != null) Vur(m, a, b, sure, hasar, kim, tur, beceri, guc); else YaratigaVur(kim, m, a, b, sure); }
             }
-            KutuKir(kim, (x, z, r) => { float a = x - y.x, b = z - y.y, d = Mathf.Max(.001f, Uz(a, b)); return d < menzil + r && ((a * on.x + b * on.y) / d > cos || d < r + 1); });
+            bool Degdi(float x, float z, float r) { float a = x - y.x, b = z - y.y, d = Mathf.Max(.001f, Uz(a, b)); return d < menzil + r && ((a * on.x + b * on.y) / d > cos || d < r + 1); }
+            KutuKir(kim, Degdi); TaretVur(kim, hasar, Degdi);
         }
 
         /// <summary>Yetenek ağacının ve süren etkilerin çarpanları; yaratıklara vururken de geçerlidir.</summary>
@@ -40,7 +41,7 @@ namespace RitimOyunu.Harita
         private void Patlat(float x, float y, float r, float sure, double hasar, int sahip = Ben, DamageType tur = DamageType.Melee, AbilitySettings beceri = null, double guc = 1)
         {
             foreach (Yaratik m in _v.Yaratiklar) { float a = m.x - x, b = m.y - y; if (m.Var && Uz(a, b) < r + m.Govde) Vur(m, a, b, sure, hasar, sahip, tur, beceri, guc); }
-            KutuKir(sahip, (X, Y, R) => Uz(X - x, Y - y) < r + R);
+            KutuKir(sahip, (X, Y, R) => Uz(X - x, Y - y) < r + R); TaretVur(sahip, hasar, (X, Y, R) => Uz(X - x, Y - y) < r + R);
         }
 
         private void HalkaEkle(float x, float y, float r0, float r1, float sure, float kal, Color renk, float gecikme = 0) =>
@@ -113,6 +114,11 @@ namespace RitimOyunu.Harita
                             if (m.Tur == MermiTur.Ok) Vur(y, m.Dx, m.Dy, .2f, (m.Agir ? dovusAyari.Combat.HeavyArrow : dovusAyari.Combat.Arrow).Damage * Guc(m.Sahip).ProjectileDamage, m.Sahip, DamageType.Projectile);
                             bitti = true; break;
                         }
+                    if (!bitti && TaretDegdi(m, pay) is Turret t)
+                    {
+                        if (m.Beceri == null) { if (m.Tur == MermiTur.Ok && !Misafir) _taret.Hurt(t, (m.Agir ? dovusAyari.Combat.HeavyArrow : dovusAyari.Combat.Arrow).Damage * Guc(m.Sahip).ProjectileDamage); bitti = true; }
+                        else { m.Vurulan.Add(t.TargetId); bitti = m.Beceri.Radius > 0 || !m.Beceri.Pierce; if (m.Beceri.Radius <= 0 && !Misafir) _taret.Hurt(t, _sim.AbilityDamage(m.Sahip, m.Beceri, m.Guc)); }
+                    }
                 }
                 if (!bitti) continue;
                 _mermi.RemoveAt(i);
@@ -131,7 +137,7 @@ namespace RitimOyunu.Harita
             {
                 Bulut b = _bulut[i]; b.T += _dt;
                 if (b.Kor > 0) { KorYak(b); if (b.T > b.Sure) _bulut.RemoveAt(i); continue; }
-                if (b.T >= b.Sonraki) { b.Sonraki += (float)dovusAyari.Combat.PoisonInterval; Patlat(b.X, b.Y, b.Yaricap, .08f, (b.Agir ? dovusAyari.Combat.HeavyPoison : dovusAyari.Combat.Poison).Damage * Guc(b.Sahip).PoisonDamage, b.Sahip, DamageType.Poison); AlanVur(b.Agir ? RangedKind.HeavyPoison : RangedKind.Poison, b.Sahip, b.X, b.Y, b.Yaricap / Olcek); }
+                if (b.T >= b.Sonraki) { b.Sonraki += (float)dovusAyari.Combat.PoisonInterval; Patlat(b.X, b.Y, b.Yaricap, .08f, (b.Agir ? dovusAyari.Combat.HeavyPoison : dovusAyari.Combat.Poison).Damage * Guc(b.Sahip).PoisonDamage, b.Sahip, DamageType.Poison); GazZehri(b); AlanVur(b.Agir ? RangedKind.HeavyPoison : RangedKind.Poison, b.Sahip, b.X, b.Y, b.Yaricap / Olcek); }
                 if (b.T > b.Sure) _bulut.RemoveAt(i);
             }
             BeceriIlerle();
@@ -201,7 +207,7 @@ namespace RitimOyunu.Harita
                     E.Daire(o, sag, ust, .34f, L(Zehir)); E.Daire(o + ust * .08f - sag * .1f, sag, ust, .11f, L(new Color(.95f, .97f, .7f)));
                 }
             }
-            BeceriDiz(E, sag, ust, isik); EsyaEfekt(E, sag, ust, isik); SilahEfekt(E, sag, ust, isik);
+            BeceriDiz(E, sag, ust, isik); TaretEfekt(E, sag, ust, isik); EsyaEfekt(E, sag, ust, isik); SilahEfekt(E, sag, ust, isik);
             YaratikEfekt(E, sag, ust, isik); SavasEfekt(E, sag, ust, isik); AgacEfekt(E, sag, ust, isik);
             E.Bitir(); _c.Resimli.Bitir();
         }

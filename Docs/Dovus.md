@@ -51,7 +51,7 @@ Bir şey eklenince ya da karar değişince bu dosya da aynı commit'te güncelle
 | --- | --- | --- |
 | Avcı | 14 hasar, 30 stamina götürür, 2,5 m iter | Rol 1 |
 | Büyücü | 2,2 m çevreye 16 hasar (hafifi 1,2 m) | Rol 1 |
-| Simyacı | şişe atmaz; önüne 1,6 m'lik gaz, 2 sn, 0,5 sn'de bir 6 | Rol 1 |
+| Simyacı | şişe atmaz; önüne 1,6 m'lik gaz, 2 sn, 0,5 sn'de bir 6; değdiğini 6 sn zehirler | Rol 1 |
 | Savaşçı, Koruyucu, Suikastçı, Usta | 25 hasar; normal blokta 50 stamina götürür | ÖNERİ |
 | Davulcu | 3,5 m çevreye 10 hasar, 1,5 m iter | ÖNERİ |
 
@@ -106,17 +106,19 @@ Bloklanan ağır ok itmez. Deneme rakibi saldırılarının bir kısmını ağı
 - Kampın önündeki meydanda PvP serbest; kampın içinde de serbest kalsın mı? (Şimdi PvP düğmesi her yerde aynı işler.)
 - Pasif ağacın puanı nasıl kazanılacak ve ölünce ne olacak? ([Yetenek.md](Yetenek.md))
 - Class sistemi, "Avcı bir sınıf değil, seçilen bir yoldur" kararıyla nasıl bir arada durur?
-- Davulcu destek karakteri: iyileştirme nasıl çalışacak, şimdiki dalga hasarı kalsın mı?
 - Saldıran artık yerinde durduğu için yürüyen hedefe yakın dövüşle vurmak zorlaştı: menzil (2 m) uzasın mı, hazırlık (0,5 sn) kısalsın mı?
 - Oklar, büyüler ve gaz binadan geçsin mi, binaların canı olsun mu? (Şimdi geçiyor, can yok.)
 - İnternet gecikmesinde son an süresi savunanın ekranına göre mi ölçülsün? (Şimdi oda sahibinin saatine göre ölçülüyor.)
-- İyileştiren ve güçlendiren yetenekler dosta işlesin mi? (Şimdi yalnız atana işliyor.)
+- Dosta işleyen yeteneklerde dost kim? (Şimdi davulcununkiler, zarar veremediğin herkese işler: PvP kapalıyken odanın tamamı.)
+- Taretin süresi olsun mu, mana bedava olmayınca 3 taret çok mu?
 - PvP düğmesi yalnız denemede mi kalsın, savaşın ortasında kapatılabilsin mi? (Şimdi herkes her an değiştirebilir.)
 
 ## 6. Konuşma notları
 
 Yeni fikir ve tartışmalar önce buraya tarihle yazılır, netleşince yukarıdaki bölümlere taşınır. En yenisi üstte.
 
+- **1 Ocak 2027** Zayıf kalan karakterler yenilensin istendi ve **eklendi** ([Beceri.md](Beceri.md)): Simyacının düz vuruşu, 1. yeteneği ve ultisi ayrı zehirler bırakır, zehirler birikir (x3'e kadar). Ustanın 2. yeteneği 50 canlı taret oldu; çekiç onu kaydırıp kızdırır, örs onarıp çoğaltır; yaratıklar ve rakipler tarete saldırabilir. Davulcunun iki davulu aç / kapa oldu, saniyede bir vurur ve her vuruş mana yer; canı ve gücü dostlara da işler. **Bakılacak:** taret ve davul sayıları ilk tahmindir; deneme sürümünde mana gitmediği için davulun bedeli henüz hissedilmez.
+- **1 Ocak 2027** Dört yeni karakter önerildi, kodda yok: Arıcı, Mezarcı, Fenerci, Aynacı ([TASARIM_TASLAK.md](../TASARIM_TASLAK.md), bölüm 4). Seçim bekleniyor.
 - **1 Ocak 2027** Rol 1 Boşluk'lu iki saldırıyı ve konuşulan bütün silahları istedi, **eklendi**: 50 yeni silah, 24 türün kuralı. İkiz Silah kuralı beğenildi. Hepsi deneniyor; beğenilmeyen birlikte çıkarılacak. Shift yalnız koşu kaldı, bu Kaan'ın tuş seçimini değiştirir.
 - **1 Ocak 2027** Atılarak saldırının Shift + sol tıktan **Boşluk + sol tığa** geçmesi istendi (Rol 1); sonradan eklendi. İki ayrı hamle olur: (1) ikisine aynı anda basınca hazırlık yerinde yapılır, tam vururken 3 m ileri atılınır; (2) önce dash, hemen ardından saldırı: hızlı, az hasarlı, az stamina yiyen bir başlangıç vuruşu. ÖNERİ sayılar: birinci 30 stamina ve tam hasar (şimdiki gibi), "aynı anda" iki basış arasında en çok 0,1 sn. İkinci dash'in üstüne 10 stamina, %60 hasar, 0,3 sn hazırlık. **Çakışma:** "hazırlık 0,5 sn'den kısa olamaz" kuralı; dash'in 0,25 sn'lik yolu uyarı sayılırsa toplam 0,55 sn eder. Shift yalnız koşu kalır. Kaan'ın tuş seçimini değiştirir.
 - **1 Ocak 2027** Bakıldı: atılarak saldırı hazırlıkta feint ile iptal edilebiliyor, 10 stamina yer ve 3 m'lik atılma menzilindeki bloklayanı da kandırır. Atılma başladıktan sonra iptal edilemez.

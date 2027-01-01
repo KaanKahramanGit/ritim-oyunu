@@ -41,7 +41,7 @@ namespace RitimOyunu.Game.Combat.Sim
         }
     }
 
-    public enum RangedKind { Arrow, Magic, Drum, Poison, HeavyArrow, HeavyMagic, HeavyDrum, HeavyPoison, FallingTree, Creature, CreatureSkill, ThrownWeapon, Magnet, Ember, Weapon, Minion }
+    public enum RangedKind { Arrow, Magic, Drum, Poison, HeavyArrow, HeavyMagic, HeavyDrum, HeavyPoison, FallingTree, Creature, CreatureSkill, ThrownWeapon, Magnet, Ember, Weapon, Minion, Turret }
 
     /// <summary>Haritadaki bir merminin ya da alanın bir dövüşçüye değdiği. Sonucuna CombatSim karar verir.</summary>
     public readonly struct RangedHit

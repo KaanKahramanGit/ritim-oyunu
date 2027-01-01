@@ -58,7 +58,7 @@ namespace RitimOyunu.Harita
         private bool SilahDurur(int sahip, double X, double Z) => SilahDurur(sahip, X, Z, true);
         private bool SilahDurur(int sahip, double X, double Z, bool kir)
         {
-            float x = (float)X * Olcek, y = -(float)Z * Olcek; Vector2 s = Yeri(sahip);
+            float x = (float)X * Olcek, y = -(float)Z * Olcek; Turret taret = sahip < 0 ? _taret.Find(sahip) : null; Vector2 s = taret != null ? Haritada(taret.X, taret.Z) : Yeri(sahip);
             if (_v.Yukseklik(x, y) > _v.Yukseklik(s.x, s.y) + 3.5f || _v.Dolu != null && _v.Dolu(x, y, .3f)) return true;
             if (KampDolu(x, y, .15f)) { if (kir) KutuKir(sahip, (X, Y, r) => Uz(X - x, Y - y) < r + 1); return true; }
             foreach (int e in _v.Engeller(x, y)) { Vector4 q = _v.Engel(e); if (q.w > .5f && Uz(x - q.x, y - q.y) < q.z) return true; }
@@ -121,10 +121,11 @@ namespace RitimOyunu.Harita
         /// <summary>Dövüş kurallarından sonra: uçan silahlar ilerler, dövüşçülere kural, yaratıklara burası vurur.</summary>
         private void UcanAdim()
         {
-            _ucan.Step(); SilahAlaniAdim();
+            _ucan.Step(); SilahAlaniAdim(); TaretAdim();
             foreach (ThrownWeapon t in _ucan.Flying)
             {
                 float x = (float)t.X * Olcek, y = -(float)t.Z * Olcek, r = (float)t.Weapon.ThrowRadius * Olcek;
+                if (t.Strikes) TaretVur(t.Owner, t.Weapon.ThrowDamage * Guc(t.Owner).MeleeDamage, (X, Y, R) => Uz(X - x, Y - y) < R + r, t.Touch);
                 foreach (Yaratik m in _v.Yaratiklar)
                     if (t.Strikes && m.Var && Uz(m.x - x, m.y - y) < m.Govde + r && t.Touch(~m.C.Id)) // ~Id dövüşçü numaralarıyla karışmaz
                     {
@@ -149,7 +150,7 @@ namespace RitimOyunu.Harita
         /// <summary>Yaratığı bu kadar metre iten süre.</summary>
         private float ItSure(float metre) => metre * Olcek / yaratikAyari.Creatures.PushSpeed;
         private Yaratik YaratikBul(int hedef) { foreach (Yaratik m in _v.Yaratiklar) if (~m.C.Id == hedef) return m.Var ? m : null; return null; }
-        private (double, double)? YaratikYeri(int hedef) { Yaratik m = YaratikBul(hedef); return m == null ? ((double, double)?)null : (m.x / Olcek, -m.y / Olcek); }
+        private (double, double)? YaratikYeri(int hedef) { if (_taret.Find(hedef) is Turret t) return (t.X, t.Z); Yaratik m = YaratikBul(hedef); return m == null ? ((double, double)?)null : (m.x / Olcek, -m.y / Olcek); }
 
         /// <summary>Silahın darbesi yaratığa değdi: seriye sayılır, mıknatıs işaretler.</summary>
         private void SilahDegdi(int kim, Yaratik m)
@@ -166,6 +167,7 @@ namespace RitimOyunu.Harita
                 HashSet<int> degen = _atilmaDegen[f.Id]; if (!f.IsLeaping || f.Weapon == null) { degen.Clear(); continue; }
                 Vector2 y = Yeri(f.Id), on = Yonu(f.ActionDirection); float r = (float)f.Weapon.LeapRange * Olcek;
                 KutuKir(f.Id, (X, Y, R) => Uz(X - y.x, Y - y.y) < r + R && (X - y.x) * on.x + (Y - y.y) * on.y > 0);
+                TaretVur(f.Id, _sim.StrikeDamage(f.Id), (X, Y, R) => Uz(X - y.x, Y - y.y) < r + R && (X - y.x) * on.x + (Y - y.y) * on.y > 0, degen.Add);
                 foreach (Yaratik m in _v.Yaratiklar)
                 {
                     float a = m.x - y.x, b = m.y - y.y; if (!m.Var || Uz(a, b) > r + m.Govde || a * on.x + b * on.y < 0 || !degen.Add(m.C.Id)) continue;

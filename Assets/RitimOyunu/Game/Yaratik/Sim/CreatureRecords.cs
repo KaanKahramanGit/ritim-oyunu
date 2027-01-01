@@ -37,6 +37,9 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public bool IsLit;
         /// <summary>Ölü ya da test modunda: yaratıklar yok sayar.</summary>
         public bool IsIgnored;
+        /// <summary>Yere kurulu taret: yalnız kamptakiler ve deneme alanındakiler ona saldırır, ötekiler için yoktur. IsIgnored da doğru olmalıdır.</summary>
+        public bool IsTurret;
+        internal bool IsPrey => !IsIgnored || IsTurret;
     }
 
     public struct VillageSpot { public float X, Y; }

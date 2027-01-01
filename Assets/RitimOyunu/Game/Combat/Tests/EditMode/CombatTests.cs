@@ -549,7 +549,7 @@ namespace RitimOyunu.Game.Combat.Tests
         [Test]
         public void PoisonIgnoresTheShieldAndDoesNotStagger()
         {
-            var rig = new Rig();
+            var rig = new Rig(new CombatSettings { BrewTime = 0 }); // yalnız gazın kendisi
             rig.Do(rig.B, CombatAction.BlockDown);
             rig.Step();
             rig.Sim.Report(new RangedHit(RangedKind.Poison, 0, 1, 0, 0));

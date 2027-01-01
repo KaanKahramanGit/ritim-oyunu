@@ -7,7 +7,7 @@ namespace RitimOyunu.Game.Online.Sim
     public static class OnlineRules
     {
         /// <summary>Paketlerin biçimi değişince artar; farklı sürümler birbirine bağlanmaz.</summary>
-        public const int Version = 5;
+        public const int Version = 6;
         /// <summary>Odayı kuran dahil.</summary>
         public const int MaxPlayers = 4;
         /// <summary>Oda sahibi kaç tikte bir durum yollar: saniyede 30.</summary>
@@ -117,6 +117,7 @@ namespace RitimOyunu.Game.Online.Sim
         public CampState Camp = new CampState();
         /// <summary>Yaratıkların yerde uyarısı görünen saldırıları.</summary>
         public readonly List<DangerState> Dangers = new List<DangerState>();
+        public readonly List<TurretState> Turrets = new List<TurretState>();
         public readonly List<Note> Notes = new List<Note>();
 
         /// <summary>
@@ -140,8 +141,14 @@ namespace RitimOyunu.Game.Online.Sim
             for (int i = 0; i < Creatures.Count; i++)
             {
                 CreatureState c = Creatures[i];
-                if (c.Watching >= 0) c.Watching = Local(c.Watching, You);
+                if (c.Watching >= 0) c.Watching = Local(c.Watching, You); // MaxPlayers ve sonrası tarettir, olduğu gibi kalır
                 Creatures[i] = c;
+            }
+            for (int i = 0; i < Turrets.Count; i++)
+            {
+                TurretState t = Turrets[i];
+                t.Owner = Local(t.Owner, You);
+                Turrets[i] = t;
             }
             for (int i = 0; i < Notes.Count; i++)
             {

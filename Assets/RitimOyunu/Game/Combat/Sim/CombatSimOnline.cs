@@ -17,6 +17,9 @@ namespace RitimOyunu.Game.Combat.Sim
 
         /// <summary>Darbelerin bıraktığı zehir; paketleyen onu yeteneklerin etkilerinden ayırt edebilsin diye.</summary>
         public AbilityEffect Venom => _venom;
+        /// <summary>Simyacının düz vuruşunun bıraktığı zehir.</summary>
+        public AbilityEffect Brew => _brew;
+        public const string BrewName = "Zehirli Şişe";
 
         /// <summary>Odaya giren, boş yeri doldurur: canı dolu başlar, beklemesi yoktur.</summary>
         public void Join(int id, double x, double z, double facing, bool ranged)

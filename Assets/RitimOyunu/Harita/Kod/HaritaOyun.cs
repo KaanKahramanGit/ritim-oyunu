@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using RitimOyunu.Game.Agac.Sim;
 using RitimOyunu.Game.Combat.Client;
+using RitimOyunu.Game.Combat.Sim;
 using RitimOyunu.Game.Skill.Client;
 using RitimOyunu.Game.Skill.Sim;
 using RitimOyunu.Game.Yaratik.Client;
@@ -485,7 +486,7 @@ namespace RitimOyunu.Harita
             int yetenek = YetenekKaresi(Benim);
             if (yetenek >= 0) YetenekKareDiz(_secili, yetenek, _x, _y, AyakYuk(_x, _y, _h), _yon, _yon == 0 && _sol);
             else _c.Oyuncu.Ekle(_x, _y, AyakYuk(_x, _y, _h), -KarakterBoy, KareNo(), 16, .0605f, _yon == 0 && _sol, Egim());
-            _c.Oyuncu.Yaz(); _c.Gizlilik(_secili, _gizG); foreach (DizAgi a in _c.Yetenek) a.Yaz(); KopyaDiz(); _c.Kopya.Yaz();
+            _c.Oyuncu.Yaz(); _c.Gizlilik(_secili, _gizG); foreach (DizAgi a in _c.Yetenek) a.Yaz(); KopyaDiz(); _c.Kopya.Yaz(); TaretDiz(_c.Taret);
         }
 
         /// <summary>Ayak altındaki temas gölgesi.</summary>
@@ -500,6 +501,7 @@ namespace RitimOyunu.Harita
             foreach (Rakip r in _otekiler) if (Gorunur(r.Id)) K(r.GX, r.GY, _sim.Fighters[r.Id].IsAlive ? 3.6f : 4.4f);
             K(_x, _y, _ad == "olme" ? 4.4f : 3.6f);
             if (_dizili) for (int i = 0; i < 8; i++) { Vector2 d = DizYer(i); if (Gorur(d.x, d.y)) K(d.x, d.y, 3.6f); }
+            foreach (Turret t in _taret.Turrets) if (_taretIz[t.Slot] != null) { Vector2 p = TaretYeri(t.Slot); if (Gorur(p.x, p.y)) K(p.x, p.y, 3.4f); }
             foreach (Yaratik m in _v.Yaratiklar) if (m.Var && Uz(m.gx - _x, m.gy - _y) < Mathf.Min(80, _gorus * .93f)) K(m.gx, m.gy, m.b * m.Tur.golge * (1 - m.C.Sink * .6f));
             _c.Leke.Yaz();
         }

@@ -186,7 +186,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         {
             if (c.Clan.Raid != RaidState.None || c.Mood == Mood.Track || c.Mood == Mood.Found || c.Mood == Mood.Report || c.Mood == Mood.Return) return true;
             foreach (CreatureTarget t in _targets)
-                if (Math.Abs(t.X - c.X) < _set.ActiveRange && Math.Abs(t.Y - c.Y) < _set.ActiveRange) return true;
+                if (!t.IsTurret && Math.Abs(t.X - c.X) < _set.ActiveRange && Math.Abs(t.Y - c.Y) < _set.ActiveRange) return true;
             return false;
         }
 

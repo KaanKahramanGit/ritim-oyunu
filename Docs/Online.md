@@ -28,6 +28,7 @@ Ana menü > **Arkadaşınla oyna**. En çok 4 kişi. Herkes kampın kapısının
 | Saldırı, blok, dash, yetenekler, can, stamina, etkiler | Ağaç kesme (odada kapalı) |
 | Eldeki silahlar, kın, karşılık, uçan balta, mermiler, yağ, dikilen silahlar, zincir, aşırma, yanan fener ([Esya.md](Esya.md)) | Çanta: herkesinki kendi bilgisayarında durur |
 | Bütün haritadaki yaratıklar, saldırıları, kamp, hasar sayıları | Köy ve bina (odada kapalı) |
+| Ustanın taretleri (kurar, ateş eder, hasar yer: karar oda sahibinde), davulcunun dostlara verdiği can, yaratıklardaki zehir sayısı | |
 | Saat ve gün | Savaş sisi, "hep gündüz" gibi görünüş ayarları: herkesin kendisinindir |
 
 ## Nasıl çalışır?

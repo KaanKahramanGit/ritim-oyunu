@@ -16,7 +16,7 @@ namespace RitimOyunu.Game.Online.Sim
     /// </summary>
     public sealed class Codec
     {
-        private const int MaxCreatures = 400, MaxNotes = 64, MaxCommands = 64, MaxFrames = 64, MaxEffects = 64, MaxOrbs = 100, MaxDangers = 100;
+        private const int MaxCreatures = 400, MaxNotes = 64, MaxCommands = 64, MaxFrames = 64, MaxEffects = 64, MaxOrbs = 100, MaxDangers = 100, MaxPoisons = 255;
         /// <summary>Bundan eski tikler "hiç olmadı" diye gider; hiçbir kural bu kadar geriye bakmaz.</summary>
         private const int OldestTick = 60 * 60 * 5;
         private const int Never = int.MinValue / 2;
@@ -25,17 +25,19 @@ namespace RitimOyunu.Game.Online.Sim
         private readonly Dictionary<AbilitySettings, int> _numbers = new Dictionary<AbilitySettings, int>();
         private readonly Dictionary<AbilityEffect, int> _effects = new Dictionary<AbilityEffect, int>();
         private readonly List<(AbilityEffect Effect, string Name)> _effectList = new List<(AbilityEffect, string)>();
-        private readonly Func<AbilityEffect> _venom;
+        private readonly Func<AbilityEffect> _venom, _brew;
         private readonly List<WeaponSettings> _weapons = new List<WeaponSettings>();
 
         public int SettingsKey { get; }
 
         /// <param name="world">Haritanın iki tarafta da aynı olması gereken sayıları.</param>
         /// <param name="venom">Darbelerin bıraktığı zehir; ayar oynarken değişebildiği için her seferinde sorulur.</param>
+        /// <param name="brew">Simyacının düz vuruşunun zehri.</param>
         /// <param name="weapons">Ele alınabilen bütün silahlar; iki tarafta da aynı sırada.</param>
-        public Codec(HeroSettings heroes, Func<AbilityEffect> venom, int world = 0, IEnumerable<WeaponSettings> weapons = null)
+        public Codec(HeroSettings heroes, Func<AbilityEffect> venom, Func<AbilityEffect> brew, int world = 0, IEnumerable<WeaponSettings> weapons = null)
         {
             _venom = venom ?? throw new ArgumentNullException(nameof(venom));
+            _brew = brew ?? throw new ArgumentNullException(nameof(brew));
             int key = 17 + world;
             foreach (HeroKit kit in heroes.Kits)
             {
@@ -83,7 +85,8 @@ namespace RitimOyunu.Game.Online.Sim
             _effects[a.TargetEffect] = _effectList.Count;
             _effectList.Add((a.TargetEffect, a.Name));
             _abilities.Add(a);
-            foreach (double v in new[] { (double)a.Shape, (double)a.Type, a.Windup, a.Strike, a.Recovery, a.Damage, a.Hits, a.Range, a.Radius, a.Cooldown, a.Dash, a.Speed, a.Push, a.MoveScale, a.SelfEffect.Duration, a.TargetEffect.Duration })
+            foreach (double v in new[] { (double)a.Shape, (double)a.Type, a.Windup, a.Strike, a.Recovery, a.Damage, a.Hits, a.Range, a.Radius, a.Cooldown, a.Dash, a.Speed, a.Push, a.MoveScale, a.SelfEffect.Duration, a.TargetEffect.Duration,
+                a.TargetEffect.DamagePerSecond, a.ManaCost, a.Heal, a.AllyRadius, a.Channel ? 1 : 0, a.Pulse ? 1 : 0, (double)a.Turret })
                 unchecked { key = key * 31 + (int)Math.Round(v * 1000); }
         }
 
@@ -177,6 +180,9 @@ namespace RitimOyunu.Game.Online.Sim
             w.Int(creatures);
             for (int i = 0; i < creatures; i++) WriteCreature(w, s.Creatures[i]);
             WriteCamp(w, s);
+            int turrets = Math.Min(s.Turrets.Count, TurretField.MaxCount);
+            w.Byte(turrets);
+            for (int i = 0; i < turrets; i++) WriteTurret(w, s.Turrets[i], s.Tick);
             w.Int(notes);
             for (int i = 0; i < notes; i++)
             {
@@ -204,6 +210,7 @@ namespace RitimOyunu.Game.Online.Sim
             }
             for (int i = r.Count(MaxCreatures); i > 0; i--) s.Creatures.Add(ReadCreature(r));
             ReadCamp(r, s);
+            for (int i = r.Byte(); i > 0; i--) s.Turrets.Add(ReadTurret(r, s.Tick));
             for (int i = r.Count(MaxNotes); i > 0; i--)
             {
                 var n = new Note { Number = r.Int(), Tick = s.Tick - r.Int(), Kind = (NoteKind)r.Byte(), What = r.Byte(), A = r.Int(), B = r.Int() };
@@ -245,6 +252,23 @@ namespace RitimOyunu.Game.Online.Sim
                 d.DirX = (float)Math.Sin(way); d.DirY = (float)Math.Cos(way); d.Radius = r.Float();
                 s.Dangers.Add(d);
             }
+        }
+
+        private static void WriteTurret(PacketWriter w, in TurretState t, int now)
+        {
+            w.Byte(t.Slot); w.Byte(t.Owner); w.Int(t.Number); w.Float((float)t.X); w.Float((float)t.Z); w.Angle(t.Facing); w.Float((float)t.Health);
+            WriteTick(w, t.AngerEnd, now); WriteTick(w, t.ShotTick, now); w.Float((float)t.ShotX); w.Float((float)t.ShotZ);
+        }
+
+        private static TurretState ReadTurret(PacketReader r, int now)
+        {
+            var t = new TurretState
+            {
+                Slot = r.Byte(), Owner = r.Byte(), Number = r.Int(), X = r.Float(), Z = r.Float(), Facing = r.Angle(), Health = r.Float(),
+                AngerEnd = ReadTick(r, now), ShotTick = ReadTick(r, now), ShotX = r.Float(), ShotZ = r.Float()
+            };
+            if (t.Slot >= TurretField.MaxCount || t.Owner >= OnlineRules.MaxPlayers) throw new PacketException("Bozuk taret.");
+            return t;
         }
 
         private static void WriteTick(PacketWriter w, int tick, int now) => w.Int(tick < now - OldestTick ? -OldestTick - 1 : tick - now);
@@ -324,10 +348,10 @@ namespace RitimOyunu.Game.Online.Sim
             for (int i = r.Count(MaxEffects); i > 0; i--)
             {
                 int number = r.Int();
-                if (number < 0 || number > _effectList.Count) throw new PacketException("Böyle bir etki yok.");
+                if (number < 0 || number > _effectList.Count + 1) throw new PacketException("Böyle bir etki yok.");
                 f.Effects.Add(new FighterState.Effect
                 {
-                    Settings = number == 0 ? _venom() : _effectList[number - 1].Effect, Name = number == 0 ? "Zehir" : _effectList[number - 1].Name,
+                    Settings = number == 0 ? _venom() : number == 1 ? _brew() : _effectList[number - 2].Effect, Name = number == 0 ? "Zehir" : number == 1 ? CombatSim.BrewName : _effectList[number - 2].Name,
                     Source = r.Byte(), StartTick = ReadTick(r, now), EndTick = ReadTick(r, now), Scale = r.Float(), Power = r.Float()
                 });
                 if (f.Effects[f.Effects.Count - 1].Source >= OnlineRules.MaxPlayers) throw new PacketException("Böyle bir oyuncu yok.");
@@ -345,14 +369,15 @@ namespace RitimOyunu.Game.Online.Sim
                 f.Cooldowns.Add(new FighterState.Cooldown { Key = Ability(r.Int()) ?? throw new PacketException("Boş bekleme."), StartTick = ReadTick(r, now), EndTick = ReadTick(r, now) });
         }
 
-        /// <summary>0 darbenin zehri; sonrakiler yeteneklerin ve silahların verdiği etkiler.</summary>
-        private int EffectNumber(AbilityEffect e) => e == _venom() ? 0 : _effects.TryGetValue(e, out int n) ? n + 1 : -1;
+        /// <summary>0 darbenin, 1 Simyacının düz vuruşunun zehri; sonrakiler yeteneklerin ve silahların verdiği etkiler.</summary>
+        private int EffectNumber(AbilityEffect e) => e == _venom() ? 0 : e == _brew() ? 1 : _effects.TryGetValue(e, out int n) ? n + 2 : -1;
 
         private static void WriteCreature(PacketWriter w, CreatureState c)
         {
             bool life = c.MaxHealth > 0, alive = c.Mood != Mood.Dead;
             w.Int(c.Id); w.Byte((int)c.Mood);
-            w.Flags(c.IsMoving, c.IsStirring, c.IsAfflicted, life, c.Watching >= 0);
+            w.Flags(c.IsMoving, c.IsStirring, c.IsAfflicted, life, c.Watching >= 0, c.Poisons > 0);
+            if (c.Poisons > 0) w.Byte(Math.Min(c.Poisons, MaxPoisons));
             if (life) { w.Float(c.Health); w.Float(c.MaxHealth); w.Float(c.Taken); }
             if (!alive) return; // ölünün yeri görünmez
             w.Float(c.X); w.Float(c.Y); w.Angle(Math.Atan2(c.FaceX, c.FaceY) * 180 / Math.PI); w.Byte((int)Math.Round(Math.Min(1, Math.Max(0, c.Sink)) * 255));
@@ -365,6 +390,7 @@ namespace RitimOyunu.Game.Online.Sim
             if (c.Mood > Mood.Dead) throw new PacketException("Bilinmeyen hâl.");
             int flags = r.Byte();
             c.IsMoving = (flags & 1) != 0; c.IsStirring = (flags & 2) != 0; c.IsAfflicted = (flags & 4) != 0;
+            if ((flags & 32) != 0) c.Poisons = r.Byte();
             if ((flags & 8) != 0) { c.Health = r.Float(); c.MaxHealth = r.Float(); c.Taken = r.Float(); }
             if (c.Mood == Mood.Dead) return c;
             c.X = r.Float(); c.Y = r.Float();

@@ -35,6 +35,9 @@ Herkesin işi bu dalda birleşti; `s1-skill-tree` de içindedir. **Yeni işlere 
 
 En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/GUNLUK.md).
 
+- **Üç karakter güçlendi (1 Ocak 2027):** Simyacının düz vuruşu, 1. yeteneği ve ultisi üst üste biriken zehir bırakır (x3'e kadar).
+  Usta yere taret kurar; çekiciyle vurunca taret kayıp kızar, örsü onu onarır ve çoğaltır. Davulcunun 1 ve 2'si sen durdurana kadar
+  her saniye çalar, canı ve gücü dostlara da gider. Odadaki herkeste aynı sürüm olmalı. Ayrıntı `Docs/Beceri.md`.
 - **Kamp:** N ile kapısının önüne gidilir, F ile açılınca savaş başlar. Dört dalga yaratık, sonra boss gelir; düşürdüğü anahtar arkadaki
   sandığı açar. Boss'un vuracağı yer kızıl alanla görünür, çıkarak ya da dash atarak kurtulunur. Kapının önünde oyuncular dövüşebilir.
 - **Tecrübe:** yaratıklar yere sarı ışık topu bırakır, üstünden geçince alınır. En yüksek seviye 50'den 15'e indi.

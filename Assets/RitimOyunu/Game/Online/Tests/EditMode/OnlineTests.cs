@@ -22,6 +22,8 @@ namespace RitimOyunu.Game.Online.Tests
             return r;
         }
 
+        private static readonly AbilityEffect brew = new AbilityEffect { DamagePerSecond = 4, Duration = 6 };
+
         [Test]
         public void NumbersSurviveTheTrip()
         {
@@ -80,8 +82,10 @@ namespace RitimOyunu.Game.Online.Tests
                 f.PressTick = int.MinValue / 2; f.LastHarmTick = 4999; f.BlockHeld = true;
                 f.Cooldowns.Add(new FighterState.Cooldown { Key = heroes.Kits[i].Abilities[1], StartTick = 4800, EndTick = 5300 });
             }
-            s.Creatures.Add(new CreatureState { Id = 12, X = 5, Y = 6, FaceX = 0.6f, FaceY = 0.8f, Mood = Mood.Charge, Health = 40, MaxHealth = 60, Taken = 20, IsMoving = true, Watching = 1 });
+            s.Creatures.Add(new CreatureState { Id = 12, X = 5, Y = 6, FaceX = 0.6f, FaceY = 0.8f, Mood = Mood.Charge, Health = 40, MaxHealth = 60, Taken = 20, IsMoving = true, Watching = 1, IsAfflicted = true, Poisons = 3 });
             s.Creatures.Add(new CreatureState { Id = 13, Mood = Mood.Dead, MaxHealth = 60, Taken = 60, Watching = -1 });
+            s.Creatures.Add(new CreatureState { Id = 14, X = 1, Y = 2, Mood = Mood.Calm, Health = 60, MaxHealth = 60, Watching = OnlineRules.MaxPlayers + 2 }); // tarete bakıyor
+            s.Turrets.Add(new TurretState { Slot = 2, Number = 40, Owner = 1, X = 3.5, Z = -4.5, Facing = 90, Health = 31.5, AngerEnd = 5100, ShotTick = 4990, ShotX = 7, ShotZ = -4 });
             s.Camp.Stage = CampStage.Key; s.Camp.Wave = 4; s.Camp.KeyHolder = 1; s.Camp.Broken = 5;
             s.Camp.Orbs.Add(new XpOrb { Id = 7, Amount = 20, X = 3, Y = 4 });
             s.Dangers.Add(new DangerState { Id = 3, Creature = 12, Attack = 1, Start = -10, Hit = 25, X = 8, Y = 9, DirX = 0.6f, DirY = 0.8f, Radius = 4.5f });
@@ -96,7 +100,7 @@ namespace RitimOyunu.Game.Online.Tests
         {
             var heroes = new HeroSettings();
             var venom = new AbilityEffect { DamagePerSecond = 3, Duration = 2 };
-            var codec = new Codec(heroes, () => venom, 0, Weapons);
+            var codec = new Codec(heroes, () => venom, () => brew, 0, Weapons);
             var w = new PacketWriter();
             codec.WriteSnapshot(w, Sample(heroes, venom));
             PacketReader r = Read(w);
@@ -124,6 +128,10 @@ namespace RitimOyunu.Game.Online.Tests
             Assert.IsTrue(s.Camp.Orbs.Count == 1 && s.Camp.Orbs[0].Id == 7 && s.Camp.Orbs[0].Amount == 20 && s.Camp.Orbs[0].Y == 4);
             Assert.IsTrue(s.Dangers.Count == 1 && s.Dangers[0].Creature == 12 && s.Dangers[0].Attack == 1 && s.Dangers[0].Start == -10 && s.Dangers[0].Hit == 25 && s.Dangers[0].Radius == 4.5f);
             Assert.AreEqual(0.8, s.Dangers[0].DirY, 0.001);
+            Assert.IsTrue(s.Creatures[0].Poisons == 3 && s.Creatures[0].IsAfflicted && s.Creatures[0].Health == 40 && s.Creatures[2].Poisons == 0 && s.Creatures[2].Watching == OnlineRules.MaxPlayers + 2);
+            TurretState t = s.Turrets.Single();
+            Assert.IsTrue(t.Slot == 2 && t.Number == 40 && t.Owner == 1 && t.X == 3.5 && t.Z == -4.5 && t.Health == 31.5 && t.AngerEnd == 5100 && t.ShotTick == 4990 && t.ShotX == 7 && t.ShotZ == -4);
+            Assert.AreEqual(90, t.Facing, 0.01);
         }
 
         /// <summary>Misafir kendini 0, oda sahibini kendi numarasında görür; vuran ve hedef de buna göre döner.</summary>
@@ -135,8 +143,25 @@ namespace RitimOyunu.Game.Online.Tests
             s.MakeLocal();
             Assert.IsTrue(s.Players[0].X == 11 && s.Players[1].X == 10 && s.Fighters[0].Cooldowns[0].EndTick == 5300);
             Assert.IsTrue(s.Notes[1].A == 1 && s.Notes[1].B == 0 && s.Notes[2].A == 12 && s.Notes[0].A == 0 && s.Camp.KeyHolder == 0);
+            Assert.IsTrue(s.Turrets[0].Owner == 0 && s.Creatures[2].Watching == OnlineRules.MaxPlayers + 2);
             Assert.IsTrue(s.Creatures[0].Watching == 0 && s.Fighters[0].Effects[0].Source == 1);
             Assert.IsTrue(Snapshot.Local(2, 1) == 2 && Snapshot.Local(0, 3) == 3 && Snapshot.Local(3, 3) == 0);
+        }
+
+        [Test]
+        public void BothPoisonsOutsideAbilitiesKeepTheirIdentity()
+        {
+            var heroes = new HeroSettings();
+            var venom = new AbilityEffect { DamagePerSecond = 3, Duration = 2 };
+            var codec = new Codec(heroes, () => venom, () => brew, 0, Weapons);
+            Snapshot sent = Sample(heroes, venom);
+            sent.Fighters[0].Effects.Add(new FighterState.Effect { Settings = brew, Source = 1, EndTick = 5300, Scale = 1, Power = 1 });
+            var w = new PacketWriter();
+            codec.WriteSnapshot(w, sent);
+            PacketReader r = Read(w);
+            r.Byte();
+            List<FighterState.Effect> back = codec.ReadSnapshot(r).Fighters[0].Effects;
+            Assert.IsTrue(back.Count == 3 && back[0].Settings == venom && back[2].Settings == brew && back[2].Name == CombatSim.BrewName && back[2].EndTick == 5300);
         }
 
         /// <summary>Kopmuş ya da kurcalanmış paket yalnız PacketException atmalı; başka hata oyunu durdurur.</summary>
@@ -145,7 +170,7 @@ namespace RitimOyunu.Game.Online.Tests
         {
             var heroes = new HeroSettings();
             var venom = new AbilityEffect();
-            var codec = new Codec(heroes, () => venom, 0, Weapons);
+            var codec = new Codec(heroes, () => venom, () => brew, 0, Weapons);
             var w = new PacketWriter();
             codec.WriteSnapshot(w, Sample(heroes, venom));
             var random = new Random(3);
@@ -168,20 +193,20 @@ namespace RitimOyunu.Game.Online.Tests
             var venom = new AbilityEffect();
             var changed = new HeroSettings();
             changed.Kits[0].Abilities[0].Damage += 1;
-            var a = new Codec(new HeroSettings(), () => venom);
-            var b = new Codec(changed, () => venom);
+            var a = new Codec(new HeroSettings(), () => venom, () => brew);
+            var b = new Codec(changed, () => venom, () => brew);
             var w = new PacketWriter();
             a.WriteHello(w, 5);
             PacketReader r = Read(w);
             r.Byte();
-            Assert.IsTrue(new Codec(new HeroSettings(), () => venom).ReadHello(r, out int c) && c == 5);
+            Assert.IsTrue(new Codec(new HeroSettings(), () => venom, () => brew).ReadHello(r, out int c) && c == 5);
             r = Read(w);
             r.Byte();
             Assert.IsFalse(b.ReadHello(r, out _));
             r = Read(w);
             r.Byte();
-            Assert.IsFalse(new Codec(new HeroSettings(), () => venom, 0, Weapons).ReadHello(r, out _)); // silahları farklı
-            Assert.IsTrue(new Codec(new HeroSettings(), () => venom, 0, Weapons).Weapon(3) == null);
+            Assert.IsFalse(new Codec(new HeroSettings(), () => venom, () => brew, 0, Weapons).ReadHello(r, out _)); // silahları farklı
+            Assert.IsTrue(new Codec(new HeroSettings(), () => venom, () => brew, 0, Weapons).Weapon(3) == null);
         }
 
         /// <summary>Paketlerin üçte biri kaybolsa ve sırası bozulsa da her tik bir kez, sırayla işlenir.</summary>

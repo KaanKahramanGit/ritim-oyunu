@@ -24,6 +24,18 @@ namespace RitimOyunu.Game.Combat.Sim
     /// <summary>Hangi direncin azalttığı.</summary>
     public enum DamageElement { None, Fire, Cold, Lightning }
 
+    /// <summary>Yeteneğin taretle işi. Kuralları TurretField'dadır.</summary>
+    public enum TurretUse
+    {
+        None,
+        /// <summary>Nişan alınan yere taret kurar.</summary>
+        Place,
+        /// <summary>Değdiği kendi taretini vurduğu yöne kaydırır ve kızdırır.</summary>
+        Anger,
+        /// <summary>Değdiği kendi taretini onarır ve yanına bir tane daha kurar.</summary>
+        Repair
+    }
+
     /// <summary>Bir süre süren etki. Çarpanlarda 1 değişiklik yok demektir; Duration 0 ise etki yoktur.</summary>
     [Serializable]
     public sealed class AbilityEffect
@@ -98,6 +110,11 @@ namespace RitimOyunu.Game.Combat.Sim
         /// </summary>
         public bool Channel;
         public double ManaPerSecond;
+        /// <summary>
+        /// Açık yetenek her turun başında bir kez vurur, can verir ve ManaCost'u yeniden öder; mana yetmeyince durur.
+        /// Başka bir yetenek ya da dash de onu keser.
+        /// </summary>
+        public bool Pulse;
         /// <summary>Öldürmez: can bitmeden kendiliğinden durur.</summary>
         public double HealthPerSecond;
 
@@ -108,6 +125,9 @@ namespace RitimOyunu.Game.Combat.Sim
         public bool Safe;
         /// <summary>Çıktığı anda kendine verdiği can.</summary>
         public double Heal;
+        /// <summary>Heal ve SelfEffect bu uzaklıktaki dostlara da işler; 0 ise yalnız kendine.</summary>
+        public double AllyRadius;
+        public TurretUse Turret;
         /// <summary>Çıktığı anda başkasının verdiği zehir ve yavaşlatmaları siler.</summary>
         public bool Cleanses;
         public AbilityEffect SelfEffect = new AbilityEffect();
