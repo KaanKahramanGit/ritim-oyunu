@@ -238,5 +238,18 @@ namespace RitimOyunu.Game.Koy.Tests
             small.Refill();
             Assert.AreEqual(small.Max, small.Left);
         }
+
+        [Test]
+        public void TheFirstWallOnTheWayIsWhatAttackersHit()
+        {
+            var rig = new Rig();
+            GridPoint west = rig.Base.Grid.ToMap(rig.At(-7, 0)), east = rig.Base.Grid.ToMap(rig.At(7, 0));
+            Assert.IsTrue(rig.Base.Blocking(west.X, west.Y, 0.6) == null);
+            WallPiece outer = rig.Wall(-5, 0), inner = rig.Wall(-3, 0);
+            Assert.AreEqual(outer, rig.Base.Blocking(west.X, west.Y, 0.6));
+            Assert.IsTrue(rig.Base.Blocking(east.X, east.Y, 0.6) == null);
+            rig.Base.Walls.Hurt(outer, 1000);
+            Assert.AreEqual(inner, rig.Base.Blocking(west.X, west.Y, 0.6));
+        }
     }
 }

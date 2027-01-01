@@ -22,7 +22,9 @@ namespace RitimOyunu.Game.Esya.Sim
         /// <summary>Index: depodan çantaya alınacak göz.</summary>
         Fetch,
         /// <summary>Yanındaki yığından sığan her şeyi alır: yıkılmış base'in deposu ya da ölenin altını.</summary>
-        Loot
+        Loot,
+        /// <summary>Index: üstündeki kaynaklardan depoya bırakılacak tür.</summary>
+        StoreKind
     }
 
     /// <summary>Bir oyuncunun bir tikteki eşya komutu.</summary>
@@ -65,7 +67,8 @@ namespace RitimOyunu.Game.Esya.Sim
         /// <summary>Çanta ve base deposu birlikte.</summary>
         int Wood { get; }
         int Stone { get; }
-        void Spend(int wood, int stone);
+        int Gold { get; }
+        void Spend(int wood, int stone, int gold);
 
         /// <summary>Kaynak türlerinin sayısı; aşağıdaki kind 0'dan başlar.</summary>
         int Kinds { get; }
@@ -231,8 +234,16 @@ namespace RitimOyunu.Game.Esya.Sim
             Inventory p = _players[player];
             if (!p.AtBase) return ItemResult.NotAtBase;
             if (p.IsBesieged) return ItemResult.Besieged;
-            if (p.Materials.Wood < _settings.Bench.Wood || p.Materials.Stone < _settings.Bench.Stone) return ItemResult.NoResources;
+            if (p.Materials.Wood < _settings.Bench.Wood || p.Materials.Stone < _settings.Bench.Stone || p.Materials.Gold < Bench.At(_settings, p.BenchLevel).Gold) return ItemResult.NoResources;
             return p.BagItems.Count >= _settings.BagSize ? ItemResult.BagFull : ItemResult.Done;
+        }
+
+        /// <returns>Hepsi sığdıysa true.</returns>
+        private static bool Deposit(Inventory p, int kind)
+        {
+            int carried = p.Materials.Carried(kind), stored = p.Stash.Add(kind, carried);
+            if (stored > 0) p.Materials.Carry(kind, -stored);
+            return stored >= carried;
         }
 
         public void Step()
@@ -276,7 +287,7 @@ namespace RitimOyunu.Game.Esya.Sim
                     ItemResult can = CanCraft(command.Player, command.Index);
                     if (can != ItemResult.NotAllowed) item = new Item(_settings.Items[command.Index]);
                     if (can != ItemResult.Done) return can;
-                    p.Materials.Spend(item.Base.Wood, item.Base.Stone);
+                    p.Materials.Spend(item.Base.Wood, item.Base.Stone, 0);
                     p.BagItems.Add(item);
                     return ItemResult.Done;
                 case ItemAction.Forge:
@@ -284,7 +295,7 @@ namespace RitimOyunu.Game.Esya.Sim
                     if (can != ItemResult.Done) return can;
                     item = Bench.Forge(_settings, p.BenchLevel, p.Open, Next);
                     if (item == null) return ItemResult.NotAllowed;
-                    p.Materials.Spend(_settings.Bench.Wood, _settings.Bench.Stone);
+                    p.Materials.Spend(_settings.Bench.Wood, _settings.Bench.Stone, Bench.At(_settings, p.BenchLevel).Gold);
                     p.BagItems.Add(item);
                     return ItemResult.Done;
                 case ItemAction.Store:
@@ -302,12 +313,12 @@ namespace RitimOyunu.Game.Esya.Sim
                     for (int kind = 0; kind < p.Materials.Kinds; kind++) kinds.Add(kind);
                     kinds.Sort((x, y) => p.Materials.Carried(x) != p.Materials.Carried(y) ? p.Materials.Carried(x).CompareTo(p.Materials.Carried(y)) : x.CompareTo(y));
                     foreach (int kind in kinds)
-                    {
-                        int carried = p.Materials.Carried(kind), stored = p.Stash.Add(kind, carried);
-                        if (stored > 0) p.Materials.Carry(kind, -stored);
-                        all &= stored >= carried;
-                    }
+                        all &= Deposit(p, kind);
                     return all ? ItemResult.Done : ItemResult.StashFull;
+                case ItemAction.StoreKind:
+                    if (!p.AtBase || p.Stash == null) return ItemResult.NotAtBase;
+                    if (command.Index < 0 || command.Index >= p.Materials.Kinds) return ItemResult.NotAllowed;
+                    return Deposit(p, command.Index) ? ItemResult.Done : ItemResult.StashFull;
                 case ItemAction.Fetch:
                     if (!p.AtBase || p.Stash == null) return ItemResult.NotAtBase;
                     return Move(p, p.Stash, command.Index, out item);

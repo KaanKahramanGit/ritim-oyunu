@@ -11,7 +11,8 @@ namespace RitimOyunu.Game.Esya.Tests
         {
             public int Wood { get; set; }
             public int Stone { get; set; }
-            public void Spend(int wood, int stone) { Wood -= wood; Stone -= stone; }
+            public int Gold { get; set; } = 1000;
+            public void Spend(int wood, int stone, int gold) { Wood -= wood; Stone -= stone; Gold -= gold; }
 
             // Tür 0: sınırsız, tür 1: altın gibi sınırlı
             public readonly int[] Bag = new int[2];

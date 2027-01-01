@@ -135,6 +135,22 @@ namespace RitimOyunu.Game.Koy.Sim
             return CellBody.FindDeepest(point.X, point.Y, radius / Grid.CellSize, _isSolid, out _, out _) > 0;
         }
 
+        /// <summary>Buradan ana binaya dümdüz yürüyenin önünü kesen ilk sur parçası; yol açıksa null.</summary>
+        public WallPiece Blocking(double x, double y, double radius)
+        {
+            double dx = Grid.CentreX - x, dy = Grid.CentreY - y, length = Math.Sqrt(dx * dx + dy * dy);
+            if (length < 1e-6 || Walls.Pieces.Count == 0) return null;
+            dx /= length; dy /= length;
+            for (double at = 0; at < length; at += Grid.CellSize / 4)
+                for (int side = 0; side < 3; side++) // Ortası, sonra gövdesinin iki yanı
+                {
+                    double off = side == 0 ? 0 : side == 1 ? radius : -radius;
+                    WallPiece piece = Walls.At(Grid.CellAt(x + dx * at - dy * off, y + dy * at + dx * off));
+                    if (piece != null) return piece;
+                }
+            return null;
+        }
+
         /// <summary>Bu gövde bu hücreye değiyor mu?</summary>
         public bool Touches(Cell cell, double x, double y, double radius)
         {

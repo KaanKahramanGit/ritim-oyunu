@@ -25,7 +25,8 @@ namespace RitimOyunu.Harita
             public Malzeme(HaritaOyun o) { _o = o; _odun = o.TurNo("odun"); _tas = o.TurNo("tas"); _altin = o.TurNo("altin"); }
             public int Wood => _o.Varim(_odun);
             public int Stone => _o.Varim(_tas);
-            public void Spend(int wood, int stone) { _o.Harca(_odun, wood); _o.Harca(_tas, stone); }
+            public int Gold => _o.Varim(_altin);
+            public void Spend(int wood, int stone, int gold) { _o.Harca(_odun, wood); _o.Harca(_tas, stone); _o.Harca(_altin, gold); }
             public int Kinds => _o._v.Turler.Length;
             public int Carried(int kind) => _o._canta[kind];
             public int Room(int kind) => kind == _altin ? Math.Max(0, _o._baseAyar.GoldLimit - _o._canta[kind]) : int.MaxValue;
@@ -114,7 +115,7 @@ namespace RitimOyunu.Harita
         private void EsyaOldu(ItemEvent o)
         {
             string neden = o.Result == ItemResult.InFight ? "Savaşta eldekiler değişmez" : o.Result == ItemResult.BagFull ? "Çantan dolu"
-                : o.Result == ItemResult.NotAtBase ? "Bunun için bitmiş base’inin yanında ol" : o.Result == ItemResult.NoResources ? "Odun ya da taş yetmiyor"
+                : o.Result == ItemResult.NotAtBase ? "Bunun için bitmiş base’inin yanında ol" : o.Result == ItemResult.NoResources ? "Kaynak yetmiyor"
                 : o.Result == ItemResult.StashFull ? "Depo dolu: base’ini yükselt ya da yer aç" : o.Result == ItemResult.Besieged ? "Kuşatma altında tezgâh çalışmaz" : "";
             if (o.Result == ItemResult.BagFull && (o.Action == ItemAction.Fetch || o.Action == ItemAction.Loot) && o.Item == null) neden = "En çok " + _baseAyar.GoldLimit + " altın taşıyabilirsin";
             if (o.Result != ItemResult.Done) { if (neden.Length > 0) Mesaj(neden, 3); return; }

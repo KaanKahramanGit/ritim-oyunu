@@ -35,6 +35,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
 
         /// <summary>Base'in ortasından bu kadar uzaktakini görür ve bu kadar uzağa gider (harita birimi).</summary>
         public float Sight = 34, Roam = 24;
+        /// <summary>Base'i kuşatan yaratıklara vuruşu: yakındaki erişimi, köklü boss'un menzili, arası (yardımcıda iki katı) ve hasarı.</summary>
+        public float DefendReach = 1.5f, DefendRange = 22, DefendRest = 4, DefendDamage = 14;
         /// <summary>Ölen yardımcı, boss ayaktayken bu kadar saniye sonra geri gelir.</summary>
         public float HelperRespawn = 45;
         /// <summary>Köklü boss'lar yürümez: rakip gövdelerinden bu kadar uzaksa toprağa girip yanında çıkar.</summary>

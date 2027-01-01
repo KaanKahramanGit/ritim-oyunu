@@ -48,6 +48,9 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public float RaidGather = 30;
         public float RaidSpeed = 7;
         public float RaidRing = 16;
+        // Kuşatma: yapıya değme uzaklığı, iki darbenin arası, türlerin yapılara hasarı (Yavru, Tosvuran, Dikenli, Koca Boynuz)
+        public float SiegeReach = 1.3f, SiegeRest = 1.5f;
+        public float[] SiegeDamage = { 2, 10, 2, 14, 0, 0, 0, 0, 0, 0, 0, 0 };
         /// <summary>Bu kadar vuruş yiyen sürü dağılır. Öteki yaratıkların canı gelince kalkacak.</summary>
         public int RaidHits = 10;
         /// <summary>Aynı savuruşun değdiği birkaç yaratık tek vuruş sayılsın.</summary>

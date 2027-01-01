@@ -98,6 +98,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
                 GoBack(c);
                 return true;
             }
+            if (StepSiege(c)) return true;
             if (c.Mood != Mood.Raid) { Set(c, Mood.Raid); c.HasGoal = false; }
             VillageSpot v = _villages[k.RaidVillage];
             if (k.Raid == RaidState.Gathering) { if (GoHome(c, c.SpotX, c.SpotY, _set.RaidSpeed * 1.3f)) Face(c, v.X, v.Y); return true; }

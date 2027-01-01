@@ -132,6 +132,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             _targets = targets; _villages = villages; Day = day; IsNight = _set.IsNight(hour);
             bool morning = hour >= _set.NightEnd;
             foreach (Creature c in _creatures) { c.PrevX = c.X; c.PrevY = c.Y; c.IsMoving = false; c.IsStirring = false; }
+            _siege.Clear();
             LeaveTrails();
             StepRaids();
             StepZones();

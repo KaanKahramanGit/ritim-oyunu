@@ -68,9 +68,9 @@ namespace RitimOyunu.Harita
                 Fighter f = _sim.Fighters[r.Id];
                 _yarHedef[r.Id] = new CreatureTarget { X = r.X, Y = r.Y, LookX = r.Dx, LookY = r.Dy, IsHidden = f.IsHidden, IsCrouching = r.Cokmus, IsIgnored = !Online || !f.IsAlive, IsGuardPrey = f.IsAlive, IsLit = r.Fenerli };
             }
-            _yarKoy.Clear(); if (Koyum != null) _yarKoy.Add(new VillageSpot { X = (float)Koyum.Grid.CentreX, Y = (float)Koyum.Grid.CentreY });
+            _yarKoy.Clear(); if (Koyum != null) _yarKoy.Add(new VillageSpot { X = (float)Koyum.Grid.CentreX, Y = (float)Koyum.Grid.CentreY, Works = Koyum.Main.IsDone ? _kusatilan ??= new Kusatilan(this) : null });
             _yar.Step(YaratikHedefleri(), _yarKoy, IsikSaati, _gunNo); // "hep gece" seçiliyse yaratıklar için de gecedir
-            _koruyucu?.Step(); YaratikVurdu(); _savas.Step(_yarHedef);
+            KusatmaVurdu(); _koruyucu?.Step(); YaratikVurdu(); _savas.Step(_yarHedef);
             foreach (CreatureEvent o in _yar.Events) YaratikOldu(o);
             foreach (CampEvent o in _savas.Events) SavasOldu(o);
             _yar.ClearEvents(); _savas.ClearEvents(); YaratikGorsel();
@@ -133,7 +133,7 @@ namespace RitimOyunu.Harita
                 case CreatureEventKind.Died: Mesaj("Dikenli öldü, kampı yarın yenisini yollar", 5); break;
                 case CreatureEventKind.RaidGathering: Cal(_sesKukre, Mathf.Max(.55f, uzak)); Mesaj("Boynuzlular kükredi: sürü 30 saniye sonra köyüne yürüyecek", 8); break;
                 case CreatureEventKind.RaidMarching: Mesaj("Sürü köyüne yürüyor", 6); break;
-                case CreatureEventKind.RaidArrived: Mesaj("Sürü köyünü sardı, tezgâh durdu", 7); break;
+                case CreatureEventKind.RaidArrived: Mesaj("Sürü base’ini sardı: suru yıkıyor, tezgâh durdu", 7); break;
                 case CreatureEventKind.RaidBroken: Mesaj("Sürü dağıldı", 5); break;
             }
         }
@@ -144,7 +144,7 @@ namespace RitimOyunu.Harita
             Clan k = _yar.RaidOn(0); if (k == null) return "";
             string vur = ", dağıtmak için vuruş " + k.RaidHits + "/" + yaratikAyari.Creatures.RaidHits;
             return k.Raid == RaidState.Gathering ? "Boynuzlular toplanıyor: " + Mathf.CeilToInt((k.RaidPhaseEnd - _yar.Tick) / 60f) + " sn"
-                : k.Raid == RaidState.Marching ? "Sürü köyüne geliyor" + vur : "Köyün kuşatma altında, tezgâh durdu" + vur;
+                : k.Raid == RaidState.Marching ? "Sürü köyüne geliyor" + vur : "Base’in kuşatma altında, tezgâh durdu" + vur;
         }
 
         // ------------------------------------------------------------------ görüntü
@@ -281,6 +281,7 @@ namespace RitimOyunu.Harita
         private string YaratikDene(string[] p)
         {
             if (p.Length > 1 && p[1] == "sergi") YaratikSergiGit();
+            if (p.Length > 1 && p[1] == "baskin") _yar.BringSiege(0);
             var say = new SortedDictionary<string, int>(); foreach (Creature c in _yar.Creatures) if (!c.IsShow) { string s = c.Species + "/" + c.Mood; say.TryGetValue(s, out int n); say[s] = n + 1; }
             string y = ""; foreach (KeyValuePair<string, int> s in say) y += s.Key + " " + s.Value + ", ";
             return $"yaratık {_yar.Creatures.Count}, gece {_yar.IsNight}, baskın [{BaskinYazi()}] {y}mesaj {_mesaj}";
