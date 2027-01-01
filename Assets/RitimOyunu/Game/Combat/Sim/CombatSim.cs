@@ -103,6 +103,7 @@ namespace RitimOyunu.Game.Combat.Sim
             Fighter fighter = _fighters[id];
             fighter.EffectList.Clear();
             fighter.Gas.Clear();
+            ResetTrait(fighter);
             Combine(fighter);
             fighter.Health = MaxHealth(id);
             fighter.Stamina = MaxStamina(id);
@@ -642,8 +643,9 @@ namespace RitimOyunu.Game.Combat.Sim
                     }
                     if (!ember) AddVenom(attacker, target, damage);
                 }
-                target.Health = Math.Max(0, target.Health - damage * target.Stats.DamageTaken * Taken(settings.Element, target));
+                damage = Harm(target, damage * target.Stats.DamageTaken * Taken(settings.Element, target));
                 CountHarm(IsNature(hit.Kind) ? null : attacker, target);
+                if (!IsNature(hit.Kind)) Dealt(attacker.Id, target.Id, damage, null);
                 if (settings.StaminaDamage > 0) Spend(target, settings.StaminaDamage * attacker.Stats.StaminaDamage);
                 Emit(ember ? CombatEventKind.Burned : CombatEventKind.Hit, attacker, target);
                 if (settings.Stagger <= 0) continue;
@@ -708,8 +710,9 @@ namespace RitimOyunu.Game.Combat.Sim
             Landed(attacker.Id, target.Id);
             if (finisher) damage = Math.Max(damage, _settings.FinisherDamage * attacker.Stats.FinisherDamage);
             AddVenom(attacker, target, damage);
-            target.Health = Math.Max(0, target.Health - damage * target.Stats.DamageTaken * Taken(touch.Element, target));
+            damage = Harm(target, damage * target.Stats.DamageTaken * Taken(touch.Element, target));
             CountHarm(attacker, target);
+            Dealt(attacker.Id, target.Id, damage, null);
             target.RunReadyTick = Tick + ToTicks(_settings.RunBlockedTime);
             Emit(finisher ? CombatEventKind.Finisher : CombatEventKind.Hit, attacker, target);
             Stagger(target, touch.Stagger > 0 ? touch.Stagger : attacker.IsHeavy ? _settings.HeavyStagger : _settings.StaggerTime);

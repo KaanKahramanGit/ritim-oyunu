@@ -10,25 +10,28 @@ namespace RitimOyunu.Game.Combat.Sim
         private const double MinScale = 0.2;
 
         /// <summary>Dövüşçünün tuşlarındaki yetenekler. Süren hamleyi ve beklemeleri değiştirmez.</summary>
-        public void SetAbilities(int id, IReadOnlyList<AbilitySlot> slots)
+        /// <param name="trait">Karakterin hep işleyen özelliği; yoksa null.</param>
+        public void SetAbilities(int id, IReadOnlyList<AbilitySlot> slots, TraitSettings trait = null)
         {
             if (slots == null) throw new ArgumentNullException(nameof(slots));
             var copy = new AbilitySlot[slots.Count];
             for (int i = 0; i < copy.Length; i++) copy[i] = slots[i];
             _fighters[id].Slots = copy;
+            SetTrait(_fighters[id], trait);
         }
 
         public int AbilityCount(int id) => _fighters[id].Slots.Length;
-        public AbilitySlot Ability(int id, int slot) => _fighters[id].Slots[slot];
+        /// <summary>Tuştaki yetenek; dönüşmüşse o bedenin yeteneği.</summary>
+        public AbilitySlot Ability(int id, int slot) => _fighters[id].Slots[slot].In(_fighters[id].Form);
 
         /// <summary>Kalan bekleme, saniye.</summary>
         public double CooldownLeft(int id, int slot) =>
-            _fighters[id].Cooldowns.TryGetValue(_fighters[id].Slots[slot].Key, out (int Start, int End) c)
+            _fighters[id].Cooldowns.TryGetValue(Ability(id, slot).Key, out (int Start, int End) c)
                 ? Math.Max(0, c.End - Tick) / (double)TicksPerSecond : 0;
 
         /// <summary>Beklemenin kalan oranı: 1 yeni başladı, 0 hazır.</summary>
         public double CooldownFraction(int id, int slot) =>
-            _fighters[id].Cooldowns.TryGetValue(_fighters[id].Slots[slot].Key, out (int Start, int End) c) && c.End > Tick
+            _fighters[id].Cooldowns.TryGetValue(Ability(id, slot).Key, out (int Start, int End) c) && c.End > Tick
                 ? (c.End - Tick) / (double)Math.Max(1, c.End - c.Start) : 0;
 
         /// <summary>Tuş açık, beklemesi bitmiş ve manası yetiyor mu?</summary>
@@ -36,31 +39,30 @@ namespace RitimOyunu.Game.Combat.Sim
         {
             Fighter fighter = _fighters[id];
             if (slot < 0 || slot >= fighter.Slots.Length || !fighter.Slots[slot].Open || CooldownLeft(id, slot) > 0) return false;
-            AbilitySettings ability = fighter.Slots[slot].Ability;
-            return (_settings.FreeMana || fighter.Mana >= ability.ManaCost) && (ability.HealthCost <= 0 || fighter.Health > ability.HealthCost);
+            return CanPay(fighter, Ability(id, slot).Ability);
         }
 
         /// <summary>Tek vuruşun, hedefin zırhından önceki hasarı.</summary>
         public double AbilityDamage(int id, int slot)
         {
-            AbilitySlot s = _fighters[id].Slots[slot];
+            AbilitySlot s = Ability(id, slot);
             return AbilityDamage(id, s.Ability, s.Power);
         }
 
         /// <summary>Atanın güçlendirmeleriyle, hedefin zırhından önceki hasar. Yaratıklara da bu kadar vurur.</summary>
-        public double AbilityDamage(int id, AbilitySettings ability, double power) => ability.Damage * power * DamageScale(ability.Type, _fighters[id]);
+        public double AbilityDamage(int id, AbilitySettings ability, double power) => ability.Damage * power * DamageScale(ability.Type, _fighters[id]) * Fervour(_fighters[id]);
 
         /// <summary>Bir kullanışta verdiği toplam can.</summary>
         public double AbilityHeal(int id, int slot)
         {
-            AbilitySlot s = _fighters[id].Slots[slot];
+            AbilitySlot s = Ability(id, slot);
             return (s.Ability.Heal + s.Ability.SelfEffect.HealPerSecond * s.Ability.SelfEffect.Duration) * s.Power * _fighters[id].Stats.HealPower;
         }
 
         private void StartAbility(Fighter fighter)
         {
             if (!IsReady(fighter.Id, fighter.PressSlot)) return;
-            AbilitySlot slot = fighter.Slots[fighter.PressSlot];
+            AbilitySlot slot = Ability(fighter.Id, fighter.PressSlot);
             AbilitySettings ability = slot.Ability;
             fighter.Aim = fighter.PressAim;
             fighter.CastingPower = slot.Power;
@@ -88,7 +90,7 @@ namespace RitimOyunu.Game.Combat.Sim
         {
             AbilitySettings ability = fighter.Casting;
             if (!_settings.FreeMana) fighter.Mana = Math.Max(0, fighter.Mana - ability.ManaCost);
-            fighter.Health = Math.Max(1, fighter.Health - ability.HealthCost);
+            fighter.Health = Math.Max(1, fighter.Health - HealthCostOf(fighter, ability));
             if (!ability.Channel) StartCooldown(fighter);
             fighter.Struck.Clear();
             fighter.HitIndex = 0;
@@ -100,7 +102,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 fighter.Gas.Clear();
                 if (fighter.EffectList.RemoveAll(e => e.Source != fighter.Id && IsHarmful(e.Effect)) > 0) Combine(fighter);
             }
-            Help(fighter);
+            Help(fighter, true);
             Emit(CombatEventKind.AbilityCast, fighter);
         }
 
@@ -108,7 +110,7 @@ namespace RitimOyunu.Game.Combat.Sim
         public static bool IsHarmful(AbilityEffect e) => e.DamagePerSecond > 0 || e.MoveSpeed < 1 || e.AttackRate < 1 || e.Damage < 1 || e.DamageTaken > 1 || e.StaminaRegen < 1;
 
         /// <summary>Yeteneğin canını ve gücünü verir: kendine ve AllyRadius içindeki dostlara. Misafirde dostlara işlemez, onları oda sahibi bildirir.</summary>
-        private void Help(Fighter fighter)
+        private void Help(Fighter fighter, bool isCast)
         {
             AbilitySettings ability = fighter.Casting;
             double heal = ability.Heal * fighter.CastingPower * fighter.Stats.HealPower, buff = fighter.Stats.BuffPower, power = fighter.CastingPower * fighter.Stats.HealPower;
@@ -121,6 +123,11 @@ namespace RitimOyunu.Game.Combat.Sim
                     if (ability.AllyRadius <= 0 || IsMirror || !ally.IsPresent || !ally.IsAlive || ally.Team != fighter.Team || dx * dx + dz * dz > reach * reach) continue;
                 }
                 if (heal > 0) HealBy(ally, heal);
+                if (ally == fighter && isCast)
+                {
+                    CastTrait(fighter);
+                    if (TryTransform(fighter)) continue; // dönüşüm kendi etkisinin yerine geçer
+                }
                 AddEffect(ally, ability.SelfEffect, ability.Name, fighter.Id, buff, power);
             }
         }
@@ -157,7 +164,7 @@ namespace RitimOyunu.Game.Combat.Sim
             fighter.PhaseEnd = Tick + ToTicks(ability.Strike);
             fighter.Struck.Clear();
             fighter.HitIndex = 0;
-            Help(fighter);
+            Help(fighter, false);
         }
 
         /// <summary>Savaş dışında can ve mana yavaşça dolar. Uzaktan vurulmak ve vurmak da savaş sayılır.</summary>
@@ -183,6 +190,7 @@ namespace RitimOyunu.Game.Combat.Sim
             if (index != attacker.HitIndex) attacker.Struck.Clear();
             attacker.HitIndex = index;
             double reach = (ability.Shape == AbilityShape.Cone ? ability.Range : ability.Radius) * attacker.Stats.AreaSize;
+            if (ability.Spreads) reach *= Math.Min(1, (Tick - attacker.PhaseStart + 1.0) / length);
             if (reach <= 0) return;
             CastPoint(attacker.Id, out double x, out double z, out double direction, out _);
             foreach (Fighter target in _fighters)
@@ -223,7 +231,7 @@ namespace RitimOyunu.Game.Combat.Sim
             }
 
             bool finisher = ability.Type == DamageType.Melee && ability.StrikesNearby && target.Phase == FighterPhase.Exhausted;
-            double scale = hit.Power * DamageScale(ability.Type, attacker), damage = ability.Damage * scale;
+            double scale = hit.Power * DamageScale(ability.Type, attacker) * Fervour(attacker), damage = ability.Damage * scale + BreakSeal(attacker.Id, target.Id, ability, hit.Power);
             if (finisher) damage = Math.Max(damage, _settings.FinisherDamage * attacker.Stats.FinisherDamage);
             else if (target.Phase == FighterPhase.Exhausted) damage *= attacker.Stats.ExhaustedDamage;
             if (ability.Type != DamageType.Poison) AddVenom(attacker, target, damage);
@@ -232,14 +240,15 @@ namespace RitimOyunu.Game.Combat.Sim
             else
             {
                 damage *= ability.Type == DamageType.Poison ? target.Stats.PoisonTaken : target.Stats.DamageTaken * Taken(ability.Element, target);
-                target.Health = Math.Max(0, target.Health - damage);
+                Harm(target, damage);
                 if (damage > 0) CountHarm(attacker, target);
+                Dealt(attacker.Id, target.Id, damage, ability);
             }
             if (ability.StartsFight) target.RunReadyTick = Tick + ToTicks(_settings.RunBlockedTime);
             if (ability.StaminaDamage > 0) Spend(target, ability.StaminaDamage * attacker.Stats.StaminaDamage);
             AddEffect(target, ability.TargetEffect, ability.Name, attacker.Id, 1, hit.Power * attacker.Stats.PoisonDamage);
             if (!gas) Emit(finisher ? CombatEventKind.Finisher : ability.Type == DamageType.Poison ? CombatEventKind.Poisoned : CombatEventKind.Hit, attacker, target);
-            if (ability.Stagger > 0) Stagger(target, ability.Stagger);
+            Daze(target, ability);
             PushAway(target, ability.Push, hit);
         }
 
@@ -326,6 +335,7 @@ namespace RitimOyunu.Game.Combat.Sim
         /// </summary>
         private void AdvanceEffects(Fighter fighter)
         {
+            AdvanceTrait(fighter);
             if (fighter.EffectList.Count == 0 && fighter.Gas.Count == 0) return;
             int beat = Math.Max(1, ToTicks(_settings.PoisonBeat)), source = -1;
             bool ended = false, bites = Tick % beat == 0 && !IsMirror && fighter.IsAlive;
@@ -358,7 +368,7 @@ namespace RitimOyunu.Game.Combat.Sim
             }
             if (source >= 0)
             {
-                fighter.Health = Math.Max(0, fighter.Health - poison * _settings.PoisonOnPlayers * fighter.Stats.PoisonTaken);
+                Harm(fighter, poison * _settings.PoisonOnPlayers * fighter.Stats.PoisonTaken);
                 fighter.LastHarmTick = Tick;
                 fighter.LastHurtBy = source;
                 if (fighter.IsAsleep) Enter(fighter, FighterPhase.Free, 0);
@@ -371,10 +381,18 @@ namespace RitimOyunu.Game.Combat.Sim
         private static void Combine(Fighter fighter)
         {
             FighterStats stats = fighter.BaseStats.Clone();
+            bool lasting = fighter.Lasting != null;
             foreach (ActiveEffect active in fighter.EffectList)
             {
-                AbilityEffect e = active.Effect;
-                double Scaled(double multiplier) => Math.Max(MinScale, 1 + (multiplier - 1) * active.Scale);
+                Mix(active.Effect, active.Scale);
+                if (lasting && active.Effect == fighter.Lasting.SelfEffect) lasting = false; // güçlü hali sürüyor
+            }
+            if (lasting) Mix(fighter.Lasting.Lasting, 1);
+            AddBalance(fighter, stats);
+
+            void Mix(AbilityEffect e, double scale)
+            {
+                double Scaled(double multiplier) => Math.Max(MinScale, 1 + (multiplier - 1) * scale);
                 stats.MoveSpeed *= Scaled(e.MoveSpeed);
                 stats.AttackRate *= Scaled(e.AttackRate);
                 stats.StaminaRegen *= Scaled(e.StaminaRegen);
@@ -382,7 +400,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 double damage = Scaled(e.Damage);
                 stats.MeleeDamage *= damage;
                 stats.ProjectileDamage *= damage;
-                stats.SpellDamage *= damage;
+                stats.SpellDamage *= damage * (1 + e.SpellBonus * scale);
                 stats.PoisonDamage *= damage;
                 stats.FinisherDamage *= damage;
             }

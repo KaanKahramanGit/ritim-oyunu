@@ -12,7 +12,7 @@ namespace RitimOyunu.Game.Skill.Sim
 
         private SkillTotals(AttackStyle style) => Style = style;
 
-        internal SkillTotals(ClassSkills start) : this(start.Style)
+        internal SkillTotals(GuestClass start) : this(start.Style)
         {
             this[SkillStat.Strength] = start.Strength;
             this[SkillStat.Dexterity] = start.Dexterity;
