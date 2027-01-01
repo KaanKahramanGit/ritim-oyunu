@@ -5,10 +5,10 @@ Açık haritada geçen, köy kurma ve gerçek zamanlı dövüş üzerine bir ext
 > **Ritim oyundan tamamen kalktı (30 Aralık 2026).** Ritim, tempo, metronom ve ızgarada adım yok. Klasör, menü ve repo
 > adlarındaki "Ritim Oyunu" yalnız eski çalışma adıdır; yeni ad sonra seçilecek.
 
-## Güncel dal: `b2-birlesik`
+## Güncel dal: `b3-birlesik`
 
-Herkesin işi bu dalda birleşti; `s1-skill-tree`, `s2-agac-kamp-menu`, `s3-online`, `s4-kamp`, `s5-sinematik`, `s6-karakterler`, `e2-esya-online`, `e3-silahlar`, `k9-kahin-araf`, `b1-birlesik` ve `envanter-ekipman` da içindedir. **Yeni işlere buradan dal açın.**
-Öteki dallardan (`s1`-`s6`, `e2`, `e3`, `k9`, `b1`, `envanter-ekipman`, `h1-harita`, `k7-dunya-saati`, `k8-koy`, `y3-dovus`) devam etmeyin; `k4-hareket`, `k6-kasaba` ve
+Herkesin işi bu dalda birleşti; `s1-skill-tree`, `s2-agac-kamp-menu`, `s3-online`, `s4-kamp`, `s5-sinematik`, `s6-karakterler`, `e2-esya-online`, `e3-silahlar`, `k9-kahin-araf`, `b1-birlesik`, `b2-birlesik` ve `envanter-ekipman` da içindedir. **Yeni işlere buradan dal açın.**
+Öteki dallardan (`s1`-`s6`, `e2`, `e3`, `k9`, `b1`, `b2`, `envanter-ekipman`, `h1-harita`, `k7-dunya-saati`, `k8-koy`, `y3-dovus`) devam etmeyin; `k4-hareket`, `k6-kasaba` ve
 `h1-harita` silinen ritim kodunu hâlâ içerir.
 
 `main` dalında oyun kodu yoktur; ekip onaylayınca gelecek.
@@ -24,17 +24,22 @@ Herkesin işi bu dalda birleşti; `s1-skill-tree`, `s2-agac-kamp-menu`, `s3-onli
 | Karakterler | On karakter, her birinin kendi saldırısı. Derin Kâhin ile Araf'ın da kendi çizimleri var |
 | Dövüş | Can, stamina, hafif ve ağır saldırı, atılarak saldırı, saldırıyı iptal, blok, savuşturma, dash. Şimdilik bir deneme rakibine karşı |
 | Yetenek ağacı | P ile açılan ortak pasif ağaç: her karakter başka yerden başlar, 10 puandan sonra komşu karaktere geçilir. STR, DEX, INT. Ekip onayı bekliyor; puan şimdilik deneme düğmesinden |
-| Online | En çok 4 kişilik oda, deneme kampında başlar, PvP düğmesi. Harita kaynakları ve köy henüz paylaşılmıyor. Ekip onayı bekliyor |
+| Online | En çok 4 kişilik oda, deneme kampında başlar, PvP düğmesi. Base, depo, kaynaklar, maden, ağaçlar ve ganimet ortaktır; oda başına bir base vardır. Ekip onayı bekliyor |
 | Menü | Yükleme ekranı, ana menü, karakter seçme, ayarlar, tuş listesi, Esc menüsü |
 | Yetenekler | Her karaktere seviyeyle açılan bir pasif, üç yetenek ve ulti; mana harcar. En yüksek seviye olan 15'te bir yetenek iki halden birine dönüşür. Ekip onayı bekliyor; seviye şimdilik deneme düğmesinden |
-| Köy | Haritaya binasız girilir. Oyuncu seçtiği yere **bir kez** ana bina kurar (seviye 0, 10 saniye). Haritadaki altın madenine conveyor bağlar; maden sınırlıdır, bitince durur. Kaynak, savunma ve ekipman binaları |
+| Base | Oyuncu seçtiği yere **bir kez** ana bina kurar: 4 seviye, depo, tezgâh, sur, kapı ve koruyucu boss. Yıkılınca yeri zindan olur. Altın yatağına maden binası kurulur, çıkan altın içinde birikir ve gidip alınır. Taşıma bandı, okçu kulesi, mancınık ve atölyeler haritadan kalktı. Kaan'ın onayı bekliyor |
+| Maç döngüsü | Ana menü > **Oyna**: lobi, sandık, maç, canlı çıkış ya da ölüm, sonuç ekranı. Yalnız tek kişilikte. Eski test hâli **Deneme modu** |
 | Ana bina çizimleri | 8 karakter için 4'er seviye. Şimdilik yalnız sergide (B tuşu); köydeki bina yer tutucudur |
-| Henüz yok | Ana bina seviyesi yükseltme, haritada dolaşan yaratıkların (Dikenli dışında) canı ve oyuncuya hasarı, bölgelerin hasar ve dirençleri, mağaraların içi, extraction kuralları, online'da kaynak ve köy |
+| Henüz yok | Haritada dolaşan yaratıkların (Dikenli dışında) canı ve oyuncuya hasarı, bölgelerin hasar ve dirençleri, mağaraların içi, çekirdekle çıkış, takımlar, online'da maç döngüsü |
 
 ## Son değişiklikler (2 Ocak 2027)
 
 En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/GUNLUK.md).
 
+- **Yeni birleşik sürüm (`b3-birlesik`):** maç döngüsü, yeni base, 23 kamp, boss'lar, bölge zorluğu ve ganimet tek sürümde. Oda sürümü **11** oldu, eski sürümle aynı odaya girilmez.
+- **Base odada çalışıyor:** base, depo, tezgâh, sur, kaynaklar, ağaçlar ve yerdeki eşyalar ortaktır. PvP açılınca base yalnız kuranındır. Ayrıntı `Docs/Online.md`.
+- **Maden binası:** altın yatağının yanında 20 odun ve 10 taşla kurulur, çıkan altın içinde birikir, F ile alınır. Conveyor kalktı.
+- **Araf'ın düz vuruşu** terazinin o an dolu olan tarafını doldurur.
 - **Herkesin işi yeniden tek sürümde:** yeni envanter, eşya modları ve iksirler; altın, köy binaları ve silah resimleri; yeni çizilen Kâhin ve Araf.
   Oda sürümü **10** oldu, eski sürümle aynı odaya girilmez.
 - **İki yeni karakter:** Derin Kâhin (F9) yeteneklerini canıyla öder; kol, sürü ve girdap çağırır. Araf (F10) terazisini doldurunca şeytana ya da
@@ -63,13 +68,12 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
   Koruyucunun ultisi Meydan Okuma (çevresindekileri üstüne çeker), Simyacının 2. yeteneği Uyku Gazı, Ustanınki Çark Tuzağı oldu.
   Can ve mana iksirleri artık eşya olarak taşınır. Odadaki herkeste aynı sürüm olmalı.
 - **Online denemesi:** ana menüde "Arkadaşınla oyna". En çok 4 kişi aynı kampta oynar, sağ üstteki düğme PvP'yi açıp kapatır. Oda
-  internette bir kodla ya da aynı ağda adresle kurulur. Toplama, ağaç
-  kesme ve köy odada henüz kapalı. Ayrıntı `Docs/Online.md`. Ekip onayı bekliyor.
+  internette bir kodla ya da aynı ağda adresle kurulur. Ayrıntı `Docs/Online.md`. Ekip onayı bekliyor.
 - **Silahlar, aletler ve çanta** geldi (artık I). Kınlı Kılıç, Dönen Balta, Olta ve Fener; ana binanın yanında odun ve taşla yapılır. Silahlar
   online'da da çalışır, G ile denenir. Eli boş olan yine karakterinin kendi saldırısıyla vurur. Ayrıntı `Docs/Esya.md`.
 - **Kaynaklar değişti:** lif, kil ve şifalı ot kalktı.
 - **Savaşçı eline takılanı tutuyor:** küçük silah tek elde, büyükler çift elde, Büyük Kılıç yerde sürüklenir. Öteki yedi karakter sırada.
-- **Eşya yere bırakılır ve alınır:** envanterde eşyayı panelin dışına sürükle ya da seçip **Yere bırak**, F ile al. Odada henüz paylaşılmıyor.
+- **Eşya yere bırakılır ve alınır:** envanterde eşyayı panelin dışına sürükle ya da seçip **Yere bırak**, F ile al. Odada ilk alan alır.
 - **Koşu düzeldi:** test modundaki aşırı hız kalktı, savaşta koşulmaz.
 - **Açılış filmi** geldi: kâğıttan bir orman ayağa kalkar, kâğıt güneş dağların ardından doğar, ufuk öteki yaratıkların kaleleriyle dolar, Koca Boynuz kalesinin önünde kükrer, kamera tepedeki sekiz karaktere çekilir.
   Oyuna her girişte oynar, herhangi bir tuş geçer; oyundan ana menüye dönünce oynamaz. Son görüntüsü ana menünün arkasında hareketli durur. Müziği geçici.
@@ -108,10 +112,10 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
    ```
    git clone https://github.com/KaanKahramanGit/ritim-oyunu.git
    cd ritim-oyunu
-   git switch b2-birlesik
+   git switch b3-birlesik
    ```
 3. Klasörü Unity Hub'da **Add project from disk** ile açın. İlk açılış birkaç dakika sürebilir.
-4. Menüden **Ritim Oyunu > Harita sahnesini aç** deyip Play'e basın. Oyun budur; ana menüden **Oyna** ya da **Deneme kampında başla**.
+4. Menüden **Ritim Oyunu > Harita sahnesini aç** deyip Play'e basın. Oyun budur; ana menüden **Oyna** (maç) ya da **Deneme modu**.
 
 `Assets/RitimOyunu/Scenes/Kasaba.unity` yalnız maden ve bant kurallarını denemek içindir.
 
@@ -126,7 +130,7 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 | Tab | bilgi paneli |
 | Boşluk + sol tık | atılarak saldırı; dash'in ardından hızlı vuruş |
 | G | silah deneme paneli |
-| Sağ alttaki menü | ana bina, conveyor, yık |
+| Sağ alttaki menü | ana bina, sur, kapı, yık, yükselt |
 | F | yerdeki eşyayı al, kaynak topla, çıkış yap; ağacın yanında basılı tutunca kes |
 | M, T | büyük harita ve ışınlanma, farenin olduğu yere ışınlan (test) |
 | B, Y | ana bina sergisi, yaratık sergisi; tekrar basınca base'e dön |
