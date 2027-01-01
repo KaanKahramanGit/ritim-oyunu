@@ -271,15 +271,15 @@ namespace RitimOyunu.Game.Skill.Tests
         {
             foreach (HeroKit kit in Settings.Kits)
             {
-                Assert.AreEqual(0, Hero(kit.Class, 1).LevelHealth(0), 0);
-                Assert.AreEqual(10, Hero(kit.Class, 2).LevelHealth(0), 1e-9);
-                Assert.AreEqual(140, Hero(kit.Class, 15).LevelHealth(0), 1e-9);
+                Assert.AreEqual(0, Hero(kit.Class, 1).LevelHealth(0), 0); Assert.AreEqual(0, Hero(kit.Class, 1).LevelMana(0), 0);
+                Assert.AreEqual(10, Hero(kit.Class, 2).LevelHealth(0), 1e-9); Assert.AreEqual(5, Hero(kit.Class, 2).LevelMana(0), 1e-9);
+                Assert.AreEqual(140, Hero(kit.Class, 15).LevelHealth(0), 1e-9); Assert.AreEqual(70, Hero(kit.Class, 15).LevelMana(0), 1e-9);
             }
             HeroSim sim = Hero(Warrior, 6);
             Do(sim, HeroAction.SelectClass, Mage); // seviye oyuncunundur
-            Assert.AreEqual(50, sim.LevelHealth(0), 1e-9);
+            Assert.AreEqual(50, sim.LevelHealth(0), 1e-9); Assert.AreEqual(25, sim.LevelMana(0), 1e-9);
             Do(sim, HeroAction.NewRun);
-            Assert.AreEqual(0, sim.LevelHealth(0), 0);
+            Assert.AreEqual(0, sim.LevelHealth(0), 0); Assert.AreEqual(0, sim.LevelMana(0), 0);
         }
 
         [Test]

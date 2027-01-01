@@ -247,6 +247,7 @@ namespace RitimOyunu.Harita
                     if (!Gorur(o.X, o.Y)) break;
                     HalkaEkle(o.X, o.Y, .3f, 1.8f, .35f, .4f, XpRenk); FilmOynat(Film.Kivilcim, o.X, o.Y, 1.3f, .4f, AltinAk); Cal(_sesTik, ses * .7f);
                     if (benim) _sayilar.Add(new Sayi { X = _x, Y = _y, H = _h + KarakterBoy, Yazi = "+" + o.Value + " XP", Renk = XpRenk, Boy = 18 }); break;
+                case CampEventKind.GoldTaken: AltinAlindi(o, benim, ses); break;
                 case CampEventKind.Reset: KapiTozu(o.Y); if (Icinde(Kutu2(_savas.Plan.All), _x, _y, 0) && !Olu) MeydanaDon(); Yaz("Kamp yeniden kuruldu, kapı kapandı", 4); break;
             }
         }
@@ -298,6 +299,7 @@ namespace RitimOyunu.Harita
             foreach (XpOrb t in _savas.Orbs)
             {
                 if (!Gorur(t.X, t.Y)) continue;
+                if (t.IsGold) { AltinCiz(E, t, sag, ust); continue; }
                 float sal = Mathf.Sin(_t * 2.6f + t.Id * 1.7f), boy = .42f + Mathf.Min(.3f, t.Amount * .009f), nab = 1 + .1f * Mathf.Sin(_t * 6 + t.Id); Vector3 o = Dunya(t.X, t.Y, _v.Yukseklik(t.X, t.Y) + 1.25f + sal * .22f);
                 YerDaire(E, t.X, t.Y, 0, 1.5f * nab, Alfa(XpRenk, .20f)); // yere vuran ışığı
                 E.Daire(o, sag, ust, boy * 3.6f * nab, Alfa(XpRenk, .10f)); E.Daire(o, sag, ust, boy * 2.3f * nab, Alfa(XpRenk, .20f)); E.Daire(o, sag, ust, boy * 1.35f, new Color(1, .74f, .12f, .75f)); E.Daire(o, sag, ust, boy, new Color(1, .9f, .38f)); E.Daire(o + ust * boy * .22f - sag * boy * .18f, sag, ust, boy * .5f, new Color(1, 1, .86f));

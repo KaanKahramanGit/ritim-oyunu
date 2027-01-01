@@ -1,0 +1,644 @@
+{
+"esyalar": [
+{
+"id": "kinli-kilic",
+"boy": 0.645,
+"tutx": 0.498,
+"tuty": 0.827,
+"aci": 142,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "donen-balta",
+"boy": 0.541,
+"tutx": 0.5,
+"tuty": 0.75,
+"aci": 38,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "ucleme-hanceri",
+"boy": 0.354,
+"tutx": 0.499,
+"tuty": 0.798,
+"aci": 125,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "kor-cekici",
+"boy": 0.687,
+"tutx": 0.499,
+"tuty": 0.75,
+"aci": 38,
+"tutus": 1,
+"ek": 0,
+"dik": false
+},
+{
+"id": "gemi-capasi",
+"boy": 0.895,
+"tutx": 0.5,
+"tuty": 0.635,
+"aci": 38,
+"tutus": 1,
+"ek": 0,
+"dik": false
+},
+{
+"id": "miknatis-gurz",
+"boy": 0.687,
+"tutx": 0.505,
+"tuty": 0.75,
+"aci": 38,
+"tutus": 1,
+"ek": 0,
+"dik": false
+},
+{
+"id": "kalabalik",
+"boy": 0.354,
+"tutx": 0.504,
+"tuty": 0.798,
+"aci": 125,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "kanca",
+"boy": 0.541,
+"tutx": 0.503,
+"tuty": 0.75,
+"aci": 38,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "koz",
+"boy": 0.687,
+"tutx": 0.495,
+"tuty": 0.75,
+"aci": 38,
+"tutus": 1,
+"ek": 0,
+"dik": false
+},
+{
+"id": "ters-akinti",
+"boy": 0.874,
+"tutx": 0.498,
+"tuty": 0.711,
+"aci": 38,
+"tutus": 1,
+"ek": 0,
+"dik": false
+},
+{
+"id": "kutup",
+"boy": 0.687,
+"tutx": 0.505,
+"tuty": 0.75,
+"aci": 38,
+"tutus": 1,
+"ek": 0,
+"dik": false
+},
+{
+"id": "olta",
+"boy": 1.093,
+"tutx": 0.441,
+"tuty": 0.846,
+"aci": 32,
+"tutus": 0,
+"ek": -28,
+"dik": false
+},
+{
+"id": "fener",
+"boy": 0.291,
+"tutx": 0.5,
+"tuty": 0.087,
+"aci": 0,
+"tutus": 0,
+"ek": 0,
+"dik": true
+},
+{
+"id": "kelle-kilici",
+"boy": 0.645,
+"tutx": 0.5,
+"tuty": 0.827,
+"aci": 142,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "yemin-kilici",
+"boy": 0.645,
+"tutx": 0.527,
+"tuty": 0.827,
+"aci": 142,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "yalanci-kilic",
+"boy": 0.874,
+"tutx": 0.499,
+"tuty": 0.846,
+"aci": 142,
+"tutus": 2,
+"ek": 0,
+"dik": false
+},
+{
+"id": "mezar-tasi",
+"boy": 0.874,
+"tutx": 0.501,
+"tuty": 0.846,
+"aci": 142,
+"tutus": 2,
+"ek": 0,
+"dik": false
+},
+{
+"id": "devirici",
+"boy": 0.812,
+"tutx": 0.442,
+"tuty": 0.654,
+"aci": 38,
+"tutus": 1,
+"ek": 0,
+"dik": false
+},
+{
+"id": "cellat-baltasi",
+"boy": 0.812,
+"tutx": 0.439,
+"tuty": 0.654,
+"aci": 38,
+"tutus": 1,
+"ek": 0,
+"dik": false
+},
+{
+"id": "cali-bicagi",
+"boy": 0.395,
+"tutx": 0.459,
+"tuty": 0.788,
+"aci": 125,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "yankesici",
+"boy": 0.354,
+"tutx": 0.498,
+"tuty": 0.798,
+"aci": 125,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "kursun-tokmak",
+"boy": 0.708,
+"tutx": 0.506,
+"tuty": 0.731,
+"aci": 38,
+"tutus": 1,
+"ek": 0,
+"dik": false
+},
+{
+"id": "run-eldiveni",
+"boy": 0.245,
+"tutx": 0.508,
+"tuty": 0.289,
+"aci": 180,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "kapan-eldiveni",
+"boy": 0.245,
+"tutx": 0.51,
+"tuty": 0.289,
+"aci": 180,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "duello-meci",
+"boy": 0.749,
+"tutx": 0.495,
+"tuty": 0.875,
+"aci": 120,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "igne",
+"boy": 0.749,
+"tutx": 0.497,
+"tuty": 0.865,
+"aci": 120,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "ekin-tirpani",
+"boy": 1.124,
+"tutx": 0.376,
+"tuty": 0.481,
+"aci": 6,
+"tutus": 1,
+"ek": 0,
+"dik": false
+},
+{
+"id": "ates-ve-buz",
+"boy": 0.624,
+"tutx": 0.5,
+"tuty": 0.808,
+"aci": 142,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "sancak-mizragi",
+"boy": 0.903,
+"tutx": 0.469,
+"tuty": 0.663,
+"aci": 8,
+"tutus": 1,
+"ek": 0,
+"dik": false
+},
+{
+"id": "uc-mizragi",
+"boy": 0.903,
+"tutx": 0.491,
+"tuty": 0.663,
+"aci": 8,
+"tutus": 1,
+"ek": 0,
+"dik": false
+},
+{
+"id": "hasat-oragi",
+"boy": 0.541,
+"tutx": 0.321,
+"tuty": 0.654,
+"aci": 40,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "zincir-orak",
+"boy": 0.52,
+"tutx": 0.287,
+"tuty": 0.529,
+"aci": 40,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "donen-zincir",
+"boy": 0.458,
+"tutx": 0.14,
+"tuty": 0.769,
+"aci": 35,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "olu-cagiran",
+"boy": 1.124,
+"tutx": 0.501,
+"tuty": 0.538,
+"aci": 4,
+"tutus": 0,
+"ek": -26,
+"dik": false
+},
+{
+"id": "emanet-asa",
+"boy": 1.124,
+"tutx": 0.5,
+"tuty": 0.538,
+"aci": 4,
+"tutus": 0,
+"ek": -26,
+"dik": false
+},
+{
+"id": "susturan-asa",
+"boy": 1.124,
+"tutx": 0.475,
+"tuty": 0.538,
+"aci": 4,
+"tutus": 0,
+"ek": -26,
+"dik": false
+},
+{
+"id": "kapi-bekcisi",
+"boy": 1.249,
+"tutx": 0.496,
+"tuty": 0.663,
+"aci": 8,
+"tutus": 1,
+"ek": 0,
+"dik": false
+},
+{
+"id": "terbiyeci",
+"boy": 0.645,
+"tutx": 0.282,
+"tuty": 0.846,
+"aci": 35,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "kirbac",
+"boy": 0.645,
+"tutx": 0.282,
+"tuty": 0.846,
+"aci": 35,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "yag-tulumu",
+"boy": 0.291,
+"tutx": 0.444,
+"tuty": 0.116,
+"aci": 0,
+"tutus": 0,
+"ek": 0,
+"dik": true
+},
+{
+"id": "uc-sayfa",
+"boy": 0.297,
+"tutx": 0.5,
+"tuty": 0.77,
+"aci": 0,
+"tutus": 0,
+"ek": 0,
+"dik": true
+},
+{
+"id": "ninni-flutu",
+"boy": 0.416,
+"tutx": 0.384,
+"tuty": 0.769,
+"aci": 40,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "savas-borusu",
+"boy": 0.324,
+"tutx": 0.769,
+"tuty": 0.625,
+"aci": 0,
+"tutus": 0,
+"ek": 0,
+"dik": true
+},
+{
+"id": "kosu-zili",
+"boy": 0.333,
+"tutx": 0.428,
+"tuty": 0.808,
+"aci": 30,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "tas-davul",
+"boy": 0.282,
+"tutx": 0.884,
+"tuty": 0.548,
+"aci": 0,
+"tutus": 0,
+"ek": 0,
+"dik": true
+},
+{
+"id": "catlak-keman",
+"boy": 0.479,
+"tutx": 0.522,
+"tuty": 0.846,
+"aci": 30,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "sacilan-bicaklar",
+"boy": 0.312,
+"tutx": 0.493,
+"tuty": 0.827,
+"aci": 75,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "cember-bicak",
+"boy": 0.281,
+"tutx": 0.706,
+"tuty": 0.846,
+"aci": 0,
+"tutus": 0,
+"ek": 0,
+"dik": true
+},
+{
+"id": "suriken",
+"boy": 0.232,
+"tutx": 0.5,
+"tuty": 0.5,
+"aci": 0,
+"tutus": 0,
+"ek": 0,
+"dik": true
+},
+{
+"id": "kunai",
+"boy": 0.333,
+"tutx": 0.481,
+"tuty": 0.654,
+"aci": 120,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "seken-yay",
+"boy": 0.895,
+"tutx": 0.557,
+"tuty": 0.5,
+"aci": 8,
+"tutus": 0,
+"ek": -28,
+"dik": false
+},
+{
+"id": "igneli-yay",
+"boy": 0.957,
+"tutx": 0.549,
+"tuty": 0.5,
+"aci": 8,
+"tutus": 0,
+"ek": -28,
+"dik": false
+},
+{
+"id": "cingirakli-yay",
+"boy": 0.895,
+"tutx": 0.548,
+"tuty": 0.5,
+"aci": 8,
+"tutus": 0,
+"ek": -28,
+"dik": false
+},
+{
+"id": "kurmali-arbalet",
+"boy": 0.52,
+"tutx": 0.633,
+"tuty": 0.558,
+"aci": 110,
+"tutus": 0,
+"ek": 48,
+"dik": false
+},
+{
+"id": "kazik-arbaleti",
+"boy": 0.52,
+"tutx": 0.626,
+"tuty": 0.558,
+"aci": 110,
+"tutus": 0,
+"ek": 48,
+"dik": false
+},
+{
+"id": "siperli-arbalet",
+"boy": 0.52,
+"tutx": 0.626,
+"tuty": 0.558,
+"aci": 110,
+"tutus": 0,
+"ek": 48,
+"dik": false
+},
+{
+"id": "agizdan-dolma",
+"boy": 0.937,
+"tutx": 0.552,
+"tuty": 0.822,
+"aci": 110,
+"tutus": 0,
+"ek": 48,
+"dik": false
+},
+{
+"id": "tekrarli-tufek",
+"boy": 0.708,
+"tutx": 0.569,
+"tuty": 0.769,
+"aci": 110,
+"tutus": 0,
+"ek": 48,
+"dik": false
+},
+{
+"id": "geri-tepen",
+"boy": 0.52,
+"tutx": 0.593,
+"tuty": 0.663,
+"aci": 110,
+"tutus": 0,
+"ek": 48,
+"dik": false
+},
+{
+"id": "uyku-dikeni",
+"boy": 0.833,
+"tutx": 0.497,
+"tuty": 0.654,
+"aci": 48,
+"tutus": 0,
+"ek": 48,
+"dik": false
+},
+{
+"id": "felc-dikeni",
+"boy": 0.833,
+"tutx": 0.502,
+"tuty": 0.654,
+"aci": 48,
+"tutus": 0,
+"ek": 48,
+"dik": false
+},
+{
+"id": "kusatma-havani",
+"boy": 0.34,
+"tutx": 0.077,
+"tuty": 0.5,
+"aci": 0,
+"tutus": 0,
+"ek": 0,
+"dik": true
+},
+{
+"id": "av-ciriti",
+"boy": 0.989,
+"tutx": 0.501,
+"tuty": 0.577,
+"aci": 20,
+"tutus": 0,
+"ek": 0,
+"dik": false
+},
+{
+"id": "tek-bicak",
+"boy": 0.312,
+"tutx": 0.484,
+"tuty": 0.788,
+"aci": 0,
+"tutus": 0,
+"ek": 0,
+"dik": false
+}
+]
+}

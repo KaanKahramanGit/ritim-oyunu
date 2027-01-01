@@ -9,15 +9,14 @@ namespace RitimOyunu.Game.Koy.Sim
     public interface IOreSource
     {
         /// <summary>
-        /// Haritaya cevherli hücreleri ekler (TownMap.AddOre). Aynı yer hep aynı sonucu vermelidir. Bu yerde ana binaya
-        /// bağlanabilecek cevher yoksa false döner; o yere ana bina kurulamaz.
+        /// Köyün haritasına cevheri ekler (TownMap.AddMine ya da AddOre). Aynı yer hep aynı sonucu vermelidir.
+        /// false dönerse o yere ana bina kurulamaz.
         /// </summary>
-        bool TryPlace(TownMap map);
+        bool TryPlace(VillageGrid grid, TownMap map);
     }
 
     /// <summary>
-    /// GEÇİCİ: inşa alanının içinde 2x2'lik yataklar uydurur. Cevherin haritadaki gerçek kaynak düğümlerinden gelip
-    /// gelmeyeceğine ekip karar verecek; o zaman yalnız bu sınıfın yerine başka bir IOreSource verilir.
+    /// Yalnız testler kullanır: inşa alanının içinde 2x2'lik yataklar uydurur. Oyunda altın GoldMines'tan gelir.
     ///
     /// Yataklar ana binadan olabildiğince uzağa (en uzun bant), sonra birbirinden uzağa konur. Ötekiler tamamen madenle
     /// dolsa da her yataktan ana binaya yol kalır. Eşitlikte güneybatı önce gelir; rastgelelik yoktur.
@@ -28,7 +27,7 @@ namespace RitimOyunu.Game.Koy.Sim
 
         public TemporaryOre(int patches) => _patches = patches;
 
-        public bool TryPlace(TownMap map)
+        public bool TryPlace(VillageGrid grid, TownMap map)
         {
             var patches = new List<Cell>();
             while (patches.Count < _patches)

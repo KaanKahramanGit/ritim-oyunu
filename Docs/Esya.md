@@ -76,7 +76,7 @@ Unique, bir temel silahın sayısını değil kuralını değiştirir. Haritada 
 
 ### 52 yeni silah (VAR, yalnız G panelinde; 1 Ocak 2027)
 
-Denemek için şartsız verilir: yapılmaz, düşmez. Beğenilmeyen birlikte oynayıp çıkarılacak. Kendi çizimleri yoktur.
+Denemek için şartsız verilir: yapılmaz, düşmez. Beğenilmeyen birlikte oynayıp çıkarılacak.
 Tür kuralları aşağıda, "Silah türleri" bölümünde; on bir eski silah da kendi türünün kuralını aldı, öbür sayıları aynı kaldı.
 
 | Silah | Tür | Kuralı |
@@ -138,6 +138,21 @@ Kodlarken seçilen sayılar (ÖNERİ, oynayınca değişir): yay 0,8 sn'de tam g
 25 stamina; aşırma 10 sn'de bir; havan 2,5 sn'de dolar; karma bıçakta 3 bıçak; yağ 6 sn durur, yanarken 0,5 sn'de bir 4 hasar; eldivenle
 vururken hız 0,7 katı; kaldırılan ölü 6 vurur; asa yerde 12 sn kalır; yerdeki cirit ve bıçak 25 sn sonra kendi döner.
 
+### Çizimler (VAR, 1 Ocak 2027, Kaan istedi)
+
+- 61 silahın, oltanın ve fenerin her birinin kendi çizimi ve çanta resmi var. Çantada, elde, yapım listesinde ve G panelinde resim görünür;
+  fırlatılan, yere düşen ve dikilen silah haritada kendi çizimiyle durur.
+- **Karakterin elinde görünür (2 Ocak 2027, şimdilik yalnız Savaşçı):** kareleri silahsız çizildi, oyun eline ne takılıysa onu çizer. Eli boşsa kendi
+  kılıcını tutar. Öteki yedi karakterin kendi silahı hâlâ karelerine çizili; onlara da eli boş kareler gerekir. Yeteneklerin kareleri Savaşçı'da da eskidir,
+  yetenek atarken eski kılıcı görünür.
+- **Tutuş (Kaan'ın kararı):** küçük silah tek elle; büyük balta, çekiç, gürz, çapa, mızrak, teber ve tırpan çift elle; Büyük Kılıç yerde sürüklenir, vururken
+  iki elle kalkar. Mızraklar %30 küçüldü. Yay, arbalet, tüfek, üfleme borusu, havan, eldiven ve ikiz silah kendi duruşunu bekliyor, şimdilik tek elde durur.
+- **Yeni silah eklemek** kod istemez: çizimi dokuya, satırı `EsyaVeri.json` dosyasına girer. `boy` karakterin boyuna oranı, `tutx`/`tuty` tutulan yer,
+  `tutus` 0 tek el, 1 çift el, 2 sürüklenir; `ek` fazladan açı; `dik` hep dik durur. Kalkan için blok duruşu ve öteki elin yeri ayrıca gerekecek.
+- Çizimler yapay zekayla (ElevenLabs) üretildi. Terbiyeci, Kırbaç, Hasat Orağı, Zincir Orak, Ağızdan Dolma, Tekrarlı Tüfek ve Felç Dikeni öteki
+  çizimlerin parçalarından ve kodla kuruldu. Dokulara `Tools/Harita/esya_paketle.py` dizer; ham çizimler depoda değildir.
+- Aşağıdaki "beğenilen silaha özel çizim yaptırılır" kararından (Rol 1) önce hepsi çizilmiş oldu; Rol 1 ile konuşulmalı.
+
 ### Nadirlik
 
 Common: Kınlı Kılıç, Üçleme Hançerleri. Uncommon: Dönen Balta, Kor Çekici. Rare: Gemi Çapası, Mıknatıs Gürz. Üstlerinde unique,
@@ -150,6 +165,8 @@ onun da üstünde çok nadir **Artifact** (KONUŞULDU, 31 Aralık 2026): maç i�
   yalnız savaş dışında. (Önceki karar "silah değiştirme yalnız savaştan önce"ydi.)
 - Yapım, bitmiş ana binanın yanında, Tab sayfasından; depodaki ve çantadaki odun ile taş harcanır, anında biter.
 - Çıkışta çantanın tamamı çıkar. Eşyalar oyuncuda kalır, kaynaklar depoya girer.
+- **Yere bırakma ve alma (VAR, 2 Ocak 2027, Kaan istedi):** çantadaki ya da eldeki eşya yere bırakılır, kendi çizimiyle durur, yanına gelip F ile alınır. Savaş
+  dışında ve seçili el boşsa ele, yoksa çantaya girer. Savaşta eldeki bırakılmaz. Yerdeki eşya maç boyunca kalır.
 - Lif, kil ve şifalı ot oyundan kalktı: harita dosyasında duruyorlar, yüklenirken atlanıyorlar.
 
 ### Online'da
@@ -158,7 +175,8 @@ onun da üstünde çok nadir **Artifact** (KONUŞULDU, 31 Aralık 2026): maç i�
 - Odaya elindekilerle ve çantanla girersin. Yapım, toplama ve olta odada kapalı; silah G panelinden ya da çantadaki deneme düğmesinden alınır.
 - Yankesici'nin aşırdığını kurbanın kendi bilgisayarı seçer, oda sahibi hırsıza iletir. Deneme rakibinin çantası yoktur: 3 odun çıkar.
 - Elindeki silahı kendi bilgisayarın bildirir, oda sahibi çantanı denetlemez. Eşya düşürme ve çalma gelmeden önce çanta da oda sahibine geçmeli.
-- Rakibin elindeki silah ve kınının dolduğu henüz görünmez: silah çizimi yok.
+- Savaşçı oynayan rakibin elindeki silah görünür, ötekilerinki henüz görünmez. Kınının dolduğu da görünmez.
+- Yere bırakılan eşyayı odada yalnız bırakan görür ve alır; paylaşılması için önce çanta oda sahibine geçmeli.
 
 ## 4. Sırada
 
@@ -449,6 +467,7 @@ Kodlaması en zor olan Emanet Asa'dır, çünkü yeteneklerin çıkış yeri de�
 - `Game/Esya/Sim/WeaponCatalog`: 52 silahın listesi. `CreatureSim.Arsenal`: yaratığa uyku, büyülenme, zincir. Testleri: `ArsenalTests`.
 - `Harita/Kod/HaritaSilahlar.cs`: bunların haritadaki yanı, çizimi ve G paneli.
 - `MagnetMarks` (işaret ve çarpıştırma) da orada. Testleri: `NewWeaponTests`.
-- `Harita/Kod/HaritaEsya.cs`: haritaya bağlandığı yer ve ekranı.
-- `harita-dene` komutları: `esya ver <kimlik>`, `esya panel`, `esya hepsi`, `esya al <göz> <el>`, `esya cikar <el>`, `esya yap <no>`, `esya degis`, `esya fener`,
+- `Harita/Kod/HaritaEsya.cs`: haritaya bağlandığı yer ve ekranı. `HaritaElde.cs`: eldeki ve yerdeki eşyanın çizimi. Her karede elin yeri `KlasVeri.json` (`el`).
+- `GroundItems`: yerdeki eşyalar. Testleri: `GroundItemTests`. Eli boş kareleri `Tools/Harita/elde_kes.py`, `elde_doku.py` ve `elde_veri.py` paketler.
+- `harita-dene` komutları: `esya ver <kimlik>`, `esya panel`, `esya hepsi`, `esya al <göz> <el>`, `esya cikar <el>`, `esya birak <el>`, `esya topla`, `esya yap <no>`, `esya degis`, `esya fener`,
   `esya kaynak <n>`, `esya olta`, `esya su`, `esya canta`, `esya bak`.

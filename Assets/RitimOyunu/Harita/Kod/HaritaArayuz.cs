@@ -94,7 +94,7 @@ namespace RitimOyunu.Harita
             string d = _bakan.Count > 0 ? "Yaratıklar seni gördü" : _gizli ? Benim.InCover ? "Çalıdasın, görünmüyorsun" : "Dumanın içindesin, görünmüyorsun" : Benim.InCover ? "Çalıdasın ama görünüyorsun" : _yakinMob ? "Saklanıyorsun, seni göremiyorlar" : "";
             if (d.Length > 0) Yazi(r, d, 17, _bakan.Count > 0 ? new Color32(255, 138, 74, 255) : new Color32(169, 211, 160, 255), TextAnchor.UpperCenter);
             Yazi(new Rect(12, 10, 200, 20), "Çanta", 15, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(12, 29, 300, 20), Liste(_canta), 14, Kagit);
-            Yazi(new Rect(12, 50, 200, 20), "Base deposu", 15, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(12, 69, 300, 20), Liste(_depo), 14, Kagit);
+            Yazi(new Rect(12, 50, 200, 20), "Base deposu", 15, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(12, 69, 300, 20), DepoListe(), 14, Kagit);
         }
 
         private string Liste(int[] c)
@@ -115,7 +115,7 @@ namespace RitimOyunu.Harita
             foreach (Kaynak p in _v.Kaynaklar)
             {
                 float d = Uz(p.x - _x, p.y - _y) - p.r; if (d >= m) continue; m = d;
-                ne = _v.Turler[p.tur].ad + " noktası, " + (p.mik > 0 ? p.mik + " kaldı" : "tükenmiş");
+                ne = p.Maden != null ? YatakYazi(p) : _v.Turler[p.tur].ad + " noktası, " + (p.mik > 0 ? p.mik + " kaldı" : "tükenmiş");
             }
             return ne;
         }
@@ -158,7 +158,7 @@ namespace RitimOyunu.Harita
         {
             bool Disarida(float a, float b) { a = x + a / N * s; b = y + b / N * s; return a < -20 || b < -20 || a > sinir || b > sinir; } // küçük haritada görünmeyen simge çizilmez
             foreach (Kaynak p in _v.Kaynaklar)
-                if ((_sisYok || p.kesif) && !Disarida(p.x, p.y)) Simge(((_sisYok ? p.mik : p.gMik) == 0 ? 40 : 24) + p.tur, x + p.x / N * s, y + p.y / N * s, q * .85f, Gorur(p.x, p.y) ? 1 : .62f);
+                if ((_sisYok || p.kesif) && !Disarida(p.x, p.y)) Simge(((_sisYok ? p.mik : p.gMik) == 0 ? 40 : 24) + p.tur, x + p.x / N * s, y + p.y / N * s, q * (p.Maden != null ? 1.6f : .85f), Gorur(p.x, p.y) ? 1 : .62f);
             foreach (Yer p in _v.Yerler)
             {
                 if (!_sisYok && !p.kesif || Disarida(p.x, p.y)) continue;

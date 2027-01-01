@@ -35,7 +35,7 @@ Bir şey eklenince ya da karar değişince bu dosya da aynı commit'te güncelle
 | Taşların yanından geçme | Yürürken ve koşarken önünü taş, kaya ya da ağaç kesince karakter kendiliğinden yanından dolanır. Dash ve atılma dümdüz gider; rakip, yaratık ve bina dolanılmaz. |
 | Uzak saldırılar | Ok, büyü topu, davul dalgası ve yerdeki zehir hasar verir. Süren zehir oyuncuya saniyede bir işler. Ok, büyü ve zehir kimseyi savaşa sokmaz, kaçanın koşusunu kesmez. Zehri kalkan durdurmaz. Düz giden oklar ve Zehirli Bıçak gövdeye 0,6 m'den değer (`Arrow` ve `HeavyArrow` Radius); büyü topu ve Alev Topu gibi patlayanlar 0,4 m'den (`Blast Touch`). |
 | Pasif ağaç | P ile açılır. Kişiye özel can, hasar, hız, zırh gibi farklar verir (`FighterStats`). Saldırı hızı hazırlığı kısaltmaz, yalnız toparlanmayı. Ayrıntı: [Yetenek.md](Yetenek.md). |
-| Yetenekler ve mana | 1-3 yetenek, 4 ulti. Mana harcar (100), seviyeyle açılır. Hasar verenin en az 0,5 sn hazırlığı vardır, iptal edilir ve darbeyle kesilir. Yavaşlatma, zehir, can doldurma gibi süreli etkiler taşır. Ayrıntı: [Beceri.md](Beceri.md). |
+| Yetenekler ve mana | 1-3 yetenek, 4 ulti. Mana harcar (100; her seviye 5 ekler, 15. seviyede 170), seviyeyle açılır. Hasar verenin en az 0,5 sn hazırlığı vardır, iptal edilir ve darbeyle kesilir. Yavaşlatma, zehir, can doldurma gibi süreli etkiler taşır. Ayrıntı: [Beceri.md](Beceri.md). |
 | Dinlenme | Savaş dışında saniyede 1 can ve 1 mana dolar. 6 sn hasar alıp vermemek gerekir; ok ve zehir de sayılır. |
 | Ekran | İki tarafın canı ve yalnız kendi stamina ve manan görünür. Rakibin yorgunluğu animasyondan (nefes, diz çökme) anlaşılır. "Feint'e kandın" gibi sonuç yazısı **yazılmaz**. |
 | Deneme rakibi | Kampın önündeki meydanda (kampa yer yoksa base'in güneyinde) Koruyucu: yaklaşınca saldırır, feint atar, savuşturur, 12 m uzaklaşınca bırakır. |
@@ -149,6 +149,7 @@ Yeni fikir ve tartışmalar önce buraya tarihle yazılır, netleşince yukarıd
 - **31 Aralık 2026** Yetenekler ile yeni harita birleşti (`b1-birlesik`). Kaan: zıplama, takla ve eğilme kalktı, dash Boşluk'ta; Shift ile saldırı birlikte tutulunca atılarak vurulur; çalıya giren görünmez olur, saldırınca ve vurulunca görünür. Birleştirirken yapılan seçimler, itiraz varsa değişir: iyileştiren yetenek çalıdan çıkarmaz, yetenekler yaratıklara hasar verir, ağaçtaki kaçınma mesafesi dash'i de uzatır.
 - **31 Aralık 2026** Pasif yetenek ağacı istendi ve eklendi: ortada seçili karakter, her karaktere ayrı başlangıç, 10 puandan sonra komşu karakterin dalı, serbest geri alma, STR / DEX / INT, bedelli büyük node'lar. "Ayrı yetenek ağacı yok" maddesiyle çakıştığı için yalnız pasif yapıldı. **Tartışılacak:** ağaç kalsın mı, puan nasıl kazanılsın, savaşta geri alma serbest mi?
 - **31 Aralık 2026** Kaan: saldırırken WASD karakteri kaydırmasın, vururken yerinde dursun; basılı tutunca da. Hazırlık, basılı tutma ve toparlanmada yürüme kapandı (önceden %40 hız). Darbedeki ileri atılma da 0 yapıldı (`LungeDistance` 1,8 ve `HeavyLunge` 2,2 idi; ayar dosyasında duruyor).
+- **1 Ocak 2027** Seviye atlayınca can ve mananın artması istendi, miktar bize bırakıldı: can seviye başına +10 olarak kaldı, mana +5 eklendi. Gerekçe: dört yetenek art arda 100-130 mana ister; 1. seviyede hepsi yetmez, 15. seviyede (170) yeter. Mana harcanmayan deneme ayarı (`Free Mana`) açıkken fark yalnız çubukta görünür.
 - **30 Aralık 2026** Köy ile dövüş birleşti (`b1-birlesik`). İnşa aracı seçiliyken sol tık inşa eder, sağ tık aracı bırakır; araç yokken sol tık saldırı, sağ tık bloktur. Dövüş ve köy aynı dünya saatinin tikinde ilerler. Binalar dövüşçüleri durdurur; bina, deneme rakibinin üstüne kurulamaz.
 - **30 Aralık 2026** Ağır saldırı istendi: basılı tutarak. Okçuda itme ve stamina hasarı, büyücüde daha geniş alan, simyacıda yakına gaz. Eklendi. Yakın dövüşçüler ve davulcu için ne olacağı söylenmedi; bölüm 2'deki ÖNERİ kondu, onay bekliyor.
 - **30 Aralık 2026** Karakterlerin ok, büyü topu, zehir ve dalga çizimleri vardı ama rakibe işlemiyordu; hasar eklendi.
@@ -173,6 +174,6 @@ Yeni fikir ve tartışmalar önce buraya tarihle yazılır, netleşince yukarıd
 **Kaan'dan beklenen çizimler** (şimdilik eldeki kareler kullanılıyor)
 - Blok duruşu ve blokla yürüme; arkaya dönüş; ağır saldırının bekleme pozu.
 - Sendeleme, açık kalma ve kırılmanın birbirinden ayrılması; yorgun nefes.
-- Farklı silahlar gelince her silahın saldırısı.
+- Farklı silahlar gelince her silahın saldırısı. Savaşçı'nın vuruşu 2 Ocak 2027'de silahsız yeniden çizildi (tek el ve çift el); silaha özgü vuruşları Kaan başka bir araçla yapacak.
 
 **Denemek için:** sahne Harita, tuşlar [Harita.md](Harita.md)'de. Testler: `dotnet run --project Tools/TestKosucu -c Release` ya da Unity Test Runner.

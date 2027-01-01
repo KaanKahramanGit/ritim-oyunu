@@ -44,6 +44,19 @@ namespace RitimOyunu.Game.Yaratik.Sim
 
     public struct VillageSpot { public float X, Y; }
 
+    /// <summary>Baskındaki yaratığın bir binaya inen darbesi.</summary>
+    public readonly struct RaidBlow
+    {
+        public readonly Creature Creature; public readonly int Village, Building, Blows;
+        public RaidBlow(Creature creature, int village, int building, int blows) { Creature = creature; Village = village; Building = building; Blows = blows; }
+    }
+
+    /// <summary>Baskının köyden öğrendiği: kırılabilecek en yakın bina ve ona en yakın nokta.</summary>
+    public interface IRaidTargets
+    {
+        bool TryNearest(int village, float x, float y, out float atX, out float atY, out int building);
+    }
+
     /// <summary>Yaratıkların haritadan öğrendiği her şey.</summary>
     public interface ICreatureWorld
     {

@@ -14,7 +14,7 @@ Ana menü > **Arkadaşınla oyna**. En çok 4 kişi. Herkes kampın kapısının
 
 - **PvP düğmesi** küçük haritanın solundadır, kapalı başlar, odadaki herkes açıp kapatabilir. Kapalıyken oyuncular birbirine zarar
   veremez, vuruşlar dostun içinden geçer. Yaratıklara herkes vurur.
-- Kamp ortaktır: kapı, dalgalar, boss, anahtar, sandık ve tecrübe topları herkeste aynıdır. Topu ve anahtarı üstünden geçen alır.
+- Kamp ortaktır: kapı, dalgalar, boss, anahtar, sandık, tecrübe topları ve yere düşen altın herkeste aynıdır. Topu ve anahtarı üstünden geçen alır.
 - Deneme alanının ailesi, yenilenmesi (R) ve yaratıkların saldırı düğmesi de ortaktır.
 - Ölen 3 saniye sonra kampın kapısının önünde kalkar.
 - Odayı kuran çıkarsa oda kapanır.

@@ -102,8 +102,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 fighter.Gas.Clear();
                 if (fighter.EffectList.RemoveAll(e => e.Source != fighter.Id && IsHarmful(e.Effect)) > 0) Combine(fighter);
             }
-            CastTrait(fighter);
-            Help(fighter, !TryTransform(fighter));
+            Help(fighter, true);
             Emit(CombatEventKind.AbilityCast, fighter);
         }
 
@@ -111,8 +110,7 @@ namespace RitimOyunu.Game.Combat.Sim
         public static bool IsHarmful(AbilityEffect e) => e.DamagePerSecond > 0 || e.MoveSpeed < 1 || e.AttackRate < 1 || e.Damage < 1 || e.DamageTaken > 1 || e.StaminaRegen < 1;
 
         /// <summary>Yeteneğin canını ve gücünü verir: kendine ve AllyRadius içindeki dostlara. Misafirde dostlara işlemez, onları oda sahibi bildirir.</summary>
-        /// <param name="buffs">Dönüşen yetenek kendi etkisini vermez, yalnız canını.</param>
-        private void Help(Fighter fighter, bool buffs = true)
+        private void Help(Fighter fighter, bool isCast)
         {
             AbilitySettings ability = fighter.Casting;
             double heal = ability.Heal * fighter.CastingPower * fighter.Stats.HealPower, buff = fighter.Stats.BuffPower, power = fighter.CastingPower * fighter.Stats.HealPower;
@@ -125,7 +123,12 @@ namespace RitimOyunu.Game.Combat.Sim
                     if (ability.AllyRadius <= 0 || IsMirror || !ally.IsPresent || !ally.IsAlive || ally.Team != fighter.Team || dx * dx + dz * dz > reach * reach) continue;
                 }
                 if (heal > 0) HealBy(ally, heal);
-                if (buffs) AddEffect(ally, ability.SelfEffect, ability.Name, fighter.Id, buff, power);
+                if (ally == fighter && isCast)
+                {
+                    CastTrait(fighter);
+                    if (TryTransform(fighter)) continue; // dönüşüm kendi etkisinin yerine geçer
+                }
+                AddEffect(ally, ability.SelfEffect, ability.Name, fighter.Id, buff, power);
             }
         }
 
@@ -161,7 +164,7 @@ namespace RitimOyunu.Game.Combat.Sim
             fighter.PhaseEnd = Tick + ToTicks(ability.Strike);
             fighter.Struck.Clear();
             fighter.HitIndex = 0;
-            Help(fighter);
+            Help(fighter, false);
         }
 
         /// <summary>Savaş dışında can ve mana yavaşça dolar. Uzaktan vurulmak ve vurmak da savaş sayılır.</summary>

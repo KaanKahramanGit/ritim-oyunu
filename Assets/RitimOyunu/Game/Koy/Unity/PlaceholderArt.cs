@@ -25,6 +25,12 @@ namespace RitimOyunu.Game.Koy.Client
                 case "bant-uc": return StraightBelt(0.86f);
                 case "bant-kose": return CornerBelt();
                 case "cevher-yatagi": return OreBed();
+                case "yuk-odun": return Log();
+                case "yuk-tas": return Rock();
+                case "oduncu": case "tas-ocagi": case "depo": case "silah-atolyesi": case "zirh-atolyesi": return Hut(file);
+                case "sur": return Rampart(false);
+                case "kapi": return Rampart(true);
+                case "okcu-kulesi": case "mancinik": return Tower(file);
                 default: throw new ArgumentException("Yer tutucusu olmayan çizim: " + file, nameof(file));
             }
         }
@@ -75,6 +81,55 @@ namespace RitimOyunu.Game.Koy.Client
             var paint = new Canvas(64, 0.07f);
             paint.Polygon(OreColor, 0.10f, 0.28f, 0.34f, 0.08f, 0.72f, 0.10f, 0.92f, 0.36f, 0.78f, 0.74f, 0.42f, 0.90f, 0.14f, 0.64f);
             return paint.ToTexture("cevher yer tutucu");
+        }
+
+        private static Texture2D Log()
+        {
+            var paint = new Canvas(64, 0.07f);
+            paint.Polygon(Earth, 0.06f, 0.30f, 0.72f, 0.14f, 0.92f, 0.40f, 0.28f, 0.66f, 0.06f, 0.56f);
+            paint.Ellipse(0.18f, 0.46f, 0.15f, 0.19f, Pole);
+            return paint.ToTexture("odun yer tutucu");
+        }
+
+        private static Texture2D Rock()
+        {
+            var paint = new Canvas(64, 0.07f);
+            paint.Polygon(Stone, 0.10f, 0.28f, 0.34f, 0.08f, 0.72f, 0.10f, 0.92f, 0.36f, 0.78f, 0.74f, 0.42f, 0.90f, 0.14f, 0.64f);
+            return paint.ToTexture("tas yer tutucu");
+        }
+
+        /// <summary>Türüne göre önünde farklı bir eşya duran kulübe.</summary>
+        private static Texture2D Hut(string file)
+        {
+            var paint = new Canvas(256, 0.014f);
+            paint.Polygon(Wall, 0.12f, 0.10f, 0.28f, 0.02f, 0.72f, 0.02f, 0.88f, 0.10f, 0.88f, 0.48f, 0.12f, 0.48f);
+            paint.Polygon(file == "tas-ocagi" || file == "zirh-atolyesi" ? Stone : Roof, 0.03f, 0.44f, 0.97f, 0.44f, 0.72f, 0.86f, 0.28f, 0.86f);
+            paint.Polygon(Dark, 0.40f, 0.02f, 0.60f, 0.02f, 0.60f, 0.30f, 0.50f, 0.36f, 0.40f, 0.30f);
+            if (file == "oduncu") { paint.Ellipse(0.20f, 0.12f, 0.10f, 0.10f, Pole); paint.Ellipse(0.80f, 0.12f, 0.10f, 0.10f, Pole); }
+            else if (file == "tas-ocagi") { paint.Ellipse(0.20f, 0.10f, 0.13f, 0.09f, Stone); paint.Ellipse(0.80f, 0.10f, 0.13f, 0.09f, OreColor); }
+            else if (file == "depo") { paint.Polygon(Pole, 0.10f, 0.02f, 0.32f, 0.02f, 0.32f, 0.22f, 0.10f, 0.22f); paint.Polygon(Pole, 0.68f, 0.02f, 0.90f, 0.02f, 0.90f, 0.22f, 0.68f, 0.22f); }
+            else if (file == "silah-atolyesi") paint.Polygon(Metal, 0.47f, 0.52f, 0.53f, 0.52f, 0.55f, 0.90f, 0.50f, 0.98f, 0.45f, 0.90f);
+            else paint.Polygon(Metal, 0.38f, 0.80f, 0.50f, 0.52f, 0.62f, 0.80f, 0.62f, 0.94f, 0.38f, 0.94f);
+            return paint.ToTexture(file + " yer tutucu");
+        }
+
+        private static Texture2D Rampart(bool gate)
+        {
+            var paint = new Canvas(256, 0.018f);
+            paint.Polygon(Stone, 0.04f, 0.02f, 0.96f, 0.02f, 0.96f, 0.72f, 0.04f, 0.72f);
+            for (int i = 0; i < 3; i++) paint.Polygon(Stone, 0.04f + 0.34f * i, 0.66f, 0.28f + 0.34f * i, 0.66f, 0.28f + 0.34f * i, 0.94f, 0.04f + 0.34f * i, 0.94f);
+            if (gate) paint.Polygon(Earth, 0.24f, 0.02f, 0.76f, 0.02f, 0.76f, 0.46f, 0.50f, 0.58f, 0.24f, 0.46f);
+            return paint.ToTexture(gate ? "kapi yer tutucu" : "sur yer tutucu");
+        }
+
+        private static Texture2D Tower(string file)
+        {
+            var paint = new Canvas(256, 0.014f);
+            paint.Polygon(Stone, 0.22f, 0.02f, 0.78f, 0.02f, 0.70f, 0.62f, 0.30f, 0.62f);
+            paint.Polygon(Wall, 0.14f, 0.58f, 0.86f, 0.58f, 0.86f, 0.74f, 0.14f, 0.74f);
+            if (file == "okcu-kulesi") paint.Polygon(Roof, 0.10f, 0.78f, 0.90f, 0.78f, 0.50f, 0.99f);
+            else { paint.Polygon(Pole, 0.30f, 0.74f, 0.36f, 0.70f, 0.80f, 0.92f, 0.76f, 0.97f); paint.Ellipse(0.80f, 0.92f, 0.08f, 0.07f, Stone); }
+            return paint.ToTexture(file + " yer tutucu");
         }
 
         private static Texture2D Smoke()

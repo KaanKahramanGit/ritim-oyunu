@@ -14,7 +14,7 @@ float b=abs(boy);float2 r=float2(cos(yaw),sin(yaw));o.u=uv;o.w=yer.xy;o.v.y=kose
   // etekli nesne: cizimin alt ucu etegin on kenaridir, o yuzden govdenin onune (kameraya dogru) kayar
   if(_Zem>.5){float2 on=yer.xy+float2(-sin(yaw),cos(yaw))*uvd.z;yer=float3(on,min(yer.z,YukOku(on)));o.w=on;}o.z=float2(kose.x*b,kose.y*b*1.16);
   float sal=boy>0.?sin(time*1.1+yer.x*.4+yer.y*.3)*kose.y*kose.y*.018*b:0.;
-  o.poz=One(Izdus(yer.xy+r*(kose.x*b+sal),yer.z-.12*(1.-krk)+kose.y*b*1.3),krk*.012);
+  o.poz=One(Izdus(yer.xy+r*(kose.x*b+sal),yer.z-.12*(1.-krk)+kose.y*b*1.3),krk*(.012+uvd.z*.0001)); // uvd.z: katman; eldeki silah karakterin önünde ya da arkasında, yumruk silahın önünde
   // karakterin onunu kapatan nesne butunuyle ve yumusakca saydamlasir (yaratiklar haric: _Ton)
   float2 g=yer.xy-cam;float on=dot(g,float2(-sin(yaw),cos(yaw))),yn=abs(dot(g,r));
   float tt=on*.745/(.867*b),en=lerp(lerp(b*.05+.8,b*.29+.7,smoothstep(.10,.30,tt)),b*.42+.9,step(b,9.));

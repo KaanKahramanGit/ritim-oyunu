@@ -191,7 +191,7 @@ namespace RitimOyunu.Harita
             O.Yaz(); D.Yaz();
             for (int i = _kutuk.Count - 1; i >= 0; i--)
             {
-                (Tree a, float t) = _kutuk[i]; float s = _t - t; bool bina = Koyum != null && KoyUzak(a.X, a.Y) < 30 && Koyum.Hits(a.X, a.Y, .3);
+                (Tree a, float t) = _kutuk[i]; float s = _t - t; bool bina = Koyum != null && KoyUzak(a.X, a.Y) < KoyAlan && Koyum.Hits(a.X, a.Y, .3);
                 if (s > KutukSure || bina) { _kutuk.RemoveAt(i); DipSil(a.Id); continue; }
                 if (Mathf.Abs(a.X - _x) > YakinAgac || Mathf.Abs(a.Y - _y) > YakinAgac || !Gorur(a.X, a.Y)) continue;
                 Ekle(_c.Canli, "kutuk", a.X, a.Y, _v.Yukseklik(a.X, a.Y), -Mathf.Clamp(a.Radius * 4.2f, 1.2f, 9) * Mathf.Clamp01((KutukSure - s) * 1.5f), a.Id % 2 > 0);

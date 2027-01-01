@@ -52,6 +52,8 @@ namespace RitimOyunu.Game.Skill.Sim
         public double PowerPerRank = 12;
         /// <summary>Atlanan her seviyenin eklediği en çok can. Ağacın can sınırına sayılmaz.</summary>
         public double HealthPerLevel = 10;
+        /// <summary>Atlanan her seviyenin eklediği en çok mana. Ağacın ve pasiflerin manasına eklenir.</summary>
+        public double ManaPerLevel = 5;
 
         /// <summary>1. seviyeden 2.'ye geçmek için gereken tecrübe ve her sonraki seviyenin buna eklediği.</summary>
         public int XpPerLevel = 20, XpGrowth = 10;

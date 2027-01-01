@@ -17,6 +17,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
         CrateBroken,
         /// <summary>Value: tecrübe miktarı.</summary>
         OrbTaken,
+        /// <summary>Value: altın miktarı.</summary>
+        GoldTaken,
         /// <summary>Kamp baştan kuruldu; içeride kalan dışarı alınır.</summary>
         Reset
     }
@@ -31,10 +33,11 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public CampEvent(CampEventKind kind, int player, int value, float x, float y) { Kind = kind; Player = player; Value = value; X = x; Y = y; }
     }
 
-    /// <summary>Yerde duran tecrübe topu.</summary>
+    /// <summary>Yerde duran tecrübe topu ya da altın.</summary>
     public struct XpOrb
     {
         public int Id, Amount;
+        public bool IsGold;
         public float X, Y;
         /// <summary>Bundan önce toplanmaz; düştüğü görülsün.</summary>
         public long ReadyTick;
@@ -81,6 +84,11 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <summary>Ölen yaratığın bıraktığı tecrübe, Species sırasıyla.</summary>
         public int[] Xp = { 8, 20, 15, 120, 10, 15, 15, 120, 8, 25, 20, 150 };
         public int CrateXp = 5, ChestXp = 100;
+        /// <summary>Ölen yaratığın düşürdüğü altın, Species sırasıyla. Her dördün sonuncusu ailenin boss'udur.</summary>
+        public int[] Gold = { 1, 4, 3, 60, 2, 3, 3, 60, 1, 5, 4, 75 };
+        public int ChestGold = 100;
+        /// <summary>Düşen altın en çok bu kadar yığına bölünür; bir yığında en az GoldPile kadar olur.</summary>
+        public int GoldPiles = 6, GoldPile = 10;
         /// <summary>Büyük tecrübe bu kadarlık toplara bölünür.</summary>
         public int OrbSize = 20;
         public float OrbReach = 2.6f, OrbDelay = 0.45f;

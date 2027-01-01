@@ -7,8 +7,8 @@ Açık haritada geçen, köy kurma ve gerçek zamanlı dövüş üzerine bir ext
 
 ## Güncel dal: `b1-birlesik`
 
-Herkesin işi bu dalda birleşti; `s1-skill-tree` de içindedir. **Yeni işlere buradan dal açın.** Öteki dallardan
-(`s1-skill-tree`, `h1-harita`, `k7-dunya-saati`, `k8-koy`, `y3-dovus`) devam etmeyin; `k4-hareket`, `k6-kasaba` ve
+Herkesin işi bu dalda birleşti; `s1-skill-tree`, `s2-agac-kamp-menu`, `s3-online`, `s4-kamp`, `s5-sinematik`, `e2-esya-online` ve `e3-silahlar` da içindedir. **Yeni işlere buradan dal açın.**
+Öteki dallardan (`s1`-`s5`, `e2`, `e3`, `h1-harita`, `k7-dunya-saati`, `k8-koy`, `y3-dovus`) devam etmeyin; `k4-hareket`, `k6-kasaba` ve
 `h1-harita` silinen ritim kodunu hâlâ içerir.
 
 `main` dalında oyun kodu yoktur; ekip onaylayınca gelecek.
@@ -26,10 +26,10 @@ Herkesin işi bu dalda birleşti; `s1-skill-tree` de içindedir. **Yeni işlere 
 | Yetenek ağacı | P ile açılan ortak pasif ağaç: her karakter başka yerden başlar, 10 puandan sonra komşu karaktere geçilir. STR, DEX, INT. Ekip onayı bekliyor; puan şimdilik deneme düğmesinden |
 | Online | En çok 4 kişilik oda, deneme kampında başlar, PvP düğmesi. Harita kaynakları ve köy henüz paylaşılmıyor. Ekip onayı bekliyor |
 | Menü | Yükleme ekranı, ana menü, karakter seçme, ayarlar, tuş listesi, Esc menüsü |
-| Yetenekler | Her karaktere seviyeyle açılan bir pasif, üç yetenek ve ulti; mana harcar. 50. seviyede bir yetenek iki halden birine dönüşür. Ekip onayı bekliyor; seviye şimdilik deneme düğmesinden |
-| Köy | Haritaya binasız girilir. Oyuncu seçtiği yere **bir kez** ana bina kurar (seviye 0, 10 saniye). Çevresine maden ve bant kurar, cevher ana binaya akıp altın olur |
+| Yetenekler | Her karaktere seviyeyle açılan bir pasif, üç yetenek ve ulti; mana harcar. En yüksek seviye olan 15'te bir yetenek iki halden birine dönüşür. Ekip onayı bekliyor; seviye şimdilik deneme düğmesinden |
+| Köy | Haritaya binasız girilir. Oyuncu seçtiği yere **bir kez** ana bina kurar (seviye 0, 10 saniye). Haritadaki altın madenine conveyor bağlar; maden sınırlıdır, bitince durur. Kaynak, savunma ve ekipman binaları |
 | Ana bina çizimleri | 8 karakter için 4'er seviye. Şimdilik yalnız sergide (B tuşu); köydeki bina yer tutucudur |
-| Henüz yok | Seviye yükseltme, kule, duvar, Dikenli dışındaki yaratıkların canı, yaratıkların oyuncuya hasarı, bölgelerin hasar ve dirençleri, mağaraların içi, extraction kuralları, online'da kaynak ve köy |
+| Henüz yok | Ana bina seviyesi yükseltme, haritada dolaşan yaratıkların (Dikenli dışında) canı ve oyuncuya hasarı, bölgelerin hasar ve dirençleri, mağaraların içi, extraction kuralları, online'da kaynak ve köy |
 
 ## Son değişiklikler (2 Ocak 2027)
 
@@ -40,12 +40,21 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 - **Üç karakter güçlendi (1 Ocak 2027):** Simyacının düz vuruşu, 1. yeteneği ve ultisi üst üste biriken zehir bırakır (x3'e kadar).
   Usta yere taret kurar; çekiciyle vurunca taret kayıp kızar, örsü onu onarır ve çoğaltır. Davulcunun 1 ve 2'si sen durdurana kadar
   her saniye çalar, canı ve gücü dostlara da gider. Odadaki herkeste aynı sürüm olmalı. Ayrıntı `Docs/Beceri.md`.
+- **Altın değişti (1 Ocak 2027):** beklemekle artmaz. Haritadaki noktalardan F ile toplanır, 69 sınırlı madenden conveyor ile çekilir,
+  yaratık, boss ve sandıktan düşer. Ölen, üstündeki altının hepsini düşürür; ana binaya F ile bırakılan güvendedir. Ekip denemesi bekliyor.
+  Odadaki herkeste aynı sürüm olmalı.
+- **Köy binaları geldi:** oduncu kampı, taş ocağı ve depo kaynak toplar; sur, kapı, okçu kulesi ve mancınık korur; silah ve zırh
+  atölyesi güçlendirir. Odun ve taş kurar, altın yükseltir. Baskına gelen sürü binaları kırar. Yataklar sınırlıdır. Ekip denemesi bekliyor.
+- **Silahların resmi var:** 61 silah, olta ve fener çantada, elde, yapım listesinde ve G panelinde kendi resmiyle görünür. Uçan, yere düşen ve dikilen silahlar haritada da çizimiyle durur.
+- **50 yeni silah, 24 silah türü:** her türün kendi kuralı var. Şimdilik yalnız G panelinden alınıp denenir, beğenilmeyen çıkarılacak.
+  Ayrıntı `Docs/Esya.md`. Odadaki herkeste aynı sürüm olmalı.
+- **Atılarak saldırı Boşluk + sol tık oldu;** dash'in ardından basılan sol tık hızlı ve hafif vurur. Shift yalnız koşu.
 - **Kamp:** N ile kapısının önüne gidilir, F ile açılınca savaş başlar. Dört dalga yaratık, sonra boss gelir; düşürdüğü anahtar arkadaki
   sandığı açar. Boss'un vuracağı yer kızıl alanla görünür, çıkarak ya da dash atarak kurtulunur. Kapının önünde oyuncular dövüşebilir.
 - **Tecrübe:** yaratıklar yere sarı ışık topu bırakır, üstünden geçince alınır. En yüksek seviye 50'den 15'e indi.
 - **Deneme alanındaki yaratıklar** düğmeyle saldırmaya başlar. Odadaki herkeste aynı sürüm olmalı.
 - **İsabet, ağaç ve seviye canı:** düz giden oklar ve Zehirli Bıçak daha kolay isabet eder. Büyük ağaç node'ları artık can götürmez.
-  Her seviye en çok cana 10 ekler.
+  Her seviye en çok cana 10, en çok manaya 5 ekler.
 - **Yetenek dengesi:** zehir oyunculara saniyede bir ve daha zayıf işler, üst üste binen bulutlar birikmez. Kasırga'da yürüme yavaşladı.
   Koruyucunun ultisi Meydan Okuma (çevresindekileri üstüne çeker), Simyacının 2. yeteneği Uyku Gazı, Ustanınki Çark Tuzağı oldu.
   İksirler sonra eşya olarak gelecek. Odadaki herkeste aynı sürüm olmalı.
@@ -55,9 +64,11 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 - **Silahlar, aletler ve çanta** geldi (Tab). Kınlı Kılıç, Dönen Balta, Olta ve Fener; ana binanın yanında odun ve taşla yapılır. Silahlar
   online'da da çalışır, G ile denenir. Eli boş olan yine karakterinin kendi saldırısıyla vurur. Ayrıntı `Docs/Esya.md`.
 - **Kaynaklar değişti:** lif, kil ve şifalı ot kalktı.
+- **Savaşçı eline takılanı tutuyor:** küçük silah tek elde, büyükler çift elde, Büyük Kılıç yerde sürüklenir. Öteki yedi karakter sırada.
+- **Eşya yere bırakılır ve alınır:** çantadan ya da elden bırak, F ile al. Odada henüz paylaşılmıyor.
 - **Koşu düzeldi:** test modundaki aşırı hız kalktı, savaşta koşulmaz.
 - **Açılış filmi** geldi: kâğıttan bir orman ayağa kalkar, kâğıt güneş dağların ardından doğar, ufuk öteki yaratıkların kaleleriyle dolar, Koca Boynuz kalesinin önünde kükrer, kamera tepedeki sekiz karaktere çekilir.
-  Oyun açılınca bir kez oynar, herhangi bir tuş geçer. Son görüntüsü ana menünün arkasında hareketli durur. Müziği geçici.
+  Oyuna her girişte oynar, herhangi bir tuş geçer; oyundan ana menüye dönünce oynamaz. Son görüntüsü ana menünün arkasında hareketli durur. Müziği geçici.
 - **Ana menü, ayarlar ve yükleme ekranı** geldi. Oyun artık menüyle açılır; Esc oyunun içinde menüyü açar. Karakter menüden seçilir ve
   hatırlanır. Ses, görüntü ve yazı boyu ayarlanır. Oyunun adı seçilmediği için menüde "Adsız Oyun" yazar.
 - **Deneme kampı:** base'in yakınında bir boss ve beş yaratık durur. N götürür, R yeniler; hasar sayıları ve saniyedeki hasar görünür.
@@ -109,8 +120,8 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 | Tab, X, L | çanta ve yapım, öteki eldeki silah, fener |
 | Boşluk + sol tık | atılarak saldırı; dash'in ardından hızlı vuruş |
 | G | silah deneme paneli |
-| Sağ alttaki menü | ana bina, maden, bant, yık |
-| F | kaynak topla, çıkış yap; ağacın yanında basılı tutunca kes |
+| Sağ alttaki menü | ana bina, conveyor, yık |
+| F | yerdeki eşyayı al, kaynak topla, çıkış yap; ağacın yanında basılı tutunca kes |
 | M, T | büyük harita ve ışınlanma, farenin olduğu yere ışınlan (test) |
 | B, Y | ana bina sergisi, yaratık sergisi; tekrar basınca base'e dön |
 | Q, E, tekerlek | kamerayı döndür, yakınlaş |

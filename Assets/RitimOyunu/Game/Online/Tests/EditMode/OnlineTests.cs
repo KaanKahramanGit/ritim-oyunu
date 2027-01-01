@@ -88,7 +88,7 @@ namespace RitimOyunu.Game.Online.Tests
             s.Creatures.Add(new CreatureState { Id = 14, X = 1, Y = 2, Mood = Mood.Calm, Health = 60, MaxHealth = 60, Watching = OnlineRules.MaxPlayers + 2 }); // tarete bakıyor
             s.Turrets.Add(new TurretState { Slot = 2, Number = 40, Owner = 1, X = 3.5, Z = -4.5, Facing = 90, Health = 31.5, AngerEnd = 5100, ShotTick = 4990, ShotX = 7, ShotZ = -4 });
             s.Camp.Stage = CampStage.Key; s.Camp.Wave = 4; s.Camp.KeyHolder = 1; s.Camp.Broken = 5;
-            s.Camp.Orbs.Add(new XpOrb { Id = 7, Amount = 20, X = 3, Y = 4 });
+            s.Camp.Orbs.Add(new XpOrb { Id = 7, Amount = 20, IsGold = true, X = 3, Y = 4 });
             s.Dangers.Add(new DangerState { Id = 3, Creature = 12, Attack = 1, Start = -10, Hit = 25, X = 8, Y = 9, DirX = 0.6f, DirY = 0.8f, Radius = 4.5f });
             s.Notes.Add(new Note { Number = 92, Tick = 5000, Kind = NoteKind.Camp, What = (int)CampEventKind.OrbTaken, A = 1, B = 20, X = 3, Y = 4 });
             s.Notes.Add(new Note { Number = 90, Tick = 4998, Kind = NoteKind.Combat, What = (int)CombatEventKind.Hit, A = 0, B = 1 });
@@ -130,7 +130,7 @@ namespace RitimOyunu.Game.Online.Tests
             Assert.IsTrue(s.Notes.Count == 3 && s.Notes[1].Tick == 4998 && s.Notes[2].Y == 4 && s.Notes[0].X == 3 && s.Notes[0].B == 20);
             Assert.IsTrue(s.TrialFight && s.Players[1].Xp == 34);
             Assert.IsTrue(s.Camp.Stage == CampStage.Key && s.Camp.Wave == 4 && s.Camp.KeyHolder == 1 && !s.Camp.KeyOnGround && s.Camp.Broken == 5);
-            Assert.IsTrue(s.Camp.Orbs.Count == 1 && s.Camp.Orbs[0].Id == 7 && s.Camp.Orbs[0].Amount == 20 && s.Camp.Orbs[0].Y == 4);
+            Assert.IsTrue(s.Camp.Orbs.Count == 1 && s.Camp.Orbs[0].Id == 7 && s.Camp.Orbs[0].Amount == 20 && s.Camp.Orbs[0].IsGold && s.Camp.Orbs[0].Y == 4);
             Assert.IsTrue(s.Dangers.Count == 1 && s.Dangers[0].Creature == 12 && s.Dangers[0].Attack == 1 && s.Dangers[0].Start == -10 && s.Dangers[0].Hit == 25 && s.Dangers[0].Radius == 4.5f);
             Assert.AreEqual(0.8, s.Dangers[0].DirY, 0.001);
             Assert.IsTrue(s.Creatures[0].Poisons == 3 && s.Creatures[0].IsAfflicted && s.Creatures[0].Health == 40 && s.Creatures[2].Poisons == 0 && s.Creatures[2].Watching == OnlineRules.MaxPlayers + 2);

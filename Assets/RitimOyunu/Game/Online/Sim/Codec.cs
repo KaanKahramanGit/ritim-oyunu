@@ -244,7 +244,7 @@ namespace RitimOyunu.Game.Online.Sim
             if (c.KeyOnGround) { w.Float(c.KeyX); w.Float(c.KeyY); }
             int orbs = Math.Min(c.Orbs.Count, MaxOrbs), dangers = Math.Min(s.Dangers.Count, MaxDangers);
             w.Int(orbs);
-            for (int i = 0; i < orbs; i++) { XpOrb o = c.Orbs[i]; w.Int(o.Id); w.Int(o.Amount); w.Float(o.X); w.Float(o.Y); }
+            for (int i = 0; i < orbs; i++) { XpOrb o = c.Orbs[i]; w.Int(o.Id); w.Int(o.Amount); w.Bool(o.IsGold); w.Float(o.X); w.Float(o.Y); }
             w.Int(dangers);
             for (int i = 0; i < dangers; i++)
             {
@@ -259,7 +259,7 @@ namespace RitimOyunu.Game.Online.Sim
             c.Stage = (CampStage)r.Byte(); c.Wave = r.Byte(); c.Left = r.Byte(); c.KeyHolder = r.Int(); c.KeyOnGround = r.Bool(); c.Broken = r.Int();
             if (c.Stage > CampStage.Open || c.KeyHolder < -1 || c.KeyHolder >= OnlineRules.MaxPlayers) throw new PacketException("Bozuk kamp.");
             if (c.KeyOnGround) { c.KeyX = r.Float(); c.KeyY = r.Float(); }
-            for (int i = r.Count(MaxOrbs); i > 0; i--) c.Orbs.Add(new XpOrb { Id = r.Int(), Amount = r.Int(), X = r.Float(), Y = r.Float() });
+            for (int i = r.Count(MaxOrbs); i > 0; i--) c.Orbs.Add(new XpOrb { Id = r.Int(), Amount = r.Int(), IsGold = r.Bool(), X = r.Float(), Y = r.Float() });
             for (int i = r.Count(MaxDangers); i > 0; i--)
             {
                 var d = new DangerState { Id = r.Int(), Creature = r.Int(), Attack = r.Byte(), Start = r.Int(), Hit = r.Int(), X = r.Float(), Y = r.Float() };

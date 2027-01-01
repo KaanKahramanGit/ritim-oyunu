@@ -87,7 +87,7 @@ namespace RitimOyunu.Harita
             if (_ad == "yurume" || _ad == "kosma") k = Mathf.Min(A.n - 1, (int)(_faz * A.n));
             else if (_ad == "bekleme") k = (int)(_an / A.ms) % A.n;
             else k = Mathf.Min(A.n - 1, (int)(_an / A.ms));
-            return A.Yon(_yon)[k];
+            return Tutus(_secili, Benim, _ad).Yon(_yon)[k];
         }
 
         /// <summary>Yandan çizimler çapraz giderken o yöne doğru eğilir.</summary>

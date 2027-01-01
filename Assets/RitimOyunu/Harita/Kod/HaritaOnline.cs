@@ -337,6 +337,7 @@ namespace RitimOyunu.Harita
                 case RoomAction.OpenChest: _savas.OpenChest(kim, _yarHedef); break;
                 case RoomAction.ResetCamp: _savas.Reset(kim); break;
                 case RoomAction.GiveStolen when Online && HirsizlikUygun(kim, deger): Not(RoomNote.ItemStolen, deger); break;
+                case RoomAction.DropGold when deger > 0 && deger < 1000000: { Vector2 y = kim == Ben ? new Vector2(_x, _y) : RakipYer(kim); _savas.DropGold(deger, y.x, y.y); break; }
                 case RoomAction.RenewCamp when KampVar: KampAile(_kampAile); Not(RoomNote.CampRenewed); break;
             }
         }

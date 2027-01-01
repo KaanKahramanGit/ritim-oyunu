@@ -45,7 +45,7 @@ namespace RitimOyunu.Harita
         {
             if (!yaratikAyari) { Debug.LogError("Harita: yaratık ayar dosyası bağlı değil, başlangıç değerleri kullanılıyor"); yaratikAyari = ScriptableObject.CreateInstance<CreatureTuning>(); }
             _yarDunya = new YaratikDunya(_v); _catlak.Clear();
-            _yar = new CreatureSim(_yarDunya, yaratikAyari.Creatures, (uint)Random.Range(1, int.MaxValue));
+            _yar = new CreatureSim(_yarDunya, yaratikAyari.Creatures, (uint)Random.Range(1, int.MaxValue)) { RaidTargets = new KoyHedef(this) };
             var kamp = new Dictionary<Vector2, Clan>();
             foreach (Yaratik m in _v.Yaratiklar)
             {
@@ -70,7 +70,7 @@ namespace RitimOyunu.Harita
             }
             _yarKoy.Clear(); if (Koyum != null) _yarKoy.Add(new VillageSpot { X = (float)Koyum.Grid.CentreX, Y = (float)Koyum.Grid.CentreY });
             _yar.Step(YaratikHedefleri(), _yarKoy, IsikSaati, _gunNo); // "hep gece" seçiliyse yaratıklar için de gecedir
-            YaratikVurdu(); _savas.Step(_yarHedef);
+            YaratikVurdu(); BaskinVurdu(); _savas.Step(_yarHedef);
             foreach (CreatureEvent o in _yar.Events) YaratikOldu(o);
             foreach (CampEvent o in _savas.Events) SavasOldu(o);
             _yar.ClearEvents(); _savas.ClearEvents(); YaratikGorsel();
@@ -132,7 +132,7 @@ namespace RitimOyunu.Harita
                 case CreatureEventKind.Died: Mesaj("Dikenli öldü, kampı yarın yenisini yollar", 5); break;
                 case CreatureEventKind.RaidGathering: Cal(_sesKukre, Mathf.Max(.55f, uzak)); Mesaj("Boynuzlular kükredi: sürü 30 saniye sonra köyüne yürüyecek", 8); break;
                 case CreatureEventKind.RaidMarching: Mesaj("Sürü köyüne yürüyor", 6); break;
-                case CreatureEventKind.RaidArrived: Mesaj("Sürü köyünü sardı, maden ve bantlar durdu", 7); break;
+                case CreatureEventKind.RaidArrived: Mesaj("Sürü köyünü sardı, üretim durdu, binalarına vuruyorlar", 7); break;
                 case CreatureEventKind.RaidBroken: Mesaj("Sürü dağıldı", 5); break;
             }
         }

@@ -6,6 +6,7 @@ using RitimOyunu.Game.Combat.Sim;
 using RitimOyunu.Game.Skill.Client;
 using RitimOyunu.Game.Skill.Sim;
 using RitimOyunu.Game.Yaratik.Client;
+using RitimOyunu.Game.Esya.Sim;
 using RitimOyunu.Game.Yaratik.Sim;
 using UnityEngine;
 using Tree = RitimOyunu.Game.Agac.Sim.Tree; // UnityEngine.Tree değil
@@ -194,7 +195,7 @@ namespace RitimOyunu.Harita
             _gorus += (hg - _gorus) * (_sisYok ? 1 : Mathf.Min(1, _dt * 3));
             if (!Online) DunyaAksin(); // odada kaynaklar henüz paylaşılmıyor
             if (_t - _sonAn > .13f) { _sonAn = _t; if (!_sisYok) GorGuncelle(); }
-            Cikis();
+            KazAdim(); MadenIzle(); Cikis();
             if (_mesaj.Length > 0 && Time.unscaledTime > _mesajBitis) _mesaj = "";
         }
 
@@ -298,7 +299,7 @@ namespace RitimOyunu.Harita
                 for (int i = 0; i < 3; i++)
                 {
                     Kaynak p = _v.Kaynaklar[Rastgele.Range(0, _v.Kaynaklar.Length)];
-                    if (Gorur(p.x, p.y, 6)) continue;
+                    if (p.Maden != null || p.t == "altin" || Gorur(p.x, p.y, 6)) continue; // altın beklemekle artmaz
                     if (p.mik > 0 && Rastgele.value < .5f) p.mik--; else if (p.mik < p.max) p.mik++;
                 }
             }
@@ -310,8 +311,12 @@ namespace RitimOyunu.Harita
         {
             kaynak = null; yer = default; sn = 0; float m = 5.2f;
             string kamp = KampEylem(out _); if (kamp != null) return kamp;
+            if (YakinEsya() is GroundItem yerde) return yerde.Item.Name + " al (F)";
+            if (AltinBirakilir) return "Kaynakları ana binaya bırak (F)";
+            if (Atolye() is Game.Town.Sim.TownBuilding at) return AtolyeYazi(at);
             if (Online) return null; // toplama, ağaç ve çıkış odada henüz paylaşılmıyor
-            foreach (Kaynak p in _v.Kaynaklar) { float d = Uz(p.x - _x, p.y - _y); if (d < m && p.mik > 0) { m = d; kaynak = p; } }
+            foreach (Kaynak p in _v.Kaynaklar) { float d = Uz(p.x - _x, p.y - _y); if (d < m && p.mik > 0 && (p.Maden == null || ElleKazilir(p))) { m = d; kaynak = p; } }
+            if (kaynak?.Maden != null) return YatakAd(kaynak.Maden.Ore.Resource) + ": elle kaz (F basılı)";
             if (kaynak != null) return _v.Turler[kaynak.tur].ad + " topla (F)";
             foreach (Yer p in _v.Yerler)
             {
@@ -327,13 +332,17 @@ namespace RitimOyunu.Harita
         /// <param name="tus">F tuşundan mı? Ekrandaki düğmeyle başlayan kesme tuş tutmayı beklemez.</param>
         private void EylemYap(bool tus = false)
         {
-            if (KampEylemYap() || Eylem(out Kaynak k, out Vector3 yer, out float sn) == null) return;
+            if (KampEylemYap() || YerdenAl()) return;
+            if (AltinBirakilir) { AltinBirak(); return; }
+            if (Atolye() is Game.Town.Sim.TownBuilding at) { AtolyeKullan(at); return; }
+            if (Eylem(out Kaynak k, out Vector3 yer, out float sn) == null) return;
             if (k == null && sn == 0) { Tree a = YakinAgacim(); if (a != null) KesBasla(a, !tus); else OltaBasla(!tus); return; }
+            if (k?.Maden != null) { _kazilan = k; Kaz(k); return; }
             if (k != null)
             {
                 if (_t - _toplaAn < .35f / (float)Gucum.Scale(SkillStat.GatherSpeed)) return;
                 _toplaAn = _t; k.mik--; int ver = Mathf.Max(1, k.ver); _canta[k.tur] += ver;
-                Mesaj("+" + ver + " " + _v.Turler[k.tur].ad + (k.mik > 0 ? "" : ". Bu nokta bitti, zamanla yenilenir"), 2.5f);
+                Mesaj("+" + ver + " " + _v.Turler[k.tur].ad + (k.mik > 0 ? "" : k.t == "altin" ? ". Bu nokta bitti" : ". Bu nokta bitti, zamanla yenilenir"), 2.5f);
             }
             else if (!_sayacVar) { _sayacVar = true; _sayacYer = yer; _sayac = sn; }
         }
@@ -346,7 +355,7 @@ namespace RitimOyunu.Harita
             if (_sayac > 0) return;
             _sayacVar = false; int n = 0;
             for (int i = 0; i < _canta.Length; i++) { n += _canta[i]; _depo[i] += _canta[i]; _canta[i] = 0; }
-            Basla(); YeniKosu(); Mesaj(n > 0 ? "Çıkış başarılı, " + n + " kaynak base deposuna girdi" : "Çıkış başarılı, çantan boştu", 6);
+            KoyAltini(); Basla(); YeniKosu(); Mesaj(n > 0 ? "Çıkış başarılı, " + n + " kaynak base deposuna girdi" : "Çıkış başarılı, çantan boştu", 6);
         }
 
         private void BaskaBase()
@@ -426,6 +435,7 @@ namespace RitimOyunu.Harita
             {
                 if (Mathf.Abs(p.x - _x) > U || Mathf.Abs(p.y - _y) > U) continue;
                 int m = Gorur(p.x, p.y) ? p.mik : p.gMik; if (m < 0) continue;
+                if (p.Maden != null && YatakBina(p) is Game.Town.Sim.TownBuilding yb && !yb.IsBareDeposit) continue; // üstündeki binayı VillageView çizer
                 KaynakTuru t = _v.Turler[p.tur];
                 for (int i = 0; i < p.yer.Length; i++)
                 {
@@ -469,24 +479,24 @@ namespace RitimOyunu.Harita
 
         private void KarakterDiz()
         {
-            _c.KenarIsigi(_kenar && _gece > .62f); foreach (DizAgi a in _c.Yetenek) a.Temizle(); _c.Kopya.Temizle();
+            _c.KenarIsigi(_kenar && _gece > .62f); foreach (DizAgi a in _c.Yetenek) a.Temizle(); _c.Kopya.Temizle(); _c.Elde.Temizle(); _c.EldeBen.Temizle();
             for (int i = 0; i < _c.Dizili.Length; i++)
             {
                 DizAgi d = _c.Dizili[i]; d.Temizle(); Vector2 y = DizYer(i); foreach (Rakip r in _otekiler) if (GorunusKlas(r.Id) == i) RakipDiz(d, r);
                 if (_dizili && i < KlasSayi && Gorur(y.x, y.y))
                 {
                     // dizilenler nefes alır; sen saldırınca, zıplayınca, yuvarlanınca hepsi aynısını kendi çizimiyle yapar
-                    bool taklit = !Serbest; Hareket A = _v.Ani[i][taklit ? _ad == Atak ? _v.KlasAni[i].saldiri : _ad : "bekleme"];
+                    bool taklit = !Serbest; string ad = taklit ? _ad == Atak ? _v.KlasAni[i].saldiri : _ad : "bekleme"; Hareket A = _v.Ani[i][ad];
                     int k = taklit ? Mathf.Min(A.n - 1, (int)(Oran * A.n)) : (int)(_t * 1000 / A.ms + i) % A.n;
-                    d.Ekle(y.x, y.y, AyakYuk(y.x, y.y, _v.Yukseklik(y.x, y.y)), -KarakterBoy, A.Yon(taklit ? _yon : 1)[k], 16, .0605f, taklit && _yon == 0 && _sol);
+                    KarakterEkle(d, _c.Elde, i, null, ad, k, y.x, y.y, AyakYuk(y.x, y.y, _v.Yukseklik(y.x, y.y)), taklit ? _yon : 1, taklit && _yon == 0 && _sol);
                 }
                 d.Yaz();
             }
             _c.Oyuncu.Temizle();
             int yetenek = YetenekKaresi(Benim);
             if (yetenek >= 0) YetenekKareDiz(GorunusKlas(Ben), yetenek, _x, _y, AyakYuk(_x, _y, _h), _yon, _yon == 0 && _sol);
-            else _c.Oyuncu.Ekle(_x, _y, AyakYuk(_x, _y, _h), -KarakterBoy, KareNo(), 16, .0605f, _yon == 0 && _sol, Egim());
-            _c.Oyuncu.Yaz(); _c.Gizlilik(GorunusKlas(Ben), _gizG); _c.KlasSec(GorunusKlas(Ben)); foreach (DizAgi a in _c.Yetenek) a.Yaz(); KopyaDiz(); _c.Kopya.Yaz(); TaretDiz(_c.Taret);
+            else HucreEkle(_c.Oyuncu, _c.EldeBen, GorunusKlas(Ben), Benim, KareNo(), _ad, _x, _y, AyakYuk(_x, _y, _h), _yon, _yon == 0 && _sol, Egim());
+            _c.Oyuncu.Yaz(); _c.Elde.Yaz(); _c.EldeBen.Yaz(); _c.Gizlilik(GorunusKlas(Ben), _gizG); _c.KlasSec(GorunusKlas(Ben)); foreach (DizAgi a in _c.Yetenek) a.Yaz(); KopyaDiz(); _c.Kopya.Yaz(); TaretDiz(_c.Taret);
         }
 
         /// <summary>Ayak altındaki temas gölgesi.</summary>

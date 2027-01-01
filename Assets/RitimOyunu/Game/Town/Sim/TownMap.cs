@@ -1,12 +1,41 @@
 using System;
+using System.Collections.Generic;
 using RitimOyunu.Game.Sim;
 
 namespace RitimOyunu.Game.Town.Sim
 {
+    /// <summary>
+    /// Haritada duran, içindeki kadar kaynak veren yatak: altın madeni, odunluk, taş yatağı. Bitince biter, yenilenmez.
+    /// </summary>
+    public sealed class OreMine
+    {
+        /// <summary>Madenin kapladığı karenin kenarı, hücre.</summary>
+        public const int Size = 3;
+
+        public Resource Resource { get; }
+        public int Total { get; }
+        public int Left { get; internal set; }
+
+        public OreMine(int total, Resource resource = Resource.Gold)
+        {
+            Total = Left = total > 0 ? total : throw new ArgumentOutOfRangeException(nameof(total));
+            Resource = resource;
+        }
+
+        /// <summary>Elle kazma: en çok bu kadar alır, aldığını verir.</summary>
+        public int Take(int amount)
+        {
+            int taken = Math.Min(Left, Math.Max(0, amount));
+            Left -= taken;
+            return taken;
+        }
+    }
+
     /// <summary>Kasaba haritası: engeller, cevherli hücreler, merkezin ve oyuncunun yeri. Cevher yürümeyi engellemez.</summary>
     public sealed class TownMap
     {
         private readonly bool[] _ore;
+        private readonly List<(Cell corner, OreMine ore)> _mines = new List<(Cell, OreMine)>();
 
         public GridMap Grid { get; }
         /// <summary>Merkezin en küçük x ve y'li hücresi.</summary>
@@ -19,6 +48,16 @@ namespace RitimOyunu.Game.Town.Sim
             CentreCorner = centreCorner;
             Start = start;
             _ore = new bool[grid.Width * grid.Height];
+        }
+
+        /// <summary>Haritadan gelen madenler ve en küçük x ve y'li hücreleri.</summary>
+        public IReadOnlyList<(Cell corner, OreMine ore)> Mines => _mines;
+
+        /// <summary>Yeri engel de olsa madene ayrılır; oraya başka bir şey konamaz.</summary>
+        public void AddMine(Cell corner, OreMine ore)
+        {
+            _mines.Add((corner, ore ?? throw new ArgumentNullException(nameof(ore))));
+            for (int i = 0; i < OreMine.Size * OreMine.Size; i++) Grid.Unblock(new Cell(corner.X + i % OreMine.Size, corner.Y + i / OreMine.Size));
         }
 
         public bool IsOre(Cell cell) => Grid.Contains(cell) && _ore[cell.Y * Grid.Width + cell.X];

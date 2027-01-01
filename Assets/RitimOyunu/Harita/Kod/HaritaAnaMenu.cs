@@ -304,7 +304,7 @@ namespace RitimOyunu.Harita
             Yazi(new Rect(70, y, 400, 26), "Tuşlar", 21, Color.white, TextAnchor.UpperLeft, true); y += 34; Liste(Tuslar, 70); float alt = y;
             y = 146; float sag = 70 + yari + 10;
             Yazi(new Rect(sag, y, 400, 26), "Ne yaparsın?", 21, Color.white, TextAnchor.UpperLeft, true); y += 34;
-            foreach (string s in new[] { "Haritada gez, kaynak topla ve ağaç kes.", "İstediğin yere ana binanı kur; maden ve bant altın kazandırır.", "Çantandakileri kurtarmak için base'inin kuzeyindeki kapıdan ya da açık bir çıkıştan çık." })
+            foreach (string s in new[] { "Haritada gez, kaynak topla ve ağaç kes.", "Altını haritadan ve öldürdüklerinden topla; ölünce üstündeki düşer. Ana binanı yatakların yakınına kur, üstlerine oduncu kampı ya da taş ocağı koy, conveyor ile bağla.", "Çantandakileri kurtarmak için base'inin kuzeyindeki kapıdan ya da açık bir çıkıştan çık." })
                 y += 8 + Paragraf(sag, y, yari - 20, s, 17, Kagit);
             y += 14; Yazi(new Rect(sag, y, 400, 26), "Yalnız denemede", 21, Color.white, TextAnchor.UpperLeft, true); y += 34; Liste(DenemeTuslari, sag);
             y = Mathf.Max(Mathf.Max(alt, y) + 10, _yuk - 92); if (MenuSatiri(ref y, "Geri")) SayfaSec(Sayfalar.Kok);

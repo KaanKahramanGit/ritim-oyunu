@@ -30,7 +30,9 @@ namespace RitimOyunu.Game.Online.Sim
         /// <summary>Kampı baştan kurar.</summary>
         ResetCamp,
         /// <summary>Çantamdan aşırılan. Value: eşyanın sırası x 16 + hırsızın odadaki numarası; boşsa sıra 255.</summary>
-        GiveStolen
+        GiveStolen,
+        /// <summary>Value: ölen oyuncunun üstünden yere düşen altın.</summary>
+        DropGold
     }
 
     public enum InputKind

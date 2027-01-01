@@ -100,12 +100,13 @@ namespace RitimOyunu.Game.Yaratik.Sim
             Stage = CampStage.Open; KeyHolder = -1;
             Say(CampEventKind.ChestOpened, player, 0, Plan.ChestX, Plan.ChestY);
             Drop(Set.ChestXp, Plan.ChestX, Plan.ChestY + 3.6f, 1.6f);
+            DropGold(Set.ChestGold, Plan.ChestX, Plan.ChestY + 3.6f, 0.6f);
             return true;
         }
 
         public bool IsAtChest(int player, IReadOnlyList<CreatureTarget> targets) => Plan != null && Stands(player, targets, Plan.ChestX, Plan.ChestY, Set.UseReach);
 
-        /// <summary>Kapı kapanır, herkes baştan. Yerdeki tecrübe kalır.</summary>
+        /// <summary>Kapı kapanır, herkes baştan. Yerdeki tecrübe ve altın kalır.</summary>
         public void Reset(int player = -1)
         {
             if (Plan == null) return;
@@ -140,7 +141,11 @@ namespace RitimOyunu.Game.Yaratik.Sim
             foreach (CreatureEvent e in _sim.Events)
             {
                 if (e.Creature.IsShow) continue;
-                if (e.Kind == CreatureEventKind.Died) Drop(Set.Xp[(int)e.Creature.Species], e.X, e.Y, e.Creature.Radius);
+                if (e.Kind == CreatureEventKind.Died)
+                {
+                    Drop(Set.Xp[(int)e.Creature.Species], e.X, e.Y, e.Creature.Radius);
+                    DropGold(Set.Gold[(int)e.Creature.Species], e.X, e.Y, e.Creature.Radius * 0.5f);
+                }
                 else if (e.Kind == CreatureEventKind.Stunned && e.Creature.IsCamp) // Kutuya toslayan onu kırar
                     for (int i = 0; i < _crates.Count; i++) if (Distance(e.X, e.Y, _crates[i].X, _crates[i].Y) < _crates[i].Radius + 2.4f) Break(i, -1);
             }
@@ -242,21 +247,28 @@ namespace RitimOyunu.Game.Yaratik.Sim
             _sim.Spawn(Boss, 1, true);
         }
 
-        // ---- Tecrübe topları ----
+        // ---- Tecrübe topları ve düşen altın ----
+
+        /// <summary>Altını yere bırakır: ölen oyuncunun üstündeki de böyle düşer. Miktarın tamamı yere iner.</summary>
+        public void DropGold(int amount, float x, float y, float spread = 0) =>
+            Drop(amount, x, y, spread, Math.Max(Set.GoldPile, (amount + Set.GoldPiles - 1) / Math.Max(1, Set.GoldPiles)), true);
 
         /// <summary>Tecrübeyi toplara bölüp çevreye saçar. Yer kalmadıysa sonuncusu büyür.</summary>
-        private void Drop(int amount, float x, float y, float spread)
+        private void Drop(int amount, float x, float y, float spread) => Drop(amount, x, y, spread, Set.OrbSize, false);
+
+        private void Drop(int amount, float x, float y, float spread, int size, bool gold)
         {
             if (amount <= 0) return;
-            int count = Math.Max(1, (int)Math.Ceiling(amount / (double)Math.Max(1, Set.OrbSize)));
+            int count = Math.Max(1, (int)Math.Ceiling(amount / (double)Math.Max(1, size)));
             float turn = Next() * 2 * MathF.PI;
             for (int i = 0; i < count; i++)
             {
                 int part = amount / count + (i < amount % count ? 1 : 0);
-                if (_orbs.Count >= MaxOrbs) { XpOrb last = _orbs[MaxOrbs - 1]; last.Amount += part; _orbs[MaxOrbs - 1] = last; continue; }
+                int same = _orbs.Count >= MaxOrbs ? _orbs.FindLastIndex(o => o.IsGold == gold) : -1;
+                if (same >= 0) { XpOrb last = _orbs[same]; last.Amount += part; _orbs[same] = last; continue; }
                 float q = turn + i * 2 * MathF.PI / count, r = count == 1 ? 0 : spread + 0.8f + Next() * 1.2f, ox = x + MathF.Cos(q) * r, oy = y + MathF.Sin(q) * r;
                 if (!_world.IsGround(ox, oy) || IsBlocked(ox, oy, 0.5f)) { ox = x; oy = y; }
-                _orbs.Add(new XpOrb { Id = _orbNumber++, X = ox, Y = oy, Amount = part, ReadyTick = _sim.Tick + Ticks(Set.OrbDelay) });
+                _orbs.Add(new XpOrb { Id = _orbNumber++, X = ox, Y = oy, Amount = part, IsGold = gold, ReadyTick = _sim.Tick + Ticks(Set.OrbDelay) });
             }
         }
 
@@ -271,7 +283,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
                     if (!targets[i].IsIgnored && Distance(targets[i].X, targets[i].Y, o.X, o.Y) < best) { who = i; best = Distance(targets[i].X, targets[i].Y, o.X, o.Y); }
                 if (who < 0) continue;
                 _orbs.RemoveAt(k);
-                Say(CampEventKind.OrbTaken, who, o.Amount, o.X, o.Y);
+                Say(o.IsGold ? CampEventKind.GoldTaken : CampEventKind.OrbTaken, who, o.Amount, o.X, o.Y);
             }
         }
 
