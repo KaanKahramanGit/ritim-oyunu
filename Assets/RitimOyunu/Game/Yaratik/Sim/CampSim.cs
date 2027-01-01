@@ -6,13 +6,11 @@ namespace RitimOyunu.Game.Yaratik.Sim
 {
     /// <summary>
     /// Kamp: kapıyı bir oyuncu açar, yaratıklar dalga dalga gelir, son dalgadan sonra iç kapı açılıp boss uyanır; boss'un düşürdüğü
-    /// anahtar arkasındaki sandığı açar. Ölen her yaratığın tecrübesi de burada yere düşer ve üstüne basanındır.
-    /// CreatureSim'den hemen sonra, onun olayları silinmeden ilerler.
+    /// anahtar arkasındaki sandığı açar. Sandığı açılan kamp bitmiştir, o maçta yeniden açılmaz. Hepsini CampWorld yürütür.
     /// </summary>
     public sealed class CampSim
     {
         private const float Wall = 0.7f; // Çitin yarı kalınlığı
-        private const int MaxOrbs = 80;
 
         private readonly CreatureSim _sim;
         private readonly CreatureSettings _set;
@@ -20,22 +18,21 @@ namespace RitimOyunu.Game.Yaratik.Sim
         private readonly List<Creature> _pack = new List<Creature>();   // Bütün dalgalara yeten, tekrar tekrar kullanılan yaratıklar
         private readonly List<Creature> _wave = new List<Creature>();
         private readonly List<Crate> _crates = new List<Crate>();
-        private readonly List<XpOrb> _orbs = new List<XpOrb>();
+        private readonly XpOrbs _orbs;
         private readonly List<CampEvent> _events = new List<CampEvent>();
         private long _nextWave, _lastSeen;
-        private int _orbNumber;
         private float _health = 1;
-        private uint _random;
 
         private CampSettings Set => _set.Camp;
         private static int Ticks(float seconds) => (int)MathF.Round(seconds * WorldClock.TicksPerSecond);
 
-        /// <summary>Kampın yeri; harita uygun yer bulamadıysa null ve yalnız tecrübe topları işler.</summary>
         public CampPlan Plan { get; }
+        public Family Family { get; }
+        /// <summary>1-5: yaratıkların canı, hasarı ve sandığın nadirliği.</summary>
+        public int Tier { get; }
         public Creature Boss { get; }
         public IReadOnlyList<Creature> Pack => _pack;
         public IReadOnlyList<Crate> Crates => _crates;
-        public IReadOnlyList<XpOrb> Orbs => _orbs;
         /// <summary>Son ClearEvents çağrısından beri olanlar.</summary>
         public IReadOnlyList<CampEvent> Events => _events;
         public CampStage Stage { get; private set; }
@@ -52,25 +49,28 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public bool IsInnerOpen => Stage >= CampStage.Boss;
 
         /// <param name="size">Türün gövde yarıçapı.</param>
-        public CampSim(CreatureSim sim, CreatureSettings settings, ICreatureWorld world, CampPlan plan, Func<Species, float> size, uint seed)
+        public CampSim(CreatureSim sim, CreatureSettings settings, ICreatureWorld world, CampPlan plan, Func<Species, float> size, XpOrbs orbs, Family family, int tier)
         {
             _sim = sim ?? throw new ArgumentNullException(nameof(sim));
             _set = settings ?? throw new ArgumentNullException(nameof(settings));
             _world = world ?? throw new ArgumentNullException(nameof(world));
-            _random = seed == 0 ? 1 : seed;
-            Plan = plan;
-            if (plan == null) return;
-            Clan yard = sim.AddCamp((Family)((int)Set.Boss / 4), plan.Yard, plan.All, IsFree), arena = sim.AddCamp((Family)((int)Set.Boss / 4), plan.Arena, plan.All, IsFree);
+            Plan = plan ?? throw new ArgumentNullException(nameof(plan));
+            _orbs = orbs ?? throw new ArgumentNullException(nameof(orbs));
+            Family = family; Tier = tier;
+            Clan yard = sim.AddCamp(family, tier, plan.Yard, plan.All, IsFree), arena = sim.AddCamp(family, tier, plan.Arena, plan.All, IsFree);
             foreach (Species s in (Species[])Enum.GetValues(typeof(Species)))
             {
                 int most = 0;
-                foreach (CampWave w in Set.Waves) { int n = 0; foreach (Species c in w.Creatures) if (c == s) n++; most = Math.Max(most, n); }
+                foreach (CampWave w in Set.Waves) { int n = 0; foreach (Species c in w.Creatures) if (Kin(c) == s) n++; most = Math.Max(most, n); }
                 for (int i = 0; i < most; i++) _pack.Add(sim.AddCampCreature(yard, s, plan.GateX, plan.InnerY + 6, size(s)));
             }
-            Boss = sim.AddCampCreature(arena, Set.Boss, plan.BossX, plan.BossY, size(Set.Boss) * BossSize);
+            Boss = sim.AddCampCreature(arena, Kin(Set.Boss), plan.BossX, plan.BossY, size(Kin(Set.Boss)) * BossSize);
             foreach (var spot in CampPlan.CrateSpots) { var c = plan.At(spot); _crates.Add(new Crate { X = c.X, Y = c.Y, Radius = c.R }); }
             Clear();
         }
+
+        /// <summary>Dalgalar Boynuzlularla yazılıdır; başka ailenin kampında aynı rolü kendi türü alır.</summary>
+        private Species Kin(Species s) => (Species)((int)Family * 4 + (int)s % 4);
 
         /// <summary>Kampın boss'u türdeşlerinden iridir.</summary>
         public const float BossSize = 1.35f;
@@ -91,33 +91,33 @@ namespace RitimOyunu.Game.Yaratik.Sim
         }
 
         public bool CanOpenGate(int player, IReadOnlyList<CreatureTarget> targets) =>
-            Plan != null && Stage == CampStage.Closed && Stands(player, targets, Plan.GateX, Plan.GateY, Set.UseReach + 1);
+            Stage == CampStage.Closed && Stands(player, targets, Plan.GateX, Plan.GateY, Set.UseReach + 1);
 
         /// <summary>Sandığı yalnız anahtarı taşıyan açar.</summary>
-        public bool OpenChest(int player, IReadOnlyList<CreatureTarget> targets)
+        public bool OpenChest(int player, IReadOnlyList<CreatureTarget> targets, Func<CampSim, int> reward = null)
         {
             if (!IsAtChest(player, targets) || Stage != CampStage.Key || KeyHolder != player) return false;
             Stage = CampStage.Open; KeyHolder = -1;
-            Say(CampEventKind.ChestOpened, player, 0, Plan.ChestX, Plan.ChestY);
-            Drop(Set.ChestXp, Plan.ChestX, Plan.ChestY + 3.6f, 1.6f);
+            Say(CampEventKind.ChestOpened, player, reward == null ? 0 : reward(this), Plan.ChestX, Plan.ChestY);
+            _orbs.Drop(Set.ChestXp, Plan.ChestX, Plan.ChestY + 3.6f, 1.6f);
             return true;
         }
 
-        public bool IsAtChest(int player, IReadOnlyList<CreatureTarget> targets) => Plan != null && Stands(player, targets, Plan.ChestX, Plan.ChestY, Set.UseReach);
+        public bool IsAtChest(int player, IReadOnlyList<CreatureTarget> targets) => Stands(player, targets, Plan.ChestX, Plan.ChestY, Set.UseReach);
 
-        /// <summary>Kapı kapanır, herkes baştan. Yerdeki tecrübe kalır.</summary>
+        /// <summary>Yarıda bırakılan kamp kapanır, herkes baştan. Biten kamp açılmaz. Yerdeki tecrübe kalır.</summary>
         public void Reset(int player = -1)
         {
-            if (Plan == null) return;
+            if (Stage == CampStage.Open) return;
             Clear();
             Say(CampEventKind.Reset, player, 0, Plan.GateX, Plan.GateY);
         }
 
-        /// <summary>Oda başlarken: yerde önceki oyundan bir şey kalmaz.</summary>
+        /// <summary>Yeni maç: biten kamp da baştan.</summary>
         public void Restart()
         {
-            _orbs.Clear(); _events.Clear();
-            if (Plan != null) Clear();
+            _events.Clear();
+            Clear();
         }
 
         public bool Break(int number, int player)
@@ -126,12 +126,9 @@ namespace RitimOyunu.Game.Yaratik.Sim
             if (c.IsBroken) return false;
             c.IsBroken = true;
             Say(CampEventKind.CrateBroken, player, number, c.X, c.Y);
-            Drop(Set.CrateXp, c.X, c.Y, 0);
+            _orbs.Drop(Set.CrateXp, c.X, c.Y, 0);
             return true;
         }
-
-        /// <summary>Kampın yaratığına yalnız kampın içinden vurulur: çitin dışından güvenle avlanılmaz.</summary>
-        public bool CanHurt(Creature c, float x, float y) => !c.IsCamp || Plan.All.Contains(x, y, -1);
 
         // ---- Tik ----
 
@@ -139,13 +136,10 @@ namespace RitimOyunu.Game.Yaratik.Sim
         {
             foreach (CreatureEvent e in _sim.Events)
             {
-                if (e.Creature.IsShow) continue;
-                if (e.Kind == CreatureEventKind.Died) Drop(Set.Xp[(int)e.Creature.Species], e.X, e.Y, e.Creature.Radius);
-                else if (e.Kind == CreatureEventKind.Stunned && e.Creature.IsCamp) // Kutuya toslayan onu kırar
+                if (e.Kind == CreatureEventKind.Stunned && e.Creature.IsCamp && Plan.All.Contains(e.X, e.Y)) // Kutuya toslayan onu kırar
                     for (int i = 0; i < _crates.Count; i++) if (Distance(e.X, e.Y, _crates[i].X, _crates[i].Y) < _crates[i].Radius + 2.4f) Break(i, -1);
             }
-            StepOrbs(targets);
-            if (Plan == null || Stage == CampStage.Closed) return;
+            if (Stage == CampStage.Closed || Stage == CampStage.Open) return;
             StepKey(targets);
             foreach (CreatureTarget t in targets) if (!t.IsIgnored && Plan.All.Contains(t.X, t.Y)) _lastSeen = _sim.Tick;
             if (_sim.Tick - _lastSeen > Ticks(Set.EmptyReset)) { Reset(); return; }
@@ -180,7 +174,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             spots.Sort((a, b) => Gap(b, targets).CompareTo(Gap(a, targets)));
             for (int i = 0; i < wave.Creatures.Length; i++)
             {
-                Creature c = _pack.Find(p => p.Species == wave.Creatures[i] && !_wave.Contains(p));
+                Creature c = _pack.Find(p => p.Species == Kin(wave.Creatures[i]) && !_wave.Contains(p));
                 (float x, float y) = spots[i % spots.Count];
                 c.SpotX = x; c.SpotY = y;
                 _sim.Spawn(c, _health);
@@ -242,45 +236,12 @@ namespace RitimOyunu.Game.Yaratik.Sim
             _sim.Spawn(Boss, 1, true);
         }
 
-        // ---- Tecrübe topları ----
-
-        /// <summary>Tecrübeyi toplara bölüp çevreye saçar. Yer kalmadıysa sonuncusu büyür.</summary>
-        private void Drop(int amount, float x, float y, float spread)
-        {
-            if (amount <= 0) return;
-            int count = Math.Max(1, (int)Math.Ceiling(amount / (double)Math.Max(1, Set.OrbSize)));
-            float turn = Next() * 2 * MathF.PI;
-            for (int i = 0; i < count; i++)
-            {
-                int part = amount / count + (i < amount % count ? 1 : 0);
-                if (_orbs.Count >= MaxOrbs) { XpOrb last = _orbs[MaxOrbs - 1]; last.Amount += part; _orbs[MaxOrbs - 1] = last; continue; }
-                float q = turn + i * 2 * MathF.PI / count, r = count == 1 ? 0 : spread + 0.8f + Next() * 1.2f, ox = x + MathF.Cos(q) * r, oy = y + MathF.Sin(q) * r;
-                if (!_world.IsGround(ox, oy) || IsBlocked(ox, oy, 0.5f)) { ox = x; oy = y; }
-                _orbs.Add(new XpOrb { Id = _orbNumber++, X = ox, Y = oy, Amount = part, ReadyTick = _sim.Tick + Ticks(Set.OrbDelay) });
-            }
-        }
-
-        private void StepOrbs(IReadOnlyList<CreatureTarget> targets)
-        {
-            for (int k = _orbs.Count - 1; k >= 0; k--)
-            {
-                XpOrb o = _orbs[k];
-                if (_sim.Tick < o.ReadyTick) continue;
-                int who = -1; float best = Set.OrbReach;
-                for (int i = 0; i < targets.Count; i++)
-                    if (!targets[i].IsIgnored && Distance(targets[i].X, targets[i].Y, o.X, o.Y) < best) { who = i; best = Distance(targets[i].X, targets[i].Y, o.X, o.Y); }
-                if (who < 0) continue;
-                _orbs.RemoveAt(k);
-                Say(CampEventKind.OrbTaken, who, o.Amount, o.X, o.Y);
-            }
-        }
-
         // ---- Çit, kapılar ve eşyalar ----
 
         /// <summary>Çitin içinden geçen gövdeyi dışarı iter. İtilen uzaklığı verir.</summary>
         public float Push(ref float x, ref float y, float body)
         {
-            if (Plan == null || !Plan.All.Contains(x, y, -4)) return 0;
+            if (!Plan.All.Contains(x, y, -4)) return 0;
             float most = 0;
             for (int i = 0; i < Fences; i++)
                 if (TryFence(i, out float ax, out float ay, out float bx, out float by)) most = Math.Max(most, PushFrom(ref x, ref y, Clamp(x, ax, bx), Clamp(y, ay, by), Wall + body));
@@ -336,7 +297,6 @@ namespace RitimOyunu.Game.Yaratik.Sim
         {
             s.Stage = Stage; s.Wave = Wave; s.Left = Left; s.KeyHolder = KeyHolder; s.KeyOnGround = KeyOnGround; s.KeyX = KeyX; s.KeyY = KeyY; s.Broken = 0;
             for (int i = 0; i < _crates.Count; i++) if (_crates[i].IsBroken) s.Broken |= 1 << i;
-            s.Orbs.Clear(); s.Orbs.AddRange(_orbs);
         }
 
         /// <summary>Misafir: oda sahibinden gelen hâl gösterilir.</summary>
@@ -344,10 +304,10 @@ namespace RitimOyunu.Game.Yaratik.Sim
         {
             Stage = s.Stage; Wave = s.Wave; Left = s.Left; KeyHolder = s.KeyHolder; KeyOnGround = s.KeyOnGround; KeyX = s.KeyX; KeyY = s.KeyY;
             for (int i = 0; i < _crates.Count; i++) _crates[i].IsBroken = (s.Broken & 1 << i) != 0;
-            _orbs.Clear(); _orbs.AddRange(s.Orbs);
         }
 
-        public void MirrorEvent(CampEvent e) => _events.Add(e);
+        /// <summary>Misafir: uzaktaki bu kampı başkası bitirdi.</summary>
+        internal void MirrorOpen() { Stage = CampStage.Open; KeyHolder = -1; KeyOnGround = false; }
 
         // ---- Küçük işler ----
 
@@ -357,11 +317,5 @@ namespace RitimOyunu.Game.Yaratik.Sim
         private void Say(CampEventKind kind, int player, int value, float x, float y) => _events.Add(new CampEvent(kind, player, value, x, y));
         private static float Clamp(float v, float min, float max) => Math.Max(min, Math.Min(max, v));
         private static float Distance(float ax, float ay, float bx, float by) => MathF.Sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
-
-        private float Next()
-        {
-            _random ^= _random << 13; _random ^= _random >> 17; _random ^= _random << 5;
-            return (_random & 0xFFFFFF) / 16777216f;
-        }
     }
 }

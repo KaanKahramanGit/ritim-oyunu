@@ -240,11 +240,11 @@ namespace RitimOyunu.Harita
             foreach (Rakip r in _otekiler) if (r.Fenerli && _sim.Fighters[r.Id].IsAlive) IsikEkle(uz, r.GX, r.GY, _esyaAyar.LanternLight, ti);
             foreach (Yaratik m in _v.Yaratiklar) // fener ve ocak
                 if (_yar.IsLampOn(m.C)) IsikEkle(uz, m.gx, m.gy, 9, ti); else if (m.C.Species == Species.Hearth && m.Var) IsikEkle(uz, m.gx, m.gy, m.b * 1.7f, ti);
-            if (_savas != null) // tecrübe topu: çok olsa da en yakın ikisi aydınlatır
+            if (_savaslar != null) // tecrübe topu: çok olsa da en yakın ikisi aydınlatır
             {
                 int a1 = -1, a2 = -1; float d1 = 30, d2 = 30;
-                for (int j = 0; j < _savas.Orbs.Count; j++) { float d = Uz(_savas.Orbs[j].X - _x, _savas.Orbs[j].Y - _y); if (d < d1) { a2 = a1; d2 = d1; a1 = j; d1 = d; } else if (d < d2) { a2 = j; d2 = d; } }
-                if (a1 >= 0) IsikEkle(uz, _savas.Orbs[a1].X, _savas.Orbs[a1].Y, 5, 1); if (a2 >= 0) IsikEkle(uz, _savas.Orbs[a2].X, _savas.Orbs[a2].Y, 5, 1);
+                for (int j = 0; j < _savaslar.Orbs.All.Count; j++) { float d = Uz(_savaslar.Orbs.All[j].X - _x, _savaslar.Orbs.All[j].Y - _y); if (d < d1) { a2 = a1; d2 = d1; a1 = j; d1 = d; } else if (d < d2) { a2 = j; d2 = d; } }
+                if (a1 >= 0) IsikEkle(uz, _savaslar.Orbs.All[a1].X, _savaslar.Orbs.All[a1].Y, 5, 1); if (a2 >= 0) IsikEkle(uz, _savaslar.Orbs.All[a2].X, _savaslar.Orbs.All[a2].Y, 5, 1);
             }
             Shader.SetGlobalVectorArray("_HLamba", _lamba);
         }

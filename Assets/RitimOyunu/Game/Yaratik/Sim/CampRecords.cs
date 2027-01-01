@@ -12,7 +12,9 @@ namespace RitimOyunu.Game.Yaratik.Sim
         GateOpened,
         /// <summary>Value: dalganın sırası, 1'den başlar.</summary>
         WaveCame,
-        BossWoke, KeyDropped, KeyTaken, KeyLost, ChestOpened,
+        BossWoke, KeyDropped, KeyTaken, KeyLost,
+        /// <summary>Value: sandıktan çıkanın numarası, yoksa 0.</summary>
+        ChestOpened,
         /// <summary>Value: kutunun sırası.</summary>
         CrateBroken,
         /// <summary>Value: tecrübe miktarı.</summary>
@@ -138,9 +140,13 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public (float X, float Y, float R) At((float X, float Y, float R) spot) => (GateX + spot.X, GateY - spot.Y, spot.R);
     }
 
-    /// <summary>Kampın ağdan geçen hâli.</summary>
+    /// <summary>Kampların ağdan geçen hâli: misafire en yakın kampın hepsi, ötekilerin yalnız bitip bitmediği.</summary>
     public sealed class CampState
     {
+        /// <summary>Anlatılan kampın sırası.</summary>
+        public int Number;
+        /// <summary>Biten kamplar, kamp başına bir bit.</summary>
+        public int Opened;
         public CampStage Stage;
         public int Wave, Left;
         /// <summary>Anahtarı taşıyan oyuncu; kimsede değilse -1.</summary>

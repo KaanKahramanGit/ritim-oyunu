@@ -160,7 +160,7 @@ namespace RitimOyunu.Harita
         }
 
         /// <summary>Kampın çiti, kapısı, kutusu ya da çadırı burayı kapatıyor mu?</summary>
-        private bool KampDolu(float x, float y, float pay) => SavasVar && _savas.IsBlocked(x, y, pay);
+        private bool KampDolu(float x, float y, float pay) => SavasVar && _savaslar.IsBlocked(x, y, pay);
 
         // ---- yeni silahların haritadaki yanı: yaratıklar, kor, işaretlenen ağaç ve binalar
         private readonly HashSet<int>[] _atilmaDegen = new HashSet<int>[OnlineRules.MaxPlayers];

@@ -20,7 +20,7 @@ Sayılar `HaritaVeri.json` dosyasından. Yerlerin çoğu çizili ve büyük hari
 | Taş, odun | 196, 206 | toplanır, yapımda harcanır | | |
 | Kömür, demir, yankı kristali | var | toplanır | hiçbir yerde harcanmıyor | H10 |
 | Yaratık kampı | 361 | yaratıklar dolaşır, savaşır, ölür, eşya düşürür, baskın yapar | sandığı | H2, H3 |
-| Dalgalı kamp | 1 | çalışıyor, onay bekliyor | başka yerlerde de olması, sandıktan eşya | H3 |
+| Dalgalı kamp | 23 | çalışıyor, sandığı silah verir | denenmesi, Kaan'ın onayı | H3 |
 | Boss yeri | 8 | yalnız işaretli | boss dövüşü | H4 |
 | Ortak çıkış | 10 | 8 sn bekleyip çıkılır, 4 saatte bir değişir | zindan çekirdeğiyle kaçışa dönüşmesi | H5, H7 |
 | Mağara kapısı | 156 | yalnız kapı | içi | H7 |
@@ -50,7 +50,7 @@ Hepsi **YENİ**: Kaan onaylayınca KARAR olur ve `TASARIM_TASLAK.md` dosyasına 
 | --- | --- | --- |
 | 1 | H1 Altın, base, sur, boss | kodda, denenecek |
 | 2 | H2 Yaratıklar savaşır, eşya düşürür; H8'in zorluk tablosu | kodda, denenecek |
-| 3 | H3 Kamplar ve sandık | dışarı çıkmanın ödülü |
+| 3 | H3 Kamplar ve sandık | kodda, denenecek |
 | 4 | H4 Boss yerleri | H2 ve H3'ün üstüne kurulur |
 | 5 | H5 Çekirdek ve kaçış | maçın sonu; kazandığını çıkarmak |
 | 6 | H6 Yıkılan base zindan olur | H1 ve H5 gerekir; ikinci kaçış yolu |
@@ -101,14 +101,13 @@ Dal `e5-yaratik-ganimet`, kodu yazıldı, denenmesi bekleniyor. Nasıl çalışt
 
 *Bitti: karşılaşılan her yaratık can götürebiliyor, ölüyor, tecrübe ve şansına göre eşya bırakıyor; ertesi sabah geri geliyor.*
 
-### [ ] H3. Dalgalı kamplar ve sandık
+### [~] H3. Dalgalı kamplar ve sandık
 
-Kapısı, dört dalgası, boss'u, anahtarı ve sandığı olan kamp var; base'e yakın tek yerde ve **ekip onayı bekliyor**.
+Dal `e6-kamplar`. Kodu 2 Ocak 2027'de yazıldı, oynanıp denenmesi bekleniyor. Nasıl çalıştığı `Harita.md`, "Kamp".
 
 - **YENİ:** dalgalı kamp haritada çok sayıda olur, zorluğu kamptan kampa değişir, ailesi bölgesine göredir.
 - **YENİ:** sandık, silah havuzundan rastgele bir silah verir. Kamp zorlaştıkça nadir gelme şansı artar.
-- Haritadaki 361 yaratık kampının zorluğu (1-5) veride zaten yazıyor, ama dengesiz: sırayla 23, 32, 12, 16 ve **278**. Kullanılmadan
-  önce H8'deki bölge tablosuna göre yeniden dağıtılmalı.
+- Zorluk H8'deki bölge tablosundan okunur; verideki eski zorluk kullanılmıyor.
 
 **Sandığın nadirlik şansı (ÖNERİ, başlangıç değerleri).** Nadirlik mod sayısıdır; modların etkisi henüz yok.
 
@@ -120,10 +119,11 @@ Kapısı, dört dalgası, boss'u, anahtarı ve sandığı olan kamp var; base'e 
 | 4 | %10 | %50 | %37 | %3 |
 | 5 | | %40 | %54 | %6 |
 
-- ÖNERİ: dalgalı kamp 20-25 tane olsun, 361 yaratık kampının hepsi değil; kalanlar H2'deki gibi dolaşan kamplardır.
+- **KARAR (Rol 1, 2 Ocak 2027):** dalgalı kamp 20-25 tane olur (şimdi 23), 361 yaratık kampının hepsi değil; kalanlar H2'deki gibi dolaşan kamplardır.
 - ÖNERİ: havuzda blueprint'i kapalı silahlar da bulunsun. Blueprint o silahla **çıkış yapınca** açıldığı için dışarıda oynamanın asıl kazancı bu olur.
-- ÖNERİ: biten kamp o maçta yeniden açılmaz, yoksa aynı sandık tekrar tekrar toplanır.
-- **AÇIK:** kampın içinde PvP serbest mi (`Dovus.md`, bölüm 5)?
+- **KARAR (Rol 1, 2 Ocak 2027):** biten kamp o maçta yeniden açılmaz, yoksa aynı sandık tekrar tekrar toplanır.
+- **KARAR (Rol 1, 2 Ocak 2027):** kampın içinde PvP hep açıktır, odanın düğmesi kapalıyken de.
+- Odada silahı yalnız sandığı açan alabilir; çanta paylaşılınca herkesin görüp kapışabileceği bir yığın olmalı.
 
 *Bitti: farklı zorlukta ve ailede kamplar oynanıyor, sandıklar tablodaki şanslarla silah veriyor.*
 

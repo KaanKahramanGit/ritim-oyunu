@@ -90,7 +90,7 @@ namespace RitimOyunu.Harita
         {
             CombatSettings a = dovusAyari.Combat; if (Misafir || a.BrewTime <= 0) return; Vector2 atan = Yeri(b.Sahip);
             foreach (Yaratik m in _v.Yaratiklar)
-                if (m.Var && m.C.IsAlive && m.C.MaxHealth > 0 && (!m.C.IsGuard || BaseDusmani(b.Sahip)) && Uz(m.x - b.X, m.y - b.Y) < b.Yaricap + m.Govde && (_savas == null || _savas.CanHurt(m.C, atan.x, atan.y)))
+                if (m.Var && m.C.IsAlive && m.C.MaxHealth > 0 && (!m.C.IsGuard || BaseDusmani(b.Sahip)) && Uz(m.x - b.X, m.y - b.Y) < b.Yaricap + m.Govde && (_savaslar == null || _savaslar.CanHurt(m.C, atan.x, atan.y)))
                     _yar.Afflict(m.C, CombatSim.BrewName, (float)(a.BrewDamage * Guc(b.Sahip).PoisonDamage), 1, (float)a.BrewTime);
         }
 

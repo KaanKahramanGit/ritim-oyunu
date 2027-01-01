@@ -13,8 +13,10 @@ Ana menü > **Arkadaşınla oyna**. En çok 4 kişi. Herkes kampın kapısının
 | Aynı ağda oda kur | Kod yerine odayı kuranın adresi yazılır. Windows güvenlik duvarı sorarsa izin verilir. UDP 7787 |
 
 - **PvP düğmesi** küçük haritanın solundadır, kapalı başlar, odadaki herkes açıp kapatabilir. Kapalıyken oyuncular birbirine zarar
-  veremez, vuruşlar dostun içinden geçer. Yaratıklara herkes vurur.
-- Kamp ortaktır: kapı, dalgalar, boss, anahtar, sandık ve tecrübe topları herkeste aynıdır. Topu ve anahtarı üstünden geçen alır.
+  veremez, vuruşlar dostun içinden geçer. Yaratıklara herkes vurur. **Kampın içinde PvP hep açıktır**, düğme kapalıyken de.
+- Kamplar ortaktır: kapı, dalgalar, boss, anahtar, sandık ve tecrübe topları herkeste aynıdır. Sandıktan çıkan silahı herkes okur, yalnız açan alır.
+  Misafire en yakın kampının bütün hâli, ötekilerin yalnız bitip bitmediği gider (`CampState`, sürüm 9).
+  Topu ve anahtarı üstünden geçen alır.
 - Deneme alanının ailesi, yenilenmesi (R) ve yaratıkların saldırı düğmesi de ortaktır.
 - Ölen 3 saniye sonra kampın kapısının önünde kalkar.
 - Odayı kuran çıkarsa oda kapanır.

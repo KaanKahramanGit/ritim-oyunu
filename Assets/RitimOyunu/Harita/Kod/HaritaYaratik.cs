@@ -72,10 +72,10 @@ namespace RitimOyunu.Harita
             }
             _yarKoy.Clear(); if (Koyum != null) _yarKoy.Add(new VillageSpot { X = (float)Koyum.Grid.CentreX, Y = (float)Koyum.Grid.CentreY });
             _yar.Step(YaratikHedefleri(), _yarKoy, IsikSaati, _gunNo); // "hep gece" seçiliyse yaratıklar için de gecedir
-            _koruyucu?.Step(); YaratikVurdu(); _savas.Step(_yarHedef);
+            _koruyucu?.Step(); YaratikVurdu(); _savaslar.Step(_yarHedef);
             foreach (CreatureEvent o in _yar.Events) YaratikOldu(o);
-            foreach (CampEvent o in _savas.Events) SavasOldu(o);
-            _yar.ClearEvents(); _savas.ClearEvents(); YaratikGorsel();
+            foreach (CampEvent o in _savaslar.Events) SavasOldu(o);
+            _yar.ClearEvents(); _savaslar.ClearEvents(); YaratikGorsel();
         }
 
         /// <summary>Yaratıkların bu tikteki yeri ve izleri. Misafirde de çalışır.</summary>
@@ -297,7 +297,7 @@ namespace RitimOyunu.Harita
                 }
                 if (en == null) return "yok";
                 if (git) { Git(en.C.X + 6, en.C.Y + 2); GorGuncelle(); } else Vur(en, 1, 0, .1f, sayi);
-                return $"{en.Tur.ad} zorluk {en.C.Clan.Tier} can {en.C.Health:0}/{en.C.MaxHealth:0} dövüşüyor {en.C.IsFighting} {en.C.Mood} uzaklık {Uz(en.C.X - _x, en.C.Y - _y):0.0} canım {Benim.Health:0} yerde {_yigin.Count} {(_yigin.Count > 0 ? _yigin[_yigin.Count - 1].Ad : "")} top {_savas.Orbs.Count} çanta [{Liste(_canta)}] mesaj {_mesaj}";
+                return $"{en.Tur.ad} zorluk {en.C.Clan.Tier} can {en.C.Health:0}/{en.C.MaxHealth:0} dövüşüyor {en.C.IsFighting} {en.C.Mood} uzaklık {Uz(en.C.X - _x, en.C.Y - _y):0.0} canım {Benim.Health:0} yerde {_yigin.Count} {(_yigin.Count > 0 ? _yigin[_yigin.Count - 1].Ad : "")} top {_savaslar.Orbs.All.Count} çanta [{Liste(_canta)}] mesaj {_mesaj}";
             }
             var say = new SortedDictionary<string, int>(); foreach (Creature c in _yar.Creatures) if (!c.IsShow) { string s = c.Species + "/" + c.Mood; say.TryGetValue(s, out int n); say[s] = n + 1; }
             string y = ""; foreach (KeyValuePair<string, int> s in say) y += s.Key + " " + s.Value + ", ";

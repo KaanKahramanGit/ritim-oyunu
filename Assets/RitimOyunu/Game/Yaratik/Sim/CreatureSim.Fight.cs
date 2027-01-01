@@ -41,9 +41,9 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <param name="area">Dışına çıkmazlar.</param>
         /// <param name="sight">İçindeki oyuncuları görürler; dışarısı oyuncularındır.</param>
         /// <param name="free">(x, y, gövde) boş mu: çit ve eşyalar.</param>
-        internal Clan AddCamp(Family family, Box area, Box sight, Func<float, float, float, bool> free)
+        internal Clan AddCamp(Family family, int tier, Box area, Box sight, Func<float, float, float, bool> free)
         {
-            Clan clan = AddClan(family, area.CentreX, area.CentreY, true);
+            Clan clan = AddClan(family, area.CentreX, area.CentreY, true, tier);
             clan.IsShow = true; // baskına ve haberleşmeye katılmaz
             clan.Area = area; clan.Sight = sight; clan.Free = free;
             return clan;
@@ -52,7 +52,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <summary>Kampın yaratığını sırasını bekler hâlde ekler: ortada görünmez.</summary>
         internal Creature AddCampCreature(Clan clan, Species species, float x, float y, float radius)
         {
-            var c = new Creature { Id = _creatures.Count, Clan = clan, Species = species, X = x, Y = y, PrevX = x, PrevY = y, Radius = radius, SpotX = x, SpotY = y, IsCamp = true };
+            var c = new Creature { Id = _creatures.Count, Clan = clan, Species = species, X = x, Y = y, PrevX = x, PrevY = y, Radius = radius, SpotX = x, SpotY = y, IsCamp = true, Power = TierOf(_set.TierDamage, clan) };
             c.Side = c.Id % 2 == 0 ? 1 : -1;
             _creatures.Add(c);
             clan.List.Add(c);
@@ -63,7 +63,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <summary>Yerinde, dolu canla ortaya çıkarır.</summary>
         internal void Spawn(Creature c, float healthScale, bool asleep = false)
         {
-            Settle(c, _set.TrialHealth[(int)c.Species] * healthScale);
+            Settle(c, _set.TrialHealth[(int)c.Species] * (c.IsCamp ? TierOf(_set.TierHealth, c.Clan) : 1) * healthScale);
             if (asleep) Set(c, Mood.Sleep); else Say(CreatureEventKind.Spawned, c);
         }
 
@@ -98,13 +98,13 @@ namespace RitimOyunu.Game.Yaratik.Sim
         {
             c.Watching = -1;
             if (!c.IsAlive) return;
-            if (c.IsGuard && StepBurrow(c)) return;
+            if ((c.IsGuard || c.IsCamp) && StepBurrow(c)) return;
             StepPush(c);
             if (c.Mood == Mood.Sleep || StepAttack(c)) return;
             CreatureArms arms = ArmsOf(c);
             float speed = arms.Speed * Pace(c);
             int target = FoeTarget(c);
-            if (c.IsGuard && arms.Speed <= 0 && Tick >= c.Cooldown && TryBurrow(c, target)) return;
+            if ((c.IsGuard || c.IsCamp) && arms.Speed <= 0 && Tick >= c.Cooldown && TryBurrow(c, target)) return;
             if (target < 0)
             {
                 if (speed > 0 && Tick >= c.PushEnd && c.Blocked < 60) MoveTo(c, c.SpotX, c.SpotY, speed * 0.6f, 1.2f);

@@ -199,6 +199,7 @@ namespace RitimOyunu.Harita
         {
             _oncX = _x; _oncY = _y; foreach (Rakip r in _otekiler) { r.OncX = r.X; r.OncY = r.Y; }
             if (Misafir) AkisAdim(); else if (Online) KonukAdim();
+            ArenaKur();
             YetenekAdim(); EsyaAdim(); BlokGonder();
             if (Benim.IsBlocking || Benim.Phase == FighterPhase.Windup || _sim.AimsWhileStriking(Ben)) Komut(Ben, CombatAction.Aim, Nisan());
             KesAdim(); AniHareket(_tikSx, _tikSy, _tikL); ZincirTut(); _sim.SetCover(Ben, Calida(_x, _y));

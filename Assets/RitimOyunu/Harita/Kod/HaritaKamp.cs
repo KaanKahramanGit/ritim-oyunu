@@ -29,7 +29,7 @@ namespace RitimOyunu.Harita
         // ------------------------------------------------------------------ kurulum
         private void KampKur()
         {
-            _savas = null; DenemeAlaniKur(); SavasKampKur();
+            _savaslar = null; _savasKamp.Clear(); DenemeAlaniKur(); SavasKampKur();
         }
 
         private void DenemeAlaniKur()
@@ -79,10 +79,10 @@ namespace RitimOyunu.Harita
 
         private void KampAile(int aile) { _kampAile = aile; _yar.ShowTrials((Family)aile); KampOlcumSil(); foreach (Yaratik m in _kamp) m.Yerles(); }
 
-        /// <summary>R: deneme alanını yeniler, bitmiş kamptaysa kampı baştan kurar. Odada herkes yenileyebilir.</summary>
+        /// <summary>R: deneme alanını yeniler. Biten kamp o maçta yeniden açılmaz. Odada herkes yenileyebilir.</summary>
         private void KampYenile()
         {
-            if (Savasda) { if (_savas.Stage == CampStage.Open) OdaKomut(RoomAction.ResetCamp); else if (_savas.Stage != CampStage.Closed) Mesaj("Kampı yarıda baştan kurmak için sağdaki düğmeye bas", 3); }
+            if (Savasda) { if (_savas.Stage == CampStage.Open) Mesaj("Bu kamp bitti, bu maçta yeniden açılmaz", 3); else if (_savas.Stage != CampStage.Closed) Mesaj("Kampı yarıda baştan kurmak için sağdaki düğmeye bas", 3); }
             else if (KampVar) OdaKomut(RoomAction.RenewCamp);
         }
 
@@ -101,7 +101,7 @@ namespace RitimOyunu.Harita
         private void Vur(Yaratik m, float a, float b, float sure, double hasar, int sahip = Ben, DamageType tur = DamageType.Melee, AbilitySettings beceri = null, double guc = 1)
         {
             if (Misafir) return; // sonucu oda sahibi bildirir
-            Vector2 atan = Yeri(sahip); if (_savas != null && !_savas.CanHurt(m.C, atan.x, atan.y) || m.C.IsGuard && !BaseDusmani(sahip)) return; // çitin dışından avlanılmaz
+            Vector2 atan = Yeri(sahip); if (_savaslar != null && !_savaslar.CanHurt(m.C, atan.x, atan.y) || m.C.IsGuard && !BaseDusmani(sahip)) return; // çitin dışından avlanılmaz
             if (beceri != null && beceri.Push < 0) // çeken yetenek: atanın yanına kadar gelir
             {
                 sure = Mathf.Clamp(Uz(a, b) - ((float)dovusAyari.Combat.PullGap * Olcek + m.Govde), 0, (float)-beceri.Push * Olcek) / yaratikAyari.Creatures.PushSpeed; a = -a; b = -b;

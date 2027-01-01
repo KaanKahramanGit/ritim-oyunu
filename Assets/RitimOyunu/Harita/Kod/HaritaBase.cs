@@ -59,10 +59,10 @@ namespace RitimOyunu.Harita
             foreach (Kaynak k in _v.Kaynaklar) if (k.t == "altin") { k.Yatak = new GoldDeposit(_baseAyar, Loot.GoldSize(Ganimet, Loot.Tier(Ganimet, _v.Bolge(k.x, k.y)))); k.mik = k.Yatak.Pieces(k.max); }
         }
 
-        /// <summary>Maç bitti (haritadan çıkış, oda): base, depo ve yerdekiler kalkar, yataklar dolar.</summary>
+        /// <summary>Maç bitti (haritadan çıkış, oda): base, depo ve yerdekiler kalkar, yataklar dolar, kamplar yeniden kapanır.</summary>
         private void MacBitti()
         {
-            KoyKaldir(false); _yigin.Clear();
+            KoyKaldir(false); _yigin.Clear(); _savaslar?.Restart();
             foreach (Kaynak k in _v.Kaynaklar) if (k.Yatak != null) { k.Yatak.Refill(); k.mik = k.Yatak.Pieces(k.max); }
         }
 

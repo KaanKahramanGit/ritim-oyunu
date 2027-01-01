@@ -43,7 +43,7 @@ namespace RitimOyunu.Harita
         private void BolgeKur()
         {
             var d = JsonUtility.FromJson<YapiDosya>(Resources.Load<TextAsset>("Harita/YapiVeri").text); _elementler = d.elementler;
-            _bolgeNesne = KampSusle(BolgeNesneOku()); if (SavasVar) d.yapilar = Array.FindAll(d.yapilar, y => SusKalir(_savasYeri, y.x, y.y));
+            _bolgeNesne = KampSusle(BolgeNesneOku()); if (SavasVar) d.yapilar = Array.FindAll(d.yapilar, y => SusKalir(y.x, y.y));
             YapilariKur(d.yapilar); BolgeNesneKur(); KampNesneKur(); DipleriKur(d.yapilar);
             _hava = new IzAgi(); Material m = SergiMalzeme("HaritaIz", null); m.SetFloat("_ZT", (float)UnityEngine.Rendering.CompareFunction.LessEqual); m.renderQueue = 2031;
             SergiNesne("Hava", _hava.Ag, m);

@@ -52,7 +52,7 @@ namespace RitimOyunu.Harita
                 float x = d[i * 6], y = d[i * 6 + 1]; int e = -1;
                 foreach (int k in _v.Engeller(x, y)) { Vector4 q = _v.Engel(k); if (Mathf.Abs(q.x - x) < .02f && Mathf.Abs(q.y + .1f - y) < .02f) { e = k; break; } }
                 _agacEngel[i] = e; Tree a = _orman.Add(x, y, e < 0 ? .4f : _v.Engel(e).z, Mathf.Abs(d[i * 6 + 3]), AgacTuru[(int)d[i * 6 + 4]]);
-                if (Icinde(YaratikSergi, x, y, 3) || _kampYeri.width > 0 && Icinde(_kampYeri, x, y, 3) || SavasVar && Icinde(_savasYeri, x, y, 3)) _orman.Remove(a); // çizimini AlaniBosalt kaldırdı
+                if (Icinde(YaratikSergi, x, y, 3) || _kampYeri.width > 0 && Icinde(_kampYeri, x, y, 3) || KampAlani(x, y, 3)) _orman.Remove(a); // çizimini AlaniBosalt kaldırdı
             }
             _kesilen = null; _kesDugme = _fTus = _kesAni = false; _kesHal = ChopState.None; _oynayanAgac.Clear(); _kutuk.Clear(); _parcacik.Clear();
             _sesBalta = SesUret("Balta", .14f, 26, .9f, 210, 330, 520); _sesCatirti = SesUret("Catirti", .5f, 7, 1, 320, 470); _sesDevrilme = SesUret("Devrilme", .8f, 5, 1, 48, 71, 96);

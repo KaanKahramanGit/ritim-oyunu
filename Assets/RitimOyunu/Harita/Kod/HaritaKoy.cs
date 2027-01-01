@@ -62,7 +62,7 @@ namespace RitimOyunu.Harita
             _yerCiz = new SitePreview(transform, _v.Yukseklik);
             _yukseklik = (a, b) => _v.Yukseklik((float)a, (float)b); _gorur = (x, y) => Gorur(x, y);
             _binali = (x, y) => Koyum.World.BuildingAt(Koyum.Grid.CellAt(x, y)) != 0; _yerCizili = _susDegisti = _koyAcildi = false;
-            _savas = null; _v.Dolu = (a, b, pay) => KoyDolu(a, b, pay) || _savas != null && _savas.IsBlocked(a, b, pay); _arac = null; _koyBasili = _kurSec = false; _kurYer = null;
+            _savaslar = null; _savasKamp.Clear(); _v.Dolu = (a, b, pay) => KoyDolu(a, b, pay) || _savaslar != null && _savaslar.IsBlocked(a, b, pay); _arac = null; _koyBasili = _kurSec = false; _kurYer = null;
             _kamplar = JsonUtility.FromJson<BinaDosya>(Resources.Load<TextAsset>("Harita/BinaVeri").text).binalar; _kampKlas = _kampSv = -1; _kampAtes = null;
         }
 
@@ -73,7 +73,7 @@ namespace RitimOyunu.Harita
             Vector2 ben = KoyBen; SiteVerdict s = _koyler.Check(x, y, ben.x, ben.y, Govde, out harita);
             if (s != SiteVerdict.Ok) return s;
             float X = (float)VillageWorld.Snap(x), Y = (float)VillageWorld.Snap(y);
-            bool bos = Gorur(X, Y) && !(KampVar && Icinde(_kampYeri, X, Y, 6)) && !(SavasVar && Icinde(_savasYeri, X, Y, 6));
+            bool bos = Gorur(X, Y) && !(KampVar && Icinde(_kampYeri, X, Y, 6)) && !KampAlani(X, Y, 6);
             foreach (Yaratik m in _v.Yaratiklar) if (m.Var && Mathf.Abs(m.x - X) < 4 && Mathf.Abs(m.y - Y) < 4) bos = false; // Binanın içinde kalırdı
             foreach (Rakip r in _otekiler) if (_sim.Fighters[r.Id].IsAlive && Mathf.Abs(r.X - X) < 4 && Mathf.Abs(r.Y - Y) < 4) bos = false;
             if (bos) return s;

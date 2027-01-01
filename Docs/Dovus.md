@@ -103,7 +103,6 @@ Bloklanan ağır ok itmez. Deneme rakibi saldırılarının bir kısmını ağı
 - Bir oyuncuda kaç yetenek olsun? (Şimdi üç yetenek ve bir ulti deneniyor; eşyadan da gelirse sayı değişir.)
 - Tecrübe topu yalnız alana gidiyor: takımda paylaşılsın mı, ölünce düşsün mü?
 - Yaratığın yeteneği son an bloğuyla karşılanabilsin mi? (Şimdi hiç bloklanmıyor.)
-- Kampın önündeki meydanda PvP serbest; kampın içinde de serbest kalsın mı? (Şimdi PvP düğmesi her yerde aynı işler.)
 - Pasif ağacın puanı nasıl kazanılacak ve ölünce ne olacak? ([Yetenek.md](Yetenek.md))
 - Class sistemi, "Avcı bir sınıf değil, seçilen bir yoldur" kararıyla nasıl bir arada durur?
 - Saldıran artık yerinde durduğu için yürüyen hedefe yakın dövüşle vurmak zorlaştı: menzil (2 m) uzasın mı, hazırlık (0,5 sn) kısalsın mı?
@@ -118,6 +117,7 @@ Bloklanan ağır ok itmez. Deneme rakibi saldırılarının bir kısmını ağı
 
 Yeni fikir ve tartışmalar önce buraya tarihle yazılır, netleşince yukarıdaki bölümlere taşınır. En yenisi üstte.
 
+- **2 Ocak 2027** Kampın içinde PvP'nin **hep açık** olmasına karar verildi, **eklendi**: aynı kampın çiti içindekiler, odanın PvP'si kapalıyken de birbirine zarar verir, dosta işleyen etkiler (davul, silah desteği) orada birbirlerine işlemez. Biri dışarıdayken düğme geçerlidir. Dalgalı kamplar 23 oldu, ailesi ve gücü bölgesine göre ([Harita.md](Harita.md), "Kamp"). **Bakılacak:** kampta ölen kapının hemen önünde kalkıyor, kapıda bekleyen rakip onu yeniden öldürebilir.
 - **2 Ocak 2027** Haritadaki bütün yaratıkların savaşması, ölenlerin ertesi sabah dönmesi ve MMO'lardaki gibi eşya düşürmesi istendi, **eklendi** ([Harita.md](Harita.md), "Yaratıklar"). Hangi türün kendiliğinden saldırdığı, bölgeye göre can ve hasar çarpanları ve düşme ihtimalleri **ÖNERİ**. Sürüyü on vuruşta dağıtma kuralı istek üzerine **kalktı**: baskın ancak hepsi ölünce biter.
 - **2 Ocak 2027** Base savunması **eklendi** ([Harita.md](Harita.md), "Base"): ateş eden kule yerine base'in kendi boss'u, canı olan sur ve ana bina. Boss yalnız base'in düşmanlarına vurur, seviyeyle yetenek açar, ölünce 2-3,5 dakikada döner. Oyuncuların bütün saldırıları rakip base'in suruna ve binasına da işler.
 - **1 Ocak 2027** Zayıf kalan karakterler yenilensin istendi ve **eklendi** ([Beceri.md](Beceri.md)): Simyacının düz vuruşu, 1. yeteneği ve ultisi ayrı zehirler bırakır, zehirler birikir (x3'e kadar). Ustanın 2. yeteneği 50 canlı taret oldu; çekiç onu kaydırıp kızdırır, örs onarıp çoğaltır; yaratıklar ve rakipler tarete saldırabilir. Davulcunun iki davulu aç / kapa oldu, saniyede bir vurur ve her vuruş mana yer; canı ve gücü dostlara da işler. **Bakılacak:** taret ve davul sayıları ilk tahmindir; deneme sürümünde mana gitmediği için davulun bedeli henüz hissedilmez.

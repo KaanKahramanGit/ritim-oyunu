@@ -76,9 +76,13 @@ namespace RitimOyunu.Game.Combat.Sim
         public void SetRanged(int id, bool ranged) => _fighters[id].ShootsBare = ranged;
 
         public void SetTeam(int id, int team) => _fighters[id].Team = team;
+        public void SetArena(int id, int arena) => _fighters[id].Arena = arena;
+
+        /// <summary>Dost: aynı takımda ve aynı PvP alanında değil. Kendisi her zaman dostudur.</summary>
+        private static bool AreFriends(Fighter a, Fighter b) => a == b || a.Team == b.Team && (a.Arena == 0 || a.Arena != b.Arena);
 
         /// <summary>Bu dövüşçünün darbesi ötekine işler mi? Dostun içinden geçer. Devrilen ağaç dost tanımaz.</summary>
-        public bool CanHarm(int attacker, int target) => attacker != target && _fighters[attacker].Team != _fighters[target].Team;
+        public bool CanHarm(int attacker, int target) => attacker != target && !AreFriends(_fighters[attacker], _fighters[target]);
 
         public double MaxHealth(int id) => Math.Max(1, _settings.MaxHealth + _fighters[id].Stats.ExtraHealth);
         public double MaxStamina(int id) => Math.Max(1, _settings.MaxStamina + _fighters[id].Stats.ExtraStamina);

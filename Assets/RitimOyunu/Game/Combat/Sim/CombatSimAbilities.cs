@@ -118,7 +118,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 if (ally != fighter)
                 {
                     double dx = ally.X - fighter.X, dz = ally.Z - fighter.Z;
-                    if (ability.AllyRadius <= 0 || IsMirror || !ally.IsPresent || !ally.IsAlive || ally.Team != fighter.Team || dx * dx + dz * dz > reach * reach) continue;
+                    if (ability.AllyRadius <= 0 || IsMirror || !ally.IsPresent || !ally.IsAlive || !AreFriends(ally, fighter) || dx * dx + dz * dz > reach * reach) continue;
                 }
                 if (heal > 0) HealBy(ally, heal);
                 AddEffect(ally, ability.SelfEffect, ability.Name, fighter.Id, buff, power);

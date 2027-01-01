@@ -41,6 +41,20 @@ namespace RitimOyunu.Game.Combat.Tests
         }
 
         [Test]
+        public void TeammatesInTheSameArenaCanHurtEachOther()
+        {
+            CombatSim sim = Duel();
+            sim.SetTeam(0, 0); sim.SetTeam(1, 0); sim.SetArena(0, 3);
+            Assert.IsFalse(sim.CanHarm(0, 1) || sim.CanHarm(1, 0)); // biri dışarıda
+            sim.SetArena(1, 2);
+            Assert.IsFalse(sim.CanHarm(0, 1)); // ayrı kamplarda
+            sim.SetArena(1, 3);
+            Assert.IsTrue(sim.CanHarm(0, 1) && sim.CanHarm(1, 0) && !sim.CanHarm(0, 0));
+            Attack(sim, 0, 0);
+            Assert.AreEqual(1, Run(sim, 2));
+        }
+
+        [Test]
         public void TeammatesCannotHurtEachOther()
         {
             CombatSim sim = Duel();

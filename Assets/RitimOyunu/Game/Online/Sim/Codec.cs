@@ -225,7 +225,7 @@ namespace RitimOyunu.Game.Online.Sim
         private static void WriteCamp(PacketWriter w, Snapshot s)
         {
             CampState c = s.Camp;
-            w.Byte((int)c.Stage); w.Byte(c.Wave); w.Byte(c.Left); w.Int(c.KeyHolder); w.Bool(c.KeyOnGround); w.Int(c.Broken);
+            w.Byte(c.Number); w.Int(c.Opened); w.Byte((int)c.Stage); w.Byte(c.Wave); w.Byte(c.Left); w.Int(c.KeyHolder); w.Bool(c.KeyOnGround); w.Int(c.Broken);
             if (c.KeyOnGround) { w.Float(c.KeyX); w.Float(c.KeyY); }
             int orbs = Math.Min(c.Orbs.Count, MaxOrbs), dangers = Math.Min(s.Dangers.Count, MaxDangers);
             w.Int(orbs);
@@ -241,8 +241,8 @@ namespace RitimOyunu.Game.Online.Sim
         private static void ReadCamp(PacketReader r, Snapshot s)
         {
             CampState c = s.Camp;
-            c.Stage = (CampStage)r.Byte(); c.Wave = r.Byte(); c.Left = r.Byte(); c.KeyHolder = r.Int(); c.KeyOnGround = r.Bool(); c.Broken = r.Int();
-            if (c.Stage > CampStage.Open || c.KeyHolder < -1 || c.KeyHolder >= OnlineRules.MaxPlayers) throw new PacketException("Bozuk kamp.");
+            c.Number = r.Byte(); c.Opened = r.Int(); c.Stage = (CampStage)r.Byte(); c.Wave = r.Byte(); c.Left = r.Byte(); c.KeyHolder = r.Int(); c.KeyOnGround = r.Bool(); c.Broken = r.Int();
+            if (c.Number >= CampWorld.MaxCamps || c.Stage > CampStage.Open || c.KeyHolder < -1 || c.KeyHolder >= OnlineRules.MaxPlayers) throw new PacketException("Bozuk kamp.");
             if (c.KeyOnGround) { c.KeyX = r.Float(); c.KeyY = r.Float(); }
             for (int i = r.Count(MaxOrbs); i > 0; i--) c.Orbs.Add(new XpOrb { Id = r.Int(), Amount = r.Int(), X = r.Float(), Y = r.Float() });
             for (int i = r.Count(MaxDangers); i > 0; i--)

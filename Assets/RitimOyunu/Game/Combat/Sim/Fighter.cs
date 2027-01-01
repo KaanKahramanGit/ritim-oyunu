@@ -30,6 +30,8 @@ namespace RitimOyunu.Game.Combat.Sim
         public bool IsPresent { get; internal set; } = true;
         /// <summary>Aynı takımdakiler birbirine zarar veremez. Baştan herkes kendi takımındadır.</summary>
         public int Team { get; internal set; }
+        /// <summary>İçinde durduğu PvP alanı, 0 hiçbiri. Aynı alandakiler takım arkadaşı da olsa birbirine zarar verir.</summary>
+        public int Arena { get; internal set; }
         /// <summary>Ayarlardan farkı: SetStats ile verilen ve süren etkiler birlikte.</summary>
         public FighterStats Stats { get; internal set; } = new FighterStats();
         /// <summary>Uzaktan saldıran: darbesi yakındakine değmez. Mermi dışarıda yürür. Eline silah alınca onunla vurur.</summary>

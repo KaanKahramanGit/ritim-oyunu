@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using RitimOyunu.Game.Combat.Sim;
+using RitimOyunu.Game.Esya.Sim;
+using RitimOyunu.Game.Ganimet.Sim;
 using RitimOyunu.Game.Online.Sim;
 using RitimOyunu.Game.Skill.Sim;
 using RitimOyunu.Game.Yaratik.Sim;
@@ -10,7 +12,7 @@ using UnityEngine.Rendering;
 namespace RitimOyunu.Harita
 {
     /// <summary>
-    /// Kamp: kapısı, dalgaları, boss'u, anahtarı ve sandığı. Kuralları CampSim.cs'dedir; burada yeri, çitleri, yaratıkların yerdeki
+    /// Dalgalı kamplar: kapıları, dalgaları, boss'ları, anahtarları ve sandıkları. Kuralları CampWorld.cs ve CampSim.cs'dedir, yerleri KampYerleri.json'da; burada çitleri, yaratıkların yerdeki
     /// uyarıları, tecrübe topları ve ekranı var. Hasar vermeden vurulan deneme alanı ayrıdır (HaritaKamp.cs).
     /// </summary>
     public sealed partial class HaritaOyun
@@ -21,90 +23,108 @@ namespace RitimOyunu.Harita
         private static readonly (int hucre, float boy)[] KampEsya = { (5, 7.5f), (6, 8.5f), (7, 7), (8, 7), (10, 3.8f), (9, 5.8f), (16, 5), (16, 5), (16, 5), (16, 5) };
         private static readonly Color Isaret = new Color(1, .33f, .16f), Duzu = new Color(1, .72f, .42f), XpRenk = new Color(1, .84f, .22f);
 
-        private CampSim _savas; private Rect _savasYeri;
-        private readonly List<Yaratik> _savasYar = new List<Yaratik>(); private readonly List<GameObject> _kutuNesne = new List<GameObject>(); private GameObject _sandikAcik;
-        private readonly float[] _kapi = { 1, 1 }; // 1 kapalı, 0 açık; görüntüsü yumuşar
+        /// <summary>Haritadaki bir kampın görünen yanı.</summary>
+        private sealed class KampYeri
+        {
+            public CampSim S; public Rect Yer; public GameObject SandikAcik; public readonly List<GameObject> Kutu = new List<GameObject>();
+            public readonly float[] Kapi = { 1, 1 }; // 1 kapalı, 0 açık; görüntüsü yumuşar
+        }
+        [Serializable] private sealed class KampYerDosya { public Nokta[] yerler; }
+
+        private CampWorld _savaslar; private readonly List<KampYeri> _savasKamp = new List<KampYeri>();
+        private readonly List<Yaratik> _savasYar = new List<Yaratik>();
         private float[] _bolgeOn;
         private readonly List<DangerState> _tehlike = new List<DangerState>();
 
-        private bool SavasVar => _savas?.Plan != null;
+        private bool SavasVar => _savasKamp.Count > 0;
+        /// <summary>Bana en yakın kamp. Önce SavasVar'a bakılır.</summary>
+        private CampSim _savas => YakinKamp(_x, _y).S;
+        private KampYeri YakinKamp(float x, float y) { CampSim s = _savaslar.Nearest(x, y); return _savasKamp.Find(k => k.S == s); }
         /// <summary>Kampın içinde ya da kapısının önünde.</summary>
-        private bool Savasda => SavasVar && Icinde(_savasYeri, _x, _y, 6);
-        private float MeydanX(int numara) => _savas.Plan.GateX + (Online ? (numara - 1.5f) * 4 : 0);
-        private float MeydanY => _savas.Plan.GateY + 9;
+        private bool Savasda => KampAlani(_x, _y, 6);
+        /// <summary>Bu nokta bir kampın çitinde, içinde ya da kapısının önünde mi?</summary>
+        private bool KampAlani(float x, float y, float pay) { foreach (KampYeri k in _savasKamp) if (Icinde(k.Yer, x, y, pay)) return true; return false; }
 
         // ------------------------------------------------------------------ kurulum
         private void SavasKampKur()
         {
-            _savasYar.Clear(); _kutuNesne.Clear(); _sandikAcik = null; _kapi[0] = _kapi[1] = 1;
-            CampPlan plan = null;
-            if (SavasYeriBul(out _savasYeri))
+            _savasYar.Clear();
+            var yerler = new List<CampSite>(); var alan = new List<Rect>(); const float en = CampPlan.Width + 4, boy = CampPlan.Depth + MeydanBoy + 4;
+            foreach (Nokta q in JsonUtility.FromJson<KampYerDosya>(Resources.Load<TextAsset>("Harita/KampYerleri").text).yerler)
             {
-                AlaniBosalt(_savasYeri); plan = new CampPlan(_savasYeri.center.x, _savasYeri.yMax - MeydanBoy);
-                for (float y = _savasYeri.yMin; y <= _savasYeri.yMax; y += 18) Isaretle(plan.GateX, y, 36);
+                yerler.Add(new CampSite(q.x, q.y, BolgeBossu(q.x, q.y), Loot.Tier(Ganimet, _v.Bolge(q.x, q.y)))); alan.Add(new Rect(q.x - en / 2, q.y + MeydanBoy - boy, en, boy));
             }
-            else Debug.LogWarning("Harita: kampa yer bulunamadı");
-            _savas = new CampSim(_yar, yaratikAyari.Creatures, _yarDunya, plan, s => _v.YaratikTurleri[(int)s].boy * _v.YaratikTurleri[(int)s].govde, (uint)UnityEngine.Random.Range(1, int.MaxValue));
-            if (plan == null) return;
+            AlaniBosalt(alan);
+            _savaslar = new CampWorld(_yar, yaratikAyari.Creatures, _yarDunya, yerler, s => _v.YaratikTurleri[(int)s].boy * _v.YaratikTurleri[(int)s].govde, (uint)UnityEngine.Random.Range(1, int.MaxValue));
+            var boss = new HashSet<Creature>(); for (int i = 0; i < alan.Count; i++) { _savasKamp.Add(new KampYeri { S = _savaslar.Camps[i], Yer = alan[i] }); boss.Add(_savaslar.Camps[i].Boss); }
+            if (!SavasVar) return;
+            for (float y = alan[0].yMin; y <= alan[0].yMax; y += 18) Isaretle(yerler[0].GateX, y, 36); // ilk kamp baştan haritada; ötekiler gezince bulunur
             var hepsi = new List<Yaratik>(_v.Yaratiklar);
             foreach (Creature c in _yar.Creatures)
             {
                 if (!c.IsCamp) continue;
-                YaratikTuru t = _v.YaratikTurleri[(int)c.Species]; var m = new Yaratik { tur = (int)c.Species, Tur = t, b = t.boy * (c == _savas.Boss ? CampSim.BossSize : 1), hx = c.X, hy = c.Y, C = c };
+                YaratikTuru t = _v.YaratikTurleri[(int)c.Species]; var m = new Yaratik { tur = (int)c.Species, Tur = t, b = t.boy * (boss.Contains(c) ? CampSim.BossSize : 1), hx = c.X, hy = c.Y, C = c };
                 m.Yerles(); _savasYar.Add(m); hepsi.Add(m);
             }
             _v.Yaratiklar = hepsi.ToArray();
-            var isik = new List<Nokta>(_v.Isiklar); void Yak(float x, float y, float r) => isik.Add(new Nokta { x = plan.GateX + x, y = plan.GateY - y, r = r });
-            for (int i = 0; i < KampEsya.Length; i++) if (KampEsya[i].hucre != 8) Yak(CampPlan.SolidSpots[i].X, CampPlan.SolidSpots[i].Y, i == 4 ? 13 : KampEsya[i].hucre == 16 ? 10 : 7);
-            Yak(-6.4f, 0, 8); Yak(6.4f, 0, 8); Yak(0, 55, 12); Yak(0, 65, 12); // gece boss da görünsün
+            var isik = new List<Nokta>(_v.Isiklar);
+            foreach (KampYeri k in _savasKamp)
+            {
+                CampPlan plan = k.S.Plan; void Yak(float x, float y, float r) => isik.Add(new Nokta { x = plan.GateX + x, y = plan.GateY - y, r = r });
+                for (int i = 0; i < KampEsya.Length; i++) if (KampEsya[i].hucre != 8) Yak(CampPlan.SolidSpots[i].X, CampPlan.SolidSpots[i].Y, i == 4 ? 13 : KampEsya[i].hucre == 16 ? 10 : 7);
+                Yak(-6.4f, 0, 8); Yak(6.4f, 0, 8); Yak(0, 55, 12); Yak(0, 65, 12); // gece boss da görünsün
+            }
             if (KampVar) isik.Add(new Nokta { x = _kampYeri.center.x, y = _kampYeri.center.y, r = 17 });
             _v.Isiklar = isik.ToArray();
             if (!Online) RakipEveDon(); // deneme rakibi kapının önünde bekler
         }
 
-        /// <summary>Base'e yakın, düz ve boş bir yer. Sonuç yalnız haritaya bağlıdır: odadaki herkes aynı yeri bulur.</summary>
-        private bool SavasYeriBul(out Rect yer)
+        /// <summary>Kampın içinde PvP hep açıktır: odanın PvP'si kapalı olsa da aynı kamptakiler birbirine vurur. Misafir de kendi hesaplar.</summary>
+        private void ArenaKur()
         {
-            const float en = CampPlan.Width + 4, boy = CampPlan.Depth + MeydanBoy + 4; Yer b = _v.Bazlar[_ben]; float enIyi = float.MaxValue; yer = default;
-            for (float uzak = 60; uzak <= 260; uzak += 10)
-            {
-                if ((uzak - 60) * .5f >= enIyi) break;
-                for (int i = 0; i < 24; i++)
-                {
-                    float q = i * Mathf.PI / 12; var r = new Rect(b.x + Mathf.Cos(q) * uzak - en / 2, b.y + Mathf.Sin(q) * uzak - boy / 2, en, boy);
-                    float puan = SavasPuan(r, enIyi - (uzak - 60) * .5f) + (uzak - 60) * .5f; if (puan < enIyi) { enIyi = puan; yer = r; }
-                }
-            }
-            return enIyi < float.MaxValue;
+            if (!SavasVar) return;
+            int Kacinci(float x, float y) { for (int i = 0; i < _savasKamp.Count; i++) if (_savasKamp[i].S.Plan.All.Contains(x, y)) return i + 1; return 0; }
+            int ben = Kacinci(_x, _y); if (Online && !_pvp && ben > 0 && _sim.Fighters[Ben].Arena == 0) Mesaj("Kampın içindesin: burada oyuncular birbirine vurabilir", 4);
+            _sim.SetArena(Ben, ben); foreach (Rakip r in _otekiler) _sim.SetArena(r.Id, Kacinci(r.X, r.Y));
         }
 
-        private float SavasPuan(Rect r, float sinir)
+        // ------------------------------------------------------------------ sandığın silahı
+        /// <summary>Sandıktan çıkan silahı oda sahibi çeker; olayda tek sayıyla gider, 0 boş demektir.</summary>
+        private int SandikCek(CampSim k)
         {
-            if (_kampYeri.width > 0 && r.Overlaps(new Rect(_kampYeri.x - 18, _kampYeri.y - 18, _kampYeri.width + 36, _kampYeri.height + 36)) || r.Overlaps(BinaSergi) || r.Overlaps(YaratikSergi)) return float.MaxValue;
-            foreach (Yer p in _v.Yerler) if (Icinde(r, p.x, p.y, p.r + 4)) return float.MaxValue;
-            float puan = 0, alt = float.MaxValue, ust = float.MinValue; foreach (Kaynak p in _v.Kaynaklar) if (Icinde(r, p.x, p.y, p.r)) puan += 8;
-            for (float y = r.yMin - 2; y <= r.yMax + 2; y += 4)
-            {
-                for (float x = r.xMin - 2; x <= r.xMax + 2; x += 4)
-                {
-                    if (x < 6 || y < 6 || x > N - 6 || y > N - 6 || !_v.ZeminUygun(x, y)) return float.MaxValue;
-                    float h = _v.Yukseklik(x, y); alt = Mathf.Min(alt, h); ust = Mathf.Max(ust, h);
-                    foreach (int e in _v.Engeller(x, y)) { Vector4 v = _v.Engel(e); if (Uz(v.x - x, v.y - y) < v.z + 2) { puan += 1; break; } }
-                }
-                if (puan + (ust - alt) * 10 >= sinir) return float.MaxValue;
-            }
-            return puan + (ust - alt) * 10;
+            LootGrade g = Loot.Grade(Ganimet, k.Tier, GanimetZari); Item e = Bench.Pick(_esyaAyar, g.IsUnique, g.Mods, GanimetZari);
+            return e == null ? 0 : 1 + Array.IndexOf(_esyaAyar.Items, e.Base) * SandikMod + e.Mods;
+        }
+        private const int SandikMod = 16;
+
+        private Item SandikSilahi(int no)
+        {
+            int tur = (no - 1) / SandikMod; return no <= 0 || tur >= _esyaAyar.Items.Length || !_esyaAyar.Items[tur].IsWeapon ? null : new Item(_esyaAyar.Items[tur], (no - 1) % SandikMod);
+        }
+
+        /// <summary>Silah sandığın önüne düşer, F ile alınır. Çanta odada paylaşılmadığı için yalnız sandığı açan görür ve alır.</summary>
+        private void SandikDok(CampPlan p, Item e)
+        {
+            var s = new Stash(1, _baseAyar.StackSize); s.Add(e); float y = p.ChestY + 3;
+            _yigin.Add(new Yigin { X = p.ChestX, Y = y, Icerik = s, Ad = e.Name, Cizim = "sandik", Boy = 2 });
+            for (int i = 0; i < 3; i++) HalkaEkle(p.ChestX, y, .4f, 2.5f + i, .5f, .6f, NadirRenk(e), i * .12f);
         }
 
         // ------------------------------------------------------------------ görünüşü: çit, çadır, kule, kutu, sandık
-        private static bool SusKalir(Rect r, float x, float y) => r.width <= 0 || !Icinde(r, x, y, 3);
+        private bool SusKalir(float x, float y) => !KampAlani(x, y, 3);
 
         /// <summary>Kampın yerindeki bölge süslerini kaldırır, kampın duran eşyasını onların yanına ekler.</summary>
         private float[] KampSusle(float[] d)
         {
             if (!SavasVar) return d;
-            var s = new List<float>(d.Length + 1200); CampPlan p = _savas.Plan;
-            for (int i = 0; i < d.Length; i += 6) if (SusKalir(_savasYeri, d[i], d[i + 1])) for (int k = 0; k < 6; k++) s.Add(d[i + k]);
+            var s = new List<float>(d.Length + 1200 * _savasKamp.Count);
+            for (int i = 0; i < d.Length; i += 6) if (SusKalir(d[i], d[i + 1])) for (int k = 0; k < 6; k++) s.Add(d[i + k]);
+            foreach (KampYeri k in _savasKamp) KampSusu(s, k.S.Plan);
+            return s.ToArray();
+        }
+
+        private void KampSusu(List<float> s, CampPlan p)
+        {
             void Koy(float dogu, float kuzey, float boy, int hucre, bool ters = false) { float x = p.GateX + dogu, y = p.GateY - kuzey; s.Add(x); s.Add(y); s.Add(_v.Yukseklik(x, y)); s.Add(-boy); s.Add(hucre); s.Add(ters ? 1 : 0); }
             const float yari = CampPlan.Width / 2, g = CampPlan.GateWidth / 2; int n = 0;
             void Kazik(float x, float y) { n++; Koy(x, y, 4.3f + n * 7 % 5 * .16f, 13, n % 2 == 0); }
@@ -116,54 +136,62 @@ namespace RitimOyunu.Harita
                 Koy(yan * 6.4f, 0, 12.5f, 17, yan > 0); Koy(yan * 6.4f, CampPlan.YardDepth, 9.5f, 18, yan > 0); // kapıların iki yanı
                 Koy(yan * yari, CampPlan.Depth, 11, 17, yan > 0); Koy(yan * 12, -7, 5, 37, yan > 0);
             }
-            return s.ToArray();
         }
 
         /// <summary>Kırılan ya da değişen eşya: her biri ayrı nesnedir, açılıp kapatılır.</summary>
         private GameObject BolgeParca(float x, float y, float boy, int hucre, bool ters)
         {
             _bolgeOn ??= JsonUtility.FromJson<DipOlcu>(Resources.Load<TextAsset>("Harita/DipVeri").text).bolgeOn;
-            Texture2D t = Resources.Load<Texture2D>("Harita/AtlasBolge1"); Material m = SergiMalzeme("HaritaNesne", t); m.SetFloat("_Zem", 1);
+            if (!_parcaMalzeme) { Texture2D t = Resources.Load<Texture2D>("Harita/AtlasBolge1"); _parcaMalzeme = SergiMalzeme("HaritaNesne", t); _parcaMalzeme.SetFloat("_Zem", 1); _parcaGolge = SergiMalzeme("HaritaGolge", t); }
             var p = new Vector3[4]; var k = new Vector3[4]; var u = new Vector3[4]; float o = _bolgeOn[hucre] * boy, h = _v.Yukseklik(x, y);
             for (int q = 0; q < 4; q++) { float X = q == 1 || q == 2 ? 1 : 0, Y = q >= 2 ? 1 : 0; p[q] = Dunya(x, y, h); k[q] = new Vector3(X - .5f, Y, -boy); u[q] = new Vector3((hucre % 8 + (ters ? 1 - X : X)) / 8f, 1 - (hucre / 8 / 8f + (1 - Y) * .1202f), o); }
             var a = new Mesh { hideFlags = HideFlags.DontSave }; a.SetVertices(p); a.SetUVs(0, k); a.SetUVs(1, u); a.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0, false); a.bounds = new Bounds(Dunya(x, y, h), Vector3.one * 30);
-            return SergiNesne("KampEsya", a, m, SergiMalzeme("HaritaGolge", t));
+            return SergiNesne("KampEsya", a, _parcaMalzeme, _parcaGolge);
         }
+        private Material _parcaMalzeme, _parcaGolge; // hepsi aynı çizimden
 
         private void KampNesneKur()
         {
-            if (!SavasVar) return; CampPlan p = _savas.Plan;
-            for (int i = 0; i < _savas.Crates.Count; i++) { Crate c = _savas.Crates[i]; _kutuNesne.Add(BolgeParca(c.X, c.Y, i % 3 == 0 ? 4 : 3.6f, i % 3 == 0 ? BolgeFici : BolgeKutu, i % 2 == 0)); }
-            _sandikAcik = BolgeParca(p.ChestX, p.ChestY, 4.6f, BolgeAcikSandik, false); _sandikAcik.SetActive(false);
-            var t = new TabanAgi(); void Toprak1(float kuzey, float en, float tas) => t.Ekle(new Bina { X = p.GateX, Y = p.GateY - kuzey, en = en, boy = 8 }, tas); // çiğnenmiş toprak
-            Toprak1(0, 14, .3f); Toprak1(21, 26, .2f); Toprak1(CampPlan.YardDepth, 14, .5f); Toprak1(60, 28, .8f); SergiNesne("KampTaban", t.Yaz(), SergiMalzeme("HaritaTaban", null));
+            if (!SavasVar) return; var t = new TabanAgi();
+            foreach (KampYeri k in _savasKamp)
+            {
+                CampPlan p = k.S.Plan; for (int i = 0; i < k.S.Crates.Count; i++) { Crate c = k.S.Crates[i]; k.Kutu.Add(BolgeParca(c.X, c.Y, i % 3 == 0 ? 4 : 3.6f, i % 3 == 0 ? BolgeFici : BolgeKutu, i % 2 == 0)); }
+                k.SandikAcik = BolgeParca(p.ChestX, p.ChestY, 4.6f, BolgeAcikSandik, false); k.SandikAcik.SetActive(false);
+                void Toprak1(float kuzey, float en, float tas) => t.Ekle(new Bina { X = p.GateX, Y = p.GateY - kuzey, en = en, boy = 8 }, tas); // çiğnenmiş toprak
+                Toprak1(0, 14, .3f); Toprak1(21, 26, .2f); Toprak1(CampPlan.YardDepth, 14, .5f); Toprak1(60, 28, .8f);
+            }
+            SergiNesne("KampTaban", t.Yaz(), SergiMalzeme("HaritaTaban", null));
         }
 
         /// <summary>Her karede: kapılar, kapalı sandık ve kırılmamış kutular.</summary>
-        private void KampCanli(DizAgi O)
+        private void KampCanli(DizAgi O) { foreach (KampYeri k in _savasKamp) if (Uz(k.S.Plan.GateX - _x, k.S.Plan.Yard.MinY - _y) <= 160) KampCanli(O, k); }
+
+        private void KampCanli(DizAgi O, KampYeri k)
         {
-            if (!SavasVar || Uz(_savas.Plan.GateX - _x, _savas.Plan.Yard.MinY - _y) > 160) return; CampPlan p = _savas.Plan;
-            void Kapi(int i, bool acik, float y) { _kapi[i] = Mathf.MoveTowards(_kapi[i], acik ? 0 : 1, _dt * 2.6f); if (_kapi[i] > .02f) Ekle(O, "kapiK", p.GateX, y, _v.Yukseklik(p.GateX, y), -9.6f * _kapi[i], false); }
-            Kapi(0, _savas.IsGateOpen, p.GateY); Kapi(1, _savas.IsInnerOpen, p.InnerY);
+            CampPlan p = k.S.Plan;
+            void Kapi(int i, bool acik, float y) { k.Kapi[i] = Mathf.MoveTowards(k.Kapi[i], acik ? 0 : 1, _dt * 2.6f); if (k.Kapi[i] > .02f) Ekle(O, "kapiK", p.GateX, y, _v.Yukseklik(p.GateX, y), -9.6f * k.Kapi[i], false); }
+            Kapi(0, k.S.IsGateOpen, p.GateY); Kapi(1, k.S.IsInnerOpen, p.InnerY);
             foreach (int yan in new[] { -1, 1 }) { float x = p.GateX + yan * 7, y = p.ChestY - 2.6f; Ekle(O, "totem", x, y, _v.Yukseklik(x, y), -6.5f, yan > 0); }
-            bool acildi = _savas.Stage == CampStage.Open; if (!acildi) Ekle(O, "sandik", p.ChestX, p.ChestY, _v.Yukseklik(p.ChestX, p.ChestY), -5.2f, false);
-            if (_sandikAcik && _sandikAcik.activeSelf != acildi) _sandikAcik.SetActive(acildi);
-            for (int i = 0; i < _kutuNesne.Count; i++) if (_kutuNesne[i].activeSelf == _savas.Crates[i].IsBroken) _kutuNesne[i].SetActive(!_savas.Crates[i].IsBroken);
+            bool acildi = k.S.Stage == CampStage.Open; if (!acildi) Ekle(O, "sandik", p.ChestX, p.ChestY, _v.Yukseklik(p.ChestX, p.ChestY), -5.2f, false);
+            if (k.SandikAcik && k.SandikAcik.activeSelf != acildi) k.SandikAcik.SetActive(acildi);
+            for (int i = 0; i < k.Kutu.Count; i++) if (k.Kutu[i].activeSelf == k.S.Crates[i].IsBroken) k.Kutu[i].SetActive(!k.S.Crates[i].IsBroken);
         }
 
         // ------------------------------------------------------------------ gitme ve doğma
-        /// <summary>Kapının önüne gider. Zaten oradaysa deneme alanına.</summary>
+        /// <summary>En yakın bitmemiş kampın kapısına gider. Zaten bir kamptaysa deneme alanına.</summary>
         public void KampGit()
         {
             if (!SavasVar || Savasda && KampVar && _ekran == Ekranlar.Oyun && _t - _kampaGeldi > .5f) { AlanGit(); return; }
-            MeydanaDon(); _hUz = Mathf.Max(_hUz, 130); _kampaGeldi = _t;
-            Mesaj(_savas.Stage == CampStage.Closed ? "Kampın kapısı: F ile açınca savaş başlar. Kapının önünde birbirinizle dövüşebilirsiniz" : "Kampın kapısı açık, savaş sürüyor", 7);
+            CampSim k = _savaslar.Nearest(_x, _y, c => c.Stage != CampStage.Open) ?? _savas;
+            MeydanaDon(k); _hUz = Mathf.Max(_hUz, 130); _kampaGeldi = _t;
+            Mesaj("Kamp, zorluk " + k.Tier + "/5: " + (k.Stage == CampStage.Closed ? "F ile kapıyı açınca savaş başlar. İçeride oyuncular birbirine vurabilir" : k.Stage == CampStage.Open ? "bu maçta bitirildi" : "kapı açık, savaş sürüyor"), 7);
         }
         private float _kampaGeldi = -9;
 
-        private void MeydanaDon()
+        /// <summary>Kampın kapısının önüne; verilmezse en yakınınkine.</summary>
+        private void MeydanaDon(CampSim k = null)
         {
-            Git(MeydanX(_numaram), MeydanY); Bak(0, 1); GorGuncelle();
+            k ??= _savas; Git(k.Plan.GateX + (Online ? (_numaram - 1.5f) * 4 : 0), k.Plan.GateY + 9); Bak(0, 1); GorGuncelle();
             if (!Online && _otekiler.Count > 0 && Uz(_rakip.X - _x, _rakip.Y - _y) > 80) { RakipEveDon(); _sim.Revive(Oteki); }
         }
 
@@ -207,21 +235,19 @@ namespace RitimOyunu.Harita
         private void KutuKir(int kim, Func<float, float, float, bool> degdi)
         {
             if (Misafir || !SavasVar) return;
-            for (int i = 0; i < _savas.Crates.Count; i++) { Crate c = _savas.Crates[i]; if (!c.IsBroken && degdi(c.X, c.Y, c.Radius)) _savas.Break(i, kim); }
+            foreach (KampYeri k in _savasKamp) for (int i = 0; i < k.S.Crates.Count; i++) { Crate c = k.S.Crates[i]; if (!c.IsBroken && degdi(c.X, c.Y, c.Radius)) _savaslar.Break(k.S, i, kim); }
         }
 
         /// <summary>Mermi çite, kapıya, kutuya ya da çadıra çarptı.</summary>
         private bool KampaCarpti(Mermi m)
         {
-            if (!SavasVar || !_savas.IsBlocked(m.X, m.Y, .15f)) return false;
+            if (!SavasVar || !_savaslar.IsBlocked(m.X, m.Y, .15f)) return false;
             KutuKir(m.Sahip, (x, y, r) => Uz(x - m.X, y - m.Y) < r + .4f); return true;
         }
 
-        private float KampIttir(ref float X, ref float Y) => _savas == null ? 0 : _savas.Push(ref X, ref Y, Govde);
+        private float KampIttir(ref float X, ref float Y) => _savaslar == null ? 0 : _savaslar.Push(ref X, ref Y, Govde);
 
         // ------------------------------------------------------------------ olaylar
-        private string BossAdi => _v.YaratikTurleri[(int)_savas.Boss.Species].ad;
-
         /// <summary>Kampta olan. Oda sahibi misafirlere de bildirir; tecrübeyi yalnız kuralları işleten bilgisayar verir.</summary>
         private void SavasOldu(CampEvent o)
         {
@@ -230,24 +256,27 @@ namespace RitimOyunu.Harita
                 if (Online) _notlar.Add(_sim.Tick, NoteKind.Camp, (int)o.Kind, o.Player, o.Value, o.X, o.Y);
                 if (o.Kind == CampEventKind.OrbTaken) _kahraman.Submit(new HeroCommand(_kahraman.Tick, o.Player, HeroAction.GainXp, o.Value));
             }
-            bool benim = o.Player == Ben, yakin = Savasda || Icinde(_savasYeri, _x, _y, 30); float ses = Mathf.Clamp01(1.05f - Uz(o.X - _x, o.Y - _y) / 45); string kim = benim || o.Player < 0 ? "" : OyuncuAdi(o.Player);
+            KampYeri k = YakinKamp(o.X, o.Y); string boss = _v.YaratikTurleri[(int)k.S.Boss.Species].ad; bool benim = o.Player == Ben, yakin = Icinde(k.Yer, _x, _y, 30); float ses = Mathf.Clamp01(1.05f - Uz(o.X - _x, o.Y - _y) / 45); string kim = benim || o.Player < 0 ? "" : OyuncuAdi(o.Player);
             void Yaz(string m, float sn = 5) { if (yakin) Mesaj(m, sn); }
             void KapiTozu(float y) { for (int i = -2; i <= 2; i++) FilmOynat(Film.Duman, o.X + i * 2, y, 2.4f, .7f, new Color(.85f, .74f, .58f), -1, Mathf.Abs(i) * .05f); }
             switch (o.Kind)
             {
                 case CampEventKind.GateOpened: KapiTozu(o.Y); Cal(_sesKirik, ses); Cal(_sesKukre, ses * .6f); Yaz((benim ? "Kapıyı açtın" : kim + " kapıyı açtı") + ": yaratıklar geliyor!"); break;
-                case CampEventKind.WaveCame: Yaz("Dalga " + o.Value + " / " + _savas.WaveCount, 3.5f); Cal(_sesAgir, ses); break;
-                case CampEventKind.BossWoke: KapiTozu(_savas.Plan.InnerY); Yaz(BossAdi + " uyandı! Yerdeki kızıl alanlardan çık ya da dash at", 7); break;
-                case CampEventKind.KeyDropped: FilmOynat(Film.Kivilcim, o.X, o.Y, 3, .7f, AltinAk); Cal(_sesSavustur, ses); Yaz(BossAdi + " yenildi! Düşürdüğü anahtarı al", 7); break;
+                case CampEventKind.WaveCame: Yaz("Dalga " + o.Value + " / " + k.S.WaveCount, 3.5f); Cal(_sesAgir, ses); break;
+                case CampEventKind.BossWoke: KapiTozu(k.S.Plan.InnerY); Yaz(boss + " uyandı! Yerdeki kızıl alanlardan çık ya da dash at", 7); break;
+                case CampEventKind.KeyDropped: FilmOynat(Film.Kivilcim, o.X, o.Y, 3, .7f, AltinAk); Cal(_sesSavustur, ses); Yaz(boss + " yenildi! Düşürdüğü anahtarı al", 7); break;
                 case CampEventKind.KeyTaken: Cal(_sesSavustur, ses); Yaz(benim ? "Anahtar sende: arkadaki sandığı aç" : "Anahtarı " + kim + " aldı"); break;
                 case CampEventKind.KeyLost: Yaz("Anahtar yere düştü"); break;
-                case CampEventKind.ChestOpened: FilmOynat(Film.Kivilcim, o.X, o.Y, 5, .9f, AltinAk); IzOynat(Iz.Aura, o.X, o.Y, 1, 6, 1.2f, AltinAk); Cal(_sesSavustur, ses); Yaz((benim ? "Sandığı açtın" : kim + " sandığı açtı") + ": kamp tamamlandı", 7); break;
+                case CampEventKind.ChestOpened:
+                    Item silah = SandikSilahi(o.Value); FilmOynat(Film.Kivilcim, o.X, o.Y, 5, .9f, AltinAk); IzOynat(Iz.Aura, o.X, o.Y, 1, 6, 1.2f, AltinAk); Cal(_sesSavustur, ses);
+                    if (benim && silah != null) SandikDok(k.S.Plan, silah);
+                    Yaz((benim ? "Sandığı açtın: " : kim + " sandığı açtı: ") + (silah == null ? "kamp tamamlandı" : silah.Name + " (" + NadirYazi(silah) + ")"), 7); break;
                 case CampEventKind.CrateBroken: FilmOynat(Film.Tas, o.X, o.Y, 2.4f, .6f, new Color(.95f, .8f, .6f)); FilmOynat(Film.Duman, o.X, o.Y, 1.8f, .5f, Ak); Cal(_sesKirik, ses * .5f); break;
                 case CampEventKind.OrbTaken:
                     if (!Gorur(o.X, o.Y)) break;
                     HalkaEkle(o.X, o.Y, .3f, 1.8f, .35f, .4f, XpRenk); FilmOynat(Film.Kivilcim, o.X, o.Y, 1.3f, .4f, AltinAk); Cal(_sesTik, ses * .7f);
                     if (benim) _sayilar.Add(new Sayi { X = _x, Y = _y, H = _h + KarakterBoy, Yazi = "+" + o.Value + " XP", Renk = XpRenk, Boy = 18 }); break;
-                case CampEventKind.Reset: KapiTozu(o.Y); if (Icinde(Kutu2(_savas.Plan.All), _x, _y, 0) && !Olu) MeydanaDon(); Yaz("Kamp yeniden kuruldu, kapı kapandı", 4); break;
+                case CampEventKind.Reset: KapiTozu(o.Y); if (Icinde(Kutu2(k.S.Plan.All), _x, _y, 0) && !Olu) MeydanaDon(k.S); Yaz("Kamp yeniden kuruldu, kapı kapandı", 4); break;
             }
         }
 
@@ -295,7 +324,8 @@ namespace RitimOyunu.Harita
                         else if (z.Creature.Species == Species.Scout) MermiCiz(MermiResim.Ok, o + iz * ((1 - p) * 20), -iz, 1.3f, isik); break;
                 }
             }
-            foreach (XpOrb t in _savas.Orbs)
+            if (_savaslar == null) return;
+            foreach (XpOrb t in _savaslar.Orbs.All)
             {
                 if (!Gorur(t.X, t.Y)) continue;
                 float sal = Mathf.Sin(_t * 2.6f + t.Id * 1.7f), boy = .42f + Mathf.Min(.3f, t.Amount * .009f), nab = 1 + .1f * Mathf.Sin(_t * 6 + t.Id); Vector3 o = Dunya(t.X, t.Y, _v.Yukseklik(t.X, t.Y) + 1.25f + sal * .22f);
@@ -303,14 +333,18 @@ namespace RitimOyunu.Harita
                 E.Daire(o, sag, ust, boy * 3.6f * nab, Alfa(XpRenk, .10f)); E.Daire(o, sag, ust, boy * 2.3f * nab, Alfa(XpRenk, .20f)); E.Daire(o, sag, ust, boy * 1.35f, new Color(1, .74f, .12f, .75f)); E.Daire(o, sag, ust, boy, new Color(1, .9f, .38f)); E.Daire(o + ust * boy * .22f - sag * boy * .18f, sag, ust, boy * .5f, new Color(1, 1, .86f));
                 for (int i = 0; i < 3; i++) { float q = _t * 2.2f + i * 2.09f + t.Id; E.Daire(o + sag * (Mathf.Cos(q) * boy * 2) + ust * (Mathf.Sin(q) * boy * .8f), sag, ust, .09f, new Color(1, .95f, .6f, .9f), 6); }
             }
-            if (!SavasVar) return;
-            if (_savas.KeyOnGround && Gorur(_savas.KeyX, _savas.KeyY))
+            foreach (KampYeri k in _savasKamp) AnahtarGoster(E, k.S, sag, ust);
+        }
+
+        private void AnahtarGoster(IzAgi E, CampSim k, Vector3 sag, Vector3 ust)
+        {
+            if (k.KeyOnGround && Gorur(k.KeyX, k.KeyY))
             {
-                float y = _v.Yukseklik(_savas.KeyX, _savas.KeyY); YerDaire(E, _savas.KeyX, _savas.KeyY, 0, 2.2f, Alfa(XpRenk, .16f)); YerDaire(E, _savas.KeyX, _savas.KeyY, 2 + .15f * Mathf.Sin(_t * 4), 2.3f + .15f * Mathf.Sin(_t * 4), Alfa(XpRenk, .7f));
-                Vector3 dip = Dunya(_savas.KeyX, _savas.KeyY, y); E.Dortgen(dip - sag * .5f, dip + sag * .5f, dip + sag * .15f + Vector3.up * 14, dip - sag * .15f + Vector3.up * 14, Alfa(XpRenk, .16f)); // uzaktan görünsün
+                float y = _v.Yukseklik(k.KeyX, k.KeyY); YerDaire(E, k.KeyX, k.KeyY, 0, 2.2f, Alfa(XpRenk, .16f)); YerDaire(E, k.KeyX, k.KeyY, 2 + .15f * Mathf.Sin(_t * 4), 2.3f + .15f * Mathf.Sin(_t * 4), Alfa(XpRenk, .7f));
+                Vector3 dip = Dunya(k.KeyX, k.KeyY, y); E.Dortgen(dip - sag * .5f, dip + sag * .5f, dip + sag * .15f + Vector3.up * 14, dip - sag * .15f + Vector3.up * 14, Alfa(XpRenk, .16f)); // uzaktan görünsün
                 AnahtarCiz(E, dip + Vector3.up * (2 + .25f * Mathf.Sin(_t * 3)), sag, ust, 1);
             }
-            else if (_savas.KeyHolder >= 0 && Gorunur(_savas.KeyHolder)) { Vector2 y = Cizilen(_savas.KeyHolder); AnahtarCiz(E, Dunya(y.x, y.y, _v.Yukseklik(y.x, y.y) + KarakterBoy + 1.5f), sag, ust, .6f); }
+            else if (k.KeyHolder >= 0 && Gorunur(k.KeyHolder)) { Vector2 y = Cizilen(k.KeyHolder); AnahtarCiz(E, Dunya(y.x, y.y, _v.Yukseklik(y.x, y.y) + KarakterBoy + 1.5f), sag, ust, .6f); }
         }
 
         /// <summary>Hücumun geçeceği şerit: dolan kısmı ne zaman geleceğini gösterir.</summary>
@@ -355,9 +389,9 @@ namespace RitimOyunu.Harita
 
         private void SavasPanel(float x, float y)
         {
-            var r = new Rect(x, y, 172, 142); _alan.Add(r); Kutu(r, new Color(.08f, .067f, .055f, .86f)); Cerceve(r, Kagit);
-            Yazi(new Rect(x, y + 6, 172, 20), "Kamp", 16, Altin, TextAnchor.UpperCenter, true); Yazi(new Rect(x, y + 28, 172, 20), SavasDurumu(), 14, Color.white, TextAnchor.UpperCenter);
-            if (Dugme(new Rect(x + 10, y + 54, 152, 36), "Baştan kur", false, 14)) OdaKomut(RoomAction.ResetCamp);
+            bool bitti = _savas.Stage == CampStage.Open; var r = new Rect(x, y, 172, 142); _alan.Add(r); Kutu(r, new Color(.08f, .067f, .055f, .86f)); Cerceve(r, Kagit);
+            Yazi(new Rect(x, y + 6, 172, 20), "Kamp, zorluk " + _savas.Tier + "/5", 16, Altin, TextAnchor.UpperCenter, true); Yazi(new Rect(x, y + 28, 172, 20), SavasDurumu(), 14, Color.white, TextAnchor.UpperCenter);
+            if (bitti) Yazi(new Rect(x + 6, y + 54, 160, 36), "Bu maçta yeniden açılmaz", 13, Kagit, TextAnchor.MiddleCenter); else if (Dugme(new Rect(x + 10, y + 54, 152, 36), "Baştan kur", false, 14)) OdaKomut(RoomAction.ResetCamp);
             if (KampVar && Dugme(new Rect(x + 10, y + 98, 152, 34), "Deneme alanı (N)", false, 14)) AlanGit();
         }
 
@@ -365,6 +399,7 @@ namespace RitimOyunu.Harita
         {
             switch (p.Length > 2 ? p[2] : "")
             {
+                case "git": MeydanaDon(_savaslar.Camps[int.Parse(p[3])]); break; // kampın sırası
                 case "kapi": OdaKomut(RoomAction.OpenGate); break;
                 case "sandik": OdaKomut(RoomAction.OpenChest); break;
                 case "sifirla": OdaKomut(RoomAction.ResetCamp); break;
@@ -373,8 +408,8 @@ namespace RitimOyunu.Harita
                 case "yer": _x = _savas.Plan.GateX + float.Parse(p[3], System.Globalization.CultureInfo.InvariantCulture); _y = _savas.Plan.GateY - float.Parse(p[4], System.Globalization.CultureInfo.InvariantCulture); GorGuncelle(); break; // kapıya göre doğu, kuzey
             }
             if (!SavasVar) return "kamp yok";
-            var s = new List<string>(); foreach (Yaratik m in _savasYar) if (m.C.IsAlive) s.Add($"{m.Tur.ad} {m.C.Health:0}/{m.C.MaxHealth:0} {m.C.Mood} {m.x - _savas.Plan.GateX:0} {_savas.Plan.GateY - m.y:0}");
-            return $"kamp yeri {_savasYeri} ben {_x - _savas.Plan.GateX:0.0} {_savas.Plan.GateY - _y:0.0} {_savas.Stage} dalga {_savas.Wave} kalan {_savas.Left} anahtar {_savas.KeyHolder}/{_savas.KeyOnGround} top {_savas.Orbs.Count} alan {_yar.Zones.Count} svy {_kahraman.Level(Ben)} xp {_kahraman.Xp(Ben)}/{_kahraman.XpToNext(Ben)} can {Benim.Health:0.0} mesaj [{_mesaj}]: {string.Join("; ", s)}";
+            var s = new List<string>(); foreach (Yaratik m in _savasYar) if (m.C.IsAlive && _savas.Plan.All.Contains(m.x, m.y)) s.Add($"{m.Tur.ad} {m.C.Health:0}/{m.C.MaxHealth:0} {m.C.Mood} {m.x - _savas.Plan.GateX:0} {_savas.Plan.GateY - m.y:0}");
+            return $"kamp {_savasKamp.FindIndex(k => k.S == _savas)}/{_savasKamp.Count} zorluk {_savas.Tier} {_savas.Family} yer {_savas.Plan.GateX:0} {_savas.Plan.GateY:0} ben {_x - _savas.Plan.GateX:0.0} {_savas.Plan.GateY - _y:0.0} {_savas.Stage} dalga {_savas.Wave} kalan {_savas.Left} anahtar {_savas.KeyHolder}/{_savas.KeyOnGround} top {_savaslar.Orbs.All.Count} arena {_sim.Fighters[Ben].Arena} yığın {string.Join(",", _yigin.ConvertAll(q => q.Ad))} alan {_yar.Zones.Count} svy {_kahraman.Level(Ben)} xp {_kahraman.Xp(Ben)}/{_kahraman.XpToNext(Ben)} can {Benim.Health:0.0} mesaj [{_mesaj}]: {string.Join("; ", s)}";
         }
     }
 }

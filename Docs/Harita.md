@@ -30,7 +30,7 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 | T | farenin olduğu yere ışınlan (test) |
 | P | pasif yetenek ağacı ([Yetenek.md](Yetenek.md)) |
 | Esc | açık sayfayı kapatır, inşa aracını bırakır; hiçbiri yoksa menüyü açar |
-| N, R | kampın kapısına git (oradayken basınca deneme alanına); deneme alanını ya da bitmiş kampı yenile |
+| N, R | kampın kapısına git (oradayken basınca deneme alanına); deneme alanını yenile |
 | B, Y | ana bina sergisi (32 çizim), yaratık sergisi (12 tür); tekrar basınca kampa dönülür |
 
 ## Neler var
@@ -116,7 +116,7 @@ Sayılar `Harita/Resources/Harita/GanimetAyarlari.asset` ve `YaratikAyarlari.ass
 **Ganimet (ÖNERİ).** Ölen yaratık tecrübe topları, bazen ailesinin malzemesini (boynuz, yankı tozu, kor taşı), çok nadiren bir silah bırakır.
 İhtimaller türün ailedeki yerine bağlıdır: malzeme %10, 20, 35, 100; silah %0,5, 1, 3, 10. Silahın nadirliği bölgenin zorluğundan gelir ve
 blueprint'i kapalı silahlar da düşer. Yere düşeni F ile ilk alan alır. Malzemeler henüz bir yerde harcanmıyor, yerdeki çizimleri geçicidir.
-Dalgalı kamptakiler, base koruyucuları ve deneme alanındakiler eşya düşürmez; odada hiçbir yaratık düşürmez.
+Dalgalı kamptakiler (ödülleri sandıktadır), base koruyucuları ve deneme alanındakiler eşya düşürmez; odada hiçbir yaratık düşürmez.
 
 ## Kod
 
@@ -320,24 +320,37 @@ Oyunun adı, maden ve bandın inşaat süresi, ana binanın seviye 1 ve sonrası
 
 ## Kamp
 
-31 Aralık 2026'da istendi ve eklendi, **ekip onayı bekliyor**. Base'e yakın, düz ve boş bir yere kurulur; yer yalnız haritaya bağlıdır.
+31 Aralık 2026'da eklendi, 2 Ocak 2027'de haritaya yayıldı; **ekip onayı bekliyor**. Haritada **23 dalgalı kamp** vardır: altı başlangıcın her
+birinin yakınında bir kolay kamp, kalan 17'si dışarıda. Yerleri `Resources/Harita/KampYerleri.json` dosyasındadır; her satır bir kapıdır.
+Kamp haritada kızıl çerçeveli kamp simgesiyle, gezilince görünür; biteni soluktur.
 
-1. **Meydan:** kapının önü. **N** buraya getirir, kampta ölen burada kalkar. Çitin dışıdır, oyuncular burada birbiriyle dövüşebilir;
+| Bölgenin zorluğu | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| Dalgalı kamp | 6 | 1 | 6 | 5 | 5 |
+
+Zorluk yaratıkların canını ve hasarını (gezenlerle aynı çarpanlar) ve sandığın nadirliğini belirler. Ailesi bölgesine göredir: orta ve kuzey
+Boynuzlular, batı Kayıplar, doğu ve güney Taş ailesi. Yürüyemeyen boss'lar uzaktaki oyuncuya toprağın altından gelir.
+
+1. **Meydan:** kapının önü. **N** en yakın bitmemiş kampın meydanına getirir, kampta ölen burada kalkar. Çitin dışıdır;
    tek kişilikte deneme rakibi de burada bekler.
 2. **Kapı (F):** açılınca savaş başlar. Avluda çadırlar ve kırılabilen 8 kutu vardır; kutular biraz tecrübe bırakır.
-3. **Dört dalga:** önce 3 Yavru, sonra Tosvuran ve Dikenli de katılır, her dalga öncekinden güçlüdür.
-4. **Boss:** dalgalar bitince iç kapı açılır, Koca Boynuz uyanır. Yer sarsar, hücum eder, oyuncuların üstüne gök taşı düşürür.
+3. **Dört dalga:** önce en zayıf türden 3 tane, sonra ailenin öteki türleri de katılır (Boynuzlularda Yavru, sonra Tosvuran ve Dikenli), her dalga öncekinden güçlüdür.
+4. **Boss:** dalgalar bitince iç kapı açılır, ailenin boss'u uyanır. Koca Boynuz yer sarsar, hücum eder, oyuncuların üstüne gök taşı düşürür.
    Canının yarısından sonra hızlanır.
 5. **Anahtar ve sandık:** boss anahtar düşürür, üstünden geçen alır. Arkadaki sandık onunla açılır. Anahtarı taşıyan ölürse anahtar yere düşer.
+   Sandıktan tecrübe ve havuzdan rastgele bir silah çıkar; şansları `HaritaPlani.md` H3 tablosundadır, blueprint'i kapalı silahlar da çıkar.
+   Silah sandığın önüne düşer, F ile alınır. Odada yalnız sandığı açan görür ve alır, çünkü çanta paylaşılmıyor.
 
 - **Saldırılar yerde görünür:** kızıl alan dolunca vurur. Alandan çıkan ya da o anda dash atan hasar yemez. Düz vuruş bloklanır, yetenek bloklanmaz.
 - **Tecrübe:** ölen yaratık, kutu ve sandık yere sarı ışık topları bırakır. Üstünden geçen alır; odada paylaşılmaz.
 - Yaratıklar çitin dışından vurulamaz, kapıdan çıkanın da peşini bırakır. Oklar ve yaratıklar çitten geçmez.
-- Kampta 20 saniye ayakta kimse kalmazsa kapı kapanır, kamp baştan kurulur. Biten kampı R, yarıdakini sağdaki düğme yeniler.
+- Kampta 20 saniye ayakta kimse kalmazsa kapı kapanır, kamp baştan kurulur. Yarıdakini sağdaki düğme de yeniler.
+- **Biten kamp o maçta yeniden açılmaz** (karar, 2 Ocak 2027). Yeni maçta ya da odaya girince hepsi yeniden kapalıdır.
+- **Kampın içinde PvP hep açıktır** (karar, 2 Ocak 2027): odanın PvP'si kapalı olsa da aynı kampın içindekiler birbirine vurur. Kapının önünde düğme geçerlidir.
 - Kapı açılırken yakındaki her ek oyuncu yaratıkların canını %60 artırır.
 
-Kurallar `Game/Yaratik/Sim/CampSim.cs` ve `CreatureSim.Fight.cs`; dalgalar, saldırılar ve tecrübe `Ayarlar/YaratikAyarlari.asset` içinde Camp ve Arms.
-`harita-dene`: `kamp savas kapi|sandik|sifirla|kes|boss <hasar>|yer <doğu> <kuzey>`.
+Kurallar `Game/Yaratik/Sim/CampWorld.cs` (hepsi), `CampSim.cs` (biri), `XpOrbs.cs` ve `CreatureSim.Fight.cs`; dalgalar, saldırılar ve tecrübe `Ayarlar/YaratikAyarlari.asset` içinde Camp ve Arms.
+`harita-dene`: `kamp savas git <sıra 0-22>|kapi|sandik|sifirla|kes|boss <hasar>|yer <doğu> <kuzey>`.
 
 ## Deneme alanı
 
@@ -363,7 +376,6 @@ Kurallar `Game/Yaratik/Sim/CreatureSim.Trial.cs`, ekran `Harita/Kod/HaritaKamp.c
 - Açılış filminin müziği koddan çalınan geçici müziktir; yaratıkların kükremesi başka bir oyundan (Roblox DOORS) alınmış geçici sestir. Yayımdan önce ikisi de değişecek.
 - Haritada dolaşanlardan yalnız Dikenli'nin canı var (36); ötekiler vurulunca itilir ve ailesine göre tepki verir, oyuncuya hasar vermez. Kamptaki kurallar onlara da gelsin mi?
 - Yavaşlatma ve zehir yalnız canı olanlara (Dikenli, kamp ve deneme alanı) işliyor.
-- Kampın sandığından şimdilik yalnız tecrübe çıkar. Eşya gelince ne çıksın? Haritada kaç kamp olsun?
 - Bölgelerin hasarı, dirençleri ve mağaraların içi yok.
 - Ok, büyü ve yaratıkların görüşü binaların içinden geçiyor; binaların canı yok. Dövüşle birlikte kararlaştırılacak.
 - İnşa ederken saldırıya uğrayınca araç kendiliğinden bırakılsın mı, yoksa sağ tıkla mı bırakılsın (şimdi böyle)?

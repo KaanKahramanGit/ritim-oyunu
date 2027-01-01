@@ -15,6 +15,7 @@ namespace RitimOyunu.Harita
 
         private static readonly Color Kagit = new Color32(217, 201, 163, 255), Altin = new Color32(243, 196, 138, 255), Murekkep = new Color32(29, 23, 18, 255), Turuncu = new Color32(224, 120, 58, 255);
         private static readonly string[] SimgeSira = { "baz", "cikis", "kaynak", "magara", "kamp", "boss", "cember", "harabe", "kule", "agac" };
+        private const int SimgeKamp = 4; // SimgeSira'daki yeri
 
         private void ArayuzSil() { if (_sisDoku) Destroy(_sisDoku); if (_zeminRenk) Destroy(_zeminRenk); if (_eriyen) Destroy(_eriyen); if (_yazi) Destroy(_yazi); _st = null; }
 
@@ -118,6 +119,7 @@ namespace RitimOyunu.Harita
                 float d = Uz(p.x - _x, p.y - _y) - p.r; if (d >= m) continue; m = d;
                 ne = p.Yatak != null ? YatakAd[p.Yatak.Size] + ", " + (p.Yatak.Left > 0 ? p.Yatak.Left + " altın kaldı" : "tükenmiş") : _v.Turler[p.tur].ad + " noktası, " + (p.mik > 0 ? p.mik + " kaldı" : "tükenmiş");
             }
+            foreach (KampYeri k in _savasKamp) if (Icinde(k.Yer, _x, _y, 2)) ne = "Kamp, zorluk " + k.S.Tier + "/5, " + SavasDurumu().ToLower(new System.Globalization.CultureInfo("tr-TR"));
             return ne;
         }
 
@@ -165,6 +167,11 @@ namespace RitimOyunu.Harita
                 if (!_sisYok && !p.kesif || Disarida(p.x, p.y)) continue;
                 int no = p.t == "baz" ? 16 + p.no : p.t == "cikis" && !(_sisYok ? Acik(p) : p.gAcik) ? 10 : System.Array.IndexOf(SimgeSira, p.t);
                 Simge(no, x + p.x / N * s, y + p.y / N * s, q * (p.t == "baz" ? 1.9f : 1.5f), Gorur(p.x, p.y, p.r) ? 1 : .62f);
+            }
+            foreach (KampYeri k in _savasKamp) // dalgalı kamp: kızıl çerçeveli kamp simgesi, biteni soluk
+            {
+                float X = k.S.Plan.GateX, Y = k.S.Plan.Yard.MinY; if (!_sisYok && _sis[(int)(Y / SisK) * SisN + (int)(X / SisK)] < 128 || Disarida(X, Y)) continue;
+                float a = x + X / N * s, b = y + Y / N * s, w = q * 1.6f; bool bitti = k.S.Stage == CampStage.Open; Simge(SimgeKamp, a, b, w, bitti ? .4f : 1); Cerceve(new Rect(a - w, b - w, w * 2, w * 2), bitti ? new Color(.6f, .6f, .6f, .5f) : Isaret, 1.5f);
             }
             if (Koyum == null) return;
             float kx = x + (float)Koyum.Grid.CentreX / N * s, ky = y + (float)Koyum.Grid.CentreY / N * s, kq = q * 1.9f;
