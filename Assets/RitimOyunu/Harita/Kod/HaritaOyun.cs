@@ -1,4 +1,6 @@
 using System;
+using RitimOyunu.Game.Online.Sim;
+using RitimOyunu.Game.Koy.Sim;
 using System.Collections.Generic;
 using RitimOyunu.Game.Agac.Sim;
 using RitimOyunu.Game.Combat.Client;
@@ -190,14 +192,14 @@ namespace RitimOyunu.Harita
             Girdi(out float sx, out float sy);
             if (DenemeYon.sqrMagnitude > 0) { sx = DenemeYon.x; sy = DenemeYon.y; }
             _aci += (_hAci - _aci) * Mathf.Min(1, _dt * 9); _uz += (_hUz - _uz) * Mathf.Min(1, _dt * 7);
-            DovusIlerle(sx, sy, Uz(sx, sy)); _baglanti?.Flush(); KoyAksin(); KazSurdur();
+            DovusIlerle(sx, sy, Uz(sx, sy)); _baglanti?.Flush(); KoyAksin();
 
             if (saatAksin && !Misafir) { saat += _dt / 12; if (saat >= 24) { saat -= 24; _gunNo++; } }
             _h += (_v.Yukseklik(_x, _y) - _h) * Mathf.Min(1, _dt * 14);
             Isik();
             float hg = _sisYok ? 5000 : 26 - (11 - (FenerYanik ? _esyaAyar.LanternSight : 0)) * Yum((_gece - .4f) / .6f) + Mathf.Min(9, Mathf.Max(0, _h - 2) * 1.3f);
             _gorus += (hg - _gorus) * (_sisYok ? 1 : Mathf.Min(1, _dt * 3));
-            if (!Online) DunyaAksin(); // odada kaynaklar henüz paylaşılmıyor
+            if (!Online) DunyaAksin(); else if (!Misafir) OdaKaynak();
             if (_t - _sonAn > .13f) { _sonAn = _t; if (!_sisYok) GorGuncelle(); }
             KazSurdur(); Cikis();
             if (_mesaj.Length > 0 && Time.unscaledTime > _mesajBitis) _mesaj = "";
@@ -317,7 +319,7 @@ namespace RitimOyunu.Harita
             string kamp = KampEylem(out _); if (kamp != null) return kamp;
             if (OrtakYakin(out SharedDrop od)) return OrtakAd(od.What) + " al (F)";
             if (YakinEsya() is GroundItem yerde) return yerde.Item.Name + " al (F)";
-            if (Online) return null; // toplama, ağaç ve çıkış odada henüz paylaşılmıyor
+            if (MadenYakin() is Mine md) return "Maden binasından al (F), " + md.Stored + " altın";
             if (!Olu && YiginYakin() is Yigin yg) return yg.Ad + " al (F)";
             foreach (Kaynak p in _v.Kaynaklar) { float d = Uz(p.x - _x, p.y - _y); if (d < m && p.mik > 0) { m = d; kaynak = p; } }
             if (kaynak != null) return kaynak.Yatak != null ? "Altın kaz (F basılı)" : _v.Turler[kaynak.tur].ad + " topla (F)";
@@ -337,12 +339,13 @@ namespace RitimOyunu.Harita
         {
             if (KampEylemYap() || OrtakAl() || YerdenAl() || Eylem(out Kaynak k, out Vector3 yer, out float sn) == null) return;
             if (!Olu && YiginYakin() != null) { EsyaKomut(ItemAction.Loot); return; }
+            if (MadenYakin() is Mine md) { MadenAl(md); return; }
             if (k?.Yatak != null) { AltinKaz(k); return; }
             if (k == null && sn == 0) { Tree a = YakinAgacim(); if (a != null) KesBasla(a, !tus); else OltaBasla(!tus); return; }
             if (k != null)
             {
                 if (_t - _toplaAn < .35f / (float)Gucum.Scale(SkillStat.GatherSpeed)) return;
-                _toplaAn = _t; k.mik--; int ver = Mathf.Max(1, k.ver); _canta[k.tur] += ver;
+                _toplaAn = _t; if (Misafir) { OdaKomut(RoomAction.Gather, KaynakNo(k)); return; } k.mik--; int ver = Mathf.Max(1, k.ver); _canta[k.tur] += ver;
                 Mesaj("+" + ver + " " + _v.Turler[k.tur].ad + (k.mik > 0 ? "" : k.t == "altin" ? ". Bu nokta bitti" : ". Bu nokta bitti, zamanla yenilenir"), 2.5f);
             }
             else if (!_sayacVar) { _sayacVar = true; _sayacYer = yer; _sayac = sn; }
@@ -356,6 +359,10 @@ namespace RitimOyunu.Harita
             if (_sayac > 0) return;
             _sayacVar = false; int n = 0;
             for (int i = 0; i < _canta.Length; i++) { n += _canta[i]; _depo[i] += _canta[i]; _canta[i] = 0; }
+            if (Online) // oda sürer: yalnız çıkanın kaynağı kurtulur, kendisi kapıda yeniden başlar
+            {
+                string acilan = BlueprintAc(); Dogus(OnlineDogus); Mesaj((n > 0 ? "Çıkış başarılı, " + n + " kaynak çıkardın" : "Çıkış başarılı") + (acilan.Length > 0 ? ". Yeni blueprint: " + acilan : ""), 8); return;
+            }
             string plan = BlueprintAc(); MacBitti(); Basla(); YeniKosu();
             Mesaj((n > 0 ? "Çıkış başarılı, " + n + " kaynak çıkardın" : "Çıkış başarılı") + (plan.Length > 0 ? ". Yeni blueprint: " + plan : ". Yeni maç başladı"), 8);
         }
@@ -398,6 +405,7 @@ namespace RitimOyunu.Harita
                         Vector2 c = CadirYer(p, i);
                         _yakinEngel.Add(new Vector3(c.x - .9f, c.y, 1.6f)); _yakinEngel.Add(new Vector3(c.x + .9f, c.y, 1.6f));
                     }
+            foreach (Mine m in _madenler.All) { Kaynak k = _v.Kaynaklar[m.Node]; if (Mathf.Abs(k.x - _x) < 8 && Mathf.Abs(k.y - _y) < 10) _yakinEngel.Add(new Vector3(k.x, k.y - MadenOnu - .6f, 1.7f)); }
             if (_dizili) for (int i = 0; i < KlasSayi; i++) { Vector2 d = DizYer(i); _yakinEngel.Add(new Vector3(d.x, d.y, .6f)); }
         }
 

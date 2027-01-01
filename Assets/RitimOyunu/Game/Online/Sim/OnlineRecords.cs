@@ -8,7 +8,7 @@ namespace RitimOyunu.Game.Online.Sim
     public static class OnlineRules
     {
         /// <summary>Paketlerin biçimi değişince artar; farklı sürümler birbirine bağlanmaz.</summary>
-        public const int Version = 10;
+        public const int Version = 11;
         /// <summary>Odayı kuran dahil.</summary>
         public const int MaxPlayers = 4;
         /// <summary>Oda sahibi kaç tikte bir durum yollar: saniyede 30.</summary>
@@ -35,7 +35,42 @@ namespace RitimOyunu.Game.Online.Sim
         /// <summary>Value: ölen oyuncunun üstünden yere düşen altın.</summary>
         DropGold,
         /// <summary>Yerdeki ortak ganimeti almak istiyorum. Value: SharedDrop.Id.</summary>
-        TakeDrop
+        TakeDrop,
+
+        // ---- Ortak dünya. Kaynaklar "tür × 100000 + miktar" diye tek sayıdır.
+        /// <summary>Çantamdan bedele katkım; ardından gelen işin bedelinde kullanılır, artanı geri gelir. Value: kaynak.</summary>
+        Offer,
+        /// <summary>Value, Extra: ana binanın yeri.</summary>
+        FoundBase,
+        UpgradeBase,
+        /// <summary>Value: hücre (x + y × 256), Extra: 1 kapı.</summary>
+        BuildWall,
+        /// <summary>Value: hücre.</summary>
+        DemolishWall,
+        /// <summary>Tezgâhın bedelini öde. Value: ItemAction, Extra: tarif.</summary>
+        PayBench,
+        /// <summary>Çantamdan depoya. Value: eşyanın numarası.</summary>
+        StoreItem,
+        /// <summary>Value: kaynak.</summary>
+        StoreMaterial,
+        /// <summary>Value: 0 depo, yoksa yığının numarası; Extra: eşyanın numarası.</summary>
+        TakeItem,
+        /// <summary>Value: 0 depo, yoksa yığının numarası; Extra: kaynak.</summary>
+        TakeMaterial,
+        /// <summary>Value: kaynağın sırası, Extra: daha taşıyabileceğim miktar.</summary>
+        Gather,
+        /// <summary>Value: yatağın sırası.</summary>
+        BuildMine,
+        /// <summary>Value: yatağın sırası, Extra: daha taşıyabileceğim miktar.</summary>
+        TakeMine,
+        /// <summary>Value: kestiğim ağaç, Extra: devrildiği yön (derece).</summary>
+        FellTree,
+        /// <summary>Ağaç keserken harcanan stamina. Value: yüzde biri.</summary>
+        Work,
+        /// <summary>Çantamdan yere bıraktığım. Value: eşyanın numarası.</summary>
+        DropItem,
+        /// <summary>Value: daha ne kadar altın taşıyabilirim.</summary>
+        GoldRoom
     }
 
     public enum InputKind
@@ -52,9 +87,12 @@ namespace RitimOyunu.Game.Online.Sim
         public readonly int Action, Value;
         /// <summary>Yalnız dövüş komutlarında: yön (derece) ve nişanın uzaklığı (metre).</summary>
         public readonly double Aim, Distance;
+        /// <summary>Yalnız oda komutlarında: ikinci sayı.</summary>
+        public readonly int Extra;
 
-        public InputCommand(InputKind kind, int action, int value, double aim = 0, double distance = 0)
+        public InputCommand(InputKind kind, int action, int value, double aim = 0, double distance = 0, int extra = 0)
         {
+            Extra = extra;
             Kind = kind; Action = action; Value = value; Aim = aim; Distance = distance;
         }
     }
@@ -102,7 +140,19 @@ namespace RitimOyunu.Game.Online.Sim
         public float X, Y;
     }
 
-    public enum RoomNote { Joined, Left, PvpChanged, CampRenewed, TrialFightChanged, ItemStolen }
+    public enum RoomNote { Joined, Left, PvpChanged, CampRenewed, TrialFightChanged, ItemStolen,
+        /// <summary>Value: BaseNote.</summary>
+        Base,
+        /// <summary>Oyuncunun çantasına girer. Value: kaynak (tür × 100000 + miktar).</summary>
+        GotMaterial,
+        /// <summary>Value: eşyanın numarası.</summary>
+        GotItem,
+        /// <summary>Tezgâhın bedeli ödendi, eşyayı yapabilir. Value: ItemAction + tarif × 16.</summary>
+        BenchPaid
+    }
+
+    /// <summary>Base'e dair haberler ve geri çevrilen istekler.</summary>
+    public enum BaseNote { Founded, Upgrading, MineBuilt, Refused, NoResources, StashFull, Gone }
 
     /// <summary>Oda sahibinin bir tikteki dünyası, bir misafire göre.</summary>
     public sealed class Snapshot

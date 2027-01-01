@@ -68,6 +68,15 @@ namespace RitimOyunu.Game.Koy.Sim
             Towers.Step(Threats);
         }
 
+        // ---- Online, misafir tarafı: köy burada işlemez, oda sahibininki gösterilir ----
+
+        public void Mirror(bool done, int level, bool working, double progress, double health, bool besieged, IReadOnlyList<(int X, int Y, bool IsGate, float Health)> walls)
+        {
+            Main.Mirror(done, level, working, progress, health);
+            Walls.Mirror(Main.Level, walls);
+            IsBesieged = besieged;
+        }
+
         // ---- Base ----
 
         /// <summary>Sıradaki seviye; en üstteyse null.</summary>
@@ -310,6 +319,15 @@ namespace RitimOyunu.Game.Koy.Sim
             return verdict;
         }
 
+        /// <summary>Misafir: oda sahibinin kurduğu köy. Yerin uygunluğuna o baktı.</summary>
+        public void MirrorFound(double x, double y)
+        {
+            var grid = new VillageGrid(Snap(x), Snap(y), Settings);
+            Village = new Village(grid, VillageSite.MapOf(grid, Settings, _ground), _town, _base);
+            _site = _exitSite = null;
+            _siteMap = null;
+        }
+
         /// <summary>Ana bina yıkıldı: köy haritadan kalkar, kurma hakkı geri gelmez.</summary>
         public void Lose() { Restart(); _isLost = true; }
 
@@ -320,6 +338,14 @@ namespace RitimOyunu.Game.Koy.Sim
             _isLost = false;
             _site = _exitSite = null;
             _siteMap = null;
+        }
+
+        /// <summary>Kesilmiş ağaç yerine döner (yeni oda). Köy kuruluyken çağrılmaz.</summary>
+        public void AddObstacle(double x, double y, double radius)
+        {
+            _ground.AddObstacle(x, y, radius);
+            _walk.AddObstacle(x, y, radius);
+            _site = _exitSite = null;
         }
 
         /// <summary>

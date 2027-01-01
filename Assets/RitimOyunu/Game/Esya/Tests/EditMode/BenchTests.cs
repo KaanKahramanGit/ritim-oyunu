@@ -66,6 +66,20 @@ namespace RitimOyunu.Game.Esya.Tests
             CollectionAssertSame(Starting, seen);
         }
 
+        /// <summary>Odada bedeli oda sahibi harcar; eşya oyuncunun kendi çantasında yapılır.</summary>
+        [Test]
+        public void PaidForgeSpendsNothingHere()
+        {
+            var rig = new Rig();
+            rig.Materials.Wood = rig.Materials.Stone = 0;
+            Assert.AreEqual(ItemResult.NoResources, rig.Do(ItemAction.Forge));
+            rig.Sim.Submit(new ItemCommand(rig.Sim.Tick, 0, ItemAction.Forge, isPaid: true));
+            rig.Sim.Step();
+            Assert.IsTrue(rig.Sim.Events[0].Result == ItemResult.Done && rig.Sim.Events[0].IsPaid);
+            Assert.AreEqual(0, rig.Materials.Wood);
+            Assert.IsTrue(rig.Sim.GiveAway(0, 0) != null && rig.Player.Bag.Count == 0);
+        }
+
         [TestCase(0, Rarity.Normal)]
         [TestCase(1, Rarity.Magic)]
         [TestCase(2, Rarity.Rare)]

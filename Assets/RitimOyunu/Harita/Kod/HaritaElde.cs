@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using RitimOyunu.Game.Combat.Sim;
 using RitimOyunu.Game.Esya.Sim;
+using RitimOyunu.Game.Online.Sim;
 using UnityEngine;
 
 namespace RitimOyunu.Harita
@@ -62,6 +63,7 @@ namespace RitimOyunu.Harita
         // ------------------------------------------------------------------ yerde
         private void YereBirak(ItemSettings e)
         {
+            if (Online) { OdaKomut(RoomAction.DropItem, _esyaAyar.Encode(e)); Mesaj(e.Name + " yere bırakıldı, herkes alabilir", 2); Cal(_sesTik, .7f); return; } // odada yerdeki eşya ortaktır
             float x = _x + _dx * 1.6f, y = _y + _dy * 1.6f; if (!_v.Gecer(x, y)) { x = _x; y = _y; }
             _yerde.Drop(e, x, y, YerdeAralik, (a, b) => _v.Gecer((float)a, (float)b)); Mesaj(e.Name + " yere bırakıldı", 2); Cal(_sesTik, .7f);
         }

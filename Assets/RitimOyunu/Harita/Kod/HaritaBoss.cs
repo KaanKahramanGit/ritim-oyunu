@@ -79,13 +79,15 @@ namespace RitimOyunu.Harita
         private ItemSettings NumaradanSilah(int no) => _esyaAyar.Decode(no);
 
         // ------------------------------------------------------------------ yerdeki ortak ganimet
-        private bool OrtakYakin(out SharedDrop d) { d = default; return !Olu && _ortak != null && _ortak.TryNearest(_x, _y, out d) && NumaradanSilah(d.What) != null; }
-        private string OrtakAd(int ne) => NumaradanSilah(ne)?.Name;
+        private bool OrtakYakin(out SharedDrop d) { d = default; return !Olu && _ortak != null && _ortak.TryNearest(_x, _y, out d) && (MalzemeNo(d.What) >= 0 || NumaradanSilah(d.What) != null); }
+        /// <summary>Eksi numara malzemedir: -1 ilk tür.</summary>
+        private int MalzemeNo(int ne) => ne < 0 && -1 - ne < _v.Turler.Length ? -1 - ne : -1;
+        private string OrtakAd(int ne) => MalzemeNo(ne) is int t && t >= 0 ? _v.Turler[t].ad : NumaradanSilah(ne)?.Name;
 
         private bool OrtakAl()
         {
             if (!OrtakYakin(out SharedDrop d)) return false;
-            if (_bekleyen.Count > 0 || !Esyam.HasRoomFor(NumaradanSilah(d.What))) Mesaj("Çantada uygun boşluk yok", 3); else OdaKomut(RoomAction.TakeDrop, d.Id);
+            if (MalzemeNo(d.What) < 0 && (_bekleyen.Count > 0 || !Esyam.HasRoomFor(NumaradanSilah(d.What)))) Mesaj("Çantada uygun boşluk yok", 3); else OdaKomut(RoomAction.TakeDrop, d.Id);
             return true;
         }
 
@@ -98,6 +100,7 @@ namespace RitimOyunu.Harita
 
         private void OrtakAlindi(int kim, int ne, float x, float y)
         {
+            if (MalzemeNo(ne) is int t && t >= 0) { if (kim == Ben) { _canta[t]++; Mesaj("+1 " + _v.Turler[t].ad, 3); Cal(_sesTik, .8f); } return; }
             ItemSettings e = NumaradanSilah(ne); if (e == null) return;
             if (kim == Ben) { _bekleyen.Add(e); Mesaj(e.Name + " çantanda (" + NadirYazi(e) + ")", 4); Cal(_sesTik, .8f); }
             else if (Gorur(x, y)) Mesaj(OyuncuAdi(kim) + " aldı: " + e.Name, 4);
@@ -108,7 +111,7 @@ namespace RitimOyunu.Harita
         private void OrtakCanli(DizAgi O)
         {
             if (_ortak == null) return;
-            foreach (SharedDrop d in _ortak.All) if (Gorur(d.X, d.Y)) Ekle(O, "sandik", d.X, d.Y, _v.Yukseklik(d.X, d.Y), -2.2f, false);
+            foreach (SharedDrop d in _ortak.All) if (Gorur(d.X, d.Y)) { int t = MalzemeNo(d.What); Ekle(O, t < 0 ? "sandik" : Array.Find(AileMalzeme, m => m.Id == _v.Turler[t].id).Cizim ?? "sandik", d.X, d.Y, _v.Yukseklik(d.X, d.Y), t < 0 ? -2.2f : -1.4f, false); }
         }
 
         /// <summary>Nadirliğinin renginde ışık; uyanık boss'un alanı da yerde çizgiyle görünür.</summary>

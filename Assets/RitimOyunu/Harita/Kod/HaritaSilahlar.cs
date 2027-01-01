@@ -29,7 +29,7 @@ namespace RitimOyunu.Harita
                 {
                     if (_tik == _o._sim.Tick) return _liste;
                     _tik = _o._sim.Tick; _liste.Clear();
-                    foreach (Yaratik m in _o._v.Yaratiklar) if (m.Var && !m.C.IsShow && m.C.Mood != Mood.Sleep) _liste.Add(new FieldCreature(~m.C.Id, m.x / Olcek, -m.y / Olcek, m.Govde / Olcek, _o.Koruyucum(m.C) ? Ben : -1));
+                    foreach (Yaratik m in _o._v.Yaratiklar) if (m.Var && !m.C.IsShow && m.C.Mood != Mood.Sleep) _liste.Add(new FieldCreature(~m.C.Id, m.x / Olcek, -m.y / Olcek, m.Govde / Olcek, m.C.IsGuard && !_o.Zindan && !_o._baseRakip ? _o._baseSahip : -1));
                     _o.YapiHedefleri(_liste);
                     foreach (Turret t in _o._taret.Turrets) _liste.Add(new FieldCreature(t.TargetId, t.X, t.Z, _o._taret.Settings.Radius, t.Owner));
                     return _liste;

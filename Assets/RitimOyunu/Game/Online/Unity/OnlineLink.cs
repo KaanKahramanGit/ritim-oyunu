@@ -4,6 +4,7 @@ using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using Unity.Collections;
 using Unity.Networking.Transport;
+using Unity.Networking.Transport.Utilities;
 using Unity.Networking.Transport.Relay;
 using UnityEngine;
 
@@ -60,7 +61,7 @@ namespace RitimOyunu.Game.Online.Client
         private static NetworkSettings Settings()
         {
             var settings = new NetworkSettings();
-            settings.WithNetworkConfigParameters(connectTimeoutMS: 1000, maxConnectAttempts: 12, disconnectTimeoutMS: 10000);
+            settings.WithNetworkConfigParameters(connectTimeoutMS: 1000, maxConnectAttempts: 12, disconnectTimeoutMS: 10000);            settings.WithFragmentationStageParameters(payloadCapacity: 64 * 1024); // ortak dünya paketi kalabalık odada varsayılanı (4 KB) aşar
             return settings;
         }
 

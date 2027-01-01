@@ -91,6 +91,21 @@ namespace RitimOyunu.Game.Koy.Sim
             foreach (WallPiece piece in _pieces) piece.Body.Raise(HealthOf(piece.IsGate));
         }
 
+        /// <summary>Misafir: parçalar oda sahibinden gelir.</summary>
+        internal void Mirror(int level, IReadOnlyList<(int X, int Y, bool IsGate, float Health)> from)
+        {
+            _level = level;
+            var keep = new HashSet<Cell>();
+            foreach ((int x, int y, bool gate, float health) in from)
+            {
+                var cell = new Cell(x, y);
+                keep.Add(cell);
+                WallPiece piece = CanBuild(cell, gate) ? Build(cell, gate) : At(cell);
+                piece?.Body.Mirror(HealthOf(piece.IsGate), health);
+            }
+            for (int i = _pieces.Count - 1; i >= 0; i--) if (!keep.Contains(_pieces[i].Cell)) Remove(_pieces[i]);
+        }
+
         internal void Tick()
         {
             foreach (WallPiece piece in _pieces) piece.Body.Tick();

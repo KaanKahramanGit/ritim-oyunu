@@ -87,5 +87,10 @@ namespace RitimOyunu.Game.Koy.Sim
         };
         /// <summary>İki kazışın arası.</summary>
         public float DigTime = 0.8f;
+
+        /// <summary>Maden binası: bedeli, inşaatı, bir altının süresi ve içinde en çok kaç altın durur. ÖNERİ.</summary>
+        public int MineWood = 20, MineStone = 10;
+        public float MineBuildSeconds = 10, MineSeconds = 2;
+        public int MineStore = 50;
     }
 }

@@ -26,6 +26,13 @@ namespace RitimOyunu.Game.Koy.Sim
             return got;
         }
 
+        /// <summary>Maden binası çıkarır.</summary>
+        /// <returns>Çıkan altın.</returns>
+        public int Take(int count) { int got = Math.Max(0, Math.Min(count, Left)); Left -= got; return got; }
+
+        /// <summary>Misafir: kalan altın oda sahibinden gelir.</summary>
+        public void Mirror(int left) => Left = Math.Max(0, Math.Min(Max, left));
+
         /// <summary>Yeni maç.</summary>
         public void Refill() => Left = Max;
 

@@ -79,6 +79,22 @@ namespace RitimOyunu.Game.Esya.Sim
             return Math.Max(0, count) - left;
         }
 
+        /// <returns>Bu eşya depodaysa çıkarılır; yoksa false.</returns>
+        public bool Take(ItemSettings item)
+        {
+            int at = _slots.FindIndex(s => s.Item != null && s.Item == item);
+            if (at < 0) return false;
+            _slots.RemoveAt(at);
+            return true;
+        }
+
+        /// <summary>Misafir: gözler oda sahibinden gelir.</summary>
+        public void Mirror(IEnumerable<(ItemSettings Item, int Kind, int Count)> slots)
+        {
+            _slots.Clear();
+            foreach ((ItemSettings item, int kind, int count) in slots) _slots.Add(new StashSlot { Item = item, Kind = item == null ? kind : -1, Count = count });
+        }
+
         internal int TakeAt(int slot, int count)
         {
             int taken = Math.Min(count, _slots[slot].Count);

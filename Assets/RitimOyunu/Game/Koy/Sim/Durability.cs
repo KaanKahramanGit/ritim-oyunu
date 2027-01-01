@@ -35,6 +35,8 @@ namespace RitimOyunu.Game.Koy.Sim
             Max = max;
         }
 
+        internal void Mirror(double max, double health) { Max = max; Health = Math.Max(0, Math.Min(max, health)); }
+
         internal void Tick()
         {
             if (IsBroken || Health >= Max || ++_untouched <= _settings.RepairDelay * WorldClock.TicksPerSecond) return;

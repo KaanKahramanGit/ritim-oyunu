@@ -47,18 +47,19 @@ namespace RitimOyunu.Game.Online.Tests
             var frames = new List<InputFrame>();
             for (int i = 0; i < 5; i++) frames.Add(new InputFrame { Tick = 700 + i, X = i, Y = -i, Facing = 10 * i, Ran = i == 2, IsMoving = true });
             frames[1].Commands.Add(new InputCommand(InputKind.Combat, (int)CombatAction.Ability, 2, 45, 6.5));
-            frames[1].Commands.Add(new InputCommand(InputKind.Room, (int)RoomAction.SetPvp, 1));
+            frames[1].Commands.Add(new InputCommand(InputKind.Room, (int)RoomAction.BuildWall, 1, extra: -4));
             frames[3].Commands.Add(new InputCommand(InputKind.Hands, 2, 1));
             frames[0].Gear = frames[1].Gear = new[] { 5001234, 125, 0, 0, 401, 0, 0, 0, 0, 0 };
             frames[2].Gear = frames[3].Gear = new[] { 5001234, 125, 0, 0, 401, 0, 215, 0, 0, 0 };
             frames[3].IsLit = true; frames[3].Equipment = 2047;
             var w = new PacketWriter();
-            Codec.WriteInput(w, 33, frames, frames.Count);
+            Codec.WriteInput(w, 33, 7, frames, frames.Count);
             PacketReader r = Read(w);
             Assert.AreEqual((int)PacketKind.Input, r.Byte());
             var back = new List<InputFrame>();
-            Codec.ReadInput(r, out int note, back);
+            Codec.ReadInput(r, out int note, out int world, back);
             Assert.AreEqual(33, note);
+            Assert.AreEqual(7, world);
             Assert.AreEqual(5, back.Count);
             Assert.AreEqual(2047, back[3].Equipment);
             Assert.AreEqual(5001234, back[1].Gear[0]);
@@ -73,7 +74,7 @@ namespace RitimOyunu.Game.Online.Tests
             Assert.AreEqual(2, back[1].Commands.Count);
             Assert.AreEqual(45, back[1].Commands[0].Aim, 0.01);
             Assert.AreEqual(6.5, back[1].Commands[0].Distance, 1e-6);
-            Assert.IsTrue(back[1].Commands[1].Kind == InputKind.Room && back[1].Commands[1].Value == 1);
+            Assert.IsTrue(back[1].Commands[1].Kind == InputKind.Room && back[1].Commands[1].Value == 1 && back[1].Commands[1].Extra == -4);
             Assert.IsTrue(back[3].Commands[0].Kind == InputKind.Hands && back[3].Commands[0].Action == 2 && back[3].Commands[0].Value == 1);
             Assert.IsTrue(back[3].IsLit && !back[2].IsLit);
         }
@@ -210,7 +211,7 @@ namespace RitimOyunu.Game.Online.Tests
                 var r = new PacketReader();
                 r.Open(data, random.Next(2) == 0 ? data.Length : random.Next(1, data.Length));
                 r.Byte();
-                try { if (i % 2 == 0) codec.ReadSnapshot(r); else Codec.ReadInput(r, out _, frames); }
+                try { if (i % 2 == 0) codec.ReadSnapshot(r); else Codec.ReadInput(r, out _, out _, frames); }
                 catch (PacketException) { }
             }
         }

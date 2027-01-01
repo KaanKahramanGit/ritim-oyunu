@@ -84,7 +84,7 @@ namespace RitimOyunu.Harita
         }
 
         // ------------------------------------------------------------------ tuşlar
-        private void EsyaKomut(ItemAction ne, int goz = 0, int el = 0) => _esya.Submit(new ItemCommand(_esya.Tick, Ben, ne, goz, el));
+        private void EsyaKomut(ItemAction ne, int goz = 0, int el = 0) { if (Misafir && OdaEsya(ne, goz)) return; _esya.Submit(new ItemCommand(_esya.Tick, Ben, ne, goz, el)); }
 
         private void CantaAcKapa()
         {
@@ -110,8 +110,8 @@ namespace RitimOyunu.Harita
         // ------------------------------------------------------------------ tik
         private void EsyaAdim()
         {
-            _esya.SetState(Ben, Savasta && !_silahPanel || Benim.IsWeaponAway || Benim.IsSwapping || Olu, !Online && KoyYakin && Koyum.Main.IsDone); // köy odada henüz kapalı
-            _esya.SetBase(Ben, _stash, Koyum == null ? 0 : Koyum.Main.Level, Koyum != null && Koyum.IsBesieged); _esya.SetPile(Ben, Online || Olu ? null : YiginYakin()?.Icerik); _esya.Step();
+            _esya.SetState(Ben, Savasta && !_silahPanel || Benim.IsWeaponAway || Benim.IsSwapping || Olu, KoyYakin && BaseBitti && BaseBizim);
+            _esya.SetBase(Ben, _stash, Koyum == null ? 0 : Koyum.Main.Level, Koyum != null && Koyum.IsBesieged); _esya.SetPile(Ben, Olu ? null : YiginYakin()?.Icerik); _esya.Step();
             _sim.SetEquipment(Ben, EquipmentMask());
             foreach (ItemEvent o in _esya.Events) EsyaOldu(o);
             if (Esyam.Revision != _gearRevision)
@@ -131,6 +131,11 @@ namespace RitimOyunu.Harita
                 : o.Result == ItemResult.NotAtBase ? "Bunun için bitmiş base’inin yanında ol" : o.Result == ItemResult.NoResources ? "Kaynak yetmiyor"
                 : o.Result == ItemResult.StashFull ? "Depo dolu: base’ini yükselt ya da yer aç" : o.Result == ItemResult.Besieged ? "Kuşatma altında tezgâh çalışmaz" : "";
             if (o.Result == ItemResult.BagFull && (o.Action == ItemAction.Fetch || o.Action == ItemAction.Loot) && o.Item == null) neden = "En çok " + _baseAyar.GoldLimit + " altın taşıyabilirsin";
+            if (o.IsPaid && o.Result != ItemResult.Done) // bedeli ödenmişti, sığmadı: kaynak geri
+            {
+                if (o.Action == ItemAction.Forge) { _canta[TurNo("odun")] += _esyaAyar.Bench.Wood; _canta[TurNo("tas")] += _esyaAyar.Bench.Stone; _canta[_altinNo] += Bench.At(_esyaAyar, Koyum == null ? 0 : Koyum.Main.Level).Gold; }
+                else { _canta[TurNo("odun")] += _esyaAyar.Items[o.Index].Wood; _canta[TurNo("tas")] += _esyaAyar.Items[o.Index].Stone; }
+            }
             if (o.Result != ItemResult.Done) { if (neden.Length > 0) Mesaj(neden, 3); return; }
             if (o.Action == ItemAction.Craft) { Mesaj(o.Item.Name + " yapıldı, çantanda", 3); Cal(_sesBlok, .5f); }
             if (o.Action == ItemAction.Forge) { Mesaj("Tezgâhtan çıktı: " + o.Item.Name + " (" + NadirYazi(o.Item) + ")", 5); Cal(_sesBlok, .7f); HalkaEkle(_x, _y, .5f, 3, .5f, .8f, NadirRenk(o.Item)); }
@@ -412,7 +417,7 @@ namespace RitimOyunu.Harita
                 + (w.Leaps ? ". Atılma " + Say(w.LeapDamage) + " hasar, " + Say(w.LeapDistance) + " m" : "") + (w.Marks ? ". Çarpışma " + Say(w.PulseDamage) + " hasar, işaret " + Say(w.MarkTime) + " sn" : "") + ".\n";
         }
 
-        private void KaynakVer() { _canta[TurNo("odun")] += 100; _canta[TurNo("tas")] += 100; _canta[_altinNo] = _baseAyar.GoldLimit; }
+        private void DenemeKaynak() { _canta[TurNo("odun")] += 100; _canta[TurNo("tas")] += 100; _canta[_altinNo] = _baseAyar.GoldLimit; }
 
         private void HepsiniVer()
         {

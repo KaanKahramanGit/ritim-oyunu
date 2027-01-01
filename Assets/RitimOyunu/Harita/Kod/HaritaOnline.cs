@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using RitimOyunu.Game.Combat.Sim;
+using RitimOyunu.Game.Esya.Sim;
 using RitimOyunu.Game.Ganimet.Sim;
 using RitimOyunu.Game.Online.Client;
 using RitimOyunu.Game.Online.Sim;
@@ -18,7 +19,7 @@ namespace RitimOyunu.Harita
     public sealed partial class HaritaOyun
     {
         /// <summary>Oda sahibinde, bir misafirin bağlantısı.</summary>
-        private sealed class Konuk { public int Es, SonNot; public readonly InputQueue Sira = new InputQueue(); }
+        private sealed class Konuk { public int Es, SonNot, SonDunya, YollananDunya, DunyaAn; public readonly InputQueue Sira = new InputQueue(); }
 
         private const float YaratikUzak = 110; // misafire bu kadar yakındaki yaratıklar yollanır
         private const string KapandiYazi = "Oda kapandı: odayı kuran çıktı ya da bağlantı koptu";
@@ -58,7 +59,7 @@ namespace RitimOyunu.Harita
             foreach (Rakip r in _otekiler) { _sim.Leave(r.Id); r.Pesinde = false; r.Hat = null; }
             _yetenek.ResetPlayer(Ben, _secili); _kahraman.ResetPlayer(Ben, _secili); _sonSeviye = 1; GucUygula(Ben); _sim.SetRanged(Ben, Uzakci); _sim.Revive(Ben); TakimKur();
             _yarNo = new Dictionary<int, Yaratik>(); foreach (Yaratik m in _v.Yaratiklar) { m.SonGelen = -1; _yarNo[m.C.Id] = m; }
-            ElleriVer(); _yar.SetTrialsFight(false); _savaslar.Restart(); OyunaGir(true); KampAile(0); OnlineDogus();
+            OdaDunyasi(); ElleriVer(); _yar.SetTrialsFight(false); _savaslar.Restart(); OyunaGir(true); KampAile(0); OnlineDogus();
         }
 
         private void OnlineAl()
@@ -112,7 +113,7 @@ namespace RitimOyunu.Harita
                     if (r == null) { Codec.WriteRefused(_paket, RefuseReason.Full); Yolla(es); return; }
                     KonukGirdi(r, es, klas); break;
                 case PacketKind.Input when r != null:
-                    Codec.ReadInput(_gelen, out int not, _kareler); r.Hat.SonNot = Mathf.Clamp(not, r.Hat.SonNot, _notlar.Last); r.Hat.Sira.Add(_kareler); break;
+                    Codec.ReadInput(_gelen, out int not, out int dunya, _kareler); r.Hat.SonDunya = Mathf.Clamp(dunya, r.Hat.SonDunya, _besleme.Revision); r.Hat.SonNot = Mathf.Clamp(not, r.Hat.SonNot, _notlar.Last); r.Hat.Sira.Add(_kareler); break;
                 case PacketKind.Bye when r != null: KonukCikti(r); break;
             }
         }
@@ -122,7 +123,7 @@ namespace RitimOyunu.Harita
             r.Hat = new Konuk { Es = es, SonNot = _notlar.Last }; r.Klas = klas; r.Seviye = 1; r.Yuruyor = r.Kosuyor = r.Cokmus = r.Fenerli = false;
             YerBul(_savaslar.Camps[0].Plan.GateX + (r.Id - 1.5f) * 4, _savaslar.Camps[0].Plan.GateY + 9, out r.X, out r.Y); r.OncX = r.GX = r.X; r.OncY = r.GY = r.Y; r.Dx = 0; r.Dy = -1;
             _yetenek.ResetPlayer(r.Id, klas); _kahraman.ResetPlayer(r.Id, klas);
-            _loadouts[r.Id] = null;
+            _loadouts[r.Id] = null; _altinYer[r.Id] = 0; Array.Clear(_tepsi[r.Id], 0, _tepsi[r.Id].Length); // altını kendi yerini bildirince toplar
             _sim.Join(r.Id, r.X / Olcek, -r.Y / Olcek, Derece(r.Dx, r.Dy), UzakciMi(klas)); GucUygula(r.Id); _sim.Revive(r.Id); TakimKur();
             _notlar.Add(_sim.Tick, NoteKind.Room, (int)RoomNote.Joined, r.Id); OdaOldu(RoomNote.Joined, r.Id, 0);
         }
@@ -130,7 +131,7 @@ namespace RitimOyunu.Harita
         private void KonukCikti(Rakip r)
         {
             _notlar.Add(_sim.Tick, NoteKind.Room, (int)RoomNote.Left, r.Id); OdaOldu(RoomNote.Left, r.Id, 0);
-            _baglanti.Disconnect(r.Hat.Es); r.Hat = null; _sim.Leave(r.Id);
+            _baglanti.Disconnect(r.Hat.Es); r.Hat = null; _sim.Leave(r.Id); if (_baseSahip == r.Id) _baseSahip = Ben; // base odada kalır, sahibi odayı kuran olur
         }
 
         /// <summary>PvP kapalıyken herkes aynı takımdadır, darbeler dostun içinden geçer.</summary>
@@ -169,7 +170,7 @@ namespace RitimOyunu.Harita
                     if ((SkillAction)c.Action == SkillAction.SelectClass && c.Value >= 0 && c.Value < KlasSayi) { r.Klas = c.Value; _sim.SetRanged(r.Id, UzakciMi(c.Value)); }
                     _yetenek.Submit(new SkillCommand(_yetenek.Tick, r.Id, (SkillAction)c.Action, c.Value)); break;
                 case InputKind.Hero when (HeroAction)c.Action != HeroAction.GainXp: _kahraman.Submit(new HeroCommand(_kahraman.Tick, r.Id, (HeroAction)c.Action, c.Value)); break;
-                case InputKind.Room: OdaUygula(r.Id, (RoomAction)c.Action, c.Value); break;
+                case InputKind.Room: if (DunyaIsi((RoomAction)c.Action)) DunyaUygula(r.Id, (RoomAction)c.Action, c.Value, c.Extra); else OdaUygula(r.Id, (RoomAction)c.Action, c.Value); break;
                 case InputKind.Hands: _sim.SetWeapons(r.Id, _codec.Weapon(c.Action), _codec.Weapon(c.Value)); break;
             }
         }
@@ -185,15 +186,17 @@ namespace RitimOyunu.Harita
             _durum.Players[Ben] = new PlayerState { IsPresent = true, Class = _secili, Level = _kahraman.Level(Ben), Xp = _kahraman.Xp(Ben), X = _x, Y = _y, Facing = Derece(_dx, _dy), IsMoving = Yuruyorum, IsRunning = _ad == "kosma", IsCrouching = _ad == "egilme", IsLit = FenerYanik };
             foreach (Rakip r in _otekiler)
                 _durum.Players[r.Id] = new PlayerState { IsPresent = r.Hat != null, Class = r.Klas, Level = r.Seviye, Xp = _kahraman.Xp(r.Id), X = r.X, Y = r.Y, Facing = Derece(r.Dx, r.Dy), IsMoving = r.Yuruyor, IsRunning = r.Kosuyor, IsCrouching = r.Cokmus, IsLit = r.Fenerli };
-            _yar.CaptureZones(_durum.Dangers); _taret.Capture(_durum.Turrets); _durum.BossesBeaten = _bosslar.Beaten; _durum.Drops.Clear(); _durum.Drops.AddRange(_ortak.All);
+            _yar.CaptureZones(_durum.Dangers); TehlikeNo(_durum.Dangers, false); _taret.Capture(_durum.Turrets); _durum.BossesBeaten = _bosslar.Beaten; _durum.Drops.Clear(); _durum.Drops.AddRange(_ortak.All);
             _yarDurum.Clear(); foreach (Creature c in _yar.Creatures) _yarDurum.Add(CreatureSim.Capture(c));
             foreach (Rakip r in _otekiler)
             {
                 if (r.Hat == null) continue;
                 _durum.You = r.Id; _savaslar.Capture(_durum.Camp, r.X, r.Y); _durum.Ack = r.Hat.Sira.Ack; _notlar.CopyAfter(r.Hat.SonNot, _durum.Notes, 60); _durum.Creatures.Clear();
                 foreach (CreatureState c in _yarDurum) if (!_yar.Creatures[c.Id].IsShow && !_yar.Creatures[c.Id].IsGuard && Uz(c.X - r.X, c.Y - r.Y) < YaratikUzak) _durum.Creatures.Add(c);
+                foreach (Creature c in Koruyucular()) if (Uz(c.X - r.X, c.Y - r.Y) < YaratikUzak) { CreatureState s = CreatureSim.Capture(c); s.Id = YarNo(c); _durum.Creatures.Add(s); } // numaraları en büyük, sonda durur
                 _codec.WriteSnapshot(_paket, _durum); Yolla(r.Hat.Es);
             }
+            DunyaYolla();
         }
 
         private bool Yuruyorum => _tikL > .15f && !SayfaAcik && _sim.MoveScale(Ben) > 0;
@@ -206,26 +209,27 @@ namespace RitimOyunu.Harita
                 case PacketKind.Refused:
                     _kapat = (RefuseReason)_gelen.Byte() == RefuseReason.Full ? "Oda dolu: en çok " + OnlineRules.MaxPlayers + " kişi oynayabilir" : "Oyun sürümleriniz farklı. İkiniz de aynı sürümü açın"; break;
                 case PacketKind.Bye: _kapat = KapandiYazi; break;
+                case PacketKind.World: DunyaGeldi(Codec.ReadWorld(_gelen)); break;
                 case PacketKind.Snapshot:
                     Snapshot s = _codec.ReadSnapshot(_gelen); if (s.You == 0) return;
                     s.MakeLocal();
                     if (!_odada) { OdayaGir(s.You); _x = s.Players[Ben].X; _y = s.Players[Ben].Y; _h = _v.Yukseklik(_x, _y); }
                     if (!_akis.Add(s)) return;
                     foreach (Note n in s.Notes) _alinanNot = Mathf.Max(_alinanNot, n.Number);
-                    _yar.MirrorZones(s.Dangers); // beklemeden: kaçacak kadar zaman kalsın
+                    TehlikeNo(s.Dangers, true); _yar.MirrorZones(s.Dangers); // beklemeden: kaçacak kadar zaman kalsın
                     KendimiDuzelt(s); break;
             }
         }
 
         /// <summary>Bastığın, gecikmeyi beklemeden karakterine işler; oda sahibine de bu karede gider.</summary>
-        private void KareYaz(InputKind tur, int ne, int deger, double yon = 0, double uzak = 0) { if (Misafir) _kare.Commands.Add(new InputCommand(tur, ne, deger, yon, uzak)); }
+        private void KareYaz(InputKind tur, int ne, int deger, double yon = 0, double uzak = 0, int ek = 0) { if (Misafir) _kare.Commands.Add(new InputCommand(tur, ne, deger, yon, uzak, ek)); }
 
         private void KareYolla()
         {
             _kare.Tick = _sim.Tick; _kare.X = _x; _kare.Y = _y; _kare.Facing = Derece(_dx, _dy); _kare.IsMoving = Yuruyorum; _kare.IsRunning = _ad == "kosma"; _kare.IsCrouching = _ad == "egilme"; _kare.IsLit = FenerYanik; _kare.Equipment = Benim.Equipment; _kare.Gear = _localLoadout.Codes;
             bool basti = _kare.Commands.Count > 0; _gecmis.Add(_kare); _kare = new InputFrame();
             if (!basti && _sim.Tick % OnlineRules.SnapshotEvery != 0) return; // basış bekletilmez
-            Codec.WriteInput(_paket, _alinanNot, _gecmis.Pending, Mathf.Min(_gecmis.Pending.Count, 60)); Yolla(0);
+            Codec.WriteInput(_paket, _alinanNot, _dunyaSurum, _gecmis.Pending, Mathf.Min(_gecmis.Pending.Count, 60)); Yolla(0);
         }
 
         /// <summary>Kendi dövüşçüm: oda sahibinin gördüğü son hâl, üstüne onun henüz görmediği tikler.</summary>
@@ -240,6 +244,7 @@ namespace RitimOyunu.Harita
                 _komutlar.Clear(); (WeaponSettings, WeaponSettings)? eller = null;
                 foreach (InputCommand c in k.Commands)
                     if (c.Kind == InputKind.Combat) _komutlar.Add(new CombatCommand(k.Tick, Ben, (CombatAction)c.Action, c.Aim, c.Value, c.Distance));
+                    else if (c.Kind == InputKind.Room && c.Action == (int)RoomAction.Work) _sim.Work(Ben, c.Value / 100.0);
                     else if (c.Kind == InputKind.Hands) eller = (_codec.Weapon(c.Action), _codec.Weapon(c.Value));
                 _sim.SetEquipment(Ben, k.Equipment);
                 if (eller.HasValue) _sim.SetWeapons(Ben, eller.Value.Item1, eller.Value.Item2);
@@ -337,7 +342,7 @@ namespace RitimOyunu.Harita
         private void OnlineDogus() { MeydanaDon(_savaslar.Camps[0]); _blokGitti = false; }
 
         /// <summary>Herkesi ilgilendiren düğmeler. Misafirinki oda sahibine gider, sonucu herkese birlikte gelir.</summary>
-        private void OdaKomut(RoomAction ne, int deger = 0) { if (Misafir) KareYaz(InputKind.Room, (int)ne, deger); else OdaUygula(Ben, ne, deger); }
+        private void OdaKomut(RoomAction ne, int deger = 0, int ek = 0) { if (Misafir) KareYaz(InputKind.Room, (int)ne, deger, ek: ek); else if (DunyaIsi(ne)) DunyaUygula(Ben, ne, deger, ek); else OdaUygula(Ben, ne, deger); }
 
         private void OdaUygula(int kim, RoomAction ne, int deger)
         {
@@ -367,6 +372,10 @@ namespace RitimOyunu.Harita
                 case RoomNote.PvpChanged: Mesaj(deger != 0 ? "PvP açıldı: artık birbirinize vurabilirsiniz" : "PvP kapandı: birbirinize zarar veremezsiniz", 6); Cal(_sesAgir, .7f); break;
                 case RoomNote.CampRenewed: KampDuman(); KampOlcumSil(); Mesaj("Deneme alanı yenilendi", 2.5f); break;
                 case RoomNote.ItemStolen: EsyaCalindi(kim, deger); break;
+                case RoomNote.Base: BaseOldu((BaseNote)deger, kim); break;
+                case RoomNote.GotMaterial when kim == Ben: KaynakGeldi(deger); break;
+                case RoomNote.GotItem when kim == Ben: EsyaGeldi(deger); break;
+                case RoomNote.BenchPaid when kim == Ben: _esya.Submit(new ItemCommand(_esya.Tick, Ben, (ItemAction)(deger % 16), deger / 16, isPaid: true)); break;
                 case RoomNote.TrialFightChanged: Mesaj(deger != 0 ? "Deneme alanındaki yaratıklar artık saldırıyor" : "Deneme alanındaki yaratıklar saldırmıyor", 4); Cal(_sesAgir, .6f); break;
             }
         }

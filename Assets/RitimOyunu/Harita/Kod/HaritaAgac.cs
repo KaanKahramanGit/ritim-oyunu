@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using RitimOyunu.Game.Agac.Client;
 using RitimOyunu.Game.Agac.Sim;
 using RitimOyunu.Game.Combat.Sim;
+using RitimOyunu.Game.Online.Sim;
 using UnityEngine;
 using Tree = RitimOyunu.Game.Agac.Sim.Tree; // UnityEngine.Tree değil
 
@@ -32,7 +33,7 @@ namespace RitimOyunu.Harita
         private struct Parcacik { public float X, Y, H, Vx, Vy, Vh, T, Sure, Boy, Aci, Donme; public Color Renk; }
 
         private ForestSim _orman; private ForestSettings _agacAyar;
-        private int[] _agacEngel;                                       // ağacın engeli, yoksa -1
+        private int[] _agacEngel, _agacEngelIlk;                                       // ağacın engeli, yoksa -1
         private (int ag, int bas, int son)[] _agacDip; private readonly List<Mesh> _dipAg = new List<Mesh>(); // ağacın toprak yaması
         private Tree _kesilen; private bool _fTus, _kesDugme, _kesAni; private ChopState _kesHal;
         private readonly List<AgacHal> _oynayanAgac = new List<AgacHal>();  // sallanan, devrilen ya da yerde yatan ağaçlar
@@ -46,12 +47,12 @@ namespace RitimOyunu.Harita
             var ayar = Resources.Load<ForestTuning>("Harita/AgacAyarlari");
             if (!ayar) Debug.LogError("Harita: ağaç ayar dosyası bulunamadı, başlangıç değerleri kullanılıyor");
             _agacAyar = ayar ? ayar.Forest : new ForestSettings(); _orman = new ForestSim(_agacAyar);
-            float[] d = _v.Agaclar; int n = d.Length / 6; _agacEngel = new int[n];
+            float[] d = _v.Agaclar; int n = d.Length / 6; _agacEngel = new int[n]; _agacEngelIlk = new int[n]; _kesilenler.Clear();
             for (int i = 0; i < n; i++)
             {
                 float x = d[i * 6], y = d[i * 6 + 1]; int e = -1;
                 foreach (int k in _v.Engeller(x, y)) { Vector4 q = _v.Engel(k); if (Mathf.Abs(q.x - x) < .02f && Mathf.Abs(q.y + .1f - y) < .02f) { e = k; break; } }
-                _agacEngel[i] = e; Tree a = _orman.Add(x, y, e < 0 ? .4f : _v.Engel(e).z, Mathf.Abs(d[i * 6 + 3]), AgacTuru[(int)d[i * 6 + 4]]);
+                _agacEngel[i] = _agacEngelIlk[i] = e; Tree a = _orman.Add(x, y, e < 0 ? .4f : _v.Engel(e).z, Mathf.Abs(d[i * 6 + 3]), AgacTuru[(int)d[i * 6 + 4]]);
                 if (Icinde(YaratikSergi, x, y, 3) || _kampYeri.width > 0 && Icinde(_kampYeri, x, y, 3) || KampAlani(x, y, 3)) _orman.Remove(a); // çizimini AlaniBosalt kaldırdı
             }
             _kesilen = null; _kesDugme = _fTus = _kesAni = false; _kesHal = ChopState.None; _oynayanAgac.Clear(); _kutuk.Clear(); _parcacik.Clear();
@@ -85,6 +86,7 @@ namespace RitimOyunu.Harita
             Tree a = _kesilen;
             _kesHal = _orman.Chop(Ben, a, _x, _y, Benim.Stamina, out double bedel);
             if (_kesHal == ChopState.None) { KesBirak(); return; }
+            if (_kesHal == ChopState.Swinging && Misafir) OdaKomut(RoomAction.Work, Mathf.RoundToInt((float)bedel * 100)); // staminayı oda sahibi de harcar
             if (_kesHal == ChopState.Swinging) _sim.Work(Ben, bedel); // vuruşların arasında da stamina dolmaz; soluklanırken dolar
             YonVer(Derece(a.X - _x, a.Y - _y));
             if (_kesHal == ChopState.Resting) { if (_kesAni) { _ad = "bekleme"; _an = 0; } _kesAni = false; _an += _dt * 1000; return; }
@@ -115,7 +117,8 @@ namespace RitimOyunu.Harita
                     if (o.Worker == Ben && Uzakci) HalkaEkle(a.X + gx * a.Radius, a.Y + gy * a.Radius, .2f, 1.3f, .22f, .35f, _secili == 4 ? Turkuaz : _secili == 5 ? Davul : _secili == 6 ? Zehir : Toprak);
                     break;
                 case ForestEventKind.Felled:
-                    Cal(_sesCatirti, uzak); AgacEngeliKalkti(a); break;
+                    Cal(_sesCatirti, uzak); AgacEngeliKalkti(a); float yon = Derece(a.FallX, a.FallY) % 360; _kesilenler.Add((a.Id, yon));
+                    if (Misafir && o.Worker == Ben) OdaKomut(RoomAction.FellTree, a.Id, Mathf.RoundToInt(yon)); break;
                 case ForestEventKind.Landed:
                     h.Yer = _t; Cal(_sesDevrilme, uzak); _kutuk.Add((a, _t)); AgacEzdi(a);
                     if (o.Worker == Ben) { int odun = System.Array.FindIndex(_v.Turler, t => t.id == "odun"); _canta[odun] += a.Wood; Mesaj("+" + a.Wood + " Odun", 3); }
@@ -139,6 +142,7 @@ namespace RitimOyunu.Harita
         /// <summary>Yere çarptığı an altındakilere vurur. Kesen altında kalmaz: ağaç ondan uzağa devrilir.</summary>
         private void AgacEzdi(Tree a)
         {
+            if (Misafir) return; // ezileni oda sahibi bildirir
             float hasar = _orman.Damage(a); int kim = a.Feller;
             for (int i = 0; i < _sim.Fighters.Count; i++)
             {

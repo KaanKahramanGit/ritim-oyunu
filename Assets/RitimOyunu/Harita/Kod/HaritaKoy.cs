@@ -3,6 +3,7 @@ using RitimOyunu.Game.Skill.Sim;
 using RitimOyunu.Game.Esya.Sim;
 using RitimOyunu.Game.Koy.Client;
 using RitimOyunu.Game.Koy.Sim;
+using RitimOyunu.Game.Online.Sim;
 using RitimOyunu.Game.Sim;
 using RitimOyunu.Game.Town.Sim;
 using RitimOyunu.Game.Yaratik.Sim;
@@ -68,14 +69,16 @@ namespace RitimOyunu.Harita
 
         private void KoySil() { _koyCiz?.Dispose(); _yerCiz?.Dispose(); _koyCiz = null; _yerCiz = null; }
 
-        private SiteVerdict KurUygun(float x, float y, out TownMap harita)
+        private SiteVerdict KurUygun(float x, float y, out TownMap harita) => KurUygun(Ben, x, y, out harita);
+        private SiteVerdict KurUygun(int kim, float x, float y, out TownMap harita)
         {
-            Vector2 ben = KoyBen; SiteVerdict s = _koyler.Check(x, y, ben.x, ben.y, Govde, out harita);
+            Vector2 ben = kim == Ben ? KoyBen : RakipYer(kim); SiteVerdict s = _koyler.Check(x, y, ben.x, ben.y, Govde, out harita);
             if (s != SiteVerdict.Ok) return s;
             float X = (float)VillageWorld.Snap(x), Y = (float)VillageWorld.Snap(y);
-            bool bos = Gorur(X, Y) && !(KampVar && Icinde(_kampYeri, X, Y, 6)) && !KampAlani(X, Y, 6);
+            bool bos = (kim != Ben || Gorur(X, Y)) && !(KampVar && Icinde(_kampYeri, X, Y, 6)) && !KampAlani(X, Y, 6);
             foreach (Yaratik m in _v.Yaratiklar) if (m.Var && Mathf.Abs(m.x - X) < 4 && Mathf.Abs(m.y - Y) < 4) bos = false; // Binanın içinde kalırdı
-            foreach (Rakip r in _otekiler) if (_sim.Fighters[r.Id].IsAlive && Mathf.Abs(r.X - X) < 4 && Mathf.Abs(r.Y - Y) < 4) bos = false;
+            foreach (Rakip r in _otekiler) if (r.Id != kim && _sim.Fighters[r.Id].IsAlive && Mathf.Abs(r.X - X) < 4 && Mathf.Abs(r.Y - Y) < 4) bos = false;
+            if (kim != Ben && !Olu && Mathf.Abs(_x - X) < 4 && Mathf.Abs(_y - Y) < 4) bos = false;
             if (bos) return s;
             harita = null; return SiteVerdict.Reserved;
         }
@@ -101,13 +104,26 @@ namespace RitimOyunu.Harita
         private string Kur(float x, float y)
         {
             if (Olu) { AracBirak(); return OluNeden; }
-            SiteVerdict s = KurUygun(x, y, out _);
-            if (s == SiteVerdict.Ok) { Vector2 ben = KoyBen; s = _koyler.TryFound(x, y, ben.x, ben.y, Govde); }
+            if (Misafir)
+            {
+                SiteVerdict u = KurUygun(x, y, out _); if (u != SiteVerdict.Ok) { Mesaj(Neden(u), 3); return Neden(u); }
+                AracBirak(); OdaKomut(RoomAction.FoundBase, (int)VillageWorld.Snap(x), (int)VillageWorld.Snap(y)); return Neden(u); // kararı oda sahibi verir
+            }
+            SiteVerdict s = KurKim(Ben, x, y);
             if (s != SiteVerdict.Ok) { Mesaj(Neden(s), 3); return Neden(s); }
-            _stash = new Stash(Koyum.StashSlots, _baseAyar.StackSize); _koyCiz = new VillageView(Koyum, transform, _v.Yukseklik); _susDegisti = true;
-            AracBirak(); Mesaj("Ana bina kuruluyor", 3);
-            return Neden(s);
+            AracBirak(); return Neden(s);
         }
+
+        /// <summary>Base'i kuran onun sahibidir. Odada bir base vardır, takım onu paylaşır.</summary>
+        private SiteVerdict KurKim(int kim, float x, float y)
+        {
+            SiteVerdict s = _sim.Fighters[kim].IsAlive ? KurUygun(kim, x, y, out _) : SiteVerdict.TooFar;
+            if (s == SiteVerdict.Ok) { Vector2 yer = kim == Ben ? KoyBen : RakipYer(kim); s = _koyler.TryFound(x, y, yer.x, yer.y, Govde); }
+            if (s != SiteVerdict.Ok) return s;
+            _baseSahip = kim; KoyBasla(); HerkeseHaber(kim, BaseNote.Founded); return s;
+        }
+
+        private void KoyBasla() { _stash = new Stash(Koyum.StashSlots, _baseAyar.StackSize); _koyCiz = new VillageView(Koyum, transform, _v.Yukseklik); _susDegisti = true; }
 
         private const string OluNeden = "Karakter ölü";
 
@@ -124,7 +140,9 @@ namespace RitimOyunu.Harita
         /// <summary>Köyün dünya saatindeki adımı: önce karakterin yeri, çekildiği hücreye aynı tikte sur konabilir.</summary>
         private void KoyAdim()
         {
-            YiginAdim(); if (Koyum == null) return;
+            if (!Misafir) YiginAdim(); MadenAdim(); AltinBildir(); if (Koyum == null) return;
+            int kisi = 1; if (Online) foreach (Rakip r in _otekiler) if (_sim.Fighters[r.Id].IsPresent) kisi++; Koyum.Players = kisi;
+            if (Misafir) { BaseAdim(); return; } // köyü oda sahibi işletir
             Koyum.BuildSpeed = Gucum == null ? 1 : Gucum.Scale(SkillStat.CraftSpeed); // ağaçtaki craft ve inşa hızı
             Koyum.SetVisitor(_x, _y, Govde); _koyler.Tick(); BaseAdim();
         }
@@ -138,7 +156,7 @@ namespace RitimOyunu.Harita
         private float KoyIttir(ref float X, ref float Y)
         {
             if (Koyum == null || KoyUzak(X, Y) >= 30) return 0;
-            double x = X, y = Y, g = Koyum.PushOut(ref x, ref y, Govde, !_baseRakip);
+            double x = X, y = Y, g = Koyum.PushOut(ref x, ref y, Govde, BaseBizim);
             if (g > 0) { X = (float)x; Y = (float)y; }
             return (float)g;
         }
@@ -194,17 +212,15 @@ namespace RitimOyunu.Harita
             KoyOyuncu();
             if (_arac == BaseArac.Yik)
             {
-                if (Koyum.DemolishWall(h, _kasa)) { _susDegisti = true; Cal(_sesKirik, .3f); } else if (ilk) Mesaj("Burada yıkılacak sur yok", 2);
+                if (Koyum.Walls.At(h) != null) OdaKomut(RoomAction.DemolishWall, h.X | h.Y << 8); else if (ilk) Mesaj("Burada yıkılacak sur yok", 2);
                 return true;
             }
             if (SurKilitler(h)) { if (ilk) Mesaj("Burada biri duruyor", 2); return true; }
-            switch (Koyum.TryBuildWall(h, _arac == BaseArac.Kapi, _kasa))
-            {
-                case BaseResult.Ok: _susDegisti = true; Cal(_sesBlok, .35f); return true;
-                case BaseResult.NotOpen: Mesaj("Önce ana bina bitmeli", 2); return false;
-                case BaseResult.NoResources: Mesaj("Odun yetmiyor: sur parçası " + _baseAyar.WallWood + " odun", 2); return false;
-                default: if (ilk) Mesaj("Buraya sur çizilemez", 2); return true;
-            }
+            bool kapi = _arac == BaseArac.Kapi;
+            if (!BaseBitti) { Mesaj("Önce ana bina bitmeli", 2); return false; }
+            if (!Koyum.Walls.CanBuild(h, kapi)) { if (ilk) Mesaj("Buraya sur çizilemez", 2); return true; }
+            int odun = Koyum.Walls.CostOf(h); if (Varim(TurNo("odun")) < odun) { Mesaj("Odun yetmiyor: sur parçası " + _baseAyar.WallWood + " odun", 2); return false; }
+            BedeliUzat(odun, 0, 0); OdaKomut(RoomAction.BuildWall, h.X | h.Y << 8, kapi ? 1 : 0); return true;
         }
 
         private bool AracUyar(BaseArac a, Cell h) => a == BaseArac.Yik ? Koyum.Walls.At(h) != null : Koyum.Walls.CanBuild(h, a == BaseArac.Kapi) && !SurKilitler(h);
@@ -257,10 +273,10 @@ namespace RitimOyunu.Harita
                 _kampAtes = new Nokta { x = (float)Koyum.Grid.CentreX, y = (float)Koyum.Grid.CentreY + 3 };
                 System.Array.Resize(ref _v.Isiklar, _v.Isiklar.Length + 1); _v.Isiklar[_v.Isiklar.Length - 1] = _kampAtes;
             }
-            if (_kampAtes != null) _kampAtes.r = _secili == 2 || _secili == 4 ? .01f : 8; // Mavi ve turkuaz ateş çevreyi turuncuya boyamasın
-            if (_kampKlas == _secili && _kampSv == Koyum.Main.Level) return;
-            _kampKlas = _secili; _kampSv = Koyum.Main.Level; Bina b = System.Array.Find(_kamplar, k => k.klas == _secili && k.seviye == Koyum.Main.Level) ?? System.Array.Find(_kamplar, k => k.klas == 0 && k.seviye == Koyum.Main.Level);
-            if (b == null) { Debug.LogError("Ana bina çizimi yok: karakter " + _secili + ", seviye " + Koyum.Main.Level); return; }
+            int klas = KlasOf(_baseSahip); if (_kampAtes != null) _kampAtes.r = klas == 2 || klas == 4 ? .01f : 8; // Mavi ve turkuaz ateş çevreyi turuncuya boyamasın
+            if (_kampKlas == klas && _kampSv == Koyum.Main.Level) return;
+            _kampKlas = klas; _kampSv = Koyum.Main.Level; Bina b = System.Array.Find(_kamplar, k => k.klas == klas && k.seviye == Koyum.Main.Level) ?? System.Array.Find(_kamplar, k => k.klas == 0 && k.seviye == Koyum.Main.Level);
+            if (b == null) { Debug.LogError("Ana bina çizimi yok: karakter " + klas + ", seviye " + Koyum.Main.Level); return; }
             // Atlas 4x4 kare; çizim karenin üst 1008/1024'ünü kaplar (HaritaBina ile aynı)
             const float kare = .25f, pay = 1008f / 4096;
             _koyCiz.SetMain(Resources.Load<Texture2D>("Harita/AtlasBina" + (b.atlas + 1)),
@@ -293,7 +309,7 @@ namespace RitimOyunu.Harita
         // ------------------------------------------------------------------ inşa menüsü
         private void KoyMenu()
         {
-            if (Koyum != null && !KoyYakin) return;
+            if (Koyum != null && (!KoyYakin || !BaseBizim)) return;
             bool kurulu = Koyum != null, acik = kurulu && Koyum.Main.IsDone && !Olu;
             const float w = 84, ara = 6, h = 102; int n = kurulu ? 4 : 1; float en = Mathf.Max(n * w + (n - 1) * ara + 20, kurulu ? 380 : 330), x = _gen - en - 12, y = _yuk - h - 12 - (_panel ? 172 : 0);
             var r = new Rect(x, y, en, h); _alan.Add(r); Kutu(r, new Color(.08f, .067f, .055f, .82f)); Cerceve(r, Kagit);
@@ -322,24 +338,19 @@ namespace RitimOyunu.Harita
                 if (Dug("Kapı" + bedel, _arac == BaseArac.Kapi, odun)) AracSec(BaseArac.Kapi);
                 if (Dug("Yık", _arac == BaseArac.Yik, acik)) AracSec(BaseArac.Yik);
                 if (Dug("Yükselt", false, acik && yeter && !Koyum.Main.IsUpgrading)) Yukselt();
-                if (acik && Dugme(new Rect(_gen - 222, ustY - 58, 210, 24), "Deneme: baskın çağır", false, 12) && !_yar.BringSiege(0)) Mesaj("Baskın zaten sürüyor", 3);
-                if (acik && Dugme(new Rect(_gen - 222, ustY - 30, 210, 24), _baseRakip ? "Deneme: base sana düşman" : "Deneme: base’ine saldır", _baseRakip, 12)) { _baseRakip = !_baseRakip; Mesaj(_baseRakip ? "Kendi base’in artık rakip sayılıyor: boss, sur ve kapı sana karşı" : "Base yine senin", 5); }
+                if (acik && !Online && Dugme(new Rect(_gen - 222, ustY - 58, 210, 24), "Deneme: baskın çağır", false, 12) && !_yar.BringSiege(0)) Mesaj("Baskın zaten sürüyor", 3);
+                if (acik && !Online && Dugme(new Rect(_gen - 222, ustY - 30, 210, 24), _baseRakip ? "Deneme: base sana düşman" : "Deneme: base’ine saldır", _baseRakip, 12)) { _baseRakip = !_baseRakip; Mesaj(_baseRakip ? "Kendi base’in artık rakip sayılıyor: boss, sur ve kapı sana karşı" : "Base yine senin", 5); }
             }
             if (_kurYer.HasValue) KurOnay(ustY);
         }
 
         private string Yukselt()
         {
-            string m;
-            switch (Koyum.TryUpgrade(_kasa))
-            {
-                case BaseResult.Ok: m = "Base yükseliyor: tezgâh, sur, depo ve boss birlikte"; Cal(_sesBlok, .6f); break;
-                case BaseResult.NoResources: m = "Kaynak yetmiyor"; break;
-                case BaseResult.MaxLevel: m = "En üst seviye"; break;
-                case BaseResult.Busy: m = "Zaten yükseliyor"; break;
-                default: m = "Önce ana bina bitmeli"; break;
-            }
-            Mesaj(m, 4); return m;
+            BaseCost b = Koyum.NextCost;
+            string m = !BaseBitti ? "Önce ana bina bitmeli" : Koyum.NextLevel == null ? "En üst seviye" : Koyum.Main.IsUpgrading ? "Zaten yükseliyor"
+                : Varim(TurNo("odun")) < b.Wood || Varim(TurNo("tas")) < b.Stone || Varim(_altinNo) < b.Gold ? "Kaynak yetmiyor" : null;
+            if (m != null) { Mesaj(m, 4); return m; }
+            BedeliUzat(b.Wood, b.Stone, b.Gold); OdaKomut(RoomAction.UpgradeBase); return "";
         }
 
         private void KurOnay(float altY)
@@ -377,6 +388,19 @@ namespace RitimOyunu.Harita
                 }
                 Git(bx, by); return "yakında uygun yer yok";
             }
+            if (is_ == "dunya") return DunyaDurum();
+            if (is_ == "ev") { if (Koyum == null) return "base yok"; Git(AnaYeri.x, AnaYeri.y + 7); GorGuncelle(); return DunyaDurum(); }
+            if (is_ == "yatak") // en yakın dolu yatağın yanına gider
+            {
+                Kaynak en = null; foreach (Kaynak k in _v.Kaynaklar) if (k.Yatak != null && k.Yatak.Left > 0 && (en == null || Uz(k.x - _x, k.y - _y) < Uz(en.x - _x, en.y - _y))) en = k;
+                Git(en.x, en.y + 3); GorGuncelle(); return "yatak " + KaynakNo(en) + " kalan " + en.Yatak.Left;
+            }
+            if (is_ == "nokta") // en yakın dolu odun, taş... noktasına gider
+            {
+                Kaynak en = null; foreach (Kaynak k in _v.Kaynaklar) if (k.Yatak == null && k.mik > 0 && (en == null || Uz(k.x - _x, k.y - _y) < Uz(en.x - _x, en.y - _y))) en = k;
+                Git(en.x, en.y + 2); GorGuncelle(); return "nokta " + KaynakNo(en) + " " + en.mik + "/" + en.Ilk;
+            }
+            if (is_ == "f") { string ne = Eylem(out _, out _, out _); EylemYap(); return "F: " + (ne ?? "iş yok") + "; " + DunyaDurum(); }
             if (is_ == "kur") return Kur(S(2), S(3)) + "; " + KoyDurum();
             if (Olu && is_ != "durum" && !(is_ == "arac" && p[2] == "yok")) return OluNeden;
             if (is_ == "arac" && p[2] == "ana") { AracBirak(); _kurSec = Koyum == null; return KoyDurum(); }
@@ -392,6 +416,7 @@ namespace RitimOyunu.Harita
             Cell H(int i) => Koyum.Grid.FromCentre(int.Parse(p[i]), int.Parse(p[i + 1]));
             if (is_ == "arac") AracSec(p[2] == "sur" ? BaseArac.Sur : p[2] == "kapi" ? BaseArac.Kapi : p[2] == "yik" ? BaseArac.Yik : (BaseArac?)null);
             else if (is_ == "yukselt") Yukselt();
+            else if (is_ == "maden") { MadenKur(MadenYeri()); return MadenDurum(); }
             else if (is_ == "rakip") _baseRakip = p[2] == "1";
             else if (is_ == "hasar") AnaHasar(S(2));
             else if ((is_ == "koy" || is_ == "surukle") && _arac == null) return "önce araç seç: koy arac sur|kapi|yik";

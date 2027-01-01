@@ -39,6 +39,14 @@ namespace RitimOyunu.Game.Koy.Sim
             return true;
         }
 
+        internal void Mirror(bool done, int level, bool working, double progress, double health)
+        {
+            IsDone = done; _working = working;
+            Level = Math.Max(0, Math.Min(MaxLevel, level));
+            _done = progress * Ticks;
+            Body.Mirror(_settings.Levels[Level].MainHealth, health);
+        }
+
         /// <summary>Dünya saatinin bir tiki.</summary>
         /// <param name="speed">İnşa edenin hızı: 1,5 ise süre üçte bir kısalır.</param>
         /// <returns>Bu tikte ana bina bitti ya da seviye atladıysa true.</returns>

@@ -38,9 +38,12 @@ namespace RitimOyunu.Game.Esya.Sim
     {
         public readonly int Tick, Player, Index, Hand, Cell, Revision;
         public readonly ItemAction Action;
+        /// <summary>Bedeli ödendi: odada depo oda sahibindedir, kaynağı o harcar.</summary>
+        public readonly bool IsPaid;
 
-        public ItemCommand(int tick, int player, ItemAction action, int index = 0, int hand = 0, int cell = -1, int revision = -1)
+        public ItemCommand(int tick, int player, ItemAction action, int index = 0, int hand = 0, int cell = -1, int revision = -1, bool isPaid = false)
         {
+            IsPaid = isPaid;
             Tick = tick;
             Player = player;
             Action = action;
@@ -59,9 +62,14 @@ namespace RitimOyunu.Game.Esya.Sim
         public readonly ItemAction Action;
         public readonly ItemResult Result;
         public readonly ItemSettings Item;
+        public readonly bool IsPaid;
+        /// <summary>Komuttaki göz ya da tarif.</summary>
+        public readonly int Index;
 
-        public ItemEvent(int player, ItemAction action, ItemResult result, ItemSettings item)
+        public ItemEvent(int player, ItemAction action, ItemResult result, ItemSettings item, bool isPaid = false, int index = 0)
         {
+            IsPaid = isPaid;
+            Index = index;
             Player = player;
             Action = action;
             Result = result;
@@ -232,6 +240,17 @@ namespace RitimOyunu.Game.Esya.Sim
             return item;
         }
 
+        /// <summary>Çantadan bir göz odadaki ortak depoya gitti. İksir verilmez.</summary>
+        /// <returns>Verilen eşya; yoksa null.</returns>
+        public ItemSettings GiveAway(int player, int index)
+        {
+            IReadOnlyList<ItemSettings> bag = _players[player].Bag;
+            if (index < 0 || index >= bag.Count || bag[index].IsFlask) return null;
+            ItemSettings item = bag[index];
+            _players[player].Remove(index);
+            return item;
+        }
+
         public ItemResult CanCraft(int player, int recipe)
         {
             if (recipe < 0 || recipe >= _settings.Items.Length) return ItemResult.NotAllowed;
@@ -266,7 +285,7 @@ namespace RitimOyunu.Game.Esya.Sim
             foreach (ItemCommand command in _commands)
             {
                 ItemResult result = Run(command, out ItemSettings item);
-                _events.Add(new ItemEvent(command.Player, command.Action, result, item));
+                _events.Add(new ItemEvent(command.Player, command.Action, result, item, command.IsPaid, command.Index));
             }
             _commands.Clear();
             Tick++;
@@ -283,18 +302,18 @@ namespace RitimOyunu.Game.Esya.Sim
             {
                 case ItemAction.Craft:
                     can = CanCraft(command.Player, command.Index);
-                    if (can != ItemResult.Done) return can;
+                    if (can != ItemResult.Done && !(command.IsPaid && can == ItemResult.NoResources)) return can;
                     item = Roll(_settings.Items[command.Index]);
                     if (!p.Add(item)) return ItemResult.BagFull;
-                    p.Materials.Spend(item.Wood, item.Stone, 0);
+                    if (!command.IsPaid) p.Materials.Spend(item.Wood, item.Stone, 0);
                     return ItemResult.Done;
                 case ItemAction.Forge:
                     can = CanForge(command.Player);
-                    if (can != ItemResult.Done) return can;
+                    if (can != ItemResult.Done && !(command.IsPaid && can == ItemResult.NoResources)) return can;
                     item = Bench.Forge(_settings, p.BenchLevel, p.Open, Next);
                     if (item == null) return ItemResult.NotAllowed;
                     if (!p.Add(item)) return ItemResult.BagFull;
-                    p.Materials.Spend(_settings.Bench.Wood, _settings.Bench.Stone, Bench.At(_settings, p.BenchLevel).Gold);
+                    if (!command.IsPaid) p.Materials.Spend(_settings.Bench.Wood, _settings.Bench.Stone, Bench.At(_settings, p.BenchLevel).Gold);
                     return ItemResult.Done;
                 case ItemAction.Store:
                     if (!slot) return ItemResult.NotAllowed;

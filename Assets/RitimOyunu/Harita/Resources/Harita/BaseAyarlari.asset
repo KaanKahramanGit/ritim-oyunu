@@ -57,3 +57,8 @@ MonoBehaviour:
     - Gold: 1000
       PerDig: 8
     DigTime: 0.8
+    MineWood: 20
+    MineStone: 10
+    MineBuildSeconds: 10
+    MineSeconds: 2
+    MineStore: 50

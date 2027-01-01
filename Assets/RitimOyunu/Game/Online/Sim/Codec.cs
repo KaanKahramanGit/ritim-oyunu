@@ -8,14 +8,14 @@ using RitimOyunu.Game.Yaratik.Sim;
 
 namespace RitimOyunu.Game.Online.Sim
 {
-    public enum PacketKind { Hello, Refused, Input, Snapshot, Bye }
+    public enum PacketKind { Hello, Refused, Input, Snapshot, Bye, World }
     public enum RefuseReason { Full, OtherVersion }
 
     /// <summary>
     /// Kayıtları bayta çevirir. Yetenekler ve silahlar sıra numarasıyla gider; bu yüzden iki tarafın ayar dosyaları aynı olmalıdır,
     /// SettingsKey bunu bağlanırken karşılaştırır.
     /// </summary>
-    public sealed class Codec
+    public sealed partial class Codec
     {
         private const int MaxCreatures = 400, MaxNotes = 64, MaxCommands = 64, MaxFrames = 64, MaxEffects = 64, MaxOrbs = 100, MaxDangers = 100, MaxPoisons = 255;
         /// <summary>Bundan eski tikler "hiç olmadı" diye gider; hiçbir kural bu kadar geriye bakmaz.</summary>
@@ -126,11 +126,12 @@ namespace RitimOyunu.Game.Online.Sim
         // ---- misafirden oda sahibine
 
         /// <param name="lastNote">Aldığı son olayın numarası; oda sahibi onları bir daha yollamaz.</param>
-        public static void WriteInput(PacketWriter w, int lastNote, IReadOnlyList<InputFrame> frames, int count)
+        /// <param name="lastWorld">Aldığı son ortak dünyanın sürümü.</param>
+        public static void WriteInput(PacketWriter w, int lastNote, int lastWorld, IReadOnlyList<InputFrame> frames, int count)
         {
             w.Clear();
             w.Byte((int)PacketKind.Input);
-            w.Int(lastNote);
+            w.Int(lastNote); w.Int(lastWorld);
             count = Math.Min(Math.Min(count, frames.Count), MaxFrames);
             w.Int(count);
             for (int i = 0; i < count; i++)
@@ -154,14 +155,15 @@ namespace RitimOyunu.Game.Online.Sim
                     InputCommand c = f.Commands[k];
                     w.Byte((int)c.Kind); w.Byte(c.Action); w.Int(c.Value);
                     if (c.Kind == InputKind.Combat) { w.Angle(c.Aim); w.Float(c.Distance); }
+                    else if (c.Kind == InputKind.Room) w.Int(c.Extra);
                 }
             }
         }
 
-        public static void ReadInput(PacketReader r, out int lastNote, List<InputFrame> frames)
+        public static void ReadInput(PacketReader r, out int lastNote, out int lastWorld, List<InputFrame> frames)
         {
             frames.Clear();
-            lastNote = r.Int();
+            lastNote = r.Int(); lastWorld = r.Int();
             int count = r.Count(MaxFrames), first = 0;
             for (int i = 0; i < count; i++)
             {
@@ -186,7 +188,8 @@ namespace RitimOyunu.Game.Online.Sim
                 {
                     int kind = r.Byte(), action = r.Byte(), value = r.Int();
                     if (kind > (int)InputKind.Hands) throw new PacketException("Bilinmeyen komut.");
-                    f.Commands.Add(kind == (int)InputKind.Combat ? new InputCommand(InputKind.Combat, action, value, r.Angle(), r.Float()) : new InputCommand((InputKind)kind, action, value));
+                    f.Commands.Add(kind == (int)InputKind.Combat ? new InputCommand(InputKind.Combat, action, value, r.Angle(), r.Float())
+                        : new InputCommand((InputKind)kind, action, value, extra: kind == (int)InputKind.Room ? r.Int() : 0));
                 }
             }
         }

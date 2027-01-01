@@ -8,7 +8,7 @@ namespace RitimOyunu.Harita
     [Serializable] public sealed class Yer { public string t, ad; public float x, y, r; public int no, sev, zor; [NonSerialized] public bool kesif, acildi, gAcik; [NonSerialized] public int gSev; }
     [Serializable] public sealed class KaynakParca { public float a, b, s; public bool f; }
     /// <summary>ver: bir parçanın verdiği miktar; 0 ise 1. Odun yığınlarının azı da var, bolu da (Tools/Harita/orman.py).</summary>
-    [Serializable] public sealed class Kaynak { public string t; public float x, y, r; public int mik, max, ver; public KaynakParca[] yer; [NonSerialized] public bool kesif; [NonSerialized] public int gMik = -1; [NonSerialized] public int tur; [NonSerialized] public RitimOyunu.Game.Koy.Sim.GoldDeposit Yatak; }
+    [Serializable] public sealed class Kaynak { public string t; public float x, y, r; public int mik, max, ver; public KaynakParca[] yer; [NonSerialized] public bool kesif; [NonSerialized] public int gMik = -1, Ilk; [NonSerialized] public int tur; [NonSerialized] public RitimOyunu.Game.Koy.Sim.GoldDeposit Yatak; }
     /// <summary>Yaratığın haritadaki yüzü: tur türün sırası, b çizim hücresinin eni, (gx, gy) ekranda gösterilen yer, f sola mı bakıyor. Davranışı C'dedir.</summary>
     [Serializable] public sealed class Yaratik
     {
@@ -138,6 +138,13 @@ namespace RitimOyunu.Harita
         {
             Vector4 q = _engel[i]; float a = q.z + 1.5f;
             for (float y = q.y - a - 8; y <= q.y + a + 8; y += 8) for (float x = q.x - a - 8; x <= q.x + a + 8; x += 8) Engeller(x, y).Remove(i);
+        }
+
+        /// <summary>Kesilen ağaç yerine döndü; EngelSil'in tersi.</summary>
+        public void EngelEkle(int i)
+        {
+            Vector4 q = _engel[i]; float a = q.z + 1.5f; int Hc(float d) => Mathf.Clamp(Mathf.FloorToInt(d / 8), 0, Hucre - 1);
+            for (int y = Hc(q.y - a); y <= Hc(q.y + a); y++) for (int x = Hc(q.x - a); x <= Hc(q.x + a); x++) { List<int> g = _engelHucre[y * Hucre + x]; if (!g.Contains(i)) g.Add(i); }
         }
 
         public bool Gecer(float x, float y, float pay = .5f)

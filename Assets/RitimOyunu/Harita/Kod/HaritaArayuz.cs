@@ -79,7 +79,7 @@ namespace RitimOyunu.Harita
             if (Event.current.type == EventType.Repaint && _t - _sonMini > .3f) { _sonMini = _t; SisCiz(); }
             if (_agac) { AgacEkrani(); return; }
             if (_cantaAcik) { CantaEkrani(); return; }
-            if (_harita) BuyukHarita(); else { Isaretler(); if (!Online) KoyInsaat(); DovusArayuz(); TaretArayuz(); KampArayuz(); AgacArayuz(); KucukHarita(); Bilgi(); Karakterler(); if (Online) OdaArayuz(); else KoyMenu(); EsyaArayuz(); SilahPaneli(); BeceriArayuz(); }
+            if (_harita) BuyukHarita(); else { Isaretler(); KoyInsaat(); DovusArayuz(); TaretArayuz(); KampArayuz(); AgacArayuz(); KucukHarita(); Bilgi(); Karakterler(); if (Online) OdaArayuz(); KoyMenu(); EsyaArayuz(); SilahPaneli(); BeceriArayuz(); }
             Panel();
         }
 
@@ -95,7 +95,7 @@ namespace RitimOyunu.Harita
             string d = _bakan.Count > 0 ? "Yaratıklar seni gördü" : _gizli ? Benim.InCover ? "Çalıdasın, görünmüyorsun" : "Dumanın içindesin, görünmüyorsun" : Benim.InCover ? "Çalıdasın ama görünüyorsun" : _yakinMob ? "Saklanıyorsun, seni göremiyorlar" : "";
             if (d.Length > 0) Yazi(r, d, 17, _bakan.Count > 0 ? new Color32(255, 138, 74, 255) : new Color32(169, 211, 160, 255), TextAnchor.UpperCenter);
             Yazi(new Rect(12, 10, 200, 20), "Çanta", 15, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(12, 29, 300, 20), Liste(_canta), 14, Kagit);
-            Yazi(new Rect(12, 50, 200, 20), "Base deposu", 15, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(12, 69, 420, 20), Online ? "odada kapalı" : DepoYazi(), 14, Kagit);
+            Yazi(new Rect(12, 50, 200, 20), "Base deposu", 15, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(12, 69, 420, 20), DepoYazi(), 14, Kagit);
             Yazi(new Rect(12, 90, 420, 20), "Haritadan çıkardığın: " + Liste(_depo), 12, Alfa(Kagit, .8f));
         }
 

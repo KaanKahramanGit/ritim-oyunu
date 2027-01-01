@@ -426,7 +426,7 @@ namespace RitimOyunu.Harita
             ItemSettings bak = null;
             if (InventoryButton(new Rect(25, 102, 112, 27), "Tezgâh", !_depoSayfa)) _depoSayfa = false;
             if (InventoryButton(new Rect(143, 102, 112, 27), "Depo", _depoSayfa)) _depoSayfa = true;
-            if (InventoryButton(new Rect(381, 102, 112, 27), "Kaynak ver")) KaynakVer(); // deneme
+            if (InventoryButton(new Rect(381, 102, 112, 27), "Kaynak ver")) DenemeKaynak(); // deneme
             if (_depoSayfa) DepoEkrani(25, 133, 468, fare, ref bak); else TezgahEkrani(25, 133, 468, fare, ref bak);
             return bak;
         }
