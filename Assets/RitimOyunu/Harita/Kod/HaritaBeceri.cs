@@ -50,7 +50,7 @@ namespace RitimOyunu.Harita
         {
             if (kim != Ben && !Online) return; // deneme rakibi hep aynı güçtedir
             SkillTotals t = _yetenek.Build(kim).Totals.With(_kahraman.Passive(kim), yetenekAyari.Skills);
-            FighterStats g = t.ForFighter(); g.ExtraHealth += _kahraman.LevelHealth(kim);
+            FighterStats g = t.ForFighter(); g.ExtraHealth += _kahraman.LevelHealth(kim); g.ExtraMana += _kahraman.LevelMana(kim);
             _sim.SetStats(kim, g); _sim.SetAbilities(kim, _kahraman.Slots(kim, t));
             if (kim != Ben) return;
             _gucum = t; int sv = _kahraman.Level(Ben);
@@ -59,7 +59,7 @@ namespace RitimOyunu.Harita
                 string yeni = "";
                 for (int i = 0; i < HeroSettings.AbilityCount; i++)
                     if (Kahramanlar.UnlockLevels[i] > _sonSeviye && Kahramanlar.UnlockLevels[i] <= sv) yeni += (yeni.Length > 0 ? ", " : "") + _kahraman.Ability(Ben, i).Name + " (" + (i + 1) + ")";
-                Mesaj("Seviye " + sv + ", +" + Say((sv - _sonSeviye) * Kahramanlar.HealthPerLevel) + " can" + (yeni.Length > 0 ? ": " + yeni + " açıldı" : _kahraman.UltimatePoints(Ben) > 0 ? ": ulti puanın var" : ""));
+                Mesaj("Seviye " + sv + ", +" + Say((sv - _sonSeviye) * Kahramanlar.HealthPerLevel) + " can, +" + Say((sv - _sonSeviye) * Kahramanlar.ManaPerLevel) + " mana" + (yeni.Length > 0 ? ": " + yeni + " açıldı" : _kahraman.UltimatePoints(Ben) > 0 ? ": ulti puanın var" : ""));
                 IzOynat(Iz.Aura, _x, _y, .6f, 4, .9f, AltinAk); FilmOynat(Film.Kivilcim, _x, _y, 3, .7f, AltinAk, 2.4f); Cal(_sesSavustur, .7f);
             }
             _sonSeviye = sv;
@@ -500,6 +500,7 @@ namespace RitimOyunu.Harita
             for (int i = 0; i < t.Length; i++) s.Add((Miktar(t[i].Stat, t[i].Value) + "  " + OzellikAd[(int)t[i].Stat] + "   (seviye başına " + Miktar(t[i].Stat, k.PassivePerLevel[i].Value) + ")", 14, Kagit));
             s.Add((_kahraman.XpToNext(Ben) > 0 ? "Tecrübe " + _kahraman.Xp(Ben) + " / " + _kahraman.XpToNext(Ben) + "   (yaratıkların bıraktığı sarı toplardan)" : "En yüksek seviyedesin", 14, XpRenk));
             s.Add(("+" + Say(_kahraman.LevelHealth(Ben)) + " can   (her seviyede +" + Say(Kahramanlar.HealthPerLevel) + ")", 14, Kagit));
+            s.Add(("+" + Say(_kahraman.LevelMana(Ben)) + " mana   (her seviyede +" + Say(Kahramanlar.ManaPerLevel) + ")", 14, Kagit));
             IpucuKutu(s, alt);
         }
 

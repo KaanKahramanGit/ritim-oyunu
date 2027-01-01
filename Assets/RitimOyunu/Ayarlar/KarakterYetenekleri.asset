@@ -20,6 +20,7 @@ MonoBehaviour:
     MasteryLevel: 15
     PowerPerRank: 12
     HealthPerLevel: 10
+    ManaPerLevel: 5
     XpPerLevel: 20
     XpGrowth: 10
     Kits:

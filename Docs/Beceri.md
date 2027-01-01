@@ -11,13 +11,13 @@ Bütün sayılar başlangıç değeridir; yetenekler ve ultiler deneme için se�
 - **Tecrübe:** yaratıkların, kutuların ve kampın sandığının yere bıraktığı sarı ışık toplarından gelir; üstünden geçen alır. 2. seviye 20, sonraki her seviye 10 fazla ister (`Xp Per Level`, `Xp Growth`). Bir kampın tamamı tek oyuncuyu 9. seviyeye getirir.
 - **Pasif** 1. seviyede açıktır ve her seviyede büyür. Yetenekler 2, 4 ve 6. seviyede, ulti 10. seviyede açılır.
 - Ulti 1. dereceyle gelir. 10. seviyeden sonraki her seviye bir **ulti puanı** verir; her derece ultiyi %12 güçlendirir.
-- Atlanan her seviye en çok cana **+10** ekler (`Health Per Level`); 15. seviyede toplam +140. Canın doluluk oranı korunur. Ağacın can sınırına sayılmaz.
+- Atlanan her seviye en çok cana **+10** ekler (`Health Per Level`); 15. seviyede toplam +140. En çok manaya da **+5** ekler (`Mana Per Level`, toplam +70). Can ve mananın doluluk oranı korunur. Ağacın can sınırına sayılmaz.
 - Açılan yetenek her seviyede %1,75 güçlenir. Seviye sayısı azalınca pasifler de seviye başına büyütüldü: son seviyedeki güç eskisine yakın kaldı. Pasif ağaçtaki "yetenek gücü", "yetenek bekleme hızı" ve "ulti gücü" node'ları ile karaktere uygun hasar node'ları da işler.
 - **Ustalık:** 15. seviyede her karakterin bir yeteneği iki yeni halden birine dönüşür. Seçim istenince değiştirilir.
 - Çıkış yapınca ya da başka base'e geçince koşu yenilenir, seviye 1'e döner.
 
 **Mana ve dinlenme**
-- Yetenekler stamina değil **mana** harcar. Mana 100'dür; ağaç, INT ve pasifler artırır.
+- Yetenekler stamina değil **mana** harcar. Mana 100'dür; seviye, ağaç, INT ve pasifler artırır.
 - **Deneme sürümünde mana gitmez:** `Ayarlar/DovusAyarlari.asset` içindeki **Free Mana** açıktır. Can bedeli ve bekleme süreleri işler. Mana dengesini denemek için ve asıl oyunda kapatılmalı.
 - Savaş dışında saniyede **1 can ve 1 mana** dolar. 6 saniye boyunca hasar almamak ve vermemek gerekir; uzaktan vurulan ok ve süren zehir de sayılır.
 
