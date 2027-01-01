@@ -10,6 +10,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public float X, Y, FaceX, FaceY, Sink, Health, MaxHealth, Taken;
         public Mood Mood;
         public bool IsMoving, IsStirring, IsAfflicted;
+        /// <summary>Üstünde birikmiş zehir sayısı.</summary>
+        public int Poisons;
         public int Watching;
     }
 
@@ -23,13 +25,20 @@ namespace RitimOyunu.Game.Yaratik.Sim
     /// <summary>Online, misafir tarafı: yaratıklar burada düşünmez, oda sahibinden gelen durum gösterilir.</summary>
     public sealed partial class CreatureSim
     {
-        /// <summary>Etkilerin adı ve gücü taşınmaz; can çubuğunun rengi için bir tanesi yeter.</summary>
-        private static readonly Affliction Shown = new Affliction { Name = "" };
+        /// <summary>Etkilerin adı ve gücü taşınmaz; can çubuğunun rengi ve yanındaki sayı için bu kadarı yeter.</summary>
+        private static readonly Affliction Shown = new Affliction { Name = "" }, ShownPoison = new Affliction { Name = "", PerSecond = 1 };
+
+        public static int PoisonStacks(Creature c)
+        {
+            int count = 0;
+            foreach (Affliction a in c.AfflictionList) if (a.PerSecond > 0) count++;
+            return count;
+        }
 
         public static CreatureState Capture(Creature c) => new CreatureState
         {
             Id = c.Id, X = c.X, Y = c.Y, FaceX = c.FaceX, FaceY = c.FaceY, Sink = c.Sink, Health = c.Health, MaxHealth = c.MaxHealth, Taken = c.Taken,
-            Mood = c.Mood, IsMoving = c.IsMoving, IsStirring = c.IsStirring, IsAfflicted = c.AfflictionList.Count > 0, Watching = c.Watching
+            Mood = c.Mood, IsMoving = c.IsMoving, IsStirring = c.IsStirring, IsAfflicted = c.AfflictionList.Count > 0, Poisons = PoisonStacks(c), Watching = c.Watching
         };
 
         /// <summary>Saati ilerletir; sonra gelen yerler Mirror ile konur.</summary>
@@ -45,9 +54,10 @@ namespace RitimOyunu.Game.Yaratik.Sim
             if (c.Mood != s.Mood) Set(c, s.Mood);
             c.FaceX = s.FaceX; c.FaceY = s.FaceY; c.Sink = s.Sink; c.Health = s.Health; c.MaxHealth = s.MaxHealth; c.Taken = s.Taken;
             c.IsMoving = s.IsMoving; c.IsStirring = s.IsStirring; c.Watching = s.Watching;
-            if (s.IsAfflicted == c.AfflictionList.Count > 0) return;
+            if (s.IsAfflicted == c.AfflictionList.Count > 0 && s.Poisons == PoisonStacks(c)) return;
             c.AfflictionList.Clear();
-            if (s.IsAfflicted) c.AfflictionList.Add(Shown);
+            for (int i = 0; i < s.Poisons; i++) c.AfflictionList.Add(ShownPoison);
+            if (s.IsAfflicted && s.Poisons == 0) c.AfflictionList.Add(Shown);
         }
 
         public void CaptureZones(List<DangerState> to)

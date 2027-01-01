@@ -54,7 +54,7 @@ namespace RitimOyunu.Game.Skill.Tests
                     bool harms = a.Damage > 0;
                     if (harms) Assert.GreaterOrEqual(a.Windup, 0.5, a.Name);
                     if (harms && a.Shape == AbilityShape.Ground) Assert.GreaterOrEqual(a.Delay, 0.5, a.Name);
-                    Assert.IsTrue(harms || a.Heals || a.Dash != 0 || a.SelfEffect.Duration > 0);
+                    Assert.IsTrue(harms || a.Heals || a.Dash != 0 || a.SelfEffect.Duration > 0 || a.Turret == TurretUse.Place);
                     if (a != ultimate) Assert.IsTrue(ultimate.Cooldown > a.Cooldown && ultimate.ManaCost > a.ManaCost);
                 }
             }
@@ -124,7 +124,7 @@ namespace RitimOyunu.Game.Skill.Tests
                 {
                     Assert.IsTrue(a.Name.Length > 0 && a.Description.Length > 0 && a.Cooldown > 0);
                     if (a.Damage > 0) Assert.GreaterOrEqual(a.Windup, 0.5, a.Name);
-                    if (a.Channel) Assert.IsTrue(a.ManaPerSecond + a.HealthPerSecond > 0); // sınırsız ama bedelsiz değil
+                    if (a.Channel) Assert.IsTrue(a.ManaPerSecond + a.HealthPerSecond > 0 || a.Pulse && a.ManaCost > 0); // sınırsız ama bedelsiz değil
                 }
             }
         }

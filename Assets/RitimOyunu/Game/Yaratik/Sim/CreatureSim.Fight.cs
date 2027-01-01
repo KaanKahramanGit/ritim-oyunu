@@ -171,7 +171,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             for (int i = 0; i < _targets.Count; i++)
             {
                 CreatureTarget t = _targets[i];
-                if (t.IsIgnored || t.IsHidden || c.IsCamp && !c.Clan.Sight.Contains(t.X, t.Y) || To(c, i) >= gap) continue;
+                if (!t.IsPrey || t.IsHidden || c.IsCamp && !c.Clan.Sight.Contains(t.X, t.Y) || To(c, i) >= gap) continue;
                 best = i; gap = To(c, i);
             }
             return best;
@@ -189,7 +189,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             for (int i = 0; i < _targets.Count && seen < count; i++) // Her oyuncunun ayağının altına bir tane
             {
                 CreatureTarget t = _targets[i];
-                if (t.IsIgnored || t.IsHidden && i != target || c.IsCamp && !c.Clan.Sight.Contains(t.X, t.Y) || To(c, i) - c.Radius > a.MaxRange) continue;
+                if (!t.IsPrey || t.IsHidden && i != target || c.IsCamp && !c.Clan.Sight.Contains(t.X, t.Y) || To(c, i) - c.Radius > a.MaxRange) continue;
                 AddZone(c, a, t.X, t.Y, a.Radius, a.Gap * seen++);
             }
             for (; seen < count; seen++) // Kalanı hedefin çevresine
@@ -239,7 +239,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             c.X = x; c.Y = y; c.IsMoving = true; c.Travelled += step;
             for (int i = 0; i < _targets.Count; i++)
             {
-                if (_targets[i].IsIgnored || (c.Struck & 1 << i) != 0 || To(c, i) > a.Radius + TargetBody) continue;
+                if (!_targets[i].IsPrey || (c.Struck & 1 << i) != 0 || To(c, i) > a.Radius + TargetBody) continue;
                 c.Struck |= 1 << i;
                 _blows.Add(new CreatureBlow(c, a, i, c.X - c.DirX * 2, c.Y - c.DirY * 2));
             }
@@ -254,7 +254,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             {
                 if (z.HitTick != Tick || z.Shape == AttackShape.Charge) continue; // Şeritte koşan yaratığın kendisi vurur
                 for (int i = 0; i < _targets.Count; i++)
-                    if (!_targets[i].IsIgnored && IsInside(z, _targets[i].X, _targets[i].Y)) _blows.Add(new CreatureBlow(z.Creature, z.Attack, i, z.X, z.Y));
+                    if (_targets[i].IsPrey && IsInside(z, _targets[i].X, _targets[i].Y)) _blows.Add(new CreatureBlow(z.Creature, z.Attack, i, z.X, z.Y));
             }
             _zones.RemoveAll(z => Tick >= z.HitTick + ZoneTrace);
         }

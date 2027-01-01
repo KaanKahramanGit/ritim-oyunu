@@ -131,7 +131,7 @@ namespace RitimOyunu.Harita
     public sealed class HaritaCizim
     {
         private const int Parca = 48, ParcaN = HaritaVeri.N / Parca, Yari = 95;
-        public readonly DizAgi Canli = new DizAgi(), Yaratik = new DizAgi(), YaratikYuru = new DizAgi(), Gomulu = new DizAgi(), Oyuncu = new DizAgi(), Elde = new DizAgi(), EldeBen = new DizAgi(), Leke = new DizAgi(), AgacCanli = new DizAgi(), AgacDevrik = new DizAgi();
+        public readonly DizAgi Canli = new DizAgi(), Yaratik = new DizAgi(), YaratikYuru = new DizAgi(), Gomulu = new DizAgi(), Oyuncu = new DizAgi(), Elde = new DizAgi(), EldeBen = new DizAgi(), Leke = new DizAgi(), AgacCanli = new DizAgi(), AgacDevrik = new DizAgi(), Taret = new DizAgi();
         public readonly DizAgi[] Dizili; public readonly IzAgi Iz = new IzAgi(), Efekt = new IzAgi();
         /// <summary>Karakterlerin yetenek kareleri (karakter başına bir ağ) ve resimli efektler.</summary>
         public readonly DizAgi[] Yetenek; public readonly DizAgi Kopya = new DizAgi(); private readonly Material _matKopya; private readonly Texture2D[] _beceriDoku; public readonly EfektAgi Resimli = new EfektAgi(), Esyali = new EfektAgi(); private readonly Material[] _matYetenek;
@@ -194,13 +194,14 @@ namespace RitimOyunu.Harita
                 Nesne("Yetenek " + v.KlasAni[i].id, Yetenek[i].Ag, _matYetenek[i], Malzeme("HaritaGolge", t));
             }
             _matKopya = Karakter(_beceriDoku[0]); _matKopya.SetFloat("_Kop", 1); _matKopya.SetFloat("_GizU", .45f); _sil.Add(Kopya.Ag); Nesne("Golge kopyalar", Kopya.Ag, _matKopya);
+            Texture2D taret = Doku("AtlasTaret"); Nesne("Taretler", Taret.Ag, Karakter(taret), Malzeme("HaritaGolge", taret));
             Nesne("TemasGolgesi", Leke.Ag, leke);
             Material mIz = Malzeme("HaritaIz", null), mEfekt = Malzeme("HaritaIz", null);
             mEfekt.SetFloat("_ZT", (float)CompareFunction.LessEqual); mEfekt.renderQueue = 2030; // efektler ağaçların arkasında kalabilir
             Nesne("Iz", Iz.Ag, mIz); Nesne("Efekt", Efekt.Ag, mEfekt);
             Material mResim = Malzeme("HaritaEfekt", Doku("AtlasEfekt")); mResim.renderQueue = 2031; Nesne("ResimliEfekt", Resimli.Ag, mResim); _sil.Add(Resimli.Ag);
             Material mEsya = Malzeme("HaritaEfekt", esya); mEsya.renderQueue = 2031; Nesne("Esyalar", Esyali.Ag, mEsya); _sil.Add(Esyali.Ag); // uçan, yere düşen, dikilen silahlar
-            foreach (DizAgi a in new[] { Canli, Yaratik, YaratikYuru, Gomulu, Oyuncu, Elde, EldeBen, Leke, AgacCanli, AgacDevrik }) _sil.Add(a.Ag);
+            foreach (DizAgi a in new[] { Canli, Yaratik, YaratikYuru, Gomulu, Oyuncu, Elde, EldeBen, Leke, AgacCanli, AgacDevrik, Taret }) _sil.Add(a.Ag);
             _sil.Add(Iz.Ag); _sil.Add(Efekt.Ag);
         }
 

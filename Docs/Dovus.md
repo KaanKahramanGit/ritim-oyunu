@@ -30,7 +30,7 @@ Bir şey eklenince ya da karar değişince bu dosya da aynı commit'te güncelle
 | Çalıda saklanma | Savaşta değilken çalıya giren görünmez olur ve eğilir. Saldırınca, vurulunca ya da ağaç kesince 3 sn görünür; savaş sürerken hep görünür. Deneme rakibi ve yaratıklar gizliyi görmez. |
 | Devrilen ağaç | Altındakine boyuna göre 8-60 hasar verir. Bloklanmaz, dash ile kaçılır. |
 | Savaş hâli | Yakın temasla başlar, yaratığa yakından vurmak da sayılır; 6 sn temassız kalınca biter. Savaşta koşulmaz: kaçmak yürümek ve dash iledir (31 Aralık 2026, Rol 1; önceden saniyede 10 stamina harcayarak koşulurdu). |
-| Silahlar | İki el, X ile 0,5 sn'de geçilir. 61 silah var; 50'si yalnız G panelinde, denenip ayıklanacak. 24 türün her birinin kendi kuralı var. Online'da da çalışır. Eli boş olan karakterinin kendi saldırısıyla vurur. Ayrıntı: [Esya.md](Esya.md). |
+| Silahlar | İki el, X ile 0,5 sn'de geçilir. 63 silah var; 52'si yalnız G panelinde, denenip ayıklanacak. 25 türün her birinin kendi kuralı var. Online'da da çalışır. Eli boş olan karakterinin kendi saldırısıyla vurur. Ayrıntı: [Esya.md](Esya.md). |
 | Uzağa nişan | Ok, büyü ve fırlatılan silah atıldığı anda imlecin olduğu yöne dümdüz gider, kendiliğinden dönmez. İmleç bir düşmanın üstündeyse onun durduğu yere atılır. Arkaya atmak önce 0,15 sn döndürür. |
 | Taşların yanından geçme | Yürürken ve koşarken önünü taş, kaya ya da ağaç kesince karakter kendiliğinden yanından dolanır. Dash ve atılma dümdüz gider; rakip, yaratık ve bina dolanılmaz. |
 | Uzak saldırılar | Ok, büyü topu, davul dalgası ve yerdeki zehir hasar verir. Süren zehir oyuncuya saniyede bir işler. Ok, büyü ve zehir kimseyi savaşa sokmaz, kaçanın koşusunu kesmez. Zehri kalkan durdurmaz. Düz giden oklar ve Zehirli Bıçak gövdeye 0,6 m'den değer (`Arrow` ve `HeavyArrow` Radius); büyü topu ve Alev Topu gibi patlayanlar 0,4 m'den (`Blast Touch`). |
@@ -51,7 +51,7 @@ Bir şey eklenince ya da karar değişince bu dosya da aynı commit'te güncelle
 | --- | --- | --- |
 | Avcı | 14 hasar, 30 stamina götürür, 2,5 m iter | Rol 1 |
 | Büyücü | 2,2 m çevreye 16 hasar (hafifi 1,2 m) | Rol 1 |
-| Simyacı | şişe atmaz; önüne 1,6 m'lik gaz, 2 sn, 0,5 sn'de bir 6 | Rol 1 |
+| Simyacı | şişe atmaz; önüne 1,6 m'lik gaz, 2 sn, 0,5 sn'de bir 6; değdiğini 6 sn zehirler | Rol 1 |
 | Savaşçı, Koruyucu, Suikastçı, Usta | 25 hasar; normal blokta 50 stamina götürür | ÖNERİ |
 | Davulcu | 3,5 m çevreye 10 hasar, 1,5 m iter | ÖNERİ |
 
@@ -106,17 +106,21 @@ Bloklanan ağır ok itmez. Deneme rakibi saldırılarının bir kısmını ağı
 - Kampın önündeki meydanda PvP serbest; kampın içinde de serbest kalsın mı? (Şimdi PvP düğmesi her yerde aynı işler.)
 - Pasif ağacın puanı nasıl kazanılacak ve ölünce ne olacak? ([Yetenek.md](Yetenek.md))
 - Class sistemi, "Avcı bir sınıf değil, seçilen bir yoldur" kararıyla nasıl bir arada durur?
-- Davulcu destek karakteri: iyileştirme nasıl çalışacak, şimdiki dalga hasarı kalsın mı?
 - Saldıran artık yerinde durduğu için yürüyen hedefe yakın dövüşle vurmak zorlaştı: menzil (2 m) uzasın mı, hazırlık (0,5 sn) kısalsın mı?
 - Oklar, büyüler ve gaz binadan geçsin mi, binaların canı olsun mu? (Şimdi geçiyor, can yok.)
 - İnternet gecikmesinde son an süresi savunanın ekranına göre mi ölçülsün? (Şimdi oda sahibinin saatine göre ölçülüyor.)
-- İyileştiren ve güçlendiren yetenekler dosta işlesin mi? (Şimdi yalnız atana işliyor.)
+- Dosta işleyen yeteneklerde dost kim? (Şimdi davulcununkiler, zarar veremediğin herkese işler: PvP kapalıyken odanın tamamı.)
+- Taretin süresi olsun mu, mana bedava olmayınca 3 taret çok mu?
 - PvP düğmesi yalnız denemede mi kalsın, savaşın ortasında kapatılabilsin mi? (Şimdi herkes her an değiştirebilir.)
 
 ## 6. Konuşma notları
 
 Yeni fikir ve tartışmalar önce buraya tarihle yazılır, netleşince yukarıdaki bölümlere taşınır. En yenisi üstte.
 
+- **1 Ocak 2027** Zayıf kalan karakterler yenilensin istendi ve **eklendi** ([Beceri.md](Beceri.md)): Simyacının düz vuruşu, 1. yeteneği ve ultisi ayrı zehirler bırakır, zehirler birikir (x3'e kadar). Ustanın 2. yeteneği 50 canlı taret oldu; çekiç onu kaydırıp kızdırır, örs onarıp çoğaltır; yaratıklar ve rakipler tarete saldırabilir. Davulcunun iki davulu aç / kapa oldu, saniyede bir vurur ve her vuruş mana yer; canı ve gücü dostlara da işler. **Bakılacak:** taret ve davul sayıları ilk tahmindir; deneme sürümünde mana gitmediği için davulun bedeli henüz hissedilmez.
+- **1 Ocak 2027** Dört yeni karakter önerildi, kodda yok: Arıcı, Mezarcı, Fenerci, Aynacı ([TASARIM_TASLAK.md](../TASARIM_TASLAK.md), bölüm 4). Seçim bekleniyor.
+- **1 Ocak 2027** Kunai'nin atılması, dash atan rakibin eski yerine gidiyordu; Rol 1 rakibin son konumuna gitmesini istedi, **eklendi**: atılma sürerken de hedef izlenir, yetişmek için en çok 1,5 kat hızlanır. Atılma menzili 9 m'den 12 m'ye çıktı (8 m'den saplanıp dash ile kaçana yetişsin diye, ÖNERİ). Odaya katılanda atılma hiç çalışmıyordu, hedef artık ona da bildirilir (ağ sürümü 7).
+- **1 Ocak 2027** Kalkan türünün kuralı bulundu (Rol 1, **KARAR**), **eklendi**: blokladığın darbenin gücü kalkanda birikir, sıradaki isabetine eklenir; ok ve büyü de biriktirir. İki kalkan geldi: Dikenli Kalkan yakın darbeyi vurana yansıtır, mermiyi yansıtmaz (çok güçlü olurdu); Fırlatılan Kalkan'a sol tıkla zıplanır, iniş alan hasarı verir, kimseye değmesi gerekmez. Işınlanma yerine 0,3 sn'lik zıplama yapıldı: ineceği yer yerde görünür, kaçılabilir. Sayıların hepsi ÖNERİ. Çizimleri arkadaşlar yapacak.
 - **1 Ocak 2027** Rol 1 Boşluk'lu iki saldırıyı ve konuşulan bütün silahları istedi, **eklendi**: 50 yeni silah, 24 türün kuralı. İkiz Silah kuralı beğenildi. Hepsi deneniyor; beğenilmeyen birlikte çıkarılacak. Shift yalnız koşu kaldı, bu Kaan'ın tuş seçimini değiştirir.
 - **1 Ocak 2027** Atılarak saldırının Shift + sol tıktan **Boşluk + sol tığa** geçmesi istendi (Rol 1); sonradan eklendi. İki ayrı hamle olur: (1) ikisine aynı anda basınca hazırlık yerinde yapılır, tam vururken 3 m ileri atılınır; (2) önce dash, hemen ardından saldırı: hızlı, az hasarlı, az stamina yiyen bir başlangıç vuruşu. ÖNERİ sayılar: birinci 30 stamina ve tam hasar (şimdiki gibi), "aynı anda" iki basış arasında en çok 0,1 sn. İkinci dash'in üstüne 10 stamina, %60 hasar, 0,3 sn hazırlık. **Çakışma:** "hazırlık 0,5 sn'den kısa olamaz" kuralı; dash'in 0,25 sn'lik yolu uyarı sayılırsa toplam 0,55 sn eder. Shift yalnız koşu kalır. Kaan'ın tuş seçimini değiştirir.
 - **1 Ocak 2027** Bakıldı: atılarak saldırı hazırlıkta feint ile iptal edilebiliyor, 10 stamina yer ve 3 m'lik atılma menzilindeki bloklayanı da kandırır. Atılma başladıktan sonra iptal edilemez.

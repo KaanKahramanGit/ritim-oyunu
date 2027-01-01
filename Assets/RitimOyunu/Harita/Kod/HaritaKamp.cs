@@ -160,6 +160,7 @@ namespace RitimOyunu.Harita
                 Creature c = m.C; if (c.MaxHealth <= 0 || !c.IsSolid || !c.IsTrial && !c.IsCamp && c.Health >= c.MaxHealth || c.IsCamp && c.Mood == Mood.Sleep || Mathf.Abs(m.gx - _x) > 60 || Mathf.Abs(m.gy - _y) > 60 || !Gorur(m.gx, m.gy)) continue;
                 bool boss = (int)c.Species % 4 == 3; Vector2 p = Ekran(m.gx, m.gy, _v.Yukseklik(m.gx, m.gy) + m.Tepe + .5f); float en = boss ? 150 : 70;
                 Cubuk(new Rect(p.x - en / 2, p.y - 10, en, boss ? 13 : 8), c.Health / c.MaxHealth, c.Afflictions.Count > 0 ? new Color(.52f, .66f, .16f) : Kan);
+                int zehir = CreatureSim.PoisonStacks(c); if (zehir > 0) Yazi(new Rect(p.x + en / 2 + 4, p.y - (boss ? 13 : 15), 90, 18), ZehirYazisi(zehir), 12, ZehirYazi, TextAnchor.UpperLeft, true);
                 if (!c.IsTrial && !(c.IsCamp && boss)) continue;
                 Yazi(new Rect(p.x - 110, p.y - (boss ? 48 : 27), 220, 18), m.Tur.ad, boss ? 17 : 12, boss ? Altin : Kagit, TextAnchor.UpperCenter, boss);
                 if (boss) Yazi(new Rect(p.x - 110, p.y - 28, 220, 16), Mathf.CeilToInt(c.Health) + " / " + Say(c.MaxHealth), 12, Color.white, TextAnchor.UpperCenter, true);

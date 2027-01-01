@@ -9,7 +9,7 @@ namespace RitimOyunu.Game.Combat.Tests
         /// <summary>A (0) kuzeye, B (1) güneye bakar; aralarında 1,5 m vardır.</summary>
         private static CombatSim Duel(FighterStats a = null, FighterStats b = null)
         {
-            var sim = new CombatSim(new CombatSettings());
+            var sim = new CombatSim(new CombatSettings { BrewTime = 0 }); // gazın bıraktığı zehir AbilityTests'te ölçülür
             sim.Add(0, 0, 0);
             sim.Add(0, 1.5, 180);
             if (a != null) sim.SetStats(0, a);

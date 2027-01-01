@@ -69,7 +69,7 @@ namespace RitimOyunu.Harita
                 _yarHedef[r.Id] = new CreatureTarget { X = r.X, Y = r.Y, LookX = r.Dx, LookY = r.Dy, IsHidden = f.IsHidden, IsCrouching = r.Cokmus, IsIgnored = !Online || !f.IsAlive, IsLit = r.Fenerli };
             }
             _yarKoy.Clear(); if (Koyum != null) _yarKoy.Add(new VillageSpot { X = (float)Koyum.Grid.CentreX, Y = (float)Koyum.Grid.CentreY });
-            _yar.Step(_yarHedef, _yarKoy, IsikSaati, _gunNo); // "hep gece" seçiliyse yaratıklar için de gecedir
+            _yar.Step(YaratikHedefleri(), _yarKoy, IsikSaati, _gunNo); // "hep gece" seçiliyse yaratıklar için de gecedir
             YaratikVurdu(); BaskinVurdu(); _savas.Step(_yarHedef);
             foreach (CreatureEvent o in _yar.Events) YaratikOldu(o);
             foreach (CampEvent o in _savas.Events) SavasOldu(o);

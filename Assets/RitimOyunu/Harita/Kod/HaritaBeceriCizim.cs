@@ -60,6 +60,7 @@ namespace RitimOyunu.Harita
             switch (f.Phase)
             {
                 case FighterPhase.Windup: k = p < .5f ? 0 : 1; break;
+                case FighterPhase.Strike when f.Casting.Pulse: k = sure < 14 ? 3 : sure < 42 ? 2 : 1; break; // vurur, doğrulur, tokmağı kaldırır
                 case FighterPhase.Strike: k = CokVuran(f) || f.Casting.Channel ? 2 + sure / (Donuyor(f) ? 7 : 14) % 2 : p < .55f ? 2 : 3; break;
                 case FighterPhase.Recovery: k = p < .3f ? 3 : p < .75f ? 4 : 5; break;
                 default: return -1;
@@ -221,11 +222,8 @@ namespace RitimOyunu.Harita
         private Iz AuraIzi(Fighter f, ActiveEffect e)
         {
             if (e.Effect.Hidden) return Iz.Duman;
-            switch (KlasOf(f.Id)) { case 1: return e.Effect.Unstoppable ? Iz.Kale : Iz.Siper; case 5: return Iz.Nota; case 7: return Iz.Cark; default: return Iz.Aura; }
+            switch (KlasOf(e.Source)) { case 1: return e.Effect.Unstoppable ? Iz.Kale : Iz.Siper; case 5: return Iz.Nota; case 7: return Iz.Cark; default: return Iz.Aura; }
         }
-
-        /// <summary>Ustanın yere kurduğu çark: atılmaz, patlamaz, yerinde döner.</summary>
-        private static bool CarkMi(AbilitySettings a) => a.Shape == AbilityShape.Ground && a.Type == DamageType.Melee && a.Element == DamageElement.None;
 
         /// <summary>Yerdeki alanın bir vuruşu.</summary>
         private void AlanResmi(AbilitySettings a, float x, float y, float r, bool ilk)
@@ -233,7 +231,6 @@ namespace RitimOyunu.Harita
             bool tek = a.Hits == 1;
             if (a.Type == DamageType.Poison) { if (ilk) { FilmOynat(Film.Asit, x, y, r * .75f, .6f, a.Damage >= 3 ? Ak : AltinAk); if (tek) IzOynat(Iz.Asit, x, y, r * .6f, r, 1.2f, Ak, x + y); } }
             else if (a.Type == DamageType.Spell) { IzOynat(Iz.Krater, x, y, r * .7f, r * 1.02f, 2.6f, Ak, x); FilmOynat(Film.Meteor, x, y, r * .95f, 1.1f, Ak); for (int i = 0; i < 5; i++) FilmOynat(Film.Tas, x + Mathf.Sin(i * 1.257f) * r * .8f, y + Mathf.Cos(i * 1.257f) * r * .8f, 1.8f, .7f, Ak, -1, .04f * i); }
-            else if (CarkMi(a)) for (int i = 0; i < 3; i++) { float q = _t * 5 + i * 2.094f; FilmOynat(Film.Kivilcim, x + Mathf.Sin(q) * r * .75f, y + Mathf.Cos(q) * r * .75f, 1.4f, .45f, Ak, -1, i * .05f); }
             else if (a.Type == DamageType.Melee)
             {
                 float kx = x + (tek ? 0 : Mathf.Sin(_t * 9) * r * .35f), ky = y + (tek ? 0 : Mathf.Cos(_t * 9) * r * .35f);
@@ -256,7 +253,6 @@ namespace RitimOyunu.Harita
 
         private void AlanKalici(AbilitySettings a, float x, float y, float r, float t, float g, Vector3 sag, Vector3 ust, float isik)
         {
-            if (CarkMi(a)) { YereSer(Iz.Cark, x, y, r, t * 3.4f, Isikli(Ak, isik, g)); YereSer(Iz.Cark, x, y, r * .5f, -t * 6.8f, Isikli(Ak, isik, g), .5f); return; }
             if (a.Type != DamageType.Poison) return;
             if (a.Damage < 3) { YereSer(Iz.Bal, x, y, r, x, Isikli(Ak, isik, .95f * g)); return; }
             YereSer(Iz.Asit, x, y, r, y, Isikli(Ak, isik, .85f * g));

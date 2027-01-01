@@ -8,13 +8,15 @@ namespace RitimOyunu.Game.Combat.Sim
     {
         public readonly int Id;
         public readonly double X, Z, Radius;
-        public FieldCreature(int id, double x, double z, double radius) { Id = id; X = x; Z = z; Radius = radius; }
+        /// <summary>Bir oyuncunun taretiyse sahibi, değilse -1. Dost taretlere silahlar değmez.</summary>
+        public readonly int Owner;
+        public FieldCreature(int id, double x, double z, double radius, int owner = -1) { Id = id; X = x; Z = z; Radius = radius; Owner = owner; }
     }
 
     /// <summary>Silah alanının haritadan öğrendikleri. Uzunluklar metre.</summary>
     public interface IFieldWorld
     {
-        /// <summary>Bu noktada mermiyi durduran bir engel var mı?</summary>
+        /// <summary>Bu noktada mermiyi durduran bir engel var mı? Atan bir taretse owner onun TargetId'sidir.</summary>
         bool IsSolid(int owner, double x, double z);
         IReadOnlyList<FieldCreature> Creatures { get; }
     }
@@ -265,7 +267,7 @@ namespace RitimOyunu.Game.Combat.Sim
             }
             foreach (FieldCreature target in _world.Creatures)
             {
-                if (Gap(shot.X, shot.Z, target.X, target.Z) > target.Radius + weapon.ShotRadius * 0.6 || !shot.Struck.Add(target.Id)) continue;
+                if (!IsFoe(shot.Owner, target) || Gap(shot.X, shot.Z, target.X, target.Z) > target.Radius + weapon.ShotRadius * 0.6 || !shot.Struck.Add(target.Id)) continue;
                 double push = weapon.ShotPush;
                 bool pinned = weapon.PinTime > 0 && FindWall(shot, target.X, target.Z, ref push);
                 _hits.Add(new FieldHit(shot.Owner, target.Id, weapon, shot.Damage, shot.Element, shot.DirectionX, shot.DirectionZ, true, pinned));
@@ -326,7 +328,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 best = gap; x = tx; z = tz; found = true;
             }
             foreach (Fighter target in _sim.Fighters) if (_sim.CanHarm(shot.Owner, target.Id) && _sim.CanBeHit(target.Id) && !target.IsHidden) Try(target.Id, target.X, target.Z);
-            foreach (FieldCreature target in _world.Creatures) Try(target.Id, target.X, target.Z);
+            foreach (FieldCreature target in _world.Creatures) if (IsFoe(shot.Owner, target)) Try(target.Id, target.X, target.Z);
             if (!found) return false;
             shot.Jumps--;
             Turn(shot, x, z);
@@ -388,7 +390,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 if (_sim.CanHarm(shot.Owner, target.Id) && _sim.CanBeHit(target.Id) && Gap(shot.X, shot.Z, target.X, target.Z) <= size)
                     _sim.Report(new RangedHit(shot.Weapon, shot.Owner, target.Id, shot.X, shot.Z, shot.Damage, shot.Element, shot.Weapon.ShotPush, false));
             foreach (FieldCreature target in _world.Creatures)
-                if (Gap(shot.X, shot.Z, target.X, target.Z) <= size + target.Radius)
+                if (IsFoe(shot.Owner, target) && Gap(shot.X, shot.Z, target.X, target.Z) <= size + target.Radius)
                     _hits.Add(new FieldHit(shot.Owner, target.Id, shot.Weapon, shot.Damage, shot.Element, target.X - shot.X, target.Z - shot.Z, true));
             _events.Add(new FieldEvent(FieldEventKind.Burst, shot.Owner, shot.X, shot.Z, shot.Weapon));
             return false;
@@ -409,7 +411,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 foreach (Fighter target in _sim.Fighters)
                     if (_sim.CanHarm(zone.Owner, target.Id) && _sim.CanBeHit(target.Id) && Gap(zone.X, zone.Z, target.X, target.Z) <= zone.Radius) _sim.Soak(target.Id, zone.Owner, zone.Weapon.FoeEffect);
                 foreach (FieldCreature target in _world.Creatures)
-                    if (Gap(zone.X, zone.Z, target.X, target.Z) <= zone.Radius + target.Radius * 0.5) _hits.Add(new FieldHit(zone.Owner, target.Id, zone.Weapon, 0, DamageElement.None, 0, 0, isSoak: true));
+                    if (IsFoe(zone.Owner, target) && Gap(zone.X, zone.Z, target.X, target.Z) <= zone.Radius + target.Radius * 0.5) _hits.Add(new FieldHit(zone.Owner, target.Id, zone.Weapon, 0, DamageElement.None, 0, 0, isSoak: true));
             }
             if (!zone.IsBurning || Tick < zone.NextBurn) return true;
             zone.NextBurn = Tick + 30;
@@ -418,7 +420,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 if (_sim.CanHarm(zone.Owner, target.Id) && _sim.CanBeHit(target.Id) && Gap(zone.X, zone.Z, target.X, target.Z) <= zone.Radius)
                     _sim.Report(new RangedHit(RangedKind.Ember, zone.Owner, target.Id, zone.X, zone.Z, damage));
             foreach (FieldCreature target in _world.Creatures)
-                if (Gap(zone.X, zone.Z, target.X, target.Z) <= zone.Radius + target.Radius * 0.5)
+                if (IsFoe(zone.Owner, target) && Gap(zone.X, zone.Z, target.X, target.Z) <= zone.Radius + target.Radius * 0.5)
                     _hits.Add(new FieldHit(zone.Owner, target.Id, zone.Weapon, damage * _sim.Fighters[zone.Owner].Stats.MeleeDamage, DamageElement.Fire, 0, 0));
             return true;
         }
@@ -538,7 +540,7 @@ namespace RitimOyunu.Game.Combat.Sim
                     if (_sim.CanHarm(minion.Owner, foe.Id) && foe.IsAlive && foe.IsPresent && !foe.IsHidden && Gap(minion.X, minion.Z, foe.X, foe.Z) < best)
                     { best = Gap(minion.X, minion.Z, foe.X, foe.Z); target = foe.Id; x = foe.X; z = foe.Z; }
                 foreach (FieldCreature foe in _world.Creatures)
-                    if (Gap(minion.X, minion.Z, foe.X, foe.Z) - foe.Radius < best)
+                    if (IsFoe(minion.Owner, foe) && Gap(minion.X, minion.Z, foe.X, foe.Z) - foe.Radius < best)
                     { best = Gap(minion.X, minion.Z, foe.X, foe.Z) - foe.Radius; target = foe.Id; x = foe.X; z = foe.Z; reach = foe.Radius; }
             }
             double far = Gap(minion.X, minion.Z, x, z), stop = target == CombatSim.NoTarget ? 2 : MinionReach + reach;
@@ -571,9 +573,11 @@ namespace RitimOyunu.Game.Combat.Sim
             {
                 if (!fighter.IsHolding || fighter.Weapon == null || !fighter.Weapon.AutoStrikes) continue;
                 foreach (FieldCreature target in _world.Creatures)
-                    if (_sim.Covers(fighter.Id, target.X, target.Z)) { _sim.ReleaseHold(fighter.Id); break; }
+                    if (IsFoe(fighter.Id, target) && _sim.Covers(fighter.Id, target.X, target.Z)) { _sim.ReleaseHold(fighter.Id); break; }
             }
         }
+
+        private bool IsFoe(int owner, in FieldCreature target) => target.Owner < 0 || _sim.CanHarm(owner, target.Owner);
 
         private static double Gap(double ax, double az, double bx, double bz) => Math.Sqrt((ax - bx) * (ax - bx) + (az - bz) * (az - bz));
     }

@@ -30,6 +30,7 @@ namespace RitimOyunu.Harita
                     if (_tik == _o._sim.Tick) return _liste;
                     _tik = _o._sim.Tick; _liste.Clear();
                     foreach (Yaratik m in _o._v.Yaratiklar) if (m.Var && !m.C.IsShow && m.C.Mood != Mood.Sleep) _liste.Add(new FieldCreature(~m.C.Id, m.x / Olcek, -m.y / Olcek, m.Govde / Olcek));
+                    foreach (Turret t in _o._taret.Turrets) _liste.Add(new FieldCreature(t.TargetId, t.X, t.Z, _o._taret.Settings.Radius, t.Owner));
                     return _liste;
                 }
             }
@@ -38,7 +39,7 @@ namespace RitimOyunu.Harita
         private WeaponField _silahAlani; private readonly List<WeaponShot> _ucanMermi = new List<WeaponShot>();
         private readonly HashSet<(int Veren, int Alan)> _bekleyenHirsizlik = new HashSet<(int, int)>(); // oda sahibi: kurbanın çantasından ne çıktığını bekler
 
-        private void SilahAlaniKur() { _silahAlani = new WeaponField(_sim, new AlanDunya(this)); _sim.Locate = YaratikYeri; _bekleyenHirsizlik.Clear(); }
+        private void SilahAlaniKur() { var dunya = new AlanDunya(this); _silahAlani = new WeaponField(_sim, dunya); TaretKur(dunya); _sim.Locate = YaratikYeri; _bekleyenHirsizlik.Clear(); }
 
         private static Vector2 Haritada(double x, double z) => new Vector2((float)x * Olcek, -(float)z * Olcek);
 
@@ -69,6 +70,7 @@ namespace RitimOyunu.Harita
 
         private void AlanVurdu(in FieldHit h)
         {
+            if (_taret.Find(h.Target) is Turret t) { if (!Misafir && !h.IsSoak) _taret.Hurt(t, h.Damage); return; }
             Yaratik m = YaratikBul(h.Target); if (Misafir || m == null) return;
             if (h.IsSoak) { _yar.Afflict(m.C, "Yağ", 0, (float)h.Weapon.FoeEffect.MoveSpeed, (float)h.Weapon.FoeEffect.Duration); return; }
             float a = (float)h.DirectionX, b = -(float)h.DirectionZ;
@@ -226,6 +228,7 @@ namespace RitimOyunu.Harita
                 if (f.IsAsleep) for (int i = 0; i < 3; i++) { float k = Mathf.Repeat(_t * .7f + i / 3f, 1); E.Daire(Dunya(b.x, b.y, _v.Yukseklik(b.x, b.y) + KarakterBoy + k * 1.6f) + sag * (.4f + k * .8f), sag, ust, .14f + .2f * k, Alfa(Mor, 1 - k)); }
                 for (int i = 0, n = _sim.StuckIn(Ben, f.Id); i < n; i++) { Vector3 o = Dunya(b.x, b.y, _v.Yukseklik(b.x, b.y) + 2.2f + i * .5f) + sag * (i % 2 == 0 ? .4f : -.4f); Cizgi(o, o + sag * (i % 2 == 0 ? 1 : -1) + ust * .4f, .06f, L(Celik)); }
                 if (w == null || f.IsWeaponAway) continue;
+                if (f.Charge > 0) { float g = (float)_sim.ChargeFraction(f.Id); YerSerit(E, b.x, b.y, 2.2f, 2.6f, 0, Mathf.PI * 2, Alfa(Altin, .18f), 40); YerSerit(E, b.x, b.y, 2.2f, 2.6f, -Mathf.PI / 2, -Mathf.PI / 2 + Mathf.PI * 2 * Mathf.Clamp01(g), Alfa(Altin, .55f + .25f * Mathf.Sin(_t * 7)), 40); } // biriken güç, herkes görür
                 if (_sim.GuardsWhileLoading(f.Id)) { float q = (float)f.Facing * Mathf.Deg2Rad; YerSerit(E, b.x, b.y, 1.9f, 2.15f, q - .7f, q + .7f, Alfa(Celik, .8f)); }
                 DamageElement tasinan = _sim.CarriedElement(f.Id); if (tasinan != DamageElement.None) YerSerit(E, b.x, b.y, 1.35f, 1.6f, 0, Mathf.PI * 2, Alfa(ElementRenk(tasinan, Celik), .6f));
                 bool hazirlik = f.Phase == FighterPhase.Windup && f.Casting == null, sikar = hazirlik || f.IsShooting && w.BurstCount > 1;
@@ -265,12 +268,13 @@ namespace RitimOyunu.Harita
             if (w.HasAmmo) return f.Ammo > 0 ? w.AmmoMax > 1 ? f.Ammo + "/" + w.AmmoMax : "hazır" : w.AmmoDrops ? "hepsi yerde" : w.LoadsStanding && _tikL > .15f ? "kurmak için dur" : "doluyor";
             if (w.Elements == ElementSource.Pages) return f.Page == 0 ? "ateş" : f.Page == 1 ? "buz" : "yıldırım";
             DamageElement e = _sim.CarriedElement(f.Id); if (e != DamageElement.None) return e == DamageElement.Fire ? "ateş" : e == DamageElement.Cold ? "buz" : "yıldırım";
+            if (f.Charge > 0) return "+" + Mathf.RoundToInt((float)f.Charge) + " güç";
             return w.HeadShare > 0 ? "+%" + Mathf.RoundToInt((float)(w.HeadShare * Math.Sqrt(f.Heads)) * 100) : "";
         }
 
         private static readonly (string Ad, WeaponType[] Turler)[] Mesafeler =
         {
-            ("Yakın", new[] { WeaponType.Sword, WeaponType.Greatsword, WeaponType.Axe, WeaponType.Dagger, WeaponType.Mace, WeaponType.Glove, WeaponType.Rapier, WeaponType.Scythe, WeaponType.TwinBlades }),
+            ("Yakın", new[] { WeaponType.Sword, WeaponType.Greatsword, WeaponType.Axe, WeaponType.Dagger, WeaponType.Mace, WeaponType.Glove, WeaponType.Rapier, WeaponType.Scythe, WeaponType.TwinBlades, WeaponType.Shield }),
             ("Orta", new[] { WeaponType.Spear, WeaponType.Chain, WeaponType.Thrown, WeaponType.Staff, WeaponType.Halberd, WeaponType.Whip, WeaponType.Flask, WeaponType.Book, WeaponType.Instrument, WeaponType.MixedKnife }),
             ("Uzak", new[] { WeaponType.Bow, WeaponType.Crossbow, WeaponType.Gun, WeaponType.Blowpipe, WeaponType.Mortar, WeaponType.Javelin })
         };
@@ -281,7 +285,7 @@ namespace RitimOyunu.Harita
             WeaponType.Rapier => "Meç", WeaponType.Scythe => "Tırpan", WeaponType.TwinBlades => "İkiz Silah", WeaponType.Spear => "Mızrak", WeaponType.Chain => "Zincirli", WeaponType.Thrown => "Fırlatılan",
             WeaponType.Staff => "Asa", WeaponType.Halberd => "Teber", WeaponType.Whip => "Kamçı", WeaponType.Flask => "Şişe", WeaponType.Book => "Kitap", WeaponType.Instrument => "Çalgı",
             WeaponType.MixedKnife => "Karma Bıçak", WeaponType.Bow => "Yay", WeaponType.Crossbow => "Arbalet", WeaponType.Gun => "Tüfek", WeaponType.Blowpipe => "Üfleme Borusu", WeaponType.Mortar => "Havan",
-            WeaponType.Javelin => "Cirit", _ => ""
+            WeaponType.Javelin => "Cirit", WeaponType.Shield => "Kalkan", _ => ""
         };
 
         private bool _silahPanel; private int _silahMesafe;
@@ -291,7 +295,7 @@ namespace RitimOyunu.Harita
         {
             if (!_silahPanel) return;
             const float en = 146, satir = 25, ust = 128; float x = 190, y = ust + 62; ItemSettings bak = Elimdeki; Vector2 fare = Event.current.mousePosition;
-            var zemin = new Rect(x - 8, ust, en * 3 + 28, 430); _alan.Add(zemin); Kutu(zemin, new Color(.05f, .04f, .035f, .82f)); Cerceve(zemin, Alfa(Kagit, .5f), 1);
+            var zemin = new Rect(x - 8, ust, en * 3 + 28, 470); _alan.Add(zemin); Kutu(zemin, new Color(.05f, .04f, .035f, .82f)); Cerceve(zemin, Alfa(Kagit, .5f), 1);
             Yazi(new Rect(x, ust + 5, 200, 22), "Silah dene (G)", 15, Altin, TextAnchor.UpperLeft, true);
             if (Dugme(new Rect(x + en * 2 + 12, ust + 5, en, 22), "Boş el", Elimdeki == null, 12)) EleVer(null);
             for (int i = 0; i < Mesafeler.Length; i++) if (Dugme(new Rect(x + i * (en + 6), ust + 32, en, 24), Mesafeler[i].Ad, _silahMesafe == i, 13)) _silahMesafe = i;
@@ -300,13 +304,13 @@ namespace RitimOyunu.Harita
             {
                 List<ItemSettings> liste = new List<ItemSettings>(); foreach (ItemSettings e in _esyaAyar.Items) if (e.IsWeapon && e.Weapon.Type == t) liste.Add(e);
                 if (liste.Count == 0) continue;
-                if (Y + 18 + liste.Count * satir > ust + 352) { X += en + 6; Y = y; }
+                if (Y + 18 + liste.Count * satir > ust + 392) { X += en + 6; Y = y; }
                 Yazi(new Rect(X + 2, Y, en, 18), TurAdi(t), 12, Turuncu, TextAnchor.UpperLeft, true); Y += 18;
                 foreach (ItemSettings e in liste) { var r = new Rect(X, Y, en, satir - 3); if (r.Contains(fare)) bak = e; if (Dugme(r, e.Name, Elimdeki == e, 12)) EleVer(e); EsyaSimge(new Rect(r.x + 1, r.y, satir - 3, satir - 3), e); Y += satir; }
                 Y += 4;
             }
             if (bak == null) return;
-            Kutu(new Rect(x - 4, ust + 354, en * 3 + 20, 72), new Color(.1f, .085f, .07f, .95f)); EsyaSimge(new Rect(x, ust + 358, 64, 64), bak); Paragraf(x + 70, ust + 357, en * 3 - 60, bak.Name + ": " + EsyaSayi(bak) + bak.Description, 12, Kagit);
+            Kutu(new Rect(x - 4, ust + 394, en * 3 + 20, 72), new Color(.1f, .085f, .07f, .95f)); EsyaSimge(new Rect(x, ust + 398, 64, 64), bak); Paragraf(x + 70, ust + 397, en * 3 - 60, bak.Name + ": " + EsyaSayi(bak) + bak.Description, 12, Kagit);
         }
 
         private void EleVer(ItemSettings e)

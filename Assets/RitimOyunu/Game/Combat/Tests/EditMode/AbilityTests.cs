@@ -467,6 +467,7 @@ namespace RitimOyunu.Game.Combat.Tests
         public void OverlappingCloudsOfOnePlayerCountOnce()
         {
             CombatSim sim = Duel();
+            sim.Apply(new CombatSettings { BrewTime = 0 }); // yalnız gazın kendisi
             var losses = Losses(sim, 3.05, i =>
             {
                 if (i < 170 && i % 30 == 5) for (int k = 0; k < 3; k++) sim.Report(new RangedHit(RangedKind.Poison, 0, 1, 0, 0));
@@ -474,6 +475,128 @@ namespace RitimOyunu.Game.Combat.Tests
             });
             Assert.AreEqual(3, losses.Count);
             foreach ((int _, double loss) in losses) Assert.AreEqual(S.HeavyPoison.Damage / S.PoisonInterval * S.PoisonBeat * S.PoisonOnPlayers, loss, 1e-9);
+        }
+
+        /// <summary>Simyacının düz vuruşu, asidi ve vebası üst üste biner: iki zehir iki kat, üç zehir üç kat vurur.</summary>
+        [Test]
+        public void DifferentPoisonsStackAndTheSameOneOnlyRenews()
+        {
+            var acid = new AbilitySettings { TargetEffect = new AbilityEffect { Duration = 6, DamagePerSecond = 4 } };
+            var plague = new AbilitySettings { TargetEffect = new AbilityEffect { Duration = 6, DamagePerSecond = 4 } };
+            for (int count = 1; count <= 3; count++)
+            {
+                CombatSim sim = Duel();
+                for (int again = 0; again < 3; again++)
+                {
+                    sim.Report(new RangedHit(acid, 1, 0, 1, 0, 0));
+                    if (count > 1) sim.Report(new RangedHit(plague, 1, 0, 1, 0, 0));
+                    if (count > 2) sim.Report(new RangedHit(RangedKind.Poison, 0, 1, 0, 0));
+                    sim.Step();
+                }
+                Assert.AreEqual(count, sim.PoisonStacks(1));
+                Assert.AreEqual(0, sim.PoisonStacks(0));
+                Run(sim, 2); // düz vuruşun gazı da geçsin
+                double before = sim.Fighters[1].Health;
+                Run(sim, 3);
+                Assert.AreEqual(count * 4 * 3 * S.PoisonOnPlayers, before - sim.Fighters[1].Health, 1e-9);
+                Run(sim, 2);
+                Assert.AreEqual(0, sim.PoisonStacks(1)); // son değişten altı saniye sonra biter
+            }
+        }
+
+        // ---- davul: basılınca her saniye bir vuruş
+
+        private static AbilitySettings Drum(double damage = 8) => new AbilitySettings
+            { Name = "Davul", Shape = AbilityShape.Circle, Radius = 3, Damage = damage, CanBeBlocked = false, Strike = 1, Recovery = 0.15, ManaCost = 6, Cooldown = 3, Channel = true, Pulse = true };
+
+        private static AbilitySettings Song() => new AbilitySettings
+            { Name = "Şifa", Shape = AbilityShape.Self, Strike = 1, Recovery = 0.15, ManaCost = 7, Cooldown = 3, Heal = 4, AllyRadius = 5, Channel = true, Pulse = true, StartsFight = false };
+
+        [Test]
+        public void DrumBeatsOncePerSecondAndEveryBeatCostsMana()
+        {
+            CombatSim sim = Duel(Drum());
+            Fighter me = sim.Fighters[0];
+            Do(sim, 0, CombatAction.Ability);
+            while (me.Phase != FighterPhase.Strike) sim.Step();
+            Assert.AreEqual(1, sim.Events.Count(e => e.Kind == CombatEventKind.Hit)); // ilk vuruş çıktığı anda
+            Run(sim, 0.5);
+            Assert.AreEqual(94, me.Mana, 1e-9);
+            Assert.AreEqual(4, Run(sim, 4));
+            Assert.AreEqual(70, me.Mana, 1e-9);
+            Assert.AreEqual(60, sim.Fighters[1].Health, 1e-9);
+            Do(sim, 0, CombatAction.Ability);
+            Assert.AreEqual(0, Run(sim, 2)); // yeniden basınca susar
+            Assert.IsTrue(!me.IsChannelling && me.Phase == FighterPhase.Free && sim.CooldownLeft(0, 0) > 0);
+        }
+
+        [Test]
+        public void DrumFallsSilentWhenManaRunsOut()
+        {
+            CombatSim sim = Duel(Drum(1));
+            Do(sim, 0, CombatAction.Ability);
+            Assert.AreEqual(16, Run(sim, 20)); // 100 mana, vuruşu 6
+            Assert.IsFalse(sim.Fighters[0].IsChannelling);
+            Assert.AreEqual(4, sim.Fighters[0].Mana, 1e-9);
+        }
+
+        [Test]
+        public void AnotherSkillOrDashCutsTheDrum()
+        {
+            CombatSim sim = Duel(Drum(), Song());
+            Fighter me = sim.Fighters[0];
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 1);
+            Do(sim, 0, CombatAction.Ability, slot: 1);
+            Run(sim, 1);
+            Assert.IsTrue(me.IsChannelling && me.CastingSlot == 1); // tek basışla öteki davula geçer
+            Do(sim, 0, CombatAction.Dodge, 90);
+            Run(sim, 0.3);
+            Assert.IsFalse(me.IsChannelling);
+            Assert.AreEqual(FighterPhase.Dodge, me.Phase);
+        }
+
+        /// <summary>0 çalar; 1 yakındaki dost, 2 uzaktaki dost, 3 yakındaki rakip.</summary>
+        private static CombatSim Band(AbilitySettings ability)
+        {
+            CombatSim sim = DuelAt(2, ability);
+            sim.Add(0, 20, 180);
+            sim.Add(2, 0, 180);
+            sim.SetTeam(1, 0); sim.SetTeam(2, 0); sim.SetTeam(3, 1); sim.SetTeam(0, 0);
+            return sim;
+        }
+
+        [Test]
+        public void SongHealsNearbyFriendsOnly()
+        {
+            CombatSim sim = Band(Song());
+            for (int i = 0; i < 4; i++) sim.Report(new RangedHit(RangedKind.Creature, i, i, 0, 0, 50));
+            sim.Step();
+            double[] before = sim.Fighters.Select(f => f.Health).ToArray();
+            Assert.IsTrue(before.All(h => h < 60));
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 3.9);
+            double[] gain = sim.Fighters.Select((f, i) => f.Health - before[i]).ToArray();
+            Assert.AreEqual(16, gain[0], 1e-9);
+            Assert.AreEqual(16, gain[1], 1e-9);
+            Assert.AreEqual(0, gain[2], 1e-9);
+            Assert.AreEqual(0, gain[3], 1e-9);
+        }
+
+        [Test]
+        public void TempoReachesFriendsAndTheirCleanseKeepsIt()
+        {
+            CombatSim sim = Band(new AbilitySettings { Shape = AbilityShape.Self, AllyRadius = 6, StartsFight = false, SelfEffect = new AbilityEffect { Duration = 6, MoveSpeed = 1.3, AttackRate = 1.3 } });
+            sim.SetAbilities(1, new[] { new AbilitySlot(new AbilitySettings { Shape = AbilityShape.Self, Cleanses = true }) });
+            Do(sim, 0, CombatAction.Ability);
+            Run(sim, 1);
+            Assert.AreEqual("1,1,0,0", string.Join(",", sim.Fighters.Select(f => f.Effects.Count)));
+            sim.Report(new RangedHit(RangedKind.Poison, 3, 1, 0, 0));
+            sim.Step();
+            Assert.AreEqual(1, sim.PoisonStacks(1));
+            Do(sim, 1, CombatAction.Ability);
+            Run(sim, 1);
+            Assert.IsTrue(sim.PoisonStacks(1) == 0 && sim.Fighters[1].Effects.Count == 1); // zehir gider, dostun temposu kalır
         }
 
         [Test]

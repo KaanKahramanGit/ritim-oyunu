@@ -41,7 +41,7 @@ namespace RitimOyunu.Game.Combat.Sim
         }
     }
 
-    public enum RangedKind { Arrow, Magic, Drum, Poison, HeavyArrow, HeavyMagic, HeavyDrum, HeavyPoison, FallingTree, Creature, CreatureSkill, ThrownWeapon, Magnet, Ember, Weapon, Minion }
+    public enum RangedKind { Arrow, Magic, Drum, Poison, HeavyArrow, HeavyMagic, HeavyDrum, HeavyPoison, FallingTree, Creature, CreatureSkill, ThrownWeapon, Magnet, Ember, Weapon, Minion, Turret }
 
     /// <summary>Haritadaki bir merminin ya da alanın bir dövüşçüye değdiği. Sonucuna CombatSim karar verir.</summary>
     public readonly struct RangedHit
@@ -65,9 +65,12 @@ namespace RitimOyunu.Game.Combat.Sim
         public readonly DamageElement Element;
         /// <summary>İtilen arkasındaki engele çivilenir; Pull o engele kadardır.</summary>
         public readonly bool IsPinned;
+        /// <summary>Yakından vuran yaratık (~Id): yansıtılan hasar ona döner. Yoksa CombatSim.NoTarget.</summary>
+        public readonly int Source;
 
-        public RangedHit(RangedKind kind, int attacker, int target, double fromX, double fromZ, double damage = 0, double pull = 0, double pullDirection = 0)
+        public RangedHit(RangedKind kind, int attacker, int target, double fromX, double fromZ, double damage = 0, double pull = 0, double pullDirection = 0, int source = CombatSim.NoTarget)
         {
+            Source = source;
             Pull = pull;
             PullDirection = pullDirection;
             Kind = kind;
@@ -151,7 +154,9 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Actor, Target'ı kendine bağladı.</summary>
         Tethered,
         /// <summary>Saplı oklar ya da iğneler söküldü.</summary>
-        Popped
+        Popped,
+        /// <summary>Actor blokladığı darbeyi Target'a geri yansıttı.</summary>
+        Reflected
     }
 
     /// <summary>Animasyon ve ses için. Ekrana yazı olarak basılmaz.</summary>

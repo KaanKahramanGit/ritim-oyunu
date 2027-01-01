@@ -43,7 +43,7 @@ namespace RitimOyunu.Harita
             _baglanti = hat; _kapat = null; _bagli = false; _selamAn = 0;
             hat.Connected += es => _bagli = true;
             hat.Disconnected += Koptu; hat.Received += PaketGeldi;
-            unchecked { _codec = new Codec(Kahramanlar, () => _sim.Venom, Mathf.RoundToInt(_kampYeri.x) * 7919 + Mathf.RoundToInt(_kampYeri.y) * 31 + Mathf.RoundToInt(_savasYeri.x) * 1013 + Mathf.RoundToInt(_savasYeri.y) * 101 + _yar.Creatures.Count, Silahlar()); }
+            unchecked { _codec = new Codec(Kahramanlar, () => _sim.Venom, () => _sim.Brew, Mathf.RoundToInt(_kampYeri.x) * 7919 + Mathf.RoundToInt(_kampYeri.y) * 31 + Mathf.RoundToInt(_savasYeri.x) * 1013 + Mathf.RoundToInt(_savasYeri.y) * 101 + _yar.Creatures.Count, Silahlar()); }
         }
 
         /// <summary>Oda başlıyor: herkes sıfırdan, kampın kapısında.</summary>
@@ -178,7 +178,7 @@ namespace RitimOyunu.Harita
             _durum.Players[Ben] = new PlayerState { IsPresent = true, Class = _secili, Level = _kahraman.Level(Ben), Xp = _kahraman.Xp(Ben), X = _x, Y = _y, Facing = Derece(_dx, _dy), IsMoving = Yuruyorum, IsRunning = _ad == "kosma", IsCrouching = _ad == "egilme", IsLit = FenerYanik };
             foreach (Rakip r in _otekiler)
                 _durum.Players[r.Id] = new PlayerState { IsPresent = r.Hat != null, Class = r.Klas, Level = r.Seviye, Xp = _kahraman.Xp(r.Id), X = r.X, Y = r.Y, Facing = Derece(r.Dx, r.Dy), IsMoving = r.Yuruyor, IsRunning = r.Kosuyor, IsCrouching = r.Cokmus, IsLit = r.Fenerli };
-            _yar.CaptureZones(_durum.Dangers); _savas.Capture(_durum.Camp);
+            _yar.CaptureZones(_durum.Dangers); _savas.Capture(_durum.Camp); _taret.Capture(_durum.Turrets);
             _yarDurum.Clear(); foreach (Creature c in _yar.Creatures) _yarDurum.Add(CreatureSim.Capture(c));
             foreach (Rakip r in _otekiler)
             {
@@ -267,6 +267,7 @@ namespace RitimOyunu.Harita
                 r.Klas = p.Class; r.Seviye = p.Level; r.Yuruyor = p.IsMoving; r.Kosuyor = p.IsRunning; r.Cokmus = p.IsCrouching; r.Fenerli = p.IsLit; Vector2 d = Yonu(p.Facing); r.Dx = d.x; r.Dy = d.y;
                 if (yeni) { r.X = r.OncX = r.GX = p.X; r.Y = r.OncY = r.GY = p.Y; }
             }
+            _taret.Mirror(s.Turrets, kay);
             foreach (CreatureState c in s.Creatures)
             {
                 if (!_yarNo.TryGetValue(c.Id, out Yaratik m)) continue;
@@ -284,6 +285,9 @@ namespace RitimOyunu.Harita
                 Vector2 y = q.IsPresent ? Ara(p.X, p.Y, q.X, q.Y) : new Vector2(p.X, p.Y);
                 r.An += _dt * 1000; r.X = y.x; r.Y = y.y; Yururken(r); _sim.Place(r.Id, r.X / Olcek, -r.Y / Olcek, Derece(r.Dx, r.Dy));
             }
+            foreach (TurretState p in a.Turrets)
+                foreach (TurretState q in b.Turrets)
+                    if (p.Number == q.Number && _taret.At(p.Slot) is Turret t && t.Number == p.Number) _taret.MirrorPlace(t, p.X + (q.X - p.X) * k, p.Z + (q.Z - p.Z) * k);
             int j = 0;
             foreach (CreatureState c in a.Creatures) // iki liste de numara sırasındadır
             {

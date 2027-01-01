@@ -98,15 +98,40 @@ namespace RitimOyunu.Game.Combat.Sim
             if (ability.Cleanses)
             {
                 fighter.Gas.Clear();
-                if (fighter.EffectList.RemoveAll(e => e.Source != fighter.Id) > 0) Combine(fighter);
+                if (fighter.EffectList.RemoveAll(e => e.Source != fighter.Id && IsHarmful(e.Effect)) > 0) Combine(fighter);
             }
-            if (ability.Heal > 0) HealBy(fighter, ability.Heal * fighter.CastingPower * fighter.Stats.HealPower);
-            AddSelfEffect(fighter);
+            Help(fighter);
             Emit(CombatEventKind.AbilityCast, fighter);
         }
 
-        private void AddSelfEffect(Fighter fighter) =>
-            AddEffect(fighter, fighter.Casting.SelfEffect, fighter.Casting.Name, fighter.Id, fighter.Stats.BuffPower, fighter.CastingPower * fighter.Stats.HealPower);
+        /// <summary>Dostun verdiği güç değil, rakibin bıraktığı zehir ya da yavaşlatma.</summary>
+        public static bool IsHarmful(AbilityEffect e) => e.DamagePerSecond > 0 || e.MoveSpeed < 1 || e.AttackRate < 1 || e.Damage < 1 || e.DamageTaken > 1 || e.StaminaRegen < 1;
+
+        /// <summary>Yeteneğin canını ve gücünü verir: kendine ve AllyRadius içindeki dostlara. Misafirde dostlara işlemez, onları oda sahibi bildirir.</summary>
+        private void Help(Fighter fighter)
+        {
+            AbilitySettings ability = fighter.Casting;
+            double heal = ability.Heal * fighter.CastingPower * fighter.Stats.HealPower, buff = fighter.Stats.BuffPower, power = fighter.CastingPower * fighter.Stats.HealPower;
+            double reach = ability.AllyRadius * fighter.Stats.AreaSize;
+            foreach (Fighter ally in _fighters)
+            {
+                if (ally != fighter)
+                {
+                    double dx = ally.X - fighter.X, dz = ally.Z - fighter.Z;
+                    if (ability.AllyRadius <= 0 || IsMirror || !ally.IsPresent || !ally.IsAlive || ally.Team != fighter.Team || dx * dx + dz * dz > reach * reach) continue;
+                }
+                if (heal > 0) HealBy(ally, heal);
+                AddEffect(ally, ability.SelfEffect, ability.Name, fighter.Id, buff, power);
+            }
+        }
+
+        /// <summary>Üstünde birikmiş zehir sayısı: her zehirli yetenek bir kat, hepsi birlikte işler.</summary>
+        public int PoisonStacks(int id)
+        {
+            int count = 0;
+            foreach (ActiveEffect active in _fighters[id].EffectList) if (active.Effect.DamagePerSecond > 0) count++;
+            return count;
+        }
 
         private void StartCooldown(Fighter fighter) =>
             fighter.Cooldowns[fighter.CastingKey] = (Tick, Tick + ToTicks(fighter.Casting.Cooldown / fighter.CastingRecharge));
@@ -117,6 +142,8 @@ namespace RitimOyunu.Game.Combat.Sim
             if (fighter.Phase != FighterPhase.Strike || fighter.Casting == null || !fighter.Casting.Channel) return;
             AbilitySettings ability = fighter.Casting;
             double mana = _settings.FreeMana ? 0 : ability.ManaPerSecond / TicksPerSecond, health = ability.HealthPerSecond / TicksPerSecond;
+            bool turn = Tick >= fighter.PhaseEnd;
+            if (turn && ability.Pulse && !_settings.FreeMana) mana += ability.ManaCost;
             if (fighter.Mana < mana || health > 0 && fighter.Health - health < 1) fighter.IsChannelling = false;
             if (!fighter.IsChannelling)
             {
@@ -125,12 +152,12 @@ namespace RitimOyunu.Game.Combat.Sim
             }
             fighter.Mana -= mana;
             fighter.Health -= health;
-            if (Tick < fighter.PhaseEnd) return;
+            if (!turn) return;
             fighter.PhaseStart = Tick;
             fighter.PhaseEnd = Tick + ToTicks(ability.Strike);
             fighter.Struck.Clear();
             fighter.HitIndex = 0;
-            AddSelfEffect(fighter);
+            Help(fighter);
         }
 
         /// <summary>Savaş dışında can ve mana yavaşça dolar. Uzaktan vurulmak ve vurmak da savaş sayılır.</summary>
@@ -149,7 +176,7 @@ namespace RitimOyunu.Game.Combat.Sim
         private void StrikeAbility(Fighter attacker)
         {
             AbilitySettings ability = attacker.Casting;
-            if (!ability.StrikesNearby) return;
+            if (!ability.StrikesNearby || ability.Pulse && Tick != attacker.PhaseStart) return;
             if (ability.Damage > 0) attacker.RevealTick = Tick; // dönerek vuran çalıda da görünür
             int hits = Math.Max(1, ability.Hits), length = Math.Max(1, attacker.PhaseEnd - attacker.PhaseStart);
             int index = Math.Min(hits - 1, (Tick - attacker.PhaseStart) * hits / length);
@@ -184,6 +211,7 @@ namespace RitimOyunu.Game.Combat.Sim
             if (outcome != Outcome.Hit)
             {
                 target.BlockMet = true;
+                Absorb(target, attacker, ability.Damage * hit.Power * DamageScale(ability.Type, attacker), outcome == Outcome.Deflected, ability.Type == DamageType.Melee && ability.StrikesNearby);
                 if (outcome == Outcome.Blocked) Spend(target, ability.BlockedCost * attacker.Stats.StaminaDamage * target.Stats.BlockedCost);
                 else if (ability.StrikesNearby)
                 {

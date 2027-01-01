@@ -74,7 +74,7 @@ Unique, bir temel silahın sayısını değil kuralını değiştirir. Haritada 
 | Ters Akıntı | Gemi Çapası | Sen gitmezsin: çapa 6 m uçar, ilk değdiğini yanına çeker (14 hasar). Bloklayan çekilmez |
 | Kutup | Mıknatıs Gürz | Ağacı, kayayı ve binayı da işaretler, rakip ona çarpar. İşaret 4 sn |
 
-### 50 yeni silah (VAR, yalnız G panelinde; 1 Ocak 2027)
+### 52 yeni silah (VAR, yalnız G panelinde; 1 Ocak 2027)
 
 Denemek için şartsız verilir: yapılmaz, düşmez. Beğenilmeyen birlikte oynayıp çıkarılacak.
 Tür kuralları aşağıda, "Silah türleri" bölümünde; on bir eski silah da kendi türünün kuralını aldı, öbür sayıları aynı kaldı.
@@ -131,6 +131,8 @@ Tür kuralları aşağıda, "Silah türleri" bölümünde; on bir eski silah da 
 | Felç Dikeni | Üfleme Borusu | 6 sn içindeki 3. isabetten sonra hedef 1,5 sn dash atamaz. |
 | Kuşatma Havanı | Havan | Engelin üstünden 6-20 m'ye atar. Düşeceği yer 1,2 sn önceden görünür. 2,5 sn dolar. |
 | Av Ciriti | Cirit | Yakında saplar, ağır saldırı fırlatır; değdiği 2 sn %30 yavaşlar. 3 cirit taşırsın, atılanı yerden alırsın. |
+| Dikenli Kalkan | Kalkan | Blokladığın yakın darbenin yarısı vurana döner, son anda bloklarsan hepsi. Ok ve büyü dönmez: gücü birikir, sıradaki isabetine eklenir. |
+| Fırlatılan Kalkan | Kalkan | Blokladığın güç birikir. Ağır saldırı kalkanı 8 m'ye fırlatır; 3 sn içinde sol tıkla ona zıplar, inişte çevrene vurursun. Kalkan elinde değilken blok yok. |
 
 Kodlarken seçilen sayılar (ÖNERİ, oynayınca değişir): yay 0,8 sn'de tam gerilir ve 1,5 kat uzağa ve serte gider; arbalet okunu bloklamak
 25 stamina; aşırma 10 sn'de bir; havan 2,5 sn'de dolar; karma bıçakta 3 bıçak; yağ 6 sn durur, yanarken 0,5 sn'de bir 4 hasar; eldivenle
@@ -281,7 +283,7 @@ rol eklendi: **Konum** (çeken, iten, bağlayan) ve **Savunma** (blok ve savuşt
 | Yakın | Eldiven |  |  |  | Rün Eldiveni |  |  | *Kapan Eldiveni* |
 | Yakın | Meç |  | *Düello Meçi*, *İğne* |  |  |  |  |  |
 | Yakın | Tırpan |  |  |  | *Ekin Tırpanı* |  |  |  |
-| Yakın | Kalkan |  |  |  |  |  |  |  |
+| Yakın | Kalkan |  |  |  |  |  | *Fırlatılan Kalkan* | *Dikenli Kalkan* |
 | Yakın | İkiz Silah |  |  | *Ateş ve Buz* |  |  |  |  |
 | Orta | Mızrak |  |  |  | *Sancak Mızrağı* | Uç Mızrağı |  |  |
 | Orta | Zincirli |  |  | Hasat Orağı |  |  | **Gemi Çapası**, **Ters Akıntı**, Zincir Orak | *Dönen Zincir* |
@@ -320,7 +322,7 @@ rol eklendi: **Konum** (çeken, iten, bağlayan) ve **Savunma** (blok ve savuşt
 | Mezar Taşı | Ağırı 40 hasar, hazırlığı hafif darbeyle kesilmez | Feint atılamaz |
 | Çalı Bıçağı | Çalıdan çıktıktan sonraki 2 sn'de ilk vuruş 7 yerine 22 | Çalı yoksa sıradan |
 
-### Silah türleri (VAR, 1 Ocak 2027; Kalkan dışında)
+### Silah türleri (VAR, 1 Ocak 2027)
 
 Rol 1: özelleştirmeden önce türler netleşsin; büyük kılıç ve arbalet birer tür olsun. Tür, sayıları ve tek bir **tür kuralını** belirler.
 Aynı türdeki silahlar bu kuralı paylaşır, her silah üstüne kendi özelliğini ekler.
@@ -342,7 +344,7 @@ Aynı türdeki silahlar bu kuralı paylaşır, her silah üstüne kendi özelli�
 
 Rol 1 baktı. **Beğenildi (KONUŞULDU):** Yay, Tüfek, Eldiven, Meç, İkiz Silah, Teber, Kamçı, Şişe, Kitap, Çalgı ve Havan'ın kuralları; Düello Meçi,
 Ateş ve Buz, Kapı Bekçisi, Terbiyeci, Yağ Tulumu, Üç Sayfa, Uyku Dikeni, Kuşatma Havanı. **Yeniden yazıldı:** Tırpan, Üfleme
-Borusu. **Kuralı yok (AÇIK):** Kalkan, tür olarak duruyor. **Çıktı:** Sapan. **Yeni (Rol 1 istedi, sayıları ÖNERİ):** Cirit ve Karma Bıçak.
+Borusu. **Sonradan kuralı bulundu (KONUŞULDU):** Kalkan. **Çıktı:** Sapan. **Yeni (Rol 1 istedi, sayıları ÖNERİ):** Cirit ve Karma Bıçak.
 
 Ölçü: tür, oyuncudan ötekilerin istemediği bir şey istemeli; yalnız görünüşü farklıysa yeni tür değil, yeni silahtır.
 
@@ -353,7 +355,7 @@ Borusu. **Kuralı yok (AÇIK):** Kalkan, tür olarak duruyor. **Çıktı:** Sapa
 | Eldiven | 1,4 m. Yürürken vurabilen tek tür ("saldıran yerinde durur" kuralının bilerek istisnası) | (ağaçta) | En kısa menzil |
 | Meç | Dar (30 derece), 2,6 m. Atılarak saldırısı 30 yerine 20 stamina | Düello Meçi: atılarak isabetten sonraki 1,5 sn'de ilk hafif +5 | Yana adım atan kurtulur |
 | Tırpan | Çok geniş biçer: 360 derece, 3,5 m (öteki yakın türler 2 m). 0,8 sn hazırlık | Ekin Tırpanı: öldürdüğü her yaratık 10 sn %5 hız verir, en çok 3 kez | En yavaş yakın türlerden, hasarı orta (12) |
-| Kalkan | **AÇIK:** ucuz blok kuralı ve Koçbaşı beğenilmedi | yok | |
+| Kalkan | Blokladığı darbenin hasarının yarısı birikir (en çok 20, 6 sn), sıradaki yakın isabete eklenir. Ok, büyü ve yaratık darbesi de biriktirir. Blok yine aynı staminayı yer. Biriken güç karakterin çevresindeki altın halkada görünür | Dikenli Kalkan (8 / 16): yakın darbenin %50'si, son an bloğunda %100'ü vurana döner; mermi dönmez, birikir. Fırlatılan Kalkan (10): ağırı 8 m'ye fırlatır, sol tık ona zıplatır (0,3 sn, en çok 12 m), iniş 2 m'ye 14 + biriken güç | Feint ya da beklemek gücü boşa düşürür. Fırlatılan elde değilken blok yok |
 | İkiz Silah | Her saldırı iki kez vurur (5 + 5). Son an bloğu yalnız birincisini savuşturur | Ateş ve Buz: ilki yavaşlatır, ikincisi yavaşlamışa +4 | Normal blok ikisini de durdurur |
 | Teber | 3 m, 16 / 32 hasar (temel hasarı yüksek tür). Ağırlaşan saldırı 1,5 sn'ye kadar havada bekletilir, bırakınca iner | Kapı Bekçisi: bekletirken önüne giren kendiliğinden vurulur | Beklerken saniyede 10 stamina gider |
 | Kamçı | 4 m, 6 hasar. Hazırlıktaki rakibe değerse sendelemesi 0,3 yerine 0,6 sn | Terbiyeci: vurduğu yaratık 5 sn en yakındaki rakibine saldırır, boss'a işlemez | Hasarı düşük, erken vuran bir şey kazanmaz |
@@ -370,7 +372,7 @@ Borusu. **Kuralı yok (AÇIK):** Kalkan, tür olarak duruyor. **Çıktı:** Sapa
 
 | Silah | Tür | Kuralı |
 | --- | --- | --- |
-| Kunai | Karma Bıçak | 8 hasar. Saplandıktan sonraki 3 sn'de ağır saldırı seni onun yanına atar |
+| Kunai | Karma Bıçak | 8 hasar. Saplandıktan sonraki 3 sn'de ağır saldırı seni onun yanına atar (en çok 12 m). Atılırken kaçarsa son yerine gidersin |
 | Şuriken | Karma Bıçak | 3'lü yelpaze, her biri 4 hasar: yakında üçü de değer, uzakta biri |
 | Çember Bıçak | Karma Bıçak | 9 hasar. En yakındaki 2 kişiye daha seker, sonra döner; dönene kadar yumruk |
 | Kırbaç | Kamçı | 6 hasar. Her isabet rakibin bloğunu 4 sn 5 stamina pahalılaştırır, en çok 3 kez |
@@ -462,7 +464,7 @@ Kodlaması en zor olan Emanet Asa'dır, çünkü yeteneklerin çıkış yeri de�
 - `Game/Combat/Sim`: `WeaponSettings` (silahın sayıları), `CombatSimWeapons` (kın, karşılık, el değiştirme), `ThrownWeapons` (uçuş).
 - `Game/Esya`: envanter, yapım, olta kuralları ve testleri. Sayılar: `Harita/Resources/Harita/EsyaAyarlari.asset`.
 - `WeaponRules` (tür kurallarının sayıları), `CombatSimArsenal` ve `WeaponTouch` (isabetin sonucu), `WeaponField` (mermi, yağ, dikilen silah, ceset).
-- `Game/Esya/Sim/WeaponCatalog`: 50 silahın listesi. `CreatureSim.Arsenal`: yaratığa uyku, büyülenme, zincir. Testleri: `ArsenalTests`.
+- `Game/Esya/Sim/WeaponCatalog`: 52 silahın listesi. `CreatureSim.Arsenal`: yaratığa uyku, büyülenme, zincir. Testleri: `ArsenalTests`.
 - `Harita/Kod/HaritaSilahlar.cs`: bunların haritadaki yanı, çizimi ve G paneli.
 - `MagnetMarks` (işaret ve çarpıştırma) da orada. Testleri: `NewWeaponTests`.
 - `Harita/Kod/HaritaEsya.cs`: haritaya bağlandığı yer ve ekranı. `HaritaElde.cs`: eldeki ve yerdeki eşyanın çizimi. Her karede elin yeri `KlasVeri.json` (`el`).

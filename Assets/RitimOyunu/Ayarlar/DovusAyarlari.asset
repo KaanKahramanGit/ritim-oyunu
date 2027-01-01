@@ -206,6 +206,27 @@ MonoBehaviour:
       StaminaDamage: 0
       Push: 0
       Element: 0
+    Turret:
+      Damage: 5
+      Stagger: 0
+      CanBeBlocked: 1
+      BlockedCost: 8
+      StartsFight: 0
+      Radius: 0
+      StaminaDamage: 0
+      Push: 0
+      Element: 0
+    TurretRules:
+      Health: 50
+      Radius: 0.6
+      Range: 7
+      Interval: 1.25
+      Max: 3
+      Slide: 4
+      SlideSpeed: 11
+      AngerTime: 6
+      AngerDamage: 1.6
+      AngerRate: 2
     Creature:
       Damage: 5
       Stagger: 0.15
@@ -234,6 +255,8 @@ MonoBehaviour:
     PoisonOnPlayers: 0.7
     VenomTime: 4
     VenomStacks: 5
+    BrewTime: 6
+    BrewDamage: 4
     SwapTime: 0.5
     StickTime: 12
     ElementTime: 6

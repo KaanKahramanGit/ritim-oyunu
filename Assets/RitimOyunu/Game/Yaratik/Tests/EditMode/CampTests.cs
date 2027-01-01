@@ -119,6 +119,23 @@ namespace RitimOyunu.Game.Yaratik.Tests
                 Assert.LessOrEqual((a.Shape == AttackShape.Slam ? a.Radius * 0.5f : a.Radius) + 0.6f, (a.Windup - 0.3f) * 14.3f); // 0,3 sn tepki
         }
 
+        /// <summary>Saldıran yaratık oyuncu uzaktayken yakındaki tarete vurur; saldırmayan onu hiç görmez.</summary>
+        [Test]
+        public void OnlyFightingCreaturesSeeTurrets()
+        {
+            foreach (bool fight in new[] { true, false })
+            {
+                var sim = new CreatureSim(new Plain(), new CreatureSettings(), 7);
+                sim.AddTrial(Species.Carved, 400, 400, 1);
+                sim.SetTrialsFight(fight);
+                var targets = new[] { new CreatureTarget { X = 440, Y = 400, LookY = 1, IsIgnored = true }, new CreatureTarget { X = 402, Y = 400, LookY = 1, IsIgnored = true, IsTurret = true }, new CreatureTarget { X = 401, Y = 400, IsIgnored = true } };
+                var blows = new List<CreatureBlow>();
+                for (int i = 0; i < 360; i++) { sim.Step(targets, new List<VillageSpot>(), 12, 1); blows.AddRange(sim.Blows); sim.ClearEvents(); }
+                Assert.AreEqual(fight, blows.Count > 0);
+                Assert.IsTrue(blows.TrueForAll(b => b.Target == 1)); // boş yuva hedef olmaz
+            }
+        }
+
         [Test]
         public void SteppingOutOfTheZoneAvoidsTheHit()
         {
