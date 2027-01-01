@@ -44,7 +44,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <summary>Saldıran bu yaratık bu hedefe vurur mu?</summary>
         private bool Preys(Creature c, int target) => c.IsGuard ? (_targets[target].IsPrey || _targets[target].IsGuardPrey) && c.Clan.IsFoe(target) : _targets[target].IsPrey;
 
-        private bool SeesFoe(Creature c, int target) => !(c.IsCamp || c.IsGuard) || c.Clan.Sight.Contains(_targets[target].X, _targets[target].Y);
+        private bool SeesFoe(Creature c, int target) => !(c.IsCamp || c.IsGuard) || c.Clan.Sees(_targets[target].X, _targets[target].Y);
 
         /// <summary>Toprağa girmiş boss: batar, hedefin yanında çıkar. Doğruysa başka bir şey yapmaz.</summary>
         private bool StepBurrow(Creature c)

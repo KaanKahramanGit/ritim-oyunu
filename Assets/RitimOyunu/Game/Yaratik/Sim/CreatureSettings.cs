@@ -155,6 +155,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
 
         // Kamp
         public CampSettings Camp = new CampSettings();
+        public BossSettings Boss = new BossSettings();
 
         // Base'in koruyucu boss'u
         public GuardSettings Guard = new GuardSettings();

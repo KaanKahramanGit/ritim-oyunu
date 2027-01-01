@@ -80,8 +80,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
             return broke;
         }
 
-        /// <summary>Kampın yaratığına yalnız kendi kampının içinden vurulur: çitin dışından güvenle avlanılmaz.</summary>
-        public bool CanHurt(Creature c, float x, float y) => !c.IsCamp || c.Clan.Sight.Contains(x, y, -1);
+        /// <summary>Kampın yaratığına ve boss'a yalnız kendi alanının içinden vurulur: dışarıdan güvenle avlanılmaz.</summary>
+        public bool CanHurt(Creature c, float x, float y) => !c.IsCamp || c.Clan.Sees(x, y, 1);
 
         public float Push(ref float x, ref float y, float body)
         {

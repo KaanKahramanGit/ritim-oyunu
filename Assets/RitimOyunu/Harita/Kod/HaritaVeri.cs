@@ -13,7 +13,7 @@ namespace RitimOyunu.Harita
     [Serializable] public sealed class Yaratik
     {
         public float hx, hy, x, y, b, t, a; public bool f; public int tur;
-        [NonSerialized] public float gx, gy, hz, adim, Yazilan, YaziAn, SonGelen; [NonSerialized] public bool Vuruldu; [NonSerialized] public YaratikTuru Tur; [NonSerialized] public Creature C;
+        [NonSerialized] public float gx, gy, hz, adim, Yazilan, YaziAn, SonGelen; [NonSerialized] public bool Vuruldu; [NonSerialized] public YaratikTuru Tur; [NonSerialized] public Creature C; [NonSerialized] public string Ad; // yalnız boss'ların kendi adı var
         public float Govde => b * Tur.govde;
         public float Tepe => b * 1.3f * Tur.yuk;
         /// <summary>Gömülü ya da ölü değil: vurulur ve yolu kapatır.</summary>

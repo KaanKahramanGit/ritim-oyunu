@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using RitimOyunu.Game.Combat.Sim;
+using RitimOyunu.Game.Ganimet.Sim;
 using RitimOyunu.Game.Online.Sim;
 using RitimOyunu.Game.Skill.Sim;
 using RitimOyunu.Game.Yaratik.Sim;
@@ -86,6 +87,9 @@ namespace RitimOyunu.Game.Online.Tests
             s.Creatures.Add(new CreatureState { Id = 13, Mood = Mood.Dead, MaxHealth = 60, Taken = 60, Watching = -1 });
             s.Creatures.Add(new CreatureState { Id = 14, X = 1, Y = 2, Mood = Mood.Calm, Health = 60, MaxHealth = 60, Watching = OnlineRules.MaxPlayers + 2 }); // tarete bakıyor
             s.Turrets.Add(new TurretState { Slot = 2, Number = 40, Owner = 1, X = 3.5, Z = -4.5, Facing = 90, Health = 31.5, AngerEnd = 5100, ShotTick = 4990, ShotX = 7, ShotZ = -4 });
+            s.BossesBeaten = 129; s.Drops.Add(new SharedDrop { Id = 4, What = 99, X = 5, Y = 6 });
+            s.Notes.Add(new Note { Number = 88, Tick = 5000, Kind = NoteKind.Boss, What = (int)BossEventKind.Beaten, A = 0, B = 99, X = 5, Y = 6 });
+            s.Notes.Add(new Note { Number = 89, Tick = 5000, Kind = NoteKind.Loot, A = 0, B = 99, X = 5, Y = 6 });
             s.Camp.Number = 22; s.Camp.Opened = 1 << 31 | 5; s.Camp.Stage = CampStage.Key; s.Camp.Wave = 4; s.Camp.KeyHolder = 1; s.Camp.Broken = 5;
             s.Camp.Orbs.Add(new XpOrb { Id = 7, Amount = 20, X = 3, Y = 4 });
             s.Dangers.Add(new DangerState { Id = 3, Creature = 12, Attack = 1, Start = -10, Hit = 25, X = 8, Y = 9, DirX = 0.6f, DirY = 0.8f, Radius = 4.5f });
@@ -125,8 +129,10 @@ namespace RitimOyunu.Game.Online.Tests
             Assert.AreEqual(0, other.Cooldowns.Count); // başkasının beklemesi gitmez
             Assert.IsTrue(s.Creatures[0].Id == 12 && s.Creatures[0].Mood == Mood.Charge && s.Creatures[0].Watching == 1 && s.Creatures[1].Mood == Mood.Dead);
             Assert.AreEqual(0.6, s.Creatures[0].FaceX, 0.001);
-            Assert.IsTrue(s.Notes.Count == 3 && s.Notes[1].Tick == 4998 && s.Notes[2].Y == 4 && s.Notes[0].X == 3 && s.Notes[0].B == 20);
+            Assert.IsTrue(s.Notes.Count == 5 && s.Notes[3].Tick == 4998 && s.Notes[4].Y == 4 && s.Notes[2].X == 3 && s.Notes[2].B == 20);
             Assert.IsTrue(s.TrialFight && s.Players[1].Xp == 34);
+            Assert.IsTrue(s.BossesBeaten == 129 && s.Drops.Count == 1 && s.Drops[0].Id == 4 && s.Drops[0].What == 99 && s.Drops[0].Y == 6);
+            Assert.IsTrue(s.Notes[0].A == 0 && s.Notes[0].Y == 6 && s.Notes[1].A == 0 && s.Notes[1].B == 99); // iki kez çevrildi; boss sırası hiç çevrilmez
             Assert.IsTrue(s.Camp.Number == 22 && s.Camp.Opened == (1 << 31 | 5) && s.Camp.Stage == CampStage.Key && s.Camp.Wave == 4 && s.Camp.KeyHolder == 1 && !s.Camp.KeyOnGround && s.Camp.Broken == 5);
             Assert.IsTrue(s.Camp.Orbs.Count == 1 && s.Camp.Orbs[0].Id == 7 && s.Camp.Orbs[0].Amount == 20 && s.Camp.Orbs[0].Y == 4);
             Assert.IsTrue(s.Dangers.Count == 1 && s.Dangers[0].Creature == 12 && s.Dangers[0].Attack == 1 && s.Dangers[0].Start == -10 && s.Dangers[0].Hit == 25 && s.Dangers[0].Radius == 4.5f);
@@ -145,7 +151,7 @@ namespace RitimOyunu.Game.Online.Tests
             Snapshot s = Sample(new HeroSettings(), venom);
             s.MakeLocal();
             Assert.IsTrue(s.Players[0].X == 11 && s.Players[1].X == 10 && s.Fighters[0].Cooldowns[0].EndTick == 5300);
-            Assert.IsTrue(s.Notes[1].A == 1 && s.Notes[1].B == 0 && s.Notes[2].A == 12 && s.Notes[0].A == 0 && s.Camp.KeyHolder == 0);
+            Assert.IsTrue(s.Notes[3].A == 1 && s.Notes[3].B == 0 && s.Notes[4].A == 12 && s.Notes[2].A == 0 && s.Notes[0].A == 0 && s.Notes[1].A == 1 && s.Camp.KeyHolder == 0);
             Assert.IsTrue(s.Turrets[0].Owner == 0 && s.Creatures[2].Watching == OnlineRules.MaxPlayers + 2);
             Assert.IsTrue(s.Creatures[0].Watching == 0 && s.Fighters[0].Effects[0].Source == 1);
             Assert.IsTrue(Snapshot.Local(2, 1) == 2 && Snapshot.Local(0, 3) == 3 && Snapshot.Local(3, 3) == 0);

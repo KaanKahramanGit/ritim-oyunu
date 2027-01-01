@@ -1,7 +1,7 @@
 {
     "name": "RitimOyunu.Game.Online.Sim",
     "rootNamespace": "RitimOyunu.Game.Online.Sim",
-    "references": ["RitimOyunu.Game.Combat.Sim", "RitimOyunu.Game.Skill.Sim", "RitimOyunu.Game.Yaratik.Sim"],
+    "references": ["RitimOyunu.Game.Combat.Sim", "RitimOyunu.Game.Skill.Sim", "RitimOyunu.Game.Yaratik.Sim", "RitimOyunu.Game.Ganimet.Sim"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

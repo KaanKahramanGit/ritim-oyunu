@@ -79,35 +79,13 @@ namespace RitimOyunu.Harita
             if (!Online) RakipEveDon(); // deneme rakibi kapının önünde bekler
         }
 
-        /// <summary>Kampın içinde PvP hep açıktır: odanın PvP'si kapalı olsa da aynı kamptakiler birbirine vurur. Misafir de kendi hesaplar.</summary>
+        /// <summary>Kampın ve boss halkasının içinde PvP hep açıktır: odanın PvP'si kapalı olsa da aynı yerdekiler birbirine vurur. Misafir de kendi hesaplar.</summary>
         private void ArenaKur()
         {
             if (!SavasVar) return;
-            int Kacinci(float x, float y) { for (int i = 0; i < _savasKamp.Count; i++) if (_savasKamp[i].S.Plan.All.Contains(x, y)) return i + 1; return 0; }
-            int ben = Kacinci(_x, _y); if (Online && !_pvp && ben > 0 && _sim.Fighters[Ben].Arena == 0) Mesaj("Kampın içindesin: burada oyuncular birbirine vurabilir", 4);
+            int Kacinci(float x, float y) { for (int i = 0; i < _savasKamp.Count; i++) if (_savasKamp[i].S.Plan.All.Contains(x, y)) return i + 1; return _bosslar != null && _bosslar.Inside(x, y) is int b && b >= 0 ? BossArenaIlk + b : 0; }
+            int ben = Kacinci(_x, _y); if (Online && !_pvp && ben > 0 && _sim.Fighters[Ben].Arena == 0) Mesaj("Burada PvP hep açık: oyuncular birbirine vurabilir", 4);
             _sim.SetArena(Ben, ben); foreach (Rakip r in _otekiler) _sim.SetArena(r.Id, Kacinci(r.X, r.Y));
-        }
-
-        // ------------------------------------------------------------------ sandığın silahı
-        /// <summary>Sandıktan çıkan silahı oda sahibi çeker; olayda tek sayıyla gider, 0 boş demektir.</summary>
-        private int SandikCek(CampSim k)
-        {
-            LootGrade g = Loot.Grade(Ganimet, k.Tier, GanimetZari); Item e = Bench.Pick(_esyaAyar, g.IsUnique, g.Mods, GanimetZari);
-            return e == null ? 0 : 1 + Array.IndexOf(_esyaAyar.Items, e.Base) * SandikMod + e.Mods;
-        }
-        private const int SandikMod = 16;
-
-        private Item SandikSilahi(int no)
-        {
-            int tur = (no - 1) / SandikMod; return no <= 0 || tur >= _esyaAyar.Items.Length || !_esyaAyar.Items[tur].IsWeapon ? null : new Item(_esyaAyar.Items[tur], (no - 1) % SandikMod);
-        }
-
-        /// <summary>Silah sandığın önüne düşer, F ile alınır. Çanta odada paylaşılmadığı için yalnız sandığı açan görür ve alır.</summary>
-        private void SandikDok(CampPlan p, Item e)
-        {
-            var s = new Stash(1, _baseAyar.StackSize); s.Add(e); float y = p.ChestY + 3;
-            _yigin.Add(new Yigin { X = p.ChestX, Y = y, Icerik = s, Ad = e.Name, Cizim = "sandik", Boy = 2 });
-            for (int i = 0; i < 3; i++) HalkaEkle(p.ChestX, y, .4f, 2.5f + i, .5f, .6f, NadirRenk(e), i * .12f);
         }
 
         // ------------------------------------------------------------------ görünüşü: çit, çadır, kule, kutu, sandık
@@ -268,8 +246,8 @@ namespace RitimOyunu.Harita
                 case CampEventKind.KeyTaken: Cal(_sesSavustur, ses); Yaz(benim ? "Anahtar sende: arkadaki sandığı aç" : "Anahtarı " + kim + " aldı"); break;
                 case CampEventKind.KeyLost: Yaz("Anahtar yere düştü"); break;
                 case CampEventKind.ChestOpened:
-                    Item silah = SandikSilahi(o.Value); FilmOynat(Film.Kivilcim, o.X, o.Y, 5, .9f, AltinAk); IzOynat(Iz.Aura, o.X, o.Y, 1, 6, 1.2f, AltinAk); Cal(_sesSavustur, ses);
-                    if (benim && silah != null) SandikDok(k.S.Plan, silah);
+                    Item silah = NumaradanSilah(o.Value); FilmOynat(Film.Kivilcim, o.X, o.Y, 5, .9f, AltinAk); IzOynat(Iz.Aura, o.X, o.Y, 1, 6, 1.2f, AltinAk); Cal(_sesSavustur, ses);
+                    if (silah != null) { if (!Misafir) _ortak.Add(o.Value, k.S.Plan.ChestX, k.S.Plan.ChestY + 3); DususGoster(k.S.Plan.ChestX, k.S.Plan.ChestY + 3, silah); }
                     Yaz((benim ? "Sandığı açtın: " : kim + " sandığı açtı: ") + (silah == null ? "kamp tamamlandı" : silah.Name + " (" + NadirYazi(silah) + ")"), 7); break;
                 case CampEventKind.CrateBroken: FilmOynat(Film.Tas, o.X, o.Y, 2.4f, .6f, new Color(.95f, .8f, .6f)); FilmOynat(Film.Duman, o.X, o.Y, 1.8f, .5f, Ak); Cal(_sesKirik, ses * .5f); break;
                 case CampEventKind.OrbTaken:
@@ -409,7 +387,7 @@ namespace RitimOyunu.Harita
             }
             if (!SavasVar) return "kamp yok";
             var s = new List<string>(); foreach (Yaratik m in _savasYar) if (m.C.IsAlive && _savas.Plan.All.Contains(m.x, m.y)) s.Add($"{m.Tur.ad} {m.C.Health:0}/{m.C.MaxHealth:0} {m.C.Mood} {m.x - _savas.Plan.GateX:0} {_savas.Plan.GateY - m.y:0}");
-            return $"kamp {_savasKamp.FindIndex(k => k.S == _savas)}/{_savasKamp.Count} zorluk {_savas.Tier} {_savas.Family} yer {_savas.Plan.GateX:0} {_savas.Plan.GateY:0} ben {_x - _savas.Plan.GateX:0.0} {_savas.Plan.GateY - _y:0.0} {_savas.Stage} dalga {_savas.Wave} kalan {_savas.Left} anahtar {_savas.KeyHolder}/{_savas.KeyOnGround} top {_savaslar.Orbs.All.Count} arena {_sim.Fighters[Ben].Arena} yığın {string.Join(",", _yigin.ConvertAll(q => q.Ad))} alan {_yar.Zones.Count} svy {_kahraman.Level(Ben)} xp {_kahraman.Xp(Ben)}/{_kahraman.XpToNext(Ben)} can {Benim.Health:0.0} mesaj [{_mesaj}]: {string.Join("; ", s)}";
+            return $"kamp {_savasKamp.FindIndex(k => k.S == _savas)}/{_savasKamp.Count} zorluk {_savas.Tier} {_savas.Family} yer {_savas.Plan.GateX:0} {_savas.Plan.GateY:0} ben {_x - _savas.Plan.GateX:0.0} {_savas.Plan.GateY - _y:0.0} {_savas.Stage} dalga {_savas.Wave} kalan {_savas.Left} anahtar {_savas.KeyHolder}/{_savas.KeyOnGround} top {_savaslar.Orbs.All.Count} arena {_sim.Fighters[Ben].Arena} yerde {_ortak.All.Count} alan {_yar.Zones.Count} svy {_kahraman.Level(Ben)} xp {_kahraman.Xp(Ben)}/{_kahraman.XpToNext(Ben)} can {Benim.Health:0.0} mesaj [{_mesaj}]: {string.Join("; ", s)}";
         }
     }
 }

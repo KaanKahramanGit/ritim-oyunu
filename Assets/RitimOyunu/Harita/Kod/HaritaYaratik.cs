@@ -48,15 +48,13 @@ namespace RitimOyunu.Harita
             _yarDunya = new YaratikDunya(_v); _catlak.Clear();
             _yar = new CreatureSim(_yarDunya, yaratikAyari.Creatures, (uint)Random.Range(1, int.MaxValue));
             foreach (Yer p in _v.Yerler) if (p.zor > 0) p.zor = Loot.Tier(Ganimet, _v.Bolge(p.x, p.y)); // ekranda yazan, yaratıkların gücüyle aynı olsun
+            bool BossMu(Yaratik m) { foreach (Yer p in _v.Yerler) if (p.t == "boss" && Uz(p.x - m.hx, p.y - m.hy) < p.r) return true; return false; }
+            _bossVeri.Clear(); _bossVeri.AddRange(System.Array.FindAll(_v.Yaratiklar, BossMu)); _v.Yaratiklar = System.Array.FindAll(_v.Yaratiklar, m => !BossMu(m)); // onları BossKur kurar
             var kamp = new Dictionary<Vector2, Clan>();
             foreach (Yaratik m in _v.Yaratiklar)
             {
                 var ev = new Vector2(m.hx, m.hy);
-                if (!kamp.TryGetValue(ev, out Clan k))
-                {
-                    bool boss = false; foreach (Yer p in _v.Yerler) if (p.t == "boss" && Uz(p.x - m.hx, p.y - m.hy) < p.r) boss = true;
-                    kamp[ev] = k = _yar.AddClan((Family)(m.tur / 4), m.hx, m.hy, boss, Loot.Tier(Ganimet, _v.Bolge(m.hx, m.hy)));
-                }
+                if (!kamp.TryGetValue(ev, out Clan k)) kamp[ev] = k = _yar.AddClan((Family)(m.tur / 4), m.hx, m.hy, false, Loot.Tier(Ganimet, _v.Bolge(m.hx, m.hy)));
                 m.C = _yar.Add(k, (Species)m.tur, m.x, m.y, m.Govde); m.Yerles();
             }
         }
@@ -72,7 +70,7 @@ namespace RitimOyunu.Harita
             }
             _yarKoy.Clear(); if (Koyum != null) _yarKoy.Add(new VillageSpot { X = (float)Koyum.Grid.CentreX, Y = (float)Koyum.Grid.CentreY });
             _yar.Step(YaratikHedefleri(), _yarKoy, IsikSaati, _gunNo); // "hep gece" seçiliyse yaratıklar için de gecedir
-            _koruyucu?.Step(); YaratikVurdu(); _savaslar.Step(_yarHedef);
+            _koruyucu?.Step(); YaratikVurdu(); _savaslar.Step(_yarHedef); BossAdim();
             foreach (CreatureEvent o in _yar.Events) YaratikOldu(o);
             foreach (CampEvent o in _savaslar.Events) SavasOldu(o);
             _yar.ClearEvents(); _savaslar.ClearEvents(); YaratikGorsel();

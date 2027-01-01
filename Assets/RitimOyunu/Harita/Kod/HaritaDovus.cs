@@ -211,7 +211,7 @@ namespace RitimOyunu.Harita
                 if (_rakip.Pesinde && !(DenemeSuruyor && DenemeBeyinsiz)) _beyin.Think();
             }
             if (!Misafir) YaratikAdim();
-            SaldiriIlerle(); KoyAdim(); AgacAdim();
+            OrtakAdim(); SaldiriIlerle(); KoyAdim(); AgacAdim();
             if (Misafir) { KareYolla(); _sim.StepMirror(Ben); } else _sim.Step();
             UcanAdim();
             for (int i = 0; i < _sim.Events.Count; i++) if (!Misafir || Ongorulur(_sim.Events[i].Kind)) Oldu(_sim.Events[i]); // yaratığa değen darbe listeye yeni olay ekleyebilir

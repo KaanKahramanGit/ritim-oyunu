@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using RitimOyunu.Game.Agac.Sim;
 using RitimOyunu.Game.Combat.Client;
 using RitimOyunu.Game.Combat.Sim;
+using RitimOyunu.Game.Ganimet.Sim;
 using RitimOyunu.Game.Esya.Sim;
 using RitimOyunu.Game.Skill.Client;
 using RitimOyunu.Game.Skill.Sim;
@@ -311,6 +312,7 @@ namespace RitimOyunu.Harita
         {
             kaynak = null; yer = default; sn = 0; float m = 5.2f;
             string kamp = KampEylem(out _); if (kamp != null) return kamp;
+            if (OrtakYakin(out SharedDrop od)) return NumaradanSilah(od.What).Name + " al (F)";
             if (Online) return null; // toplama, ağaç ve çıkış odada henüz paylaşılmıyor
             if (!Olu && YiginYakin() is Yigin yg) return yg.Ad + " al (F)";
             foreach (Kaynak p in _v.Kaynaklar) { float d = Uz(p.x - _x, p.y - _y); if (d < m && p.mik > 0) { m = d; kaynak = p; } }
@@ -329,7 +331,7 @@ namespace RitimOyunu.Harita
         /// <param name="tus">F tuşundan mı? Ekrandaki düğmeyle başlayan kesme tuş tutmayı beklemez.</param>
         private void EylemYap(bool tus = false)
         {
-            if (KampEylemYap() || Eylem(out Kaynak k, out Vector3 yer, out float sn) == null) return;
+            if (KampEylemYap() || OrtakAl() || Eylem(out Kaynak k, out Vector3 yer, out float sn) == null) return;
             if (!Olu && YiginYakin() != null) { EsyaKomut(ItemAction.Loot); return; }
             if (k?.Yatak != null) { AltinKaz(k); return; }
             if (k == null && sn == 0) { Tree a = YakinAgacim(); if (a != null) KesBasla(a, !tus); else OltaBasla(!tus); return; }
@@ -546,6 +548,7 @@ namespace RitimOyunu.Harita
                 case "yetenek": return YetenekDene(p);
                 case "beceri": return BeceriDene(p);
                 case "kamp": return KampDene(p);
+                case "boss": return BossDene(p);
                 case "esya": return EsyaDene(p);
             }
             return $"konum {_x:0.0} {_y:0.0} yuk {_h:0.0} hareket {_ad} yon {_yon} sol {_sol} gorus {_gorus:0.0} fps {1 / Mathf.Max(.0001f, Time.smoothDeltaTime):0} mesaj {_mesaj} gizli {_gizli} saat {saat:0.00} isik {_isik} gece {_gece:0.00} bakan {_bakan.Count}";

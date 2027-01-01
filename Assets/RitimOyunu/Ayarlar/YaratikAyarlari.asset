@@ -604,6 +604,12 @@ MonoBehaviour:
         Count: 5
         Spread: 9
         Gap: 0.2
+    Boss:
+      HealthScale: 2
+      HealthPerPlayer: 0.6
+      Margin: 4
+      EmptyReset: 10
+      Xp: 200
     Camp:
       Waves:
       - Creatures: 000000000000000000000000i

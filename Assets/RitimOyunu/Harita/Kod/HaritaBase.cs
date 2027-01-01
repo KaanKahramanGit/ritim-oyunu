@@ -59,10 +59,10 @@ namespace RitimOyunu.Harita
             foreach (Kaynak k in _v.Kaynaklar) if (k.t == "altin") { k.Yatak = new GoldDeposit(_baseAyar, Loot.GoldSize(Ganimet, Loot.Tier(Ganimet, _v.Bolge(k.x, k.y)))); k.mik = k.Yatak.Pieces(k.max); }
         }
 
-        /// <summary>Maç bitti (haritadan çıkış, oda): base, depo ve yerdekiler kalkar, yataklar dolar, kamplar yeniden kapanır.</summary>
+        /// <summary>Maç bitti (haritadan çıkış, oda): base, depo ve yerdekiler kalkar, yataklar dolar, kamplar ve boss'lar baştan başlar.</summary>
         private void MacBitti()
         {
-            KoyKaldir(false); _yigin.Clear(); _savaslar?.Restart();
+            KoyKaldir(false); _yigin.Clear(); _savaslar?.Restart(); _bosslar?.Restart(); _ortak?.Clear(); _bekleyen.Clear();
             foreach (Kaynak k in _v.Kaynaklar) if (k.Yatak != null) { k.Yatak.Refill(); k.mik = k.Yatak.Pieces(k.max); }
         }
 
@@ -238,6 +238,7 @@ namespace RitimOyunu.Harita
                     else Ekle(O, ad, p.x, y, z, -boy, (w.Cell.X + w.Cell.Y) % 2 != 0);
                 }
             }
+            OrtakCanli(O);
             foreach (Yigin y in _yigin)
                 if (Uz(y.X - _x, y.Y - _y) < 100 && Gorur(y.X, y.Y)) Ekle(O, y.Sandik ? "sandik" : y.Cizim, y.X, y.Y, _v.Yukseklik(y.X, y.Y), y.Sandik ? -3.2f : -y.Boy, false);
         }

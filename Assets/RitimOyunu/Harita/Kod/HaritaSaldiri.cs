@@ -208,7 +208,7 @@ namespace RitimOyunu.Harita
                 }
             }
             BeceriDiz(E, sag, ust, isik); TaretEfekt(E, sag, ust, isik); EsyaEfekt(E, sag, ust, isik); SilahEfekt(E, sag, ust, isik);
-            YaratikEfekt(E, sag, ust, isik); SavasEfekt(E, sag, ust, isik); AgacEfekt(E, sag, ust, isik);
+            YaratikEfekt(E, sag, ust, isik); SavasEfekt(E, sag, ust, isik); BossEfekt(E, sag); AgacEfekt(E, sag, ust, isik);
             E.Bitir(); _c.Resimli.Bitir();
         }
     }

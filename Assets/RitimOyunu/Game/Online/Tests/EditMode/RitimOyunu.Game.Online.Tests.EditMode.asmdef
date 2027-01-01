@@ -2,7 +2,7 @@
     "name": "RitimOyunu.Game.Online.Tests.EditMode",
     "rootNamespace": "RitimOyunu.Game.Online.Tests",
     "references": [
-        "RitimOyunu.Game.Online.Sim", "RitimOyunu.Game.Combat.Sim", "RitimOyunu.Game.Skill.Sim", "RitimOyunu.Game.Yaratik.Sim",
+        "RitimOyunu.Game.Online.Sim", "RitimOyunu.Game.Combat.Sim", "RitimOyunu.Game.Skill.Sim", "RitimOyunu.Game.Yaratik.Sim", "RitimOyunu.Game.Ganimet.Sim",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

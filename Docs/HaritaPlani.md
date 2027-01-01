@@ -21,7 +21,7 @@ Sayılar `HaritaVeri.json` dosyasından. Yerlerin çoğu çizili ve büyük hari
 | Kömür, demir, yankı kristali | var | toplanır | hiçbir yerde harcanmıyor | H10 |
 | Yaratık kampı | 361 | yaratıklar dolaşır, savaşır, ölür, eşya düşürür, baskın yapar | sandığı | H2, H3 |
 | Dalgalı kamp | 23 | çalışıyor, sandığı silah verir | denenmesi, Kaan'ın onayı | H3 |
-| Boss yeri | 8 | yalnız işaretli | boss dövüşü | H4 |
+| Boss yeri | 8 | dövüşü ve ortak ganimeti çalışıyor | kendi çizimleri, eşya havuzları | H4 |
 | Ortak çıkış | 10 | 8 sn bekleyip çıkılır, 4 saatte bir değişir | zindan çekirdeğiyle kaçışa dönüşmesi | H5, H7 |
 | Mağara kapısı | 156 | yalnız kapı | içi | H7 |
 | Bölge | 42 | yalnız görüntü | zorluk, hasar, direnç, yavaşlatma | H8 |
@@ -51,7 +51,7 @@ Hepsi **YENİ**: Kaan onaylayınca KARAR olur ve `TASARIM_TASLAK.md` dosyasına 
 | 1 | H1 Altın, base, sur, boss | kodda, denenecek |
 | 2 | H2 Yaratıklar savaşır, eşya düşürür; H8'in zorluk tablosu | kodda, denenecek |
 | 3 | H3 Kamplar ve sandık | kodda, denenecek |
-| 4 | H4 Boss yerleri | H2 ve H3'ün üstüne kurulur |
+| 4 | H4 Boss yerleri | kodda, denenecek |
 | 5 | H5 Çekirdek ve kaçış | maçın sonu; kazandığını çıkarmak |
 | 6 | H6 Yıkılan base zindan olur | H1 ve H5 gerekir; ikinci kaçış yolu |
 | 7 | H7 Hazır zindanlar ve mahzen | kalan kaçış yolları |
@@ -123,11 +123,13 @@ Dal `e6-kamplar`. Kodu 2 Ocak 2027'de yazıldı, oynanıp denenmesi bekleniyor. 
 - ÖNERİ: havuzda blueprint'i kapalı silahlar da bulunsun. Blueprint o silahla **çıkış yapınca** açıldığı için dışarıda oynamanın asıl kazancı bu olur.
 - **KARAR (Rol 1, 2 Ocak 2027):** biten kamp o maçta yeniden açılmaz, yoksa aynı sandık tekrar tekrar toplanır.
 - **KARAR (Rol 1, 2 Ocak 2027):** kampın içinde PvP hep açıktır, odanın düğmesi kapalıyken de.
-- Odada silahı yalnız sandığı açan alabilir; çanta paylaşılınca herkesin görüp kapışabileceği bir yığın olmalı.
+- Silah ortak ganimettir: herkes görür, ilk alan alır (H4).
 
 *Bitti: farklı zorlukta ve ailede kamplar oynanıyor, sandıklar tablodaki şanslarla silah veriyor.*
 
-### [ ] H4. Boss yerleri
+### [~] H4. Boss yerleri
+
+Dal `e7-bosslar`. Kodu 2 Ocak 2027'de yazıldı, oynanıp denenmesi bekleniyor. Nasıl çalıştığı `Harita.md`, "Boss yerleri".
 
 | Yer | Merkeze uzaklık (birim) |
 | --- | --- |
@@ -141,10 +143,13 @@ Dal `e6-kamplar`. Kodu 2 Ocak 2027'de yazıldı, oynanıp denenmesi bekleniyor. 
 | Külün bekçisi | 1191 |
 
 - Kamp boss'u gibi geniş alana vuran, saldırısı yerde görünen dövüş.
-- **AÇIK:** ne düşürürler? Maç içinde geri gelirler mi? Sekizinin de kendi çizimi mi olacak?
-- ÖNERİ: önce yalnız **Boynuzlu Kral** yapılsın; ortada ve Koca Boynuz'un çizimiyle saldırıları hazır. Öteki yedisi çizim bekler.
+- **KARAR (Rol 1, 2 Ocak 2027):** sekizi birden yapılır, yenilen aynı maçta geri gelmez, alanında PvP hep açıktır.
+- **KARAR (Rol 1, 2 Ocak 2027):** boss'tan düşenler ortaktır: herkes görür, biri alınca başkası alamaz.
+- **KARAR (Rol 1, 2 Ocak 2027):** her yaratığın kendi eşya havuzu olacak. **AÇIK:** havuzlardaki eşyaların türü ve olasılığı; o belirlenene
+  kadar boss'tan geçici olarak tek silah düşer.
+- **AÇIK:** sekizinin de kendi çizimi mi olacak? Şimdi üç ailenin boss'larını ve saldırılarını kullanıyorlar.
 
-*Bitti: Boynuzlu Kral'ın halkasında başı, sonu ve ödülü olan bir dövüş var.*
+*Bitti: sekiz halkada da başı, sonu ve ödülü olan bir dövüş var.*
 
 ### [ ] H5. Çekirdek ve kaçış
 
@@ -290,7 +295,7 @@ Sıradaki kartları açanlar. Ötekiler kendi kartında yazıyor.
 | --- | --- | --- | --- |
 | 1 | Kaan yeni altı kararı onaylıyor mu? 3. karar eski bir KARAR'ı değiştiriyor | | hepsi |
 | 2 | Ganimet ve sandık tablolarındaki şanslar başlangıç için uygun mu? | uygun, oynadıkça değişir | H2, H3 |
-| 3 | Boynuzlu Kral ne düşürsün? | ortada, en kolay boss olduğu için 3. zorluk sandığı kadar bir silah | H4 |
+| 3 | Her yaratığın eşya havuzunda ne olsun, hangi olasılıkla? | boss ve sandık dolunca gezenlere geçilsin | H4 |
 
 ## Çalışma biçimi
 

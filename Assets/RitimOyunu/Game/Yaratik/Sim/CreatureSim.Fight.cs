@@ -67,6 +67,9 @@ namespace RitimOyunu.Game.Yaratik.Sim
             if (asleep) Set(c, Mood.Sleep); else Say(CreatureEventKind.Spawned, c);
         }
 
+        /// <summary>Dövüş sürerken güçlenir: canının oranı değişmez.</summary>
+        internal void Toughen(Creature c, float scale) { c.MaxHealth *= scale; c.Health *= scale; }
+
         internal void Wake(Creature c) { Set(c, Mood.Roar, _set.RoarTime); Say(CreatureEventKind.Roared, c); }
 
         /// <summary>Kamptan ya da deneme alanından kaldırır; hazırladığı saldırı da silinir.</summary>

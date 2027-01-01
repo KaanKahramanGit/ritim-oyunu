@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using RitimOyunu.Game.Combat.Sim;
+using RitimOyunu.Game.Ganimet.Sim;
 using RitimOyunu.Game.Online.Client;
 using RitimOyunu.Game.Online.Sim;
 using RitimOyunu.Game.Skill.Sim;
@@ -180,7 +181,7 @@ namespace RitimOyunu.Harita
             _durum.Players[Ben] = new PlayerState { IsPresent = true, Class = _secili, Level = _kahraman.Level(Ben), Xp = _kahraman.Xp(Ben), X = _x, Y = _y, Facing = Derece(_dx, _dy), IsMoving = Yuruyorum, IsRunning = _ad == "kosma", IsCrouching = _ad == "egilme", IsLit = FenerYanik };
             foreach (Rakip r in _otekiler)
                 _durum.Players[r.Id] = new PlayerState { IsPresent = r.Hat != null, Class = r.Klas, Level = r.Seviye, Xp = _kahraman.Xp(r.Id), X = r.X, Y = r.Y, Facing = Derece(r.Dx, r.Dy), IsMoving = r.Yuruyor, IsRunning = r.Kosuyor, IsCrouching = r.Cokmus, IsLit = r.Fenerli };
-            _yar.CaptureZones(_durum.Dangers); _taret.Capture(_durum.Turrets);
+            _yar.CaptureZones(_durum.Dangers); _taret.Capture(_durum.Turrets); _durum.BossesBeaten = _bosslar.Beaten; _durum.Drops.Clear(); _durum.Drops.AddRange(_ortak.All);
             _yarDurum.Clear(); foreach (Creature c in _yar.Creatures) _yarDurum.Add(CreatureSim.Capture(c));
             foreach (Rakip r in _otekiler)
             {
@@ -260,7 +261,7 @@ namespace RitimOyunu.Harita
         private void DurumUygula(Snapshot s)
         {
             if (saatAksin) saat = s.Hour; _gunNo = s.Day; _pvp = s.Pvp; if (_kampAile != s.Family) { _kampAile = s.Family; _olcBas = -1; _olcHasar = 0; }
-            _yar.MirrorTrialsFight(s.TrialFight); _savaslar.Mirror(s.Camp); if (_kahraman.Mirror(Ben, s.Players[Ben].Level, s.Players[Ben].Xp)) GucUygula(Ben);
+            _yar.MirrorTrialsFight(s.TrialFight); _savaslar.Mirror(s.Camp); _bosslar.Mirror(s.BossesBeaten); _ortak.Mirror(s.Drops); if (_kahraman.Mirror(Ben, s.Players[Ben].Level, s.Players[Ben].Xp)) GucUygula(Ben);
             int kay = _sim.Tick - (int)Math.Round(_akis.View);
             foreach (Rakip r in _otekiler)
             {
@@ -315,6 +316,8 @@ namespace RitimOyunu.Harita
                     if ((CreatureEventKind)n.What == CreatureEventKind.Hit) m.Vuruldu = true;
                     _yar.MirrorEvent((CreatureEventKind)n.What, m.C, n.X, n.Y); break;
                 case NoteKind.Camp: if (n.A >= -1 && n.A < OnlineRules.MaxPlayers && n.What <= (int)CampEventKind.Reset) _savaslar.MirrorEvent(new CampEvent((CampEventKind)n.What, n.A, n.B, n.X, n.Y)); break;
+                case NoteKind.Boss: if (n.A >= 0 && n.A < _bosslar.Bosses.Count && n.What <= (int)BossEventKind.Beaten) BossOldu(new BossEvent((BossEventKind)n.What, n.A, n.X, n.Y), n.B); break;
+                case NoteKind.Loot: if (n.A >= 0 && n.A < OnlineRules.MaxPlayers) OrtakAlindi(n.A, n.B, n.X, n.Y); break;
                 case NoteKind.Room: if (n.A >= 0 && n.A < OnlineRules.MaxPlayers) OdaOldu((RoomNote)n.What, n.A, n.B); break;
             }
         }
@@ -336,9 +339,10 @@ namespace RitimOyunu.Harita
                 case RoomAction.ShowFamily when deger >= 0 && deger < 3: KampAile(deger); break;
                 case RoomAction.SetTrialFight when _yar.TrialsFight != (deger != 0): _yar.SetTrialsFight(deger != 0); Not(RoomNote.TrialFightChanged, deger); break;
                 case RoomAction.OpenGate: _savaslar.OpenGate(kim, _yarHedef); break; // olanı CampSim bildirir
-                case RoomAction.OpenChest: _savaslar.OpenChest(kim, _yarHedef, SandikCek); break;
+                case RoomAction.OpenChest: _savaslar.OpenChest(kim, _yarHedef, k => SilahCek(k.Tier)); break;
                 case RoomAction.ResetCamp: { Vector2 o = Yeri(kim); _savaslar.Nearest(o.x, o.y).Reset(kim); } break;
                 case RoomAction.GiveStolen when Online && HirsizlikUygun(kim, deger): Not(RoomNote.ItemStolen, deger); break;
+                case RoomAction.TakeDrop: { Vector2 o = Yeri(kim); if (_sim.Fighters[kim].IsAlive) _ortak.Want(kim, deger, o.x, o.y); } break; // kimin aldığı OrtakAdim'da
                 case RoomAction.RenewCamp when KampVar: KampAile(_kampAile); Not(RoomNote.CampRenewed); break;
             }
         }

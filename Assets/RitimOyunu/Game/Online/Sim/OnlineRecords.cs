@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using RitimOyunu.Game.Combat.Sim;
+using RitimOyunu.Game.Ganimet.Sim;
 using RitimOyunu.Game.Yaratik.Sim;
 
 namespace RitimOyunu.Game.Online.Sim
@@ -7,7 +8,7 @@ namespace RitimOyunu.Game.Online.Sim
     public static class OnlineRules
     {
         /// <summary>Paketlerin biçimi değişince artar; farklı sürümler birbirine bağlanmaz.</summary>
-        public const int Version = 9;
+        public const int Version = 10;
         /// <summary>Odayı kuran dahil.</summary>
         public const int MaxPlayers = 4;
         /// <summary>Oda sahibi kaç tikte bir durum yollar: saniyede 30.</summary>
@@ -30,7 +31,9 @@ namespace RitimOyunu.Game.Online.Sim
         /// <summary>Kampı baştan kurar.</summary>
         ResetCamp,
         /// <summary>Çantamdan aşırılan. Value: eşyanın sırası x 16 + hırsızın odadaki numarası; boşsa sıra 255.</summary>
-        GiveStolen
+        GiveStolen,
+        /// <summary>Yerdeki ortak ganimeti almak istiyorum. Value: SharedDrop.Id.</summary>
+        TakeDrop
     }
 
     public enum InputKind
@@ -81,16 +84,16 @@ namespace RitimOyunu.Game.Online.Sim
         public bool IsMoving, IsRunning, IsCrouching, IsLit;
     }
 
-    public enum NoteKind { Combat, Creature, Room, Camp }
+    public enum NoteKind { Combat, Creature, Room, Camp, Boss, Loot }
 
     /// <summary>Olan bir şey: darbe, ölüm, kükreme, odaya giriş. Kaybolmasın diye alındığı bildirilene kadar yinelenir.</summary>
     public struct Note
     {
         public int Number, Tick;
         public NoteKind Kind;
-        /// <summary>CombatEventKind, CreatureEventKind, RoomNote ya da CampEventKind.</summary>
+        /// <summary>CombatEventKind, CreatureEventKind, RoomNote, CampEventKind ya da BossEventKind.</summary>
         public int What;
-        /// <summary>Dövüşte vuran ve hedef, yaratıkta numarası, odada ve kampta oyuncu ve değer.</summary>
+        /// <summary>Dövüşte vuran ve hedef, yaratıkta numarası, odada, kampta ve alınan ganimette oyuncu ve değer, boss'ta sırası ve düşen.</summary>
         public int A, B;
         public float X, Y;
     }
@@ -115,6 +118,10 @@ namespace RitimOyunu.Game.Online.Sim
         public readonly FighterState[] Fighters = NewFighters();
         public readonly List<CreatureState> Creatures = new List<CreatureState>();
         public CampState Camp = new CampState();
+        /// <summary>Yenilen boss'lar, boss başına bir bit.</summary>
+        public int BossesBeaten;
+        /// <summary>Yerdeki ortak ganimet.</summary>
+        public readonly List<SharedDrop> Drops = new List<SharedDrop>();
         /// <summary>Yaratıkların yerde uyarısı görünen saldırıları.</summary>
         public readonly List<DangerState> Dangers = new List<DangerState>();
         public readonly List<TurretState> Turrets = new List<TurretState>();
@@ -156,7 +163,7 @@ namespace RitimOyunu.Game.Online.Sim
             for (int i = 0; i < Notes.Count; i++)
             {
                 Note n = Notes[i];
-                if (n.Kind != NoteKind.Creature) n.A = Local(n.A, You);
+                if (n.Kind != NoteKind.Creature && n.Kind != NoteKind.Boss) n.A = Local(n.A, You);
                 if (n.Kind == NoteKind.Combat && n.B >= 0) n.B = Local(n.B, You);
                 Notes[i] = n;
             }

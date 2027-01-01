@@ -174,6 +174,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
         internal int RestDay = -1;
         internal bool IsShow;
         internal Box Area, Sight; internal System.Func<float, float, float, bool> Free; // Yalnız kampta
+        internal float Ring;             // Yalnız boss yerlerinde: alan yuvarlaktır, yarıçapı
+        internal bool Sees(float x, float y, float more = 0) => Ring > 0 ? (x - X) * (x - X) + (y - Y) * (y - Y) < (Ring + more) * (Ring + more) : Sight.Contains(x, y, -more);
         internal System.Func<int, bool> IsFoe; // Yalnız base koruyucularında
         internal readonly System.Collections.Generic.Dictionary<int, FoePath> Paths = new System.Collections.Generic.Dictionary<int, FoePath>();
     }

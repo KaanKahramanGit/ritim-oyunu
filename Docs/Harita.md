@@ -116,7 +116,7 @@ Sayılar `Harita/Resources/Harita/GanimetAyarlari.asset` ve `YaratikAyarlari.ass
 **Ganimet (ÖNERİ).** Ölen yaratık tecrübe topları, bazen ailesinin malzemesini (boynuz, yankı tozu, kor taşı), çok nadiren bir silah bırakır.
 İhtimaller türün ailedeki yerine bağlıdır: malzeme %10, 20, 35, 100; silah %0,5, 1, 3, 10. Silahın nadirliği bölgenin zorluğundan gelir ve
 blueprint'i kapalı silahlar da düşer. Yere düşeni F ile ilk alan alır. Malzemeler henüz bir yerde harcanmıyor, yerdeki çizimleri geçicidir.
-Dalgalı kamptakiler (ödülleri sandıktadır), base koruyucuları ve deneme alanındakiler eşya düşürmez; odada hiçbir yaratık düşürmez.
+Dalgalı kamptakiler (ödülleri sandıktadır), base koruyucuları ve deneme alanındakiler eşya düşürmez; odada gezen yaratıklar da düşürmez.
 
 ## Kod
 
@@ -141,6 +141,7 @@ Dalgalı kamptakiler (ödülleri sandıktadır), base koruyucuları ve deneme al
 | `Kod/HaritaAyar.cs` | oyuncunun ayarları ve sayfası |
 | `Kod/HaritaKamp.cs` | deneme alanı, can çubukları, hasar sayıları |
 | `Kod/HaritaKampSavas.cs` | kamp: yeri, çitleri, kapıları, saldırı uyarıları, tecrübe topları, anahtar, sandık |
+| `Kod/HaritaBoss.cs` | sekiz boss yeri, yerdeki ortak ganimet |
 | `Kod/HaritaYetenek.cs` | pasif yetenek ağacının ekranı ve oyuna bağlantısı |
 | `Editor/HaritaMenu.cs` | sahne menüsü, doku ayarları, köprü komutları `sahne-harita` ve `harita-dene` |
 | `Resources/Harita` | dokular, harita verisi, gölgelendiriciler |
@@ -339,7 +340,7 @@ Boynuzlular, batı Kayıplar, doğu ve güney Taş ailesi. Yürüyemeyen boss'la
    Canının yarısından sonra hızlanır.
 5. **Anahtar ve sandık:** boss anahtar düşürür, üstünden geçen alır. Arkadaki sandık onunla açılır. Anahtarı taşıyan ölürse anahtar yere düşer.
    Sandıktan tecrübe ve havuzdan rastgele bir silah çıkar; şansları `HaritaPlani.md` H3 tablosundadır, blueprint'i kapalı silahlar da çıkar.
-   Silah sandığın önüne düşer, F ile alınır. Odada yalnız sandığı açan görür ve alır, çünkü çanta paylaşılmıyor.
+   Silah sandığın önüne **ortak ganimet** olarak düşer (aşağıda, "Boss yerleri").
 
 - **Saldırılar yerde görünür:** kızıl alan dolunca vurur. Alandan çıkan ya da o anda dash atan hasar yemez. Düz vuruş bloklanır, yetenek bloklanmaz.
 - **Tecrübe:** ölen yaratık, kutu ve sandık yere sarı ışık topları bırakır. Üstünden geçen alır; odada paylaşılmaz.
@@ -351,6 +352,30 @@ Boynuzlular, batı Kayıplar, doğu ve güney Taş ailesi. Yürüyemeyen boss'la
 
 Kurallar `Game/Yaratik/Sim/CampWorld.cs` (hepsi), `CampSim.cs` (biri), `XpOrbs.cs` ve `CreatureSim.Fight.cs`; dalgalar, saldırılar ve tecrübe `Ayarlar/YaratikAyarlari.asset` içinde Camp ve Arms.
 `harita-dene`: `kamp savas git <sıra 0-22>|kapi|sandik|sifirla|kes|boss <hasar>|yer <doğu> <kuzey>`.
+
+## Boss yerleri
+
+2 Ocak 2027'de eklendi, **oynanıp onaylanmadı**. Sekiz taş halkanın her birinde bir boss uyur. Canı ve hasarı bölgesinin zorluğundan gelir:
+
+| Boss | Zorluk | Can (tek oyuncu) | Geçici çizimi ve saldırıları |
+| --- | --- | --- | --- |
+| Boynuzlu Kral | 1 | 1080 | Koca Boynuz |
+| Buzun altındaki | 4 | 2340 | Koca Boynuz |
+| Kül Devi, Bakır taç | 4 | 3120 | Ocakkalp |
+| Donmuş yanardağın kalbi | 5 | 3840 | Ocakkalp |
+| Fırtına çukurunun dibi, Şimşek yutan, Külün bekçisi | 5 | 2560 | Çağıran |
+
+- **Başı:** halkaya giren boss'u uyandırır; uyurken ona vurulmaz. Yerdeki kızıl çizgi dövüş alanıdır (yarıçap 19 birim): boss dışarıdakine
+  saldırmaz, dışarıdan da ona vurulmaz. Alandaki her ek oyuncu canını %60 artırır, sonradan giren de sayılır.
+- **Sonu:** boss ölünce 200 tecrübe ve türünün tecrübesi saçılır, ganimeti düşer. **Aynı maçta geri gelmez** (karar). Alanda 10 saniye ayakta
+  kimse kalmazsa iyileşip uyur.
+- **PvP alanın içinde hep açıktır** (karar), odanın düğmesi kapalıyken de.
+- **Ortak ganimet (karar):** düşeni herkes görür, F ile ilk alan alır, başkası alamaz. Aynı anda basanlardan yakın olan alır, eşitse zar atılır;
+  kararı oda sahibi verir. Kamp sandığının silahı da böyle düşer. Çantası dolu olan alamaz.
+- **GEÇİCİ:** şimdi tek silah düşer, sandık tablosundan, en az 3. zorluk. Her yaratığın kendi eşya havuzu olacak; içi sonra belirlenecek.
+
+Kurallar `Game/Yaratik/Sim/BossWorld.cs` ve `Game/Ganimet/Sim/SharedDrops.cs`, sayılar `YaratikAyarlari.asset` içinde Boss.
+`harita-dene`: `boss git <sıra 0-7> [doğu güney]`, `boss vur <sıra> <hasar>`, `boss al`, `boss dusur`.
 
 ## Deneme alanı
 

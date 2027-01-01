@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using RitimOyunu.Game.Combat.Sim;
+using RitimOyunu.Game.Ganimet.Sim;
 using RitimOyunu.Game.Skill.Sim;
 using RitimOyunu.Game.Yaratik.Sim;
 
@@ -180,6 +181,9 @@ namespace RitimOyunu.Game.Online.Sim
             w.Int(creatures);
             for (int i = 0; i < creatures; i++) WriteCreature(w, s.Creatures[i]);
             WriteCamp(w, s);
+            int drops = Math.Min(s.Drops.Count, SharedDrops.Most);
+            w.Byte(s.BossesBeaten); w.Byte(drops);
+            for (int i = 0; i < drops; i++) { SharedDrop d = s.Drops[i]; w.Int(d.Id); w.Int(d.What); w.Float(d.X); w.Float(d.Y); }
             int turrets = Math.Min(s.Turrets.Count, TurretField.MaxCount);
             w.Byte(turrets);
             for (int i = 0; i < turrets; i++) WriteTurret(w, s.Turrets[i], s.Tick);
@@ -210,6 +214,10 @@ namespace RitimOyunu.Game.Online.Sim
             }
             for (int i = r.Count(MaxCreatures); i > 0; i--) s.Creatures.Add(ReadCreature(r));
             ReadCamp(r, s);
+            s.BossesBeaten = r.Byte();
+            int drops = r.Byte();
+            if (drops > SharedDrops.Most) throw new PacketException("Bozuk ganimet.");
+            for (; drops > 0; drops--) s.Drops.Add(new SharedDrop { Id = r.Int(), What = r.Int(), X = r.Float(), Y = r.Float() });
             for (int i = r.Byte(); i > 0; i--) s.Turrets.Add(ReadTurret(r, s.Tick));
             for (int i = r.Count(MaxNotes); i > 0; i--)
             {
@@ -220,7 +228,7 @@ namespace RitimOyunu.Game.Online.Sim
             return s;
         }
 
-        private static bool HasPlace(NoteKind kind) => kind == NoteKind.Creature || kind == NoteKind.Camp;
+        private static bool HasPlace(NoteKind kind) => kind == NoteKind.Creature || kind == NoteKind.Camp || kind == NoteKind.Boss || kind == NoteKind.Loot;
 
         private static void WriteCamp(PacketWriter w, Snapshot s)
         {

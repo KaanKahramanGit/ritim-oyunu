@@ -112,7 +112,7 @@ namespace RitimOyunu.Harita
             {
                 float d = Uz(p.x - _x, p.y - _y) - p.r; if (d >= m) continue; m = d;
                 ne = p.t == "baz" ? p.no == _ben ? "Senin base’in, çıkış kapısı kuzey ucunda" : p.ad + " (başka oyuncu)"
-                    : p.t == "cikis" ? p.ad + ", ortak çıkış, " + (Acik(p) ? "şu an açık" : "şu an kapalı") : p.ad + (p.zor > 0 ? ", zorluk " + p.zor + "/5" : "");
+                    : p.t == "cikis" ? p.ad + ", ortak çıkış, " + (Acik(p) ? "şu an açık" : "şu an kapalı") : p.ad + (p.zor > 0 ? ", zorluk " + p.zor + "/5" : "") + BossDurumu(p);
             }
             foreach (Kaynak p in _v.Kaynaklar)
             {
@@ -134,6 +134,7 @@ namespace RitimOyunu.Harita
                 Vector2 p = Ekran(m.gx, m.gy, _v.Yukseklik(m.gx, m.gy) + m.Tepe + .4f);
                 Yazi(new Rect(p.x - 20, p.y - (gozcu ? 34 : 26), 40, 30), "!", gozcu ? 38 : 28, gozcu ? new Color32(255, 60, 40, 255) : new Color32(255, 122, 46, 255), TextAnchor.UpperCenter, true);
             }
+            OrtakYazi();
             if (!_dizili) return;
             for (int i = 0; i < 8; i++) { Vector2 d = DizYer(i); if (!Gorur(d.x, d.y)) continue; Vector2 p = Ekran(d.x, d.y, _v.Yukseklik(d.x, d.y) - .35f); Yazi(new Rect(p.x - 80, p.y + 2, 160, 20), _v.Klaslar[i].ad, 13, Kagit, TextAnchor.UpperCenter, true); }
         }
@@ -166,7 +167,7 @@ namespace RitimOyunu.Harita
             {
                 if (!_sisYok && !p.kesif || Disarida(p.x, p.y)) continue;
                 int no = p.t == "baz" ? 16 + p.no : p.t == "cikis" && !(_sisYok ? Acik(p) : p.gAcik) ? 10 : System.Array.IndexOf(SimgeSira, p.t);
-                Simge(no, x + p.x / N * s, y + p.y / N * s, q * (p.t == "baz" ? 1.9f : 1.5f), Gorur(p.x, p.y, p.r) ? 1 : .62f);
+                Simge(no, x + p.x / N * s, y + p.y / N * s, q * (p.t == "baz" ? 1.9f : 1.5f), BossYenildi(p) ? .3f : Gorur(p.x, p.y, p.r) ? 1 : .62f);
             }
             foreach (KampYeri k in _savasKamp) // dalgalı kamp: kızıl çerçeveli kamp simgesi, biteni soluk
             {
