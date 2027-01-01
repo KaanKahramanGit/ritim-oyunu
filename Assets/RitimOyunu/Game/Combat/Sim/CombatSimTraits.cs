@@ -92,6 +92,13 @@ namespace RitimOyunu.Game.Combat.Sim
         private double Fervour(Fighter fighter) => fighter.Trait.Kind == TraitKind.BloodDebt
             ? 1 + fighter.Trait.PowerPerMissing * Math.Max(0, 1 - fighter.Health / MaxHealth(fighter.Id)) : 1;
 
+        /// <summary>Deneme: teraziyi doğrudan ayarlar; kırık terazi kımıldamaz.</summary>
+        public void SetBalance(int id, double value)
+        {
+            Fighter fighter = _fighters[id]; if (fighter.Trait.Kind != TraitKind.Scales || fighter.IsBroken) return;
+            fighter.Balance = Clamp(value, BalanceEnd); fighter.BalanceTick = Tick; Combine(fighter);
+        }
+
         /// <summary>Terazinin iki kanı: uca yaklaştıkça güç. Dönüşünce bedenin kendi etkisi geçer.</summary>
         private static void AddBalance(Fighter fighter, FighterStats stats)
         {

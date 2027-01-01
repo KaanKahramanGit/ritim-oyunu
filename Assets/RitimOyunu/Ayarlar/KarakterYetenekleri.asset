@@ -3661,7 +3661,7 @@ MonoBehaviour:
         BalanceRest: 5
         BalanceWait: 3
         Devil:
-          Duration: 12
+          Duration: 24
           MoveSpeed: 1
           AttackRate: 1.25
           Damage: 1.25
@@ -3673,7 +3673,7 @@ MonoBehaviour:
           Hidden: 0
           SpellBonus: 0
         Angel:
-          Duration: 12
+          Duration: 24
           MoveSpeed: 1
           AttackRate: 1
           Damage: 1
@@ -3984,7 +3984,7 @@ MonoBehaviour:
           Count: 0
           Health: 0
       - Name: "H\xFCk\xFCm"
-        Description: "Terazi bir u\xE7taysa 12 saniye o uca d\xF6n\xFC\u015F\xFCrs\xFCn: \u015Feytan ya da melek. De\u011Filse 6 saniye sald\u0131r\u0131 h\u0131z\u0131n ve g\xFCc\xFCn artar."
+        Description: "Terazi bir u\xE7taysa 24 saniye o uca d\xF6n\xFC\u015F\xFCrs\xFCn: \u015Feytan ya da melek. De\u011Filse 6 saniye sald\u0131r\u0131 h\u0131z\u0131n ve g\xFCc\xFCn artar."
         Shape: 0
         Type: 0
         Element: 0
@@ -4054,7 +4054,7 @@ MonoBehaviour:
         BalanceOnward: 0
         BalanceRate: 0
         BreaksBalance: 0
-        FormTime: 12
+        FormTime: 24
         Mark: 0
         SealBonus: 0
         SealRefreshes: 0
@@ -4153,7 +4153,7 @@ MonoBehaviour:
         BalanceOnward: 0
         BalanceRate: 2
         BreaksBalance: 0
-        FormTime: 12
+        FormTime: 24
         Mark: 0
         SealBonus: 0
         SealRefreshes: 0

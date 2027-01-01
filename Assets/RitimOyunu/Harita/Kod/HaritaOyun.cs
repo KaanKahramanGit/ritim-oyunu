@@ -486,7 +486,7 @@ namespace RitimOyunu.Harita
             int yetenek = YetenekKaresi(Benim);
             if (yetenek >= 0) YetenekKareDiz(GorunusKlas(Ben), yetenek, _x, _y, AyakYuk(_x, _y, _h), _yon, _yon == 0 && _sol);
             else _c.Oyuncu.Ekle(_x, _y, AyakYuk(_x, _y, _h), -KarakterBoy, KareNo(), 16, .0605f, _yon == 0 && _sol, Egim());
-            _c.Oyuncu.Yaz(); _c.Gizlilik(GorunusKlas(Ben), _gizG); _c.OyuncuBoya(GorunusKlas(Ben)); foreach (DizAgi a in _c.Yetenek) a.Yaz(); KopyaDiz(); _c.Kopya.Yaz(); TaretDiz(_c.Taret);
+            _c.Oyuncu.Yaz(); _c.Gizlilik(GorunusKlas(Ben), _gizG); _c.KlasSec(GorunusKlas(Ben)); foreach (DizAgi a in _c.Yetenek) a.Yaz(); KopyaDiz(); _c.Kopya.Yaz(); TaretDiz(_c.Taret);
         }
 
         /// <summary>Ayak altındaki temas gölgesi.</summary>

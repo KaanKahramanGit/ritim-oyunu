@@ -146,6 +146,17 @@ namespace RitimOyunu.Game.Combat.Tests
         }
 
         [Test]
+        public void TrialCanSetTheScaleUnlessItIsBroken()
+        {
+            CombatSim sim = Duel(1.2, Scales(), Slot(Judge()));
+            sim.SetBalance(0, 250); // uçta durur
+            Assert.AreEqual(100, sim.Fighters[0].Balance, 1e-9);
+            Assert.Greater(sim.Fighters[0].Stats.SpellDamage, 1.05);
+            sim.SetBalance(1, 50); // terazisi olmayana işlemez
+            Assert.AreEqual(0, sim.Fighters[1].Balance, 1e-9);
+        }
+
+        [Test]
         public void HalfFullScaleOnlyStrengthens()
         {
             CombatSim sim = Duel(20, Scales(), Slot(Shift(-50)), Slot(Judge()));

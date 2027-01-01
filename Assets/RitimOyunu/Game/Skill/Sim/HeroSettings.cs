@@ -313,18 +313,18 @@ namespace RitimOyunu.Game.Skill.Sim
             {
                 Class = 9, PassiveName = "İki Kan", PassivePerLevel = new SkillAmount[0],
                 PassiveDescription = "Pençe teraziyi şeytana, ışık meleğe kaydırır. Şeytana yaklaştıkça saldırın, meleğe yaklaştıkça yeteneklerin güçlenir, en çok +%10.",
-                Trait = new TraitSettings { Kind = TraitKind.Scales, BalancePower = 0.1, BalanceRest = 5, BalanceWait = 3, Devil = new AbilityEffect { Duration = 12, AttackRate = 1.25, Damage = 1.25 }, Angel = new AbilityEffect { Duration = 12, DamageTaken = 0.9, SpellBonus = 0.3 }, ClawEvery = 3, ClawBonus = 0.5, BloodShare = 0.2, ShieldShare = 0.3, ShieldMax = 25, ShieldTime = 4, Burst = 8 },
+                Trait = new TraitSettings { Kind = TraitKind.Scales, BalancePower = 0.1, BalanceRest = 5, BalanceWait = 3, Devil = new AbilityEffect { Duration = 24, AttackRate = 1.25, Damage = 1.25 }, Angel = new AbilityEffect { Duration = 24, DamageTaken = 0.9, SpellBonus = 0.3 }, ClawEvery = 3, ClawBonus = 0.5, BloodShare = 0.2, ShieldShare = 0.3, ShieldMax = 25, ShieldTime = 4, Burst = 8 },
                 Abilities = new[]
                 {
                     new AbilitySettings { Name = "Kızıl Pençe", Description = "Geniş bir pençe. Teraziyi şeytana kaydırır.", Shape = AbilityShape.Cone, ManaCost = 15, Cooldown = 5, Damage = 16, Stagger = 0.3, Range = 2.6, Arc = 110, Balance = -20 },
                     new AbilitySettings { Name = "Işık Halkası", Description = "Kalkan kazanır, yakındakileri hafifçe iter. Teraziyi meleğe kaydırır.", Shape = AbilityShape.Circle, Type = DamageType.Spell, Windup = 0.3, ManaCost = 20, Cooldown = 8, Stagger = 0.2, Push = 1.2, Radius = 2.6, Shield = 20, ShieldTime = 3, Balance = 20 },
                     new AbilitySettings { Name = "Kanat Hamlesi", Description = "Kanatla öne atılır. Teraziyi ağır basan yana kaydırır.", Shape = AbilityShape.Dash, ManaCost = 15, Cooldown = 10, Windup = 0.15, Strike = 0.2, Recovery = 0.2, StartsFight = false, Dash = 4, BalanceOnward = 10 },
-                    new AbilitySettings { Name = "Hüküm", Description = "Terazi bir uçtaysa 12 saniye o uca dönüşürsün: şeytan ya da melek. Değilse 6 saniye saldırı hızın ve gücün artar.", Shape = AbilityShape.Self, Windup = 0.8, ManaCost = 40, Cooldown = 50, StartsFight = false, FormTime = 12, SelfEffect = new AbilityEffect { Duration = 6, AttackRate = 1.1, Damage = 1.1 } }
+                    new AbilitySettings { Name = "Hüküm", Description = "Terazi bir uçtaysa 24 saniye o uca dönüşürsün: şeytan ya da melek. Değilse 6 saniye saldırı hızın ve gücün artar.", Shape = AbilityShape.Self, Windup = 0.8, ManaCost = 40, Cooldown = 50, StartsFight = false, FormTime = 24, SelfEffect = new AbilityEffect { Duration = 6, AttackRate = 1.1, Damage = 1.1 } }
                 },
                 MasterySlot = 3,
                 Masteries = new[]
                 {
-                    new AbilitySettings { Name = "Düşmüş", Description = "Terazi iki kat hızlı dolar; daha sık dönüşürsün.", Shape = AbilityShape.Self, Windup = 0.8, ManaCost = 40, Cooldown = 50, StartsFight = false, FormTime = 12, BalanceRate = 2, SelfEffect = new AbilityEffect { Duration = 6, AttackRate = 1.1, Damage = 1.1 } },
+                    new AbilitySettings { Name = "Düşmüş", Description = "Terazi iki kat hızlı dolar; daha sık dönüşürsün.", Shape = AbilityShape.Self, Windup = 0.8, ManaCost = 40, Cooldown = 50, StartsFight = false, FormTime = 24, BalanceRate = 2, SelfEffect = new AbilityEffect { Duration = 6, AttackRate = 1.1, Damage = 1.1 } },
                     new AbilitySettings { Name = "Başkaldırı", Description = "İki yanı da reddeder: terazi kırılır, hep insan kalırsın ve sürekli güçlüsün. Basınca 10 saniye daha da güçlenir, zehirden ve yavaşlatmadan kurtulursun.", Shape = AbilityShape.Self, Windup = 0.3, ManaCost = 40, Cooldown = 40, StartsFight = false, Cleanses = true, BreaksBalance = true, SelfEffect = new AbilityEffect { Duration = 10, MoveSpeed = 1.1, AttackRate = 1.25, Damage = 1.3, DamageTaken = 0.85 }, Lasting = new AbilityEffect { Duration = 1, AttackRate = 1.1, Damage = 1.12, DamageTaken = 0.95 } }
                 },
                 Forms = new[]

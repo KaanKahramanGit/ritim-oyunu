@@ -244,7 +244,6 @@ namespace RitimOyunu.Harita
         /// <summary>Kaldırılan ölüler kendi türünün çizimiyle, biraz küçük yürür.</summary>
         private void OluDiz(DizAgi duran, DizAgi yuruyen, float kare)
         {
-            SuruDiz(yuruyen, kare);
             foreach (Minion m in _silahAlani.Minions)
             {
                 if (m.Kind < 0 || m.Kind >= _v.YaratikTurleri.Length) continue;

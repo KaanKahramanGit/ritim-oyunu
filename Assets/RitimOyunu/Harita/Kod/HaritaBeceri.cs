@@ -323,7 +323,7 @@ namespace RitimOyunu.Harita
             {
                 Uyari(E, a.X, a.Y, a.R, p, a.Renk);
                 if (a.Beceri.Type == DamageType.Projectile) return;
-                if (a.Beceri.Summon.Kind != SummonKind.None) { YereSer(Iz.Catlak, a.X, a.Y, a.R * p, a.X, Isikli(MorAk, isik, .8f * p)); return; } // yer yarılıyor
+                if (a.Beceri.Summon.Kind != SummonKind.None) { YereSer(Iz.Yarik, a.X, a.Y, a.R * p, a.X, Isikli(Ak, Mathf.Lerp(isik, 1, .35f), .9f * p)); return; } // yer yarılıyor
                 if (a.Beceri.Type == DamageType.Spell)
                 {
                     Vector3 iz = (ust * .9f + sag * .32f).normalized; // gökten eğik düşen kaya
@@ -350,9 +350,10 @@ namespace RitimOyunu.Harita
 
         private void BeceriMermi(Mermi m, Vector3 o, Vector3 d, float isik)
         {
+            if (m.Beceri.Push < 0) { ZincirCiz(m, o, isik); return; }
             if (m.Tur == MermiTur.Bicak) { float a = m.Yol * .9f; MermiCiz(MermiResim.Bicak, o, d * Mathf.Cos(a) + Vector3.Cross(d, kamera.transform.forward) * Mathf.Sin(a), 1, isik); } // dönerek uçar
             else if (m.Tur == MermiTur.Ok) MermiCiz(m.Beceri.Pierce ? MermiResim.GucluOk : MermiResim.Ok, o, d, m.Beceri.Pierce ? 2 : 1.4f, isik);
-            else if (m.Beceri.Mark == AbilityMark.Seal) MermiCiz(MermiResim.GucluOk, o, d, 2.4f, 1.25f); // ışıktan mızrak
+            else if (m.Beceri.Mark == AbilityMark.Seal) EkMermi(EkResim.IsikMizragi, o, d, 2.7f, 1.15f);
             else MermiCiz(MermiResim.Ates, o - d * .5f, d, 2.1f, 1);
         }
 
@@ -535,6 +536,7 @@ namespace RitimOyunu.Harita
                 case "usta": SeviyeKomut(HeroAction.ChooseMastery, (int)S(2)); break;
                 case "kosu": YeniKosu(); break;
                 case "bas": BeceriBas((int)S(2) - 1); break;
+                case "terazi": _sim.SetBalance(Ben, S(2)); break; // -100 şeytan, 100 melek; sonra "beceri bas 4"
                 case "uzak": _nisan = S(2) * Olcek; break; // nişanın uzaklığı, metre
             }
             var s = new List<string>(); for (int i = 0; i < HeroSettings.AbilityCount; i++) s.Add($"{Tusta(i).Name} {(_kahraman.IsOpen(Ben, i) ? "açık" : "kapalı")} güç {_sim.Ability(Ben, i).Power:0.00} bekleme {_sim.CooldownLeft(Ben, i):0.0}");

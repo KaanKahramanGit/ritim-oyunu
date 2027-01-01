@@ -117,6 +117,8 @@ Bloklanan ağır ok itmez. Deneme rakibi saldırılarının bir kısmını ağı
 
 Yeni fikir ve tartışmalar önce buraya tarihle yazılır, netleşince yukarıdaki bölümlere taşınır. En yenisi üstte.
 
+- **2 Ocak 2027** Araf'ın şeytan ve melek bedeni kısa geldi, süresi iki katına çıksın istendi, **eklendi**: 12 yerine 24 saniye. Dönüşen beden yürürken ve dururken de görünür.
+- **2 Ocak 2027** Derin Kâhin ile Araf, yenilenen sekiz karakterle **birleşti**. Birleşince doğan kural (öneri): Kâhin'in çağırdıkları rakibin taretine de vurur, kendi tarafının taretine dokunmaz.
 - **1 Ocak 2027** Zayıf kalan karakterler yenilensin istendi ve **eklendi** ([Beceri.md](Beceri.md)): Simyacının düz vuruşu, 1. yeteneği ve ultisi ayrı zehirler bırakır, zehirler birikir (x3'e kadar). Ustanın 2. yeteneği 50 canlı taret oldu; çekiç onu kaydırıp kızdırır, örs onarıp çoğaltır; yaratıklar ve rakipler tarete saldırabilir. Davulcunun iki davulu aç / kapa oldu, saniyede bir vurur ve her vuruş mana yer; canı ve gücü dostlara da işler. **Bakılacak:** taret ve davul sayıları ilk tahmindir; deneme sürümünde mana gitmediği için davulun bedeli henüz hissedilmez.
 - **1 Ocak 2027** Dört yeni karakter önerildi, kodda yok: Arıcı, Mezarcı, Fenerci, Aynacı ([TASARIM_TASLAK.md](../TASARIM_TASLAK.md), bölüm 4). Seçim bekleniyor.
 - **1 Ocak 2027** Kunai'nin atılması, dash atan rakibin eski yerine gidiyordu; Rol 1 rakibin son konumuna gitmesini istedi, **eklendi**: atılma sürerken de hedef izlenir, yetişmek için en çok 1,5 kat hızlanır. Atılma menzili 9 m'den 12 m'ye çıktı (8 m'den saplanıp dash ile kaçana yetişsin diye, ÖNERİ). Odaya katılanda atılma hiç çalışmıyordu, hedef artık ona da bildirilir (ağ sürümü 7).
@@ -129,7 +131,6 @@ Yeni fikir ve tartışmalar önce buraya tarihle yazılır, netleşince yukarıd
 - **1 Ocak 2027** Türler 13'ten 25'e çıktı (Rol 1 istedi): Meç, Tırpan, Kalkan, İkiz Silah, Teber, Kamçı, Şişe, Kitap, Çalgı, Sapan, Üfleme Borusu, Havan. Hepsi ÖNERİ, kodda yok. Eldiven yürürken vurmak, Üfleme Borusu çalıda görünmeden atmak için var olan kurallara istisna ister ([Esya.md](Esya.md), bölüm 4).
 - **1 Ocak 2027** Silahlar mesafe, tür ve role göre ağaca dizildi (Rol 1 istedi): 3 mesafe, 13 tür, 7 rol. Boş kutulara 15 yeni fikir üretildi, hiçbiri kodda yok ([Esya.md](Esya.md), bölüm 4).
 - **1 Ocak 2027** İkinci silah dalgası önerildi, kodda yok: Kurşun Tokmak, Yalancı Kılıç, Hasat Orağı, Kurmalı Arbalet, Zincir Orak, Devirici, Emanet Asa. Her biri silahların henüz dokunmadığı bir sisteme bağlanır. Eşyanın nereden geleceği de önerildi. Ayrıntı [Esya.md](Esya.md), bölüm 4. Rol 1'in seçimi bekleniyor.
-- **2 Ocak 2027** Derin Kâhin ile Araf, yenilenen sekiz karakterle **birleşti**. Birleşince doğan kural (öneri): Kâhin'in çağırdıkları rakibin taretine de vurur, kendi tarafının taretine dokunmaz.
 
 - **31 Aralık 2026** Kamp istendi ve eklendi: kapı F ile açılınca savaş başlar, dört dalga, sonra boss, düşen anahtarla açılan sandık. Boss yere işaretli alan saldırıları yapar, bunlardan dash ile çıkılır. Kapının önünde PvP serbest. Deneme alanındaki yaratıkların saldırısı düğmeyle açılır. Yaratıklar yere tecrübe topu bırakır, en yüksek seviye 50'den 15'e indi. Tasarımda koşu içi seviye yoktu; ekip onayı bekliyor. **Bakılacak:** dalgaların kalabalığı, boss'un canı (900) ve vuruşları yalnız hesapla kuruldu.
 

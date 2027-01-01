@@ -21,7 +21,7 @@ Herkesin işi bu dalda birleşti; `s1-skill-tree` de içindedir. **Yeni işlere 
 | Ağaçlar | F basılı tutunca kesilir, devrilir, odun verir; yeri boşalır ve bina kurulabilir. Yedi tür, üç boy. Devrilen ağaç altındakine vurur |
 | Yaratıklar | Üç aile, 12 tür, her birinin kendi davranışı. Dikenli kesilmezse köyü bulup sürüsünü getirir. Haritada yalnız Dikenli ölür; deneme kampındakilerin hepsinin canı var |
 | Saklanma | Çalıya giren görünmez olur; saldırınca, vurulunca ya da savaştayken görünür |
-| Karakterler | On karakter, her birinin kendi saldırısı. Derin Kâhin ile Araf'ın görünüşü temsili |
+| Karakterler | On karakter, her birinin kendi saldırısı. Derin Kâhin ile Araf'ın da kendi çizimleri var |
 | Dövüş | Can, stamina, hafif ve ağır saldırı, atılarak saldırı, saldırıyı iptal, blok, savuşturma, dash. Şimdilik bir deneme rakibine karşı |
 | Yetenek ağacı | P ile açılan ortak pasif ağaç: her karakter başka yerden başlar, 10 puandan sonra komşu karaktere geçilir. STR, DEX, INT. Ekip onayı bekliyor; puan şimdilik deneme düğmesinden |
 | Online | En çok 4 kişilik oda, deneme kampında başlar, PvP düğmesi. Harita kaynakları ve köy henüz paylaşılmıyor. Ekip onayı bekliyor |
@@ -36,7 +36,7 @@ Herkesin işi bu dalda birleşti; `s1-skill-tree` de içindedir. **Yeni işlere 
 En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/GUNLUK.md).
 
 - **İki yeni karakter:** Derin Kâhin (F9) yeteneklerini canıyla öder; kol, sürü ve girdap çağırır. Araf (F10) terazisini doldurunca şeytana ya da
-  meleğe dönüşür. Görünüşleri temsili. Odadaki herkeste aynı sürüm olmalı. Ayrıntı `Docs/Beceri.md`.
+  meleğe dönüşür. Bedenleri, yetenek efektleri, simgeleri ve portreleri çizildi. Odadaki herkeste aynı sürüm olmalı. Ayrıntı `Docs/Beceri.md`.
 - **Üç karakter güçlendi (1 Ocak 2027):** Simyacının düz vuruşu, 1. yeteneği ve ultisi üst üste biriken zehir bırakır (x3'e kadar).
   Usta yere taret kurar; çekiciyle vurunca taret kayıp kızar, örsü onu onarır ve çoğaltır. Davulcunun 1 ve 2'si sen durdurana kadar
   her saniye çalar, canı ve gücü dostlara da gider. Odadaki herkeste aynı sürüm olmalı. Ayrıntı `Docs/Beceri.md`.

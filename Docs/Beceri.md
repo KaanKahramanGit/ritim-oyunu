@@ -104,7 +104,7 @@ Hasar, menzil, süre, mana ve beklemeler: `Ayarlar/KarakterYetenekleri.asset`.
 
 ## Yeni karakterler (1 Ocak 2027)
 
-Kuralları kodda ve testli; **görünüşleri temsili**. Tasarımlarının `TASARIM_TASLAK.md`'ye ÖNERİ olarak yazılması bekliyor.
+Kuralları kodda ve testli; 2 Ocak 2027'den beri **kendi çizimleriyle** görünürler: beden, yetenek kareleri, efektler, simgeler ve portreler. Araf'ın şeytanı ile meleğinin ayrı bedeni vardır. Tasarımlarının `TASARIM_TASLAK.md`'ye ÖNERİ olarak yazılması bekliyor.
 
 **Derin Kâhin** mana harcamaz, canıyla öder. Pasif **Kan Borcu**: eksik canı kadar yetenekleri sertleşir (en çok +%30), bedel öldürmez.
 
@@ -121,7 +121,7 @@ Kâhin'in sersemletmesinden ya da korkusundan kurtulan 4 sn ikisine de dayanır.
 **Araf** bir **terazi** taşır: şeytan, insan, melek. Düz vuruş kaydırmaz; savaş dışında son kaymadan 3 sn sonra ortaya döner. Pasif **İki Kan**: uca doğru en çok +%10
 (şeytana saldırı, meleğe yetenek gücü).
 
-| Tuş | İnsan | Şeytan (12 sn, +%25 saldırı hızı ve gücü, her 3. silah vuruşu +%50) | Melek (12 sn, +%30 yetenek gücü, +%10 zırh) |
+| Tuş | İnsan | Şeytan (24 sn, +%25 saldırı hızı ve gücü, her 3. silah vuruşu +%50) | Melek (24 sn, +%30 yetenek gücü, +%10 zırh) |
 | --- | --- | --- | --- |
 | 1 | Kızıl Pençe: 16 hasar, 20 şeytana | Parçala: 3 x 7, 4 sn kan izi: o hedefe verilen hasarın %20'si can | Işık Mızrağı: delip geçer, 20 hasar, 4 sn mühür |
 | 2 | Işık Halkası: 20 kalkan, iter, 20 meleğe | Zincir: 10 hasar, çeker | Yargı Halkası: 18 hasar, mühürlüye +10 |
@@ -133,7 +133,7 @@ Meleğin yetenek hasarının %30'u kalkan olur (en çok 25, 4 sn); her yetenekte
 
 **Geçici olanlar**
 - Pasif ağaç sekiz dilimlik çizildi. Kâhin şimdilik Büyücü'nün, Araf Savaşçı'nın dalından başlar (`Guests`); nitelikleri kendilerinindir (7/5/18 ve 12/8/10, öneri).
-- Çizim: Kâhin Büyücü'nün, Araf Suikastçı'nın boyanmış halidir (`HaritaVeri.TemsiliKlaslar`). Kanat, hale, kol ve göz koddan çizilir (`HaritaYeniKlas.cs`). Portre ve simgeler: `PortreEk.png`, `BeceriSimgeEk.png`.
+- Hareketler (yürüyüş, vuruş, düşüş) Büyücü ile Suikastçı'nın duruşlarından çizildi; kendilerine özgü bir yürüyüşleri yok. Kâhin'in başının üstünde, canı azaldıkça açılan göz hâlâ koddan çizilir.
 - Sürünün yaratıklarına yalnız yakın silah darbesi işler; yetenek ve mermi değmez.
 
 ## AÇIK
@@ -157,15 +157,17 @@ Meleğin yetenek hasarının %30'u kalkan olur (en çok 25, 4 sn); her yetenekte
 | `Harita/Kod/HaritaTaret.cs` | taretin ve davulun haritadaki yanı: hasarı iletir, çizer |
 | `Game/Combat/Sim/Traits.cs`, `CombatSimTraits.cs` | canla ödenen güç, terazi, dönüşüm, kalkan, izler |
 | `Game/Combat/Sim/SummonField.cs` | çağrılan kollar, sürü ve girdap |
-| `Harita/Kod/HaritaYeniKlas.cs` | iki yeni karakterin haritadaki yanı ve temsili çizimi |
+| `Harita/Kod/HaritaYeniKlas.cs` | iki yeni karakterin haritadaki yanı: kollar, sürü, girdap, zincir ve ek efektler |
 | `Harita/Kod/HaritaBeceri.cs` | tuşlar, ekranın altındaki çubuk, hangi anda hangi görüntünün çıkacağı |
 | `Harita/Kod/HaritaBeceriCizim.cs` | karakterin yetenek kareleri, yere serilen ve ayakta duran efektler, mermiler |
 | `Harita/Resources/Harita/AtlasBeceri*.png` | her karakterin yetenek kareleri: 4 yetenek, 3 yön, 6 kare |
 | `Harita/Resources/Harita/AtlasEfekt.png`, `BeceriSimge.png` | efektler ve mermiler; simgeler |
+| `Harita/Resources/Harita/AtlasEfektEk.png`, `AtlasKol.png`, `BeceriSimgeEk.png`, `PortreEk.png` | Kâhin ile Araf'ın efektleri, kolları, simgeleri ve portreleri |
 | `Tools/Harita/yetenek_paketle.ps1` | tek tek çizimleri yukarıdaki dokulara dizer |
+| `Tools/Harita/yeni_karakter_paketle.mjs` | Kâhin ile Araf'ın çizim sayfalarını dokulara dizer |
 | `Tools/Harita/simge_birlestir.ps1` | Uyku Gazı simgesini eldeki efektlerden birleştirir; paketleyiciden sonra çalıştırılır |
 | `Tools/Harita/taret_ciz.mjs` | tareti, ultideki büyük davulu ve taretin simgesini çizer (`AtlasTaret.png`) |
 
-**Çizimler:** kareler, efektler ve simgeler yapay zekayla (Higgsfield) üretildi; karakterlerin eldeki çizimleri örnek verildi. Bir çizimi değiştirmek için yenisini aynı adla bir klasöre koyup paketleyiciyi çalıştırın; beklediği adlar dosyanın başında yazar. Ham çizimler depoda değildir. 31 Aralık'ta gelen üç yetenek eldeki çizimleri kullanır: Uyku Gazı şişe fırlatma karelerini, Taret ve Meydan Okuma yerlerine geldikleri yeteneğin karelerini.
+**Çizimler:** kareler, efektler ve simgeler yapay zekayla (Higgsfield) üretildi; karakterlerin eldeki çizimleri örnek verildi. Bir çizimi değiştirmek için yenisini aynı adla bir klasöre koyup paketleyiciyi çalıştırın; beklediği adlar dosyanın başında yazar. Ham çizimler depoda değildir. 31 Aralık'ta gelen üç yetenek eldeki çizimleri kullanır: Uyku Gazı şişe fırlatma karelerini, Taret ve Meydan Okuma yerlerine geldikleri yeteneğin karelerini. Derin Kâhin ile Araf'ın bütün çizimleri 2 Ocak'ta ElevenLabs (gpt-image-2.6-sunburst) ile üretildi.
 
 `harita-dene` komutları: `beceri seviye <kaç>`, `beceri ulti`, `beceri usta <0/1>`, `beceri bas <1-4>`, `beceri uzak <metre>`, `beceri kosu`, `beceri bak`.

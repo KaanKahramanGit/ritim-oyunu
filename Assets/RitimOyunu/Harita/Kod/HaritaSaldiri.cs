@@ -147,7 +147,7 @@ namespace RitimOyunu.Harita
         private readonly List<Vector3> _ha = new List<Vector3>(), _hb = new List<Vector3>();
         private void EfektDiz()
         {
-            IzAgi E = _c.Efekt; E.Basla(); _c.Resimli.Basla(); Transform k = kamera.transform; Vector3 sag = k.right, ust = k.up;
+            IzAgi E = _c.Efekt; E.Basla(); _c.Resimli.Basla(); _c.ResimliEk.Basla(); _c.Kollar.Basla(); Transform k = kamera.transform; Vector3 sag = k.right, ust = k.up;
             float isik = Mathf.Lerp(1, .38f, Mathf.Clamp01((_gece - .3f) / .7f)); // ok ve şişe geceye uyar, büyü parlar
             Color L(Color c, float a = 1) => new Color(c.r * isik, c.g * isik, c.b * isik, a);
 
@@ -193,6 +193,7 @@ namespace RitimOyunu.Harita
                     foreach (int s in new[] { -1, 1 }) { E.Dortgen(ark - d * .08f, ark + d * .5f, ark + d * .3f + y * s * .26f, ark - d * .3f + y * s * .26f, L(Koyu)); E.Dortgen(ark, ark + d * .42f, ark + d * .25f + y * s * .2f, ark - d * .2f + y * s * .2f, L(new Color(.85f, .76f, .58f))); }
                     Cubuk(ark - d * 1.8f, ark, .04f, new Color(1, .95f, .8f, .25f));
                 }
+                else if (m.Tur == MermiTur.Buyu && KlasOf(m.Sahip) == KlasKahin) EkMermi(EkResim.KanOku, o, d, m.Agir ? 2.3f : 1.6f, Mathf.Lerp(isik, 1, .5f));
                 else if (m.Tur == MermiTur.Buyu)
                 {
                     for (int i = 6; i > 0; i--) E.Daire(o - d * i * .32f + ust * .1f * Mathf.Sin(m.Yol * 3 + i), sag, ust, .5f - i * .06f, Alfa(Turkuaz, .30f - i * .035f));
@@ -209,7 +210,7 @@ namespace RitimOyunu.Harita
             }
             BeceriDiz(E, sag, ust, isik); TaretEfekt(E, sag, ust, isik); EsyaEfekt(E, sag, ust, isik); SilahEfekt(E, sag, ust, isik);
             YaratikEfekt(E, sag, ust, isik); SavasEfekt(E, sag, ust, isik); AgacEfekt(E, sag, ust, isik);
-            E.Bitir(); _c.Resimli.Bitir();
+            E.Bitir(); _c.Resimli.Bitir(); _c.ResimliEk.Bitir(); _c.Kollar.Bitir();
         }
     }
 }

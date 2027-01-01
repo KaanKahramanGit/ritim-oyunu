@@ -74,7 +74,6 @@ namespace RitimOyunu.Harita
             v.Bazlar = Array.FindAll(d.poi, p => p.t == "baz");
             foreach (Adli s in d.sp) v.Cizim[s.ad] = s.no;
             v.KlasAni = JsonUtility.FromJson<KlasDosya>(Resources.Load<TextAsset>("Harita/KlasVeri").text).klaslar;
-            TemsiliKlaslar(v);
             v.Ani = Array.ConvertAll(v.KlasAni, k => { var s = new Dictionary<string, Hareket>(); foreach (Hareket h in k.ani) s[h.ad] = h; return s; });
             foreach (Kaynak k in v.Kaynaklar) { k.gMik = -1; k.tur = Array.FindIndex(v.Turler, t => t.id == k.t); }
             v.Yuk = Sayi("yukseklik"); v.Nesneler = Sayi("nesneler"); v.Agaclar = Sayi("agaclar");
@@ -92,19 +91,6 @@ namespace RitimOyunu.Harita
                         v._engelHucre[y * Hucre + x].Add(i);
             }
             return v;
-        }
-
-        /// <summary>
-        /// Kendi çizimleri hazır olmayan karakterler: eldeki bir çizimi boyayarak kullanırlar. Çizimleri gelince adları HaritaVeri'ye,
-        /// kareleri KlasVeri'ye yazılır ve buradan silinir. Sıra HaritaYeniKlas.cs'dekiyle aynıdır.
-        /// </summary>
-        private static void TemsiliKlaslar(HaritaVeri v)
-        {
-            var ad = new List<Adli>(v.Klaslar) { new Adli { id = "kahin", ad = "Derin Kâhin", rol = "Canıyla büyü yapan" }, new Adli { id = "araf", ad = "Araf", rol = "Yarı şeytan yarı melek" } };
-            v.Klaslar = ad.ToArray(); var ani = new List<KlasVeri>(v.KlasAni);
-            void Ekle(string id, int kaynak, Color boya) => ani.Add(new KlasVeri { id = id, atlas = v.KlasAni[kaynak].atlas, saldiri = v.KlasAni[kaynak].saldiri, ani = v.KlasAni[kaynak].ani, Boya = boya });
-            Ekle("kahin", 4, new Color(.42f, .36f, .48f)); Ekle("araf", 2, new Color(1.15f, 1.02f, .9f)); Ekle("araf-seytan", 2, new Color(.95f, .42f, .3f)); Ekle("araf-melek", 2, new Color(1.5f, 1.38f, 1.05f));
-            v.KlasAni = ani.ToArray();
         }
 
         private static float[] Sayi(string ad)

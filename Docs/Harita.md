@@ -338,4 +338,4 @@ Kurallar `Game/Yaratik/Sim/CreatureSim.Trial.cs`, ekran `Harita/Kod/HaritaKamp.c
 - Köy çizimleri yer tutucudur; ana bina, maden, bant ve cevher çizimleri üretilecek (liste yukarıda). Ok ve büyü binaların içinden geçer.
 - Haritanın otomatik testi yok (köyün var); sahne Unity içinde `harita-dene` ile gezilerek denendi.
 
-Karakter animasyonları, karakterler, kule, çadır ve boynuzlu yaratık AI ile üretildi (ElevenLabs, gpt-image-2.6-sunburst); yetenek ve ağaç görselleri, portreler, menü ve yükleme resimleri Higgsfield ile. Steam beyanına yazılmalı.
+Karakter animasyonları, karakterler, kule, çadır ve boynuzlu yaratık AI ile üretildi (ElevenLabs, gpt-image-2.6-sunburst); Derin Kâhin ile Araf'ın bütün görselleri de onunla; öteki karakterlerin yetenek ve ağaç görselleri, portreler, menü ve yükleme resimleri Higgsfield ile. Steam beyanına yazılmalı.

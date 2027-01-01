@@ -50,8 +50,8 @@ namespace RitimOyunu.Harita
         private static readonly string[] OnYuk =
         {
             "AtlasNesne", "AtlasAgac", "AtlasYaratik", "AtlasYaratikYuru", "AtlasEfekt", "AtlasYapi", "AtlasBolge1", "AtlasBolge2", "AtlasBolge3", "AtlasBolge4",
-            "AtlasSavasci", "AtlasKoruyucu", "AtlasSuikastci", "AtlasAvci", "AtlasBuyucu", "AtlasDavulcu", "AtlasSimyaci", "AtlasUsta",
-            "AtlasBeceriSavasci", "AtlasBeceriKoruyucu", "AtlasBeceriSuikastci", "AtlasBeceriAvci", "AtlasBeceriBuyucu", "AtlasBeceriDavulcu", "AtlasBeceriSimyaci", "AtlasBeceriUsta",
+            "AtlasSavasci", "AtlasKoruyucu", "AtlasSuikastci", "AtlasAvci", "AtlasBuyucu", "AtlasDavulcu", "AtlasSimyaci", "AtlasUsta", "AtlasKahin", "AtlasAraf", "AtlasArafSeytan", "AtlasArafMelek",
+            "AtlasBeceriSavasci", "AtlasBeceriKoruyucu", "AtlasBeceriSuikastci", "AtlasBeceriAvci", "AtlasBeceriBuyucu", "AtlasBeceriDavulcu", "AtlasBeceriSimyaci", "AtlasBeceriUsta", "AtlasBeceriKahin", "AtlasBeceriAraf", "AtlasBeceriArafSeytan", "AtlasBeceriArafMelek", "AtlasEfektEk", "AtlasKol",
             "AgacGorsel", "KucukHarita", "BeceriSimge", "Portreler", "PortreEk", "BeceriSimgeEk", "AgacZemin", "Simgeler", "Yuzler", "MenuResim"
         };
 

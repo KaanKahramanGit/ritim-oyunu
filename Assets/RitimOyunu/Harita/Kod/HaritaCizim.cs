@@ -118,7 +118,7 @@ namespace RitimOyunu.Harita
         public readonly DizAgi Canli = new DizAgi(), Yaratik = new DizAgi(), YaratikYuru = new DizAgi(), Gomulu = new DizAgi(), Oyuncu = new DizAgi(), Leke = new DizAgi(), AgacCanli = new DizAgi(), AgacDevrik = new DizAgi(), Taret = new DizAgi();
         public readonly DizAgi[] Dizili; public readonly IzAgi Iz = new IzAgi(), Efekt = new IzAgi();
         /// <summary>Karakterlerin yetenek kareleri (karakter başına bir ağ) ve resimli efektler.</summary>
-        public readonly DizAgi[] Yetenek; public readonly DizAgi Kopya = new DizAgi(); private readonly Material _matKopya; private readonly Texture2D[] _beceriDoku; public readonly EfektAgi Resimli = new EfektAgi(); private readonly Material[] _matYetenek;
+        public readonly DizAgi[] Yetenek; public readonly DizAgi Kopya = new DizAgi(); private readonly Material _matKopya; private readonly Texture2D[] _beceriDoku; public readonly EfektAgi Resimli = new EfektAgi(), ResimliEk = new EfektAgi(), Kollar = new EfektAgi(); private readonly Material[] _matYetenek;
         public readonly Material MatOyuncu; private readonly Material _golgeOyuncu; private readonly Material[] _matDizili; private readonly Texture2D[] _klas;
         public readonly Texture2D KucukHarita, Simgeler, Yuzler, BeceriSimge, AgacGorsel, AgacZemin, Portreler, PortreEk, SimgeEk; private readonly Color[] _boya;
         private readonly Texture2D _zemin, _yuk, _kesif;
@@ -182,6 +182,8 @@ namespace RitimOyunu.Harita
             mEfekt.SetFloat("_ZT", (float)CompareFunction.LessEqual); mEfekt.renderQueue = 2030; // efektler ağaçların arkasında kalabilir
             Nesne("Iz", Iz.Ag, mIz); Nesne("Efekt", Efekt.Ag, mEfekt);
             Material mResim = Malzeme("HaritaEfekt", Doku("AtlasEfekt")); mResim.renderQueue = 2031; Nesne("ResimliEfekt", Resimli.Ag, mResim); _sil.Add(Resimli.Ag);
+            Material mEk = Malzeme("HaritaEfekt", Doku("AtlasEfektEk")), mKol = Malzeme("HaritaEfekt", Doku("AtlasKol")); mEk.renderQueue = 2032; mKol.renderQueue = 2033; // kol, yerdeki yarığın ve girdabın üstünde kalır
+            Nesne("ResimliEfektEk", ResimliEk.Ag, mEk); Nesne("Kollar", Kollar.Ag, mKol); _sil.Add(ResimliEk.Ag); _sil.Add(Kollar.Ag);
             foreach (DizAgi a in new[] { Canli, Yaratik, YaratikYuru, Gomulu, Oyuncu, Leke, AgacCanli, AgacDevrik, Taret }) _sil.Add(a.Ag);
             _sil.Add(Iz.Ag); _sil.Add(Efekt.Ag);
         }
@@ -276,9 +278,9 @@ namespace RitimOyunu.Harita
         }
 
         public void KesifYaz(byte[] f) { _kesif.LoadRawTextureData(f); _kesif.Apply(false); }
-        public void KlasSec(int i) { MatOyuncu.SetTexture("_Atlas", _klas[i]); _golgeOyuncu.SetTexture("_Atlas", _klas[i]); }
-        /// <summary>Kendi çizimi olmayan karakter, ödünç çizimin boyanmış halidir.</summary>
-        public void OyuncuBoya(int gorunus) => MatOyuncu.SetVector("_Boya", _boya[gorunus]);
+        private int _gorunus = -1;
+        /// <summary>Oyuncunun bedeni; dönüşünce değişir.</summary>
+        public void KlasSec(int i) { if (i == _gorunus) return; _gorunus = i; MatOyuncu.SetTexture("_Atlas", _klas[i]); _golgeOyuncu.SetTexture("_Atlas", _klas[i]); MatOyuncu.SetVector("_Boya", _boya[i]); }
         public void KenarIsigi(bool a) { MatOyuncu.SetFloat("_RimU", a ? 1 : 0); foreach (Material m in _matDizili) m.SetFloat("_RimU", a ? 1 : 0); foreach (Material m in _matYetenek) m.SetFloat("_RimU", a ? 1 : 0); }
         /// <summary>Gölge kopyalar hangi karakterin yetenek çizimlerinden çıksın.</summary>
         public void KopyaSec(int klas) => _matKopya.SetTexture("_Atlas", _beceriDoku[klas]);
