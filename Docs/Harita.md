@@ -329,7 +329,7 @@ Kurallar `Game/Yaratik/Sim/CreatureSim.Trial.cs`, ekran `Harita/Kod/HaritaKamp.c
 ## Menüler ve ayarlar
 
 - Yükleme aşama aşama yapılır, çubuk gerçek ilerlemeyi gösterir. Bir aşama hata verirse ekranda hangisi olduğu yazar.
-- Açılış filmi oyun açılınca bir kez oynar, oyundan menüye dönünce oynamaz. Sahnesi (orman, doğan güneş, Koca Boynuz'un kalesi, ufukta Kök ve Taş yaratıklarının kaleleri, kükreme, tepedeki sekiz karakter) kullanıcının tarifidir; tema için **ekip onayı bekliyor**. Yeniden çekmek: `Tools/Sinematik/README.md`.
+- Açılış filmi oyuna her girişte oynar (editörde her Play), oyundan menüye dönünce oynamaz. Sahnesi (orman, doğan güneş, Koca Boynuz'un kalesi, ufukta Kök ve Taş yaratıklarının kaleleri, kükreme, tepedeki sekiz karakter) kullanıcının tarifidir; tema için **ekip onayı bekliyor**. Yeniden çekmek: `Tools/Sinematik/README.md`.
 - Ana menüde dünya henüz başlamamıştır. **Esc menüsünde dünya durmaz**, çünkü oyun çevrim içi olacak.
 - Ana menüye dönünce sahne baştan kurulur, koşudan hiçbir şey kalmaz. İlerleme henüz kaydedilmiyor.
 - Ayarlar bilgisayarda saklanır: ekran, çözünürlük, VSync, kare sınırı, kenar yumuşatma, oyun içi yazı boyu, ses, ışık, kenar ışığı, hasar sayıları.

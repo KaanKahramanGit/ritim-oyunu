@@ -58,7 +58,7 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 - **Kaynaklar değişti:** lif, kil ve şifalı ot kalktı.
 - **Koşu düzeldi:** test modundaki aşırı hız kalktı, savaşta koşulmaz.
 - **Açılış filmi** geldi: kâğıttan bir orman ayağa kalkar, kâğıt güneş dağların ardından doğar, ufuk öteki yaratıkların kaleleriyle dolar, Koca Boynuz kalesinin önünde kükrer, kamera tepedeki sekiz karaktere çekilir.
-  Oyun açılınca bir kez oynar, herhangi bir tuş geçer. Son görüntüsü ana menünün arkasında hareketli durur. Müziği geçici.
+  Oyuna her girişte oynar, herhangi bir tuş geçer; oyundan ana menüye dönünce oynamaz. Son görüntüsü ana menünün arkasında hareketli durur. Müziği geçici.
 - **Ana menü, ayarlar ve yükleme ekranı** geldi. Oyun artık menüyle açılır; Esc oyunun içinde menüyü açar. Karakter menüden seçilir ve
   hatırlanır. Ses, görüntü ve yazı boyu ayarlanır. Oyunun adı seçilmediği için menüde "Adsız Oyun" yazar.
 - **Deneme kampı:** base'in yakınında bir boss ve beş yaratık durur. N götürür, R yeniler; hasar sayıları ve saniyedeki hasar görünür.
