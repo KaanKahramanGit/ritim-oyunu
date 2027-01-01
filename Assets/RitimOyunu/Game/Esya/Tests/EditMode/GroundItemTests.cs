@@ -15,7 +15,7 @@ namespace RitimOyunu.Game.Esya.Tests
 
         private static ItemSim Sim(out ItemsSettings settings, int bag = 24)
         {
-            settings = new ItemsSettings { BagSize = bag };
+            settings = new ItemsSettings { BagSize = bag, BagColumns = 2 };
             var sim = new ItemSim(settings);
             sim.AddPlayer(new NoMaterials());
             return sim;
@@ -53,7 +53,7 @@ namespace RitimOyunu.Game.Esya.Tests
         [Test]
         public void PickUpFillsTheEmptyHandFirstThenTheBag()
         {
-            ItemSim sim = Sim(out ItemsSettings settings, 1);
+            ItemSim sim = Sim(out ItemsSettings settings, 6); // yalnız bir balta sığar
             Assert.IsTrue(sim.PickUp(0, 0, settings.Find("kinli-kilic"), out bool hand));
             Assert.IsTrue(hand);
             Assert.IsTrue(sim.PickUp(0, 0, settings.Find("donen-balta"), out hand));
@@ -73,6 +73,22 @@ namespace RitimOyunu.Game.Esya.Tests
             Assert.IsTrue(sim.PickUp(0, 0, settings.Find("kinli-kilic"), out hand));
             Assert.IsFalse(hand);
             Assert.AreEqual(2, sim.Players[0].Bag.Count);
+        }
+
+        [Test]
+        public void DroppedGearKeepsItsModsAndFlasksStay()
+        {
+            ItemSim sim = Sim(out ItemsSettings settings);
+            Assert.IsTrue(sim.GiveLoot(0, settings.Find("yakut"), Rarity.Rare));
+            Do(sim, ItemAction.Equip, 0, (int)GearSlot.RingA);
+            ItemSettings ring = Do(sim, ItemAction.DropHand, 0, (int)GearSlot.RingA).Item;
+            Assert.IsTrue(sim.Players[0].Slots[(int)GearSlot.RingA] == null);
+            Assert.AreEqual(0, sim.Players[0].Bag.Count);
+            Assert.IsTrue(sim.PickUp(0, 0, ring, out bool hand));
+            Assert.IsFalse(hand);
+            Assert.IsTrue(sim.Players[0].Bag[0] == ring && ring.Tier == Rarity.Rare && ring.Mods.Count >= 3);
+            Assert.IsTrue(sim.GiveToSlot(0, (int)GearSlot.Health, settings.Find("can-iksiri")));
+            Assert.AreEqual(ItemResult.NotAllowed, Do(sim, ItemAction.DropHand, 0, (int)GearSlot.Health).Result);
         }
 
         [Test]

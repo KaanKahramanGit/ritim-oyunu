@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using RitimOyunu.Game.Combat.Sim;
 using RitimOyunu.Game.Online.Sim;
+using RitimOyunu.Game.Esya.Sim;
 using RitimOyunu.Game.Skill.Client;
 using RitimOyunu.Game.Skill.Sim;
 using UnityEngine;
@@ -45,13 +46,41 @@ namespace RitimOyunu.Harita
         }
         private void YeniKosu() => SeviyeKomut(HeroAction.NewRun);
 
+        private readonly GearLoadout[] _loadouts = new GearLoadout[OnlineRules.MaxPlayers];
+        private readonly int[] _gearHands = new int[OnlineRules.MaxPlayers];
+        private readonly WeaponSettings[] _gearWeapons = new WeaponSettings[OnlineRules.MaxPlayers];
+        private GearLoadout _localLoadout;
+        private int _gearRevision;
+
+        private void SyncGear(int id, IReadOnlyList<int> codes)
+        {
+            var fighter = _sim.Fighters[id];
+            if (_loadouts[id] == null || !_loadouts[id].Matches(codes))
+                _loadouts[id] = id == Ben && _localLoadout.Matches(codes) ? _localLoadout : new GearLoadout(_esyaAyar, codes);
+            else if (_gearHands[id] == fighter.Hand && _gearWeapons[id] == fighter.Weapon) return;
+            ApplyStats(id, _yetenek.Build(id).Totals.With(_kahraman.Passive(id), yetenekAyari.Skills));
+        }
+
+        private void ApplyStats(int id, SkillTotals skills)
+        {
+            var fighter = _sim.Fighters[id];
+            var stats = skills.ForFighter();
+            stats.ExtraHealth += _kahraman.LevelHealth(id); stats.ExtraMana += _kahraman.LevelMana(id);
+            _gearHands[id] = fighter.Hand;
+            _gearWeapons[id] = fighter.Weapon;
+            _loadouts[id]?.Apply(stats, fighter.Hand, fighter.Weapon);
+            if (id == Ben) GerecUygula(stats);
+            _sim.SetStats(id, stats);
+        }
+
         /// <summary>Ağaç, seviye ya da karakter değişince güçlendirmeleri ve tuşları dövüşe geçirir.</summary>
         private void GucUygula(int kim)
         {
             if (kim != Ben && !Online) return; // deneme rakibi hep aynı güçtedir
             SkillTotals t = _yetenek.Build(kim).Totals.With(_kahraman.Passive(kim), yetenekAyari.Skills);
-            FighterStats g = t.ForFighter(); g.ExtraHealth += _kahraman.LevelHealth(kim); g.ExtraMana += _kahraman.LevelMana(kim); if (kim == Ben) GerecUygula(g);
-            _sim.SetStats(kim, g); _sim.SetAbilities(kim, _kahraman.Slots(kim, t), _kahraman.Kit(kim).Trait);
+            ApplyStats(kim, t);
+            _sim.SetHeroLevel(kim, _kahraman.Level(kim));
+            _sim.SetAbilities(kim, _kahraman.Slots(kim, t), _kahraman.Kit(kim).Trait);
             if (kim != Ben) return;
             _gucum = t; int sv = _kahraman.Level(Ben);
             if (sv > _sonSeviye)
@@ -394,6 +423,7 @@ namespace RitimOyunu.Harita
             Yazi(new Rect(x, by - 1, en, 17), (f.IsAlive ? Math.Max(1, Math.Round(f.Health)) : 0) + " / " + Say(Math.Round(_sim.MaxHealth(Ben))) + (f.Health < _sim.MaxHealth(Ben) ? dol : ""), 12, Color.white, TextAnchor.MiddleCenter, true);
             Yazi(new Rect(x, by + 17, en, 15), Math.Floor(f.Mana + 1e-6) + " / " + Say(Math.Round(_sim.MaxMana(Ben))) + (dovusAyari.Combat.FreeMana ? "  (deneme: gitmez)" : f.Mana < _sim.MaxMana(Ben) ? dol : ""), 11, Color.white, TextAnchor.MiddleCenter, true);
 
+            DrawFlaskBar(x - 108, y);
             if (e.type == EventType.Repaint) BeceriKareleri(kareler, f, usta);
             for (int i = 0; i < 4; i++)
             {

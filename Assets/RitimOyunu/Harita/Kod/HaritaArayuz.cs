@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace RitimOyunu.Harita
 {
-    /// <summary>Ekran yazıları, küçük harita, büyük harita, karakter seçme ve "i" ile açılan düğmeler. Deneme arayüzüdür.</summary>
+    /// <summary>Ekran yazıları, küçük harita, büyük harita, karakter seçme ve Tab ile açılan düğmeler. Deneme arayüzüdür.</summary>
     public sealed partial class HaritaOyun
     {
         private bool _panel;
@@ -229,7 +229,7 @@ namespace RitimOyunu.Harita
             string ey = _harita || _sayacVar ? null : Eylem(out _, out _, out _); float y = _yuk - 48;
             if (_harita) { if (Dugme(new Rect(_gen / 2 - 100, y, 200, 38), "Haritayı kapat (M)")) _harita = false; return; }
             if (Dugme(new Rect(_gen - 184, 192, 172, 34), "Işınlan (M)")) _harita = true;
-            if (Dugme(new Rect(12, y - 4, 44, 44), "i", _panel, 22)) _panel = !_panel;
+            if (Dugme(new Rect(12, y - 4, 44, 44), "Tab", _panel, 14)) _panel = !_panel;
             if (_panel)
             {
                 string saatY = _hUz > 120 ? "Yakından bak" : "Uzaktan bak", sisY = _sisYok ? "Sisi geri getir" : "Sisi kaldır (test)", ak = saatAksin ? "Saati durdur" : "Saati akıt";

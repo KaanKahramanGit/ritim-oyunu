@@ -18,7 +18,7 @@ Bütün sayılar başlangıç değeridir; yetenekler ve ultiler deneme için se�
 
 **Mana ve dinlenme**
 - Yetenekler stamina değil **mana** harcar. Mana 100'dür; seviye, ağaç, INT ve pasifler artırır.
-- **Deneme sürümünde mana gitmez:** `Ayarlar/DovusAyarlari.asset` içindeki **Free Mana** açıktır. Can bedeli ve bekleme süreleri işler. Mana dengesini denemek için ve asıl oyunda kapatılmalı.
+- **Mana harcanır.** `Ayarlar/DovusAyarlari.asset` içinde Free Mana kapalıdır. 6 ile mana iksiri içilir. [İksirler](Esya.md).
 - Savaş dışında saniyede **1 can ve 1 mana** dolar. 6 saniye boyunca hasar almamak ve vermemek gerekir; uzaktan vurulan ok ve süren zehir de sayılır.
 
 **Dövüşle ilişkisi**
@@ -84,7 +84,7 @@ Aynı tuş, mana bitmesi ya da dash davulu susturur; darbe yemek susturmaz (Kas�
 | Meydan Okuma (Koruyucu 4) | Yıkılmaz Kale'nin yerine. 6 metre içindekileri üstüne çeker (en çok 4,5 m) ve sendeletir; kendi zehrini ve yavaşlatmasını siler, 6 saniye %40 az hasar alır ve sendelemez | Dağılan sürüyü toplar | Kaçanı ve okçuyu yanına getirir; bloklanabilir, hazırlığı 0,7 sn görünür |
 | Uyku Gazı (Simyacı 2) | Şifa İksiri'nin yerine. Çevresindeki 3,6 metreye gaz: 8 hasar, 4 saniye %30 zayıf vurur, %20 yavaş saldırır, %30 yavaş yürür | Yavaşlatır; yaratıklar henüz oyuncuya vurmadığı için gerisi boşta | Üstüne gelen yakın dövüşçüden kurtulma |
 
-**Can dolduran iki yetenek kalktı (31 Aralık 2026):** iksirler oyuna eşya olarak geleceği için Simyacının ve Ustanın iyileştirmesi değişti. Davulcunun Şifa Vuruşu duruyor.
+**Can dolduran iki yetenek kalktı (31 Aralık 2026):** iksirler eşya olarak taşındığı için Simyacının ve Ustanın iyileştirmesi değişti. Davulcunun Şifa Vuruşu duruyor.
 Kasırga ve iki ustalığında yürüme hızı normalin **%90'ı** oldu (önceden %120-130).
 
 Kasırga'da yalnız Savaşçı döner. Her karakterin izi kendine özgüdür: Suikastçı gölge, Koruyucu kalkan ve kale, Usta örs ve kıvılcım, davulcu davul halkası, Büyücü buz ve krater, Avcı ok, Simyacı asit.

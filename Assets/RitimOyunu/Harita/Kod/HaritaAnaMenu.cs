@@ -52,7 +52,7 @@ namespace RitimOyunu.Harita
             "AtlasNesne", "AtlasAgac", "AtlasYaratik", "AtlasYaratikYuru", "AtlasEfekt", "AtlasYapi", "AtlasBolge1", "AtlasBolge2", "AtlasBolge3", "AtlasBolge4",
             "AtlasSavasci", "AtlasKoruyucu", "AtlasSuikastci", "AtlasAvci", "AtlasBuyucu", "AtlasDavulcu", "AtlasSimyaci", "AtlasUsta", "AtlasKahin", "AtlasAraf", "AtlasArafSeytan", "AtlasArafMelek",
             "AtlasBeceriSavasci", "AtlasBeceriKoruyucu", "AtlasBeceriSuikastci", "AtlasBeceriAvci", "AtlasBeceriBuyucu", "AtlasBeceriDavulcu", "AtlasBeceriSimyaci", "AtlasBeceriUsta", "AtlasBeceriKahin", "AtlasBeceriAraf", "AtlasBeceriArafSeytan", "AtlasBeceriArafMelek", "AtlasEfektEk", "AtlasKol",
-            "AgacGorsel", "KucukHarita", "BeceriSimge", "Portreler", "PortreEk", "BeceriSimgeEk", "AgacZemin", "Simgeler", "Yuzler", "MenuResim"
+            "AgacGorsel", "KucukHarita", "BeceriSimge", "Portreler", "PortreEk", "BeceriSimgeEk", "AgacZemin", "Simgeler", "Yuzler", "Inventory", "Arsenal", "Equipment", "MenuResim"
         };
 
         private IEnumerator Acilis()
@@ -289,7 +289,7 @@ namespace RitimOyunu.Harita
         private static readonly (string tus, string ne)[] Tuslar =
         {
             ("WASD, Shift", "yürü, koş"), ("Sol tık", "saldır; basılı tutunca ağır saldırı"), ("Boşluk + sol tık", "atılarak saldır; dash'in ardından basılan hızlı vurur"), ("Sağ tık", "blok; hazırlıkta saldırıyı iptal eder"),
-            ("Boşluk", "dash"), ("1, 2, 3", "yetenekler"), ("4", "ulti"), ("F", "topla, çıkış yap; ağacın yanında basılı tutunca keser"), ("Tab", "çanta ve yapım"), ("X", "öteki eldeki silah"), ("L", "fener"), ("G", "silah deneme paneli"), ("P", "yetenek ağacı"), ("M", "harita"), ("Q, E, tekerlek", "kamerayı döndür, yakınlaş"), ("Esc", "geri, menü")
+            ("Boşluk", "dash"), ("1, 2, 3", "yetenekler"), ("4", "ulti"), ("F", "topla, çıkış yap; ağacın yanında basılı tutunca keser"), ("I", "envanter ve yapım"), ("5, 6", "can ve mana iksirleri"), ("Tab", "bilgi paneli"), ("X", "öteki eldeki silah"), ("L", "fener"), ("G", "silah deneme paneli"), ("P", "yetenek ağacı"), ("M", "harita"), ("Q, E, tekerlek", "kamerayı döndür, yakınlaş"), ("Esc", "geri, menü")
         };
         private static readonly (string tus, string ne)[] DenemeTuslari =
         {

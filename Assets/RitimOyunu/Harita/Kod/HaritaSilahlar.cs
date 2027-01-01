@@ -142,15 +142,15 @@ namespace RitimOyunu.Harita
             if (!Online) { if (hirsiz == Ben) { _canta[TurNo("odun")] += 3; Mesaj("Aşırdın: 3 odun (deneme rakibinin çantası yok)", 3); Cal(_sesTik, 1); } return; }
             if (!Misafir) _bekleyenHirsizlik.Add((kurban, hirsiz));
             if (kurban != Ben) return;
-            ItemSettings e = _esya.Take(Ben, Rastgele.value); int no = e == null ? 255 : Array.IndexOf(_esyaAyar.Items, e);
+            ItemSettings e = _esya.Take(Ben, Rastgele.value); int no = _esyaAyar.Encode(e);
             OdaKomut(RoomAction.GiveStolen, no * 16 + Snapshot.Local(hirsiz, _numaram));
         }
 
-        private bool HirsizlikUygun(int kurban, int deger) => deger >= 0 && (deger / 16 == 255 || deger / 16 < _esyaAyar.Items.Length) && _bekleyenHirsizlik.Remove((kurban, deger % 16)); // oda sahibinin numaraları paketlerinkiyle aynıdır
+        private bool HirsizlikUygun(int kurban, int deger) => deger >= 0 && (deger / 16 == 0 || _esyaAyar.Decode(deger / 16)?.IsFlask == false) && _bekleyenHirsizlik.Remove((kurban, deger % 16)); // oda sahibinin numaraları paketlerinkiyle aynıdır
 
         private void EsyaCalindi(int kurban, int deger)
         {
-            int no = deger / 16, hirsiz = Snapshot.Local(deger % 16, _numaram); ItemSettings e = no >= 0 && no < _esyaAyar.Items.Length ? _esyaAyar.Items[no] : null;
+            int no = deger / 16, hirsiz = Snapshot.Local(deger % 16, _numaram); ItemSettings e = _esyaAyar.Decode(no);
             if (hirsiz == Ben) { if (e == null) Mesaj("Çantası boştu", 3); else { bool sigdi = _esya.Give(Ben, e); Mesaj(sigdi ? "Aşırdın: " + e.Name : "Çantan dolu, " + e.Name + " düştü", 4); Cal(_sesTik, 1); } }
             else if (kurban == Ben && e != null) { Mesaj(OyuncuAdi(hirsiz) + " çantandan aşırdı: " + e.Name, 5); Cal(_sesKirik, .7f); }
         }
@@ -306,7 +306,7 @@ namespace RitimOyunu.Harita
                 if (liste.Count == 0) continue;
                 if (Y + 18 + liste.Count * satir > ust + 392) { X += en + 6; Y = y; }
                 Yazi(new Rect(X + 2, Y, en, 18), TurAdi(t), 12, Turuncu, TextAnchor.UpperLeft, true); Y += 18;
-                foreach (ItemSettings e in liste) { var r = new Rect(X, Y, en, satir - 3); if (r.Contains(fare)) bak = e; if (Dugme(r, e.Name, Elimdeki == e, 12)) EleVer(e); EsyaSimge(new Rect(r.x + 1, r.y, satir - 3, satir - 3), e); Y += satir; }
+                foreach (ItemSettings e in liste) { var r = new Rect(X, Y, en, satir - 3); if (r.Contains(fare)) bak = e; if (Dugme(r, e.Name, Elimdeki?.Template == e, 12)) EleVer(e); EsyaSimge(new Rect(r.x + 1, r.y, satir - 3, satir - 3), e); Y += satir; }
                 Y += 4;
             }
             if (bak == null) return;
@@ -315,9 +315,9 @@ namespace RitimOyunu.Harita
 
         private void EleVer(ItemSettings e)
         {
-            int el = Benim.Hand; if (Elimdeki == e) return;
+            int el = Benim.Hand; if (Elimdeki?.Template == e) return;
             if (Benim.IsWeaponAway || Benim.IsSwapping || Benim.Phase != FighterPhase.Free) { Mesaj("Hamlen bitsin, sonra bas", 2); return; }
-            if (e != null && Esyam.Hands[1 - el] == e) { Komut(Ben, CombatAction.SwapWeapon); return; }
+            if (e != null && Esyam.Hands[1 - el]?.Template == e) { Komut(Ben, CombatAction.SwapWeapon); return; }
             _esya.GiveToHand(Ben, el, e); ElleriVer(); Cal(_sesTik, .6f);
         }
     }

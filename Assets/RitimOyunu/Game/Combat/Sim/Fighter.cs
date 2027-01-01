@@ -64,6 +64,10 @@ namespace RitimOyunu.Game.Combat.Sim
         public double Facing { get; internal set; }
         /// <summary>Hamlenin yönü: önü ya da iki çaprazı. Dodge'da kaçış yönüdür.</summary>
         public double ActionDirection { get; internal set; }
+        public int Equipment { get; internal set; }
+        internal int HeroLevel = 1;
+        public FlaskState HealthFlask { get; internal set; } = new FlaskState(100);
+        public FlaskState ManaFlask { get; internal set; } = new FlaskState(100);
         public double Health { get; internal set; }
         public double Stamina { get; internal set; }
         public FighterPhase Phase { get; internal set; }

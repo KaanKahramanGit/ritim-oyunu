@@ -13,7 +13,52 @@ MonoBehaviour:
   m_Name: EsyaAyarlari
   m_EditorClassIdentifier: RitimOyunu.Game.Esya.Unity::RitimOyunu.Game.Esya.Client.ItemTuning
   items:
-    BagSize: 24
+    BagSize: 60
+    BagColumns: 12
+    Modifiers:
+      MagicChance: 35
+      RareChance: 18
+      UniqueChance: 2
+      Ranges:
+      - Stat: 0
+        Min: 6
+        Max: 14
+      - Stat: 1
+        Min: 5
+        Max: 12
+      - Stat: 2
+        Min: 4
+        Max: 9
+      - Stat: 3
+        Min: 4
+        Max: 9
+      - Stat: 4
+        Min: 2
+        Max: 5
+      - Stat: 5
+        Min: 3
+        Max: 6
+      - Stat: 6
+        Min: 3
+        Max: 7
+      - Stat: 7
+        Min: 3
+        Max: 7
+      - Stat: 8
+        Min: 4
+        Max: 9
+      - Stat: 9
+        Min: 3
+        Max: 7
+      - Stat: 10
+        Min: 5
+        Max: 12
+      - Stat: 11
+        Min: 4
+        Max: 10
+      - Stat: 12
+        Min: 6
+        Max: 12
     Items:
     - Id: kinli-kilic
       Name: "K\u0131nl\u0131 K\u0131l\u0131\xE7"
@@ -11469,6 +11514,56 @@ MonoBehaviour:
       IsUnique: 0
       Wood: 0
       Stone: 0
+    - Id: kaya-baslik
+      Name: Kaya Miğferi
+      Wearable: 2
+      Width: 2
+      Height: 2
+    - Id: kaya-zirh
+      Name: Kaya Zırhı
+      Wearable: 3
+      Width: 2
+      Height: 3
+    - Id: kaya-cizme
+      Name: Kaya Çizmeleri
+      Wearable: 4
+      Width: 2
+      Height: 2
+    - Id: kaya-eldiven
+      Name: Kaya Eldivenleri
+      Wearable: 5
+      Width: 2
+      Height: 2
+    - Id: yakut
+      Name: Yakut Yüzük
+      Wearable: 6
+      Width: 1
+      Height: 1
+    - Id: safir
+      Name: Safir Yüzük
+      Wearable: 6
+      Width: 1
+      Height: 1
+    - Id: ay-kolye
+      Name: Ay Kolyesi
+      Wearable: 7
+      Width: 1
+      Height: 1
+    - Id: gunes-kemer
+      Name: Güneş Kemeri
+      Wearable: 8
+      Width: 2
+      Height: 1
+    - Id: can-iksiri
+      Name: Can İksiri
+      Wearable: 9
+      Width: 1
+      Height: 2
+    - Id: mana-iksiri
+      Name: Mana İksiri
+      Wearable: 10
+      Width: 1
+      Height: 2
     LanternSight: 10
     LanternLight: 26
     FishReach: 3

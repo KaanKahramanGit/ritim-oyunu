@@ -336,6 +336,7 @@ namespace RitimOyunu.Game.Combat.Sim
         private void AdvanceEffects(Fighter fighter)
         {
             AdvanceTrait(fighter);
+            AdvanceFlasks(fighter);
             if (fighter.EffectList.Count == 0 && fighter.Gas.Count == 0) return;
             int beat = Math.Max(1, ToTicks(_settings.PoisonBeat)), source = -1;
             bool ended = false, bites = Tick % beat == 0 && !IsMirror && fighter.IsAlive;

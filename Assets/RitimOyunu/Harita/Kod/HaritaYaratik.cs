@@ -110,6 +110,8 @@ namespace RitimOyunu.Harita
                 case CreatureEventKind.Called: Cember(8, .6f, Turkuaz); Cember(6, .5f, Turkuaz, .2f); Cal(_sesKukre, ses * .6f); break;
             }
             if (c.IsShow) return;
+            if (!Misafir && o.Kind == CreatureEventKind.Died && o.Killer >= 0)
+                _sim.RefillFlasks(o.Killer, yaratikAyari.Creatures.FlaskRefill[(int)c.Species]);
             if (o.Kind == CreatureEventKind.Died) _silahAlani.AddCorpse((int)c.Species, c.X / Olcek, -c.Y / Olcek);
             if (c.IsTrial)
             {

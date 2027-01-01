@@ -62,9 +62,9 @@ saldırısıyla keser.
 - Banttan aşırılan cevher çantaya altın olarak girer. Şimdi haritada yalnız kendi köyün olduğu için kendi bandında denenir;
   başkasınınkinden çalma online ile anlam kazanır. Balığın kullanımı yemeklerle gelecek.
 
-### Unique silahlar (VAR, yalnız G panelinde)
+### Unique silahlar (VAR)
 
-Unique, bir temel silahın sayısını değil kuralını değiştirir. Haritada nereden düşeceği henüz belli değil.
+Aşağıdaki özel silahlar sabit modlarının yanında temel silahın kuralını da değiştirir. Haritada nereden düşecekleri henüz belli değil.
 
 | Unique | Temeli | Farkı |
 | --- | --- | --- |
@@ -155,19 +155,43 @@ vururken hız 0,7 katı; kaldırılan ölü 6 vurur; asa yerde 12 sn kalır; yer
 
 ### Nadirlik
 
-Common: Kınlı Kılıç, Üçleme Hançerleri. Uncommon: Dönen Balta, Kor Çekici. Rare: Gemi Çapası, Mıknatıs Gürz. Üstlerinde unique,
-onun da üstünde çok nadir **Artifact** (KONUŞULDU, 31 Aralık 2026): maç içinde büyüyen silahlar, ilki Kelle Kılıcı.
+| Kademe | Renk | Ek mod |
+| --- | --- | --- |
+| Normal | Beyaz | Yok |
+| Magic | Mavi | 2 |
+| Rare | Sarı | 3–6 |
+| Unique | Turuncu | Eşya kimliğine göre sabit 4 mod ve değer |
+
+Silah, miğfer, gövdelik, çizme, eldiven, kemer, yüzük ve kolye bu kuralları kullanır. İksirler, olta ve fener mod almaz. Silahın temel saldırısı ve kendi özel davranışı ek mod sayılmaz.
+
+- Yapım ve deneme eşyaları için ilk dağılım %45 Normal, %35 Magic, %18 Rare, %2 Unique. Katalogdaki özel silahlar hep Unique kalır. G paneli silahın temel sürümünü verir.
+- Aynı eşya üzerinde bir mod tekrar etmez. Silahlarda hasar ve saldırı hızı, zırhta can ve savunma, çizmelerde hareket, eldivenlerde saldırı ve takılarda mana ile hasar gibi seçenekler bulunur. Mod değerleri ve dağılım `EsyaAyarlari.asset` içindeki `Modifiers` alanındadır.
+- Üretilen kopyanın nadirliği ve çekiliş tohumu korunur. Çantada taşıma, takıp çıkarma, el değiştirme ve aşırma modları yenilemez. Silahın yalnız etkin eldeki modları uygulanır. Diğer yuvalarda takılı parçalar birlikte işler.
+- Önceki Common, Uncommon ve Artifact taslakları aktif nadirlik sisteminin dışındadır. Kelle Kılıcı'nın maç içinde büyümesi kendi silah kuralıdır.
 
 ## 3. Çanta ve yapım (VAR)
 
-- İki el ve 24 gözlük çanta. Kaynaklar göz tutmaz. Olta ve fener çantadayken de iş görür.
+- I ile açılan 12 × 5 hücrelik çanta ve iki silah eli. Kaynaklar göz tutmaz. Olta ve fener çantadayken de iş görür.
 - X öteki ele geçer: 0,5 sn, savaşta da olur; bu sırada saldırı bekler, blok, dash ve yürüyüş serbesttir. Çantadan ele alma
   yalnız savaş dışında. (Önceki karar "silah değiştirme yalnız savaştan önce"ydi.)
-- Yapım, bitmiş ana binanın yanında, Tab sayfasından; depodaki ve çantadaki odun ile taş harcanır, anında biter.
+- Yapım, bitmiş ana binanın yanında, I → Yapım sayfasından; depodaki ve çantadaki odun ile taş harcanır, anında biter.
 - Çıkışta çantanın tamamı çıkar. Eşyalar oyuncuda kalır, kaynaklar depoya girer.
-- **Yere bırakma ve alma (VAR, 2 Ocak 2027, Kaan istedi):** çantadaki ya da eldeki eşya yere bırakılır, kendi çizimiyle durur, yanına gelip F ile alınır. Savaş
+- **Yere bırakma ve alma (VAR, 2 Ocak 2027, Kaan istedi):** envanterde panelin dışına sürüklenen ya da seçilip **Yere bırak** denen eşya yere bırakılır, kendi çizimiyle durur, yanına gelip F ile alınır. Savaş
   dışında ve seçili el boşsa ele, yoksa çantaya girer. Savaşta eldeki bırakılmaz. Yerdeki eşya maç boyunca kalır.
 - Lif, kil ve şifalı ot oyundan kalktı: harita dosyasında duruyorlar, yüklenirken atlanıyorlar.
+
+### Giyinme ve yerleşim
+
+- Yüzük 1 × 1, kılıç 1 × 3, gövdelik 2 × 3, büyük kılıç 2 × 4 yer kaplar. Sürüklerken yeşil uygun, kırmızı geçersiz hedefi gösterir. Sağ tık sürüklemeyi iptal eder.
+- Çift tık ilk uygun boş yuvayı seçer. İki el doluysa seçili eli, iki yüzük doluysa ilk yüzüğü değiştirir. Takılı parçaya çift tıklamak çantada yer arar. Çıkan eşya sığmazsa işlem iptal edilir.
+- Deneme için Kaya miğferi, gövdeliği, eldivenleri, çizmeleri, kemer, kolye ve iki yüzük çantada başlar. Takılan parçalar yuvalarda görünür. Zırh ve takılar karakterin çizimini değiştirmez. Savaşçı haritada eline takılan silahı tutar, öteki karakterler sırada; envanter önizlemesi silahsız durur.
+
+### Can ve mana iksirleri
+
+- İkisi de tam dolu ve takılı başlar. 5 canı, 6 manayı yeniler. Göstergeye tıklamak da aynı komutu verir. %20 harcanır. 1. seviyede 5 saniyede 30 puan, sonraki her seviyede 5 puan daha verir. Miktar içildiği andaki seviyeye göre sabittir.
+- Aynı iksir etkinken tekrar basmak süreyi uzatmaz, yük harcamaz. Can ve mana bağımsızdır. Dolu değer için içilmez. Savaşta içilebilir. Çıkarma veya tekrar takma yük kazandırmaz. Kişisel iksir atılmaz veya aşırılmaz.
+- Öldüren oyuncunun iki haznesi de yaratık türüne göre 1–5 yüzde puanı kazanır. Üst sınır %100.
+- Tüketim ve etki `DovusAyarlari` içindeki Flask alanlarından, türlerin yüzdeleri `YaratikAyarlari` içindeki Flask Refill dizisinden ayarlanır. [Görseller ve istemleri](EnvanterGorselleri.md).
 
 ### Online'da
 
@@ -184,7 +208,7 @@ onun da üstünde çok nadir **Artifact** (KONUŞULDU, 31 Aralık 2026): maç i�
 | --- | --- |
 | Kelle Kılıcı (**Artifact**) | Maç içindeki büyümesi VAR; rekorun kazınması ve sahibine bağlanması yok. 9 hasarla başlar, bonus yüzde 4 x karekök(puan). Puan sınırsız: küçük 1, orta 3, elit 15, oyuncu 20, boss 40. Ölünce sıfırlanır, sahibine bağlıdır, her maç 0'dan başlar; rekor kılıcın üstüne kazınır. |
 | Yemek ve tarif | Her biri ayrı güçlendirme verir. |
-| İksir | Anında içilir, açık bırakmaz. ÖNERİ: 20 sn ortak bekleme. Malzemesi açık (şifalı ot kalktı): balık ve yaratık parçası önerildi. |
+| İksir | İki türü var. İleride üretim tarifi olup olmayacağı açık. |
 
 ### Başlangıç silahları (KONUŞULDU, 1 Ocak 2027; kodda yok)
 
@@ -220,6 +244,8 @@ Rol 1: karakterin şimdiki kendi saldırısı, çantada görünen gerçek başla
 - Şart yalnız **yapmak** içindir. Yerde bulduğunu ya da arkadaşının verdiğini planın olmasa da kullanırsın ("silah yasağı yok" kararı korunur).
 - Plan güç vermez, seçenek açar (taslaktaki meta kararıyla aynı).
 - Karakter kendi başlangıç türünün görevini yapılmış sayar.
+
+Aşağıdaki eski tezgâh taslağı aktif nadirlik dağılımını belirlemez.
 
 | Kademe | Açma | Erişme | Üretme |
 | --- | --- | --- | --- |
@@ -432,7 +458,7 @@ Kodlaması en zor olan Emanet Asa'dır, çünkü yeteneklerin çıkış yeri de�
 | Büyük boss'lar (8 yer) | 1 rare kesin, %25 unique, %2 Artifact |
 | Ölen oyuncu | üstündekilerin hepsi (TASARIM_TASLAK'ta karar, kodda yok; önce çanta oda sahibine geçmeli) |
 
-### Zırh setleri (ÖNERİ, 1 Ocak 2027; kodda yok)
+### Zırh seti yetenekleri (ÖNERİ, 1 Ocak 2027, kodda yok)
 
 İstek: zırhlarda bir tane savunma yeteneği olsun ya da support gem mantığıyla ilerlesin. Öneri ikisini birleştirir:
 

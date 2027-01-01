@@ -375,7 +375,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         // ---- Vurulma ----
 
         /// <summary>Oyuncunun darbesi: iter, türüne göre tepki doğurur. Yalnız gözcünün ve deneme kampındakilerin canı vardır.</summary>
-        public void Hit(Creature c, float damage, float dirX, float dirY, float pushSeconds)
+        public void Hit(Creature c, float damage, float dirX, float dirY, float pushSeconds, int source = -1)
         {
             if (!c.IsSolid) return;
             float d = MathF.Sqrt(dirX * dirX + dirY * dirY);
@@ -384,11 +384,11 @@ namespace RitimOyunu.Game.Yaratik.Sim
             if (c.IsShow || c.IsCamp && c.Mood == Mood.Sleep) return; // Boss sırası gelene kadar uyandırılamaz
             if (c.Species != Species.Caller && c.Species != Species.Hearth) // Köklüler yerinden oynamaz
             { c.PushX = dirX / d; c.PushY = dirY / d; c.PushEnd = Tick + Ticks(pushSeconds); }
-            if (c.IsTrial || c.IsCamp) { Hurt(c, damage); return; }
+            if (c.IsTrial || c.IsCamp) { Hurt(c, damage, source); return; }
             RaidHit(c, damage);
             switch (c.Species)
             {
-                case Species.Scout: Hurt(c, damage); break;
+                case Species.Scout: Hurt(c, damage, source); break;
                 case Species.Cub: if (c.Clan.Raid == RaidState.None) Scare(c); break;
                 case Species.Rammer:
                     if (c.Mood == Mood.Windup) { Set(c, Mood.Calm); c.Cooldown = Tick + Ticks(_set.RamCooldown / 2); }

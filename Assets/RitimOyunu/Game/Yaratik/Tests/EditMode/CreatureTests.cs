@@ -35,6 +35,22 @@ namespace RitimOyunu.Game.Yaratik.Tests
         }
 
         [Test]
+        public void OnlyTheKillingHitOrPoisonCreditsItsOwnerOnce()
+        {
+            var rig = TrialCamp(out var small, out var boss);
+            rig.Sim.Hit(small, small.Health, 0, 0, 0, 1);
+            rig.Sim.Hit(small, 10, 0, 0, 0, 2);
+            rig.Sim.Afflict(boss, "Venom", boss.Health * 120, 1, 2, source: 3);
+            rig.Run(.5f);
+            var deaths = rig.Seen.FindAll(e => e.Kind == CreatureEventKind.Died);
+            Assert.AreEqual(2, deaths.Count);
+            Assert.AreEqual(1, deaths[0].Killer);
+            Assert.AreEqual(3, deaths[1].Killer);
+            Assert.AreEqual(1, rig.Set.FlaskRefill[(int)small.Species]);
+            Assert.AreEqual(5, rig.Set.FlaskRefill[(int)boss.Species]);
+        }
+
+        [Test]
         public void TrialCampShowsOneFamilyWithDifferentHealth()
         {
             CreatureRig rig = TrialCamp(out Creature small, out Creature boss);

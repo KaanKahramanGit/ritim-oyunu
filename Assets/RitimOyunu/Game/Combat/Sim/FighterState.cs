@@ -27,6 +27,8 @@ namespace RitimOyunu.Game.Combat.Sim
         public bool ShootsBare;
         public int Team;
         public double X, Z, Facing, ActionDirection, Aim, AimDistance;
+        public int Equipment;
+        public FlaskState HealthFlask, ManaFlask;
         public double Health, Stamina, Mana;
         /// <summary>Başkasının çubuklarını ve alanlarını doğru çizmek için; kendi güçlendirmesini herkes kendi hesaplar.</summary>
         public double ExtraHealth, ExtraStamina, AreaSize = 1;

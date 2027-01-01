@@ -107,15 +107,15 @@ namespace RitimOyunu.Harita
             {
                 sure = Mathf.Clamp(Uz(a, b) - ((float)dovusAyari.Combat.PullGap * Olcek + m.Govde), 0, (float)-beceri.Push * Olcek) / yaratikAyari.Creatures.PushSpeed; a = -a; b = -b;
             }
-            bool sag = m.C.IsAlive && m.C.MaxHealth > 0; _yar.Hit(m.C, (float)hasar, a, b, sure); m.Vuruldu = true;
+            bool sag = m.C.IsAlive && m.C.MaxHealth > 0; _yar.Hit(m.C, (float)hasar, a, b, sure, sahip); m.Vuruldu = true;
             if (sag) _sim.Dealt(sahip, ~m.C.Id, hasar, beceri);
             if (sag && !m.C.IsAlive) _sim.Killed(sahip, yaratikAyari.Creatures.KillScores[(int)m.C.Species]);
             if (tur == DamageType.Melee) _sim.EnterFight(sahip); // ok ve büyü yaratıkta da savaş başlatmaz
             if (m.C.MaxHealth <= 0 || !m.C.IsAlive) return;
             CombatSettings ayar = dovusAyari.Combat; FighterStats s = Guc(sahip);
-            if (tur != DamageType.Poison && s.VenomShare > 0) _yar.Afflict(m.C, "Zehir", (float)(hasar * s.VenomShare / ayar.VenomTime), 1, (float)ayar.VenomTime, (float)ayar.VenomStacks);
+            if (tur != DamageType.Poison && s.VenomShare > 0) _yar.Afflict(m.C, "Zehir", (float)(hasar * s.VenomShare / ayar.VenomTime), 1, (float)ayar.VenomTime, (float)ayar.VenomStacks, source: sahip);
             if (beceri != null && beceri.TargetEffect.Duration > 0)
-                _yar.Afflict(m.C, beceri.Name, (float)(beceri.TargetEffect.DamagePerSecond * guc * s.PoisonDamage), (float)beceri.TargetEffect.MoveSpeed, (float)beceri.TargetEffect.Duration);
+                _yar.Afflict(m.C, beceri.Name, (float)(beceri.TargetEffect.DamagePerSecond * guc * s.PoisonDamage), (float)beceri.TargetEffect.MoveSpeed, (float)beceri.TargetEffect.Duration, source: sahip);
             if (beceri == null) return;
             if (beceri.CharmTime > 0) { _yar.Charm(m.C, (float)beceri.CharmTime); HalkaEkle(m.x, m.y, .4f, 2.6f, .5f, .5f, Hastalik); }
             else if (beceri.CalmTime > 0 && beceri.Stagger > 0) _yar.Hold(m.C, (float)beceri.Stagger, false);
