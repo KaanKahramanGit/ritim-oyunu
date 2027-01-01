@@ -7,7 +7,7 @@ namespace RitimOyunu.Game.Online.Sim
     public static class OnlineRules
     {
         /// <summary>Paketlerin biçimi değişince artar; farklı sürümler birbirine bağlanmaz.</summary>
-        public const int Version = 6;
+        public const int Version = 7;
         /// <summary>Odayı kuran dahil.</summary>
         public const int MaxPlayers = 4;
         /// <summary>Oda sahibi kaç tikte bir durum yollar: saniyede 30.</summary>

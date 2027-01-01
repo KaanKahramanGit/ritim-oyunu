@@ -31,10 +31,12 @@ Herkesin işi bu dalda birleşti; `s1-skill-tree` de içindedir. **Yeni işlere 
 | Ana bina çizimleri | 8 karakter için 4'er seviye. Şimdilik yalnız sergide (B tuşu); köydeki bina yer tutucudur |
 | Henüz yok | Seviye yükseltme, kule, duvar, Dikenli dışındaki yaratıkların canı, yaratıkların oyuncuya hasarı, bölgelerin hasar ve dirençleri, mağaraların içi, extraction kuralları, online'da kaynak ve köy |
 
-## Son değişiklikler (31 Aralık 2026)
+## Son değişiklikler (2 Ocak 2027)
 
 En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/GUNLUK.md).
 
+- **İki yeni karakter:** Derin Kâhin (F9) yeteneklerini canıyla öder; kol, sürü ve girdap çağırır. Araf (F10) terazisini doldurunca şeytana ya da
+  meleğe dönüşür. Görünüşleri temsili. Odadaki herkeste aynı sürüm olmalı. Ayrıntı `Docs/Beceri.md`.
 - **Kamp:** N ile kapısının önüne gidilir, F ile açılınca savaş başlar. Dört dalga yaratık, sonra boss gelir; düşürdüğü anahtar arkadaki
   sandığı açar. Boss'un vuracağı yer kızıl alanla görünür, çıkarak ya da dash atarak kurtulunur. Kapının önünde oyuncular dövüşebilir.
 - **Tecrübe:** yaratıklar yere sarı ışık topu bırakır, üstünden geçince alınır. En yüksek seviye 50'den 15'e indi.

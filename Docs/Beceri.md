@@ -6,7 +6,7 @@ Bütün sayılar başlangıç değeridir; yetenekler ve ultiler deneme için se�
 
 ## Kurallar
 
-- Yetenekler **1, 2, 3** tuşlarında, **ulti 4** tuşunda. Karakter seçimi **F1-F8** oldu (yalnız deneme için).
+- Yetenekler **1, 2, 3** tuşlarında, **ulti 4** tuşunda. Karakter seçimi **F1-F10** oldu (yalnız deneme için).
 - Bir koşuda en çok **15 seviye** (31 Aralık 2026'da istek üzerine 50'den indi). Seviye oyuncunundur; ulti derecesi ve ustalık seçimi karaktere özeldir.
 - **Tecrübe:** yaratıkların, kutuların ve kampın sandığının yere bıraktığı sarı ışık toplarından gelir; üstünden geçen alır. 2. seviye 20, sonraki her seviye 10 fazla ister (`Xp Per Level`, `Xp Growth`). Bir kampın tamamı tek oyuncuyu 9. seviyeye getirir.
 - **Pasif** 1. seviyede açıktır ve her seviyede büyür. Yetenekler 2, 4 ve 6. seviyede, ulti 10. seviyede açılır.
@@ -73,8 +73,44 @@ Kasırga'da yalnız Savaşçı döner. Her karakterin izi kendine özgüdür: Su
 
 Hasar, menzil, süre, mana ve beklemeler: `Ayarlar/KarakterYetenekleri.asset`.
 
+## Yeni karakterler (1 Ocak 2027)
+
+Kuralları kodda ve testli; **görünüşleri temsili**. Tasarımlarının `TASARIM_TASLAK.md`'ye ÖNERİ olarak yazılması bekliyor.
+
+**Derin Kâhin** mana harcamaz, canıyla öder. Pasif **Kan Borcu**: eksik canı kadar yetenekleri sertleşir (en çok +%30), bedel öldürmez.
+
+| Tuş | Yetenek | Ne yapar |
+| --- | --- | --- |
+| 1 | Kan Mührü | 8 can. Önünde açılan kısa dalga (70°, 4 m): 12 hasar, 1,5 sn %20 yavaşlatma, değdiği her hedef için +4 can |
+| 2 | Yarık | 12 can. 6 hasar ve 0,6 sn sersemletme; kol 6 sn kalır, 1,5 sn'de bir 8 vurur. Sersemletirse bedava bir vuruş |
+| 3 | Fısıltı | 15 can. Geniş dalga (100°, 6 m): 10 hasar. Oyuncu 1 sn korkup uzaklaşır, yaratıklar 4 sn birbirine saldırır |
+| 4 | Uyuyanı Uyandır | O anki canın %30'u. 10 sn, 5 m girdap: çeker, %20 yavaşlatır, ortasına 2 sn'de bir 15 hasar. Kimseye değmezse son darbesi Kâhin'e iner |
+| Ustalık (2) | Ana Kol / Sürü | en yakın düşmanı izleyen tek kol / 12 canlı dört küçük yaratık, saniyede 2 hasar |
+
+Kâhin'in sersemletmesinden ya da korkusundan kurtulan 4 sn ikisine de dayanır.
+
+**Araf** bir **terazi** taşır: şeytan, insan, melek. Düz vuruş kaydırmaz; savaş dışında son kaymadan 3 sn sonra ortaya döner. Pasif **İki Kan**: uca doğru en çok +%10
+(şeytana saldırı, meleğe yetenek gücü).
+
+| Tuş | İnsan | Şeytan (12 sn, +%25 saldırı hızı ve gücü, her 3. silah vuruşu +%50) | Melek (12 sn, +%30 yetenek gücü, +%10 zırh) |
+| --- | --- | --- | --- |
+| 1 | Kızıl Pençe: 16 hasar, 20 şeytana | Parçala: 3 x 7, 4 sn kan izi: o hedefe verilen hasarın %20'si can | Işık Mızrağı: delip geçer, 20 hasar, 4 sn mühür |
+| 2 | Işık Halkası: 20 kalkan, iter, 20 meleğe | Zincir: 10 hasar, çeker | Yargı Halkası: 18 hasar, mühürlüye +10 |
+| 3 | Kanat Hamlesi: 4 m, 10 ağır basan yana | Çakılma: 16 hasar, yavaşlatır | Göğün İnişi: 14 hasar, mühürlüde mızrak hemen hazır |
+| 4 | Hüküm: uçtaysa dönüştürür, değilse 6 sn +%10 güç | | |
+| Ustalık (4) | Düşmüş: terazi iki kat hızlı / Başkaldırı: hiç dönüşmez, sürekli güçlü, basınca 10 sn daha güçlü | | |
+
+Meleğin yetenek hasarının %30'u kalkan olur (en çok 25, 4 sn); her yetenekten sonraki ilk silah vuruşu 8 fazla vurur.
+
+**Geçici olanlar**
+- Pasif ağaç sekiz dilimlik çizildi. Kâhin şimdilik Büyücü'nün, Araf Savaşçı'nın dalından başlar (`Guests`); nitelikleri kendilerinindir (7/5/18 ve 12/8/10, öneri).
+- Çizim: Kâhin Büyücü'nün, Araf Suikastçı'nın boyanmış halidir (`HaritaVeri.TemsiliKlaslar`). Kanat, hale, kol ve göz koddan çizilir (`HaritaYeniKlas.cs`). Portre ve simgeler: `PortreEk.png`, `BeceriSimgeEk.png`.
+- Sürünün yaratıklarına yalnız yakın silah darbesi işler; yetenek ve mermi değmez.
+
 ## AÇIK
 
+- Araf'ın ulti puanı şimdilik hiçbir şeyi büyütmüyor: Hüküm'ün hasarı yok. Dönüşümün süresini mi, gücünü mü artırsın?
+- Kâhin ve Araf'ın pasifi seviyeyle büyümüyor; ötekilerinki büyüyor. Büyüsün mü?
 - Tecrübe yalnız topu alana gidiyor. Takımda paylaşılsın mı, ölünce bir kısmı yere düşsün mü? "+1 seviye" ve "+5 seviye" deneme düğmeleri duruyor.
 - Seviye kazanınca ağaç puanı da gelsin mi?
 - Aktif yetenek karakterden mi, eşyadan mı, ikisinden mi gelsin?
@@ -87,6 +123,9 @@ Hasar, menzil, süre, mana ve beklemeler: `Ayarlar/KarakterYetenekleri.asset`.
 | `Game/Combat/Sim/AbilitySettings.cs` | bir yeteneğin sayıları ve biçimleri |
 | `Game/Combat/Sim/CombatSimAbilities.cs` | mana, bekleme, hazırlık, darbe, etkiler, dinlenme |
 | `Game/Skill/Sim/HeroSettings.cs`, `HeroSim.cs` | karakterlerin yetenekleri; seviye, ulti derecesi, ustalık |
+| `Game/Combat/Sim/Traits.cs`, `CombatSimTraits.cs` | canla ödenen güç, terazi, dönüşüm, kalkan, izler |
+| `Game/Combat/Sim/SummonField.cs` | çağrılan kollar, sürü ve girdap |
+| `Harita/Kod/HaritaYeniKlas.cs` | iki yeni karakterin haritadaki yanı ve temsili çizimi |
 | `Harita/Kod/HaritaBeceri.cs` | tuşlar, ekranın altındaki çubuk, hangi anda hangi görüntünün çıkacağı |
 | `Harita/Kod/HaritaBeceriCizim.cs` | karakterin yetenek kareleri, yere serilen ve ayakta duran efektler, mermiler |
 | `Harita/Resources/Harita/AtlasBeceri*.png` | her karakterin yetenek kareleri: 4 yetenek, 3 yön, 6 kare |

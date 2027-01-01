@@ -576,7 +576,7 @@ namespace RitimOyunu.Game.Combat.Sim
             if (back > 0)
             {
                 if (attacker == null) { _reflections.Add((defender.Id, source, back)); return; }
-                attacker.Health = Math.Max(0, attacker.Health - back * attacker.Stats.DamageTaken);
+                Harm(attacker, back * attacker.Stats.DamageTaken);
                 CountHarm(defender, attacker);
                 Emit(CombatEventKind.Reflected, defender, attacker);
                 return;
