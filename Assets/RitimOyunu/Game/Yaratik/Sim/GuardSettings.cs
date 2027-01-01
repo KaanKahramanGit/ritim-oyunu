@@ -35,10 +35,16 @@ namespace RitimOyunu.Game.Yaratik.Sim
 
         /// <summary>Base'in ortasından bu kadar uzaktakini görür ve bu kadar uzağa gider (harita birimi).</summary>
         public float Sight = 34, Roam = 24;
+        /// <summary>Base'i kuşatan yaratıklara vuruşu: yakındaki erişimi, köklü boss'un menzili, arası (yardımcıda iki katı) ve hasarı.</summary>
+        public float DefendReach = 1.5f, DefendRange = 22, DefendRest = 4, DefendShare = 0.5f; // DefendShare: kuşatana her vuruşta azami canının bu payı; bölge ne kadar zor olursa olsun süre aynı kalır
         /// <summary>Ölen yardımcı, boss ayaktayken bu kadar saniye sonra geri gelir.</summary>
         public float HelperRespawn = 45;
         /// <summary>Köklü boss'lar yürümez: rakip gövdelerinden bu kadar uzaksa toprağa girip yanında çıkar.</summary>
         public float BurrowRange = 9, BurrowTime = 0.9f, BurrowRest = 7;
+
+        /// <summary>Yıkılan base'in zindanı: boss bu kadar saniye sonra, canı bu kadar katıyla kalkar; yanında bu kadar fazla yardımcı olur.</summary>
+        public float RuinWait = 6, RuinHealth = 1.5f;
+        public int RuinHelpers = 2;
 
         /// <summary>
         /// Haritadaki bölgelerin sırasıyla boss'un ailesi: 0 Koca Boynuz, 1 Çağıran, 2 Ocakkalp. Orta yeşil 0, batı karanlık 1, güney

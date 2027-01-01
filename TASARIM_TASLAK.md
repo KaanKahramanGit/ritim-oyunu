@@ -159,15 +159,26 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
   - **Stash:** 10 gözle başlar, her seviyede 10 artar; kaynak ve ekipman aynı gözleri paylaşır. Yalnız o maçın deposudur, çıkarılacak eşya envantere alınmalıdır. Base yıkılınca yağmalanır.
   - **Enchantmaster (kodda yok):** lobide durur, eşyanın boş slotuna mod ekler; mod sayısı arttığı için nadirliği de yükselir. Malzeme ister, eklenen mod rastgeledir, seçim yoktur (şimdilik). Unique'lere de mod eklenebilir. Mod yalnız sayı artırır, kural değiştirmez. Mod listesi henüz yok: eşya şimdilik yalnız mod sayısını taşır, modların etkisi yoktur.
 
-**ÖNERİ (base'i kodlarken doldurulan boşluklar, 2 Ocak 2027; onay bekliyor)**
+**KARAR (base'in ayrıntıları, 2 Ocak 2027, Rol 1; kodda, sayılar oynanarak ayarlanacak)**
 - Taşınan altın en çok 50'dir ve ölünce olduğu yere düşer. Öteki kaynakların taşıma sınırı yok.
 - Üç altın yatağı: zengin olan zor bölgelerde, kenardadır ve daha hızlı kazılır (YENİ, onay bekliyor). Küçük yatak da seviye 3'e yeter, yalnız daha geç.
-- Ana binanın canı vardır (800, 1200, 1700, 2400). Biterse base yıkılır, deposu yerde sandık olarak kalır, o maçta yenisi kurulamaz. Yıkılan base'in zindana dönüşmesi ayrı iştir.
+- Ana binanın canı vardır (800, 1200, 1700, 2400). Biterse base yıkılır, yeri zindan olur, o maçta yenisi kurulamaz.
 - Yıkılan sur parçası kendiliğinden gelmez, 2 odunla yeniden çizilir. Kapıdan yalnız sahibi ve takımı geçer, canı surun yarısıdır.
-- Sur ve binalar bütün okları, büyüleri ve mermileri durdurur; savunanınkileri de.
-- Kuşatma altında tezgâh çalışmaz. (Baskına gelen Boynuzlular sura henüz vurmaz.)
+- Sur ve binalar yalnız düşmanın oklarını ve büyülerini durdurur; savunanınkiler içinden geçer.
+- Kuşatan Boynuzlular yollarını kesen sura, sonra ana binaya vurur; base'i yıkabilirler. Boss ve yardımcıları yakında rakip oyuncu yoksa onlara vurur. Kuşatma sürerken tezgâh çalışmaz.
 - Haritadan çıkınca maç biter: base ve depo sıfırlanır, yataklar dolar. Çıkarılan kaynaklar ayrı durur ve maçta harcanamaz.
-- Tezgâhın bedeli her silahta aynıdır (15 odun, 20 taş); hangisinin çıkacağı önceden belli olmadığı için.
+- Tezgâhın bedeli her silahta aynıdır (15 odun, 20 taş), hangisinin çıkacağı önceden belli olmadığı için. 3. seviyede 10 altın da ister.
+- Depoya kaynaklar topluca ya da tek tek bırakılır.
+
+**KARAR (grup ve zindan, 2 Ocak 2027, Rol 1; Kaan'a da sorulacak)**
+- Grup başına bir base vardır; yalnız oynayan tek kişilik gruptur. Seviye, sur, boss ve depo grubundur, tezgâhtan herkes kendi blueprint'leriyle silah yapar. (Dört base'i tek alanda birleştirme fikri bunun için bırakıldı.)
+- Yükseltmenin bedeli her ek oyuncuyla %60 artar: 4 kişi 2,8 katını öder, kişi başına %70'ini. Her ek oyuncu depoya 5 göz ekler. Silah bedeli, sur ve boss değişmez. (Kural kodda; oda desteği gelene kadar herkes tek kişi sayılır.)
+- Grup maçtan önce odada kurulur, maçta değişmez.
+- Yıkılan base'in yeri zindan olur: o base'in kendi boss'u daha güçlü hâliyle bekler. Base'i yıkılan oyuncu maçta kalır, zindana girip eşyasını geri almayı deneyebilir.
+
+**ÖNERİ (zindanın sayıları; kodda, onay bekliyor):** boss 6 saniye sonra 1,5 kat canla, bir fazla yetenekle ve 2 fazla yardımcıyla kalkar; herkese, eski sahibine de saldırır; ölünce geri gelmez. Sandığı o ölünce açılır: içinde deponun tamamı, yükseltmelere harcananın yarısı ve 30 altın vardır.
+
+**SIRADA (kodda yok):** grup ve base'in odada çalışması. Modların etkisi sonraya kaldı.
 
 **ÖNERİ**
 - Binalar istenen yere ve açıya konur. Bantlar serbest çizilir, ucu makinenin giriş veya çıkış noktasına yaklaşınca oraya oturur. Kaan'ın bant kodunda akış ve üretim kuralları korunur, yerleşim ve yön kısmı yeniden yazılır.

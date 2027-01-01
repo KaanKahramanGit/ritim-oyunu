@@ -53,13 +53,40 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <summary>Base seviye atladı: yeni yeteneği açılır. Canı dolmaz, yalnız aradaki fark eklenir.</summary>
         public void SetLevel(int level)
         {
-            if (level == Level) return;
+            if (level == Level || IsRuin) return;
             Level = Math.Max(0, Math.Min(_set.Guard.Levels.Length - 1, level));
             Apply();
             if (!Boss.IsAlive) return;
             Boss.Health = Math.Max(1, Math.Min(Now.Health, Boss.Health + Now.Health - Boss.MaxHealth));
             Boss.MaxHealth = Now.Health;
             for (int i = 0; i < Now.Helpers; i++) if (!_helpers[i].IsAlive) Bring(i);
+        }
+
+        /// <summary>Base yıkıldı, yeri zindan oldu: boss daha güçlü kalkar ve ölünce bir daha gelmez.</summary>
+        public bool IsRuin { get; private set; }
+        /// <summary>Zindanın boss'u öldü.</summary>
+        public bool IsCleared { get; private set; }
+
+        /// <summary>Base yıkıldı. Boss ölü olsa da bir süre sonra zindanın boss'u olarak kalkar; kimin düşman olduğunu isFoe söylemeyi sürdürür.</summary>
+        public void Fall()
+        {
+            if (IsRuin) return;
+            Dismiss();
+            IsRuin = true;
+            Boss.OpenAttacks = 2 + Now.Skills; // Bir yeteneği fazla; olmayanı saymaz
+            Boss.Rages = true;
+            _back = _sim.Tick + Ticks(_set.Guard.RuinWait);
+        }
+
+        private void StepRuin()
+        {
+            if (IsCleared) return;
+            if (_back < 0) { IsCleared = !Boss.IsAlive; return; }
+            if (_sim.Tick < _back) return;
+            _back = -1;
+            _sim.PlaceGuard(Boss, 0, 0);
+            _sim.Spawn(Boss, Now.Health * _set.Guard.RuinHealth / _set.TrialHealth[(int)Boss.Species]);
+            for (int i = 0; i < Math.Min(_helpers.Count, Now.Helpers + _set.Guard.RuinHelpers); i++) Bring(i);
         }
 
         /// <summary>Base kalktı: koruyucular da gider.</summary>
@@ -72,6 +99,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
 
         public void Step()
         {
+            if (IsRuin) { StepRuin(); return; }
             if (!Boss.IsAlive)
             {
                 if (_back < 0) _back = _sim.Tick + Ticks(Now.Respawn);

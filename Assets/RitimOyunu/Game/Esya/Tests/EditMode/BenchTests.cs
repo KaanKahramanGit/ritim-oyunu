@@ -13,7 +13,8 @@ namespace RitimOyunu.Game.Esya.Tests
         {
             public int Wood { get; set; } = 1000000;
             public int Stone { get; set; } = 1000000;
-            public void Spend(int wood, int stone) { Wood -= wood; Stone -= stone; }
+            public int Gold { get; set; } = 1000000;
+            public void Spend(int wood, int stone, int gold) { Wood -= wood; Stone -= stone; Gold -= gold; }
             public readonly int[] Bag = new int[2];
             public int Kinds => 2;
             public int Carried(int kind) => Bag[kind];
@@ -194,6 +195,32 @@ namespace RitimOyunu.Game.Esya.Tests
             rig.Sim.SetBase(0, null, 0, false);
             Assert.AreEqual(ItemResult.NotAtBase, rig.Do(ItemAction.Fetch));
             Assert.AreEqual(ItemResult.NotAllowed, rig.Do(ItemAction.Store, 9));
+        }
+
+        [Test]
+        public void OnlyTheTopBenchAsksForGold()
+        {
+            for (int level = 0; level < 4; level++)
+            {
+                var rig = new Rig(level);
+                rig.Forge();
+                Assert.AreEqual(level == 3 ? 999990 : 1000000, rig.Materials.Gold);
+                rig.Materials.Gold = 9;
+                Assert.AreEqual(level == 3 ? ItemResult.NoResources : ItemResult.Done, rig.Do(ItemAction.Forge));
+            }
+        }
+
+        [Test]
+        public void OneResourceCanBeStoredAlone()
+        {
+            var rig = new Rig();
+            rig.Materials.Bag[0] = 900;
+            rig.Materials.Bag[1] = 30;
+            Assert.AreEqual(ItemResult.Done, rig.Do(ItemAction.StoreKind, 1));
+            Assert.AreEqual(900, rig.Materials.Bag[0]);
+            Assert.AreEqual(30, rig.Stash.CountOf(1));
+            Assert.AreEqual(ItemResult.StashFull, rig.Do(ItemAction.StoreKind, 0));
+            Assert.AreEqual(ItemResult.NotAllowed, rig.Do(ItemAction.StoreKind, 7));
         }
 
         [Test]

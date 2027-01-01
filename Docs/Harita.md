@@ -91,7 +91,8 @@ Kurallar `Game/Yaratik`, sayılar `Ayarlar/YaratikAyarlari.asset`. Her aile kend
 | Taşkanlar | Çakıl: taş sanılır, basınca yuvarlanır. Yontuk: yuvanın yolunu kapatır. Oyucu: yerin altından gelir. Ocakkalp: yuvanın ocağı, yerinden ayrılmaz |
 
 **Baskın:** Dikenli seni görünce izler, köyünü bulursa kampına haber götürür. Sürü 30 saniye toplanır, köye yürür ve kuşatır;
-kuşatmada tezgâh durur. Baskın ancak sürünün hepsi ölünce biter; ekranda kaç tanesinin kaldığı yazar. Köyün çevresinde 30 saniye kimse kalmazsa da biter. Yolda ve kuşatmada dibine gelene saldırırlar. Dikenli yolda öldürülürse baskın olmaz.
+kuşatmada tezgâh durur, sürü önünü kesen sura ve ardından ana binaya vurur (Yavru ve Dikenli 2, Tosvuran 10, Koca Boynuz 14; 1,5 saniyede bir).
+Boss ayaktayken sürüyü tek başına yenebilir, ölüyken base yıkılabilir. Baskın ancak sürünün hepsi ölünce biter; ekranda kaç tanesinin kaldığı yazar. Köyün çevresinde 30 saniye kimse kalmazsa da biter. Yolda ve kuşatmada dibine gelene saldırırlar. Dikenli yolda öldürülürse baskın olmaz.
 
 **Savaş.** Haritada gezen on iki tür de savaşır ve ölür; saldırıları ve yerdeki uyarıları kamptakilerle aynıdır. Ölen ertesi sabah
 kampında yenilenir. Her tür kendi huyuyla başlar:
@@ -166,6 +167,8 @@ uzakta olan yerdir. Bina konunca karakter ağaç, su ve bina arasında kapalı k
 Binaların altında kalan ot, saz ve çiçek çizilmez, yıkınca geri gelir. Ölü karakter kuramaz ve inşa edemez. Base iki haritada da
 çerçeveli kamp simgesiyle görünür.
 
+**Grup.** Base grubundur: her ek oyuncu yükseltme bedelini %60 artırır, depoya 5 göz ekler (`BaseSettings`). Odada base kapalı olduğu için şimdilik herkes tek kişidir.
+
 **Seviye.** Tezgâh, boss, depo ve sur hep base'in seviyesindedir. Yükselirken base eski seviyesiyle çalışmayı sürdürür.
 
 | Seviye | Bedel | Süre | Sur parçası | Ana bina | Depo | Boss | Boss'un açılan özelliği | Dönüşü |
@@ -181,21 +184,26 @@ dolmaz; yalnız aradaki fark eklenir (120/300 olan 320/500 olur).
 **Sur.** Parçası 2 odundur, basılı tutup sürükleyerek çizilir. Kapı boş yere ya da duran surun üstüne konur, yalnız sahibine ve takımına
 açılır, canı surun yarısıdır. Son darbeden 20 saniye sonra onarım başlar, saniyede %1. Yıkılan parça geri gelmez, yeniden çizilir.
 Yık, sağlam parçanın odununu geri verir. Yaratığın ya da bir oyuncunun değdiği hücreye sur konmaz.
+Düşmanın oku ve büyüsü surda durur, seninki içinden geçer.
 
 **Boss.** Bölge belirler: orta ve kuzey Koca Boynuz, batı Çağıran, güney ve doğu Ocakkalp (kuzey ve doğu kendi boss'ları çizilene kadar
 böyle). Saldırıları sıra sıra aynı hasarda ve aynı beklemededir. Sahibine ve takımına dokunmaz, base'inden ayrılmaz. Çağıran ve Ocakkalp
 yürümez: rakip uzaktaysa toprağa girip yanında çıkar. Kendi boss'un yolunu kesmez ve sen ona vuramazsın. Düşen yardımcı 45 saniyede döner.
+Yakında rakip oyuncu yoksa base'i kuşatan sürüye vurur: 4 saniyede bir, yardımcılar 8 saniyede bir.
 
 **Altın.** Haritadaki 86 yatak tükenir ve o maçta dolmaz. Yanında F basılı tutulur. En çok 50 altın taşınır; ölünce olduğu yere düşer, yanına
 gidip F ile alınır. Yatağın boyu bölgenin zorluğundan gelir: 5 zengin, 4 orta, kalanı küçük; zengin olan hem daha çok altın
 taşır hem daha hızlı kazılır. Küçük yatak da 3. seviyeye yeter.
 Altı başlangıç kampının her birine yaklaşık 80 birim uzakta bir küçük yatak vardır.
 
-**Yıkılma ve maç sonu.** Ana binanın canı bitince base kalkar, deposu yerde sandık olarak kalır ve herkes alabilir. Haritadan çıkınca maç biter:
+**Yıkılma ve maç sonu.** Ana binanın canı bitince base kalkar, yeri **zindan** olur ve haritada boss simgesiyle görünür.
+6 saniye sonra base'in boss'u 1,5 kat canla, bir fazla yetenekle ve 2 fazla yardımcıyla kalkar; eski sahibine de saldırır, ölünce geri gelmez.
+Ortadaki sandık o ölünce açılır (F): deponun tamamı, yükseltmelere harcananın yarısı ve 30 altın. Kırık surlar ve totemler geçici çizimdir.
+Denemek için base'in yanında **Deneme: base'ine saldır** ile ana binayı yık; `koy hasar 5000` ve `yaratik boss 99999` komutları da kısaltır. Haritadan çıkınca maç biter:
 base ve depo sıfırlanır, yataklar dolar.
 
 **Tek başına denemek için:** base'in yakınındayken menünün üstündeki **Deneme: base'ine saldır** düğmesi kendi base'ini sana düşman yapar: boss
-saldırır, kapı kapanır, sur ve ana bina vurulabilir. Çanta sayfasındaki **Deneme: kaynak ver** odun, taş ve altın verir.
+saldırır, kapı kapanır, sur ve ana bina vurulabilir. **Deneme: baskın çağır** en yakın Boynuzlu kampını beklemeden getirir (`yaratik baskin`). Çanta sayfasındaki **Deneme: kaynak ver** odun, taş ve altın verir.
 
 Odada base hâlâ kapalıdır; odaya girince base'in kalkar. Görseller geçicidir: sur için haritanın kazık, duvar ve kapı çizimleri, yardımcılar ve
 boss'lar için yaratık çizimleri kullanılır.

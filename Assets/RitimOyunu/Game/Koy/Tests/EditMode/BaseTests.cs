@@ -238,5 +238,37 @@ namespace RitimOyunu.Game.Koy.Tests
             small.Refill();
             Assert.AreEqual(small.Max, small.Left);
         }
+
+        [Test]
+        public void TheGroupPaysMoreButLessPerPlayer()
+        {
+            var rig = new Rig();
+            rig.Base.Players = 4;
+            Assert.AreEqual(25, rig.Base.StashSlots);
+            BaseCost cost = rig.Base.NextCost;
+            Assert.AreEqual("168 0 140", cost.Wood + " " + cost.Stone + " " + cost.Gold);
+            int gold = rig.Store.Gold;
+            rig.Raise(3);
+            Assert.AreEqual(140 + 420 + 700, gold - rig.Store.Gold);
+            Assert.AreEqual(1260, rig.Base.Spent.Gold);
+            Assert.AreEqual(420, rig.Base.Spent.Stone);
+            Assert.AreEqual(55, rig.Base.StashSlots);
+            for (int level = 1; level < 4; level++)
+                for (int players = 2; players < 5; players++)
+                    Assert.IsTrue(rig.Set.CostOf(level, players).Gold < rig.Set.Levels[level].Gold * players);
+        }
+
+        [Test]
+        public void TheFirstWallOnTheWayIsWhatAttackersHit()
+        {
+            var rig = new Rig();
+            GridPoint west = rig.Base.Grid.ToMap(rig.At(-7, 0)), east = rig.Base.Grid.ToMap(rig.At(7, 0));
+            Assert.IsTrue(rig.Base.Blocking(west.X, west.Y, 0.6) == null);
+            WallPiece outer = rig.Wall(-5, 0), inner = rig.Wall(-3, 0);
+            Assert.AreEqual(outer, rig.Base.Blocking(west.X, west.Y, 0.6));
+            Assert.IsTrue(rig.Base.Blocking(east.X, east.Y, 0.6) == null);
+            rig.Base.Walls.Hurt(outer, 1000);
+            Assert.AreEqual(inner, rig.Base.Blocking(west.X, west.Y, 0.6));
+        }
     }
 }

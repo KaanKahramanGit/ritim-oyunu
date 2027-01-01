@@ -44,7 +44,12 @@ namespace RitimOyunu.Game.Yaratik.Sim
         internal bool IsPrey => !IsIgnored || IsTurret;
     }
 
-    public struct VillageSpot { public float X, Y; }
+    public struct VillageSpot
+    {
+        public float X, Y;
+        /// <summary>Kuşatanların vuracağı yapılar; null ise yalnız çevresini sararlar.</summary>
+        public ISiegeWorks Works;
+    }
 
     /// <summary>Yaratıkların haritadan öğrendiği her şey.</summary>
     public interface ICreatureWorld
@@ -91,6 +96,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <summary>Saldırılarının kaçı açık; 0 ise hepsi.</summary>
         internal int OpenAttacks;
         internal bool Rages; internal long NextBurrow;
+        internal long NextSiege, Detour; // Kuşatmada sıradaki darbe ve yan yola sapmanın sonu
         /// <summary>Sürdürdüğü saldırı, yoksa null.</summary>
         public CreatureAttack Attack { get; internal set; }
         /// <summary>0: yerin üstünde, 1: bütünüyle gömülü.</summary>

@@ -66,10 +66,10 @@ saldırısıyla keser.
 - İki el ve 24 gözlük çanta. Kaynaklar göz tutmaz. Olta ve fener çantadayken de iş görür.
 - X öteki ele geçer: 0,5 sn, savaşta da olur; bu sırada saldırı bekler, blok, dash ve yürüyüş serbesttir. Çantadan ele alma
   yalnız savaş dışında. (Önceki karar "silah değiştirme yalnız savaştan önce"ydi.)
-- **Tezgâh** (Tab, sağdaki ilk sayfa), bitmiş base'in yanında: 15 odun ve 20 taşa rastgele bir silah yapar, anında biter. Silah seçilmez, blueprint'i
+- **Tezgâh** (Tab, sağdaki ilk sayfa), bitmiş base'in yanında: 15 odun ve 20 taşa (3. seviyede 10 altın da) rastgele bir silah yapar, anında biter. Silah seçilmez, blueprint'i
   açık olanlardan gelir. Mod sayısını base'in seviyesi belirler: 0, 2, 3, 3; 3. seviyede %5 unique. Modların etkisi henüz yok. Olta ve fener seçilerek yapılır.
 - **Blueprint:** elindeki ve çantandaki silahlarla haritadan çıkınca açılır, bilgisayarında saklanır.
-- **Depo** (Tab, sağdaki ikinci sayfa): 10, 20, 30, 40 göz. Bir göz bir eşya ya da 50 kaynak alır. Göze tıklayınca çantaya geçer; çantadaki eşyada "Depoya koy" çıkar.
+- **Depo** (Tab, sağdaki ikinci sayfa): 10, 20, 30, 40 göz. Bir göz bir eşya ya da 50 kaynak alır. Göze tıklayınca çantaya geçer; çantadaki eşyada "Depoya koy" çıkar. Kaynaklar topluca ya da tür tür bırakılır.
 - Bedeller önce base'in deposundan, yetmezse çantadan ödenir.
 - Çıkışta çantanın tamamı çıkar: eşyalar oyuncuda kalır, kaynaklar "haritadan çıkardığın" olarak ayrı birikir. Base'in deposunda kalan kaybolur.
 - Lif, kil ve şifalı ot oyundan kalktı: harita dosyasında duruyorlar, yüklenirken atlanıyorlar.

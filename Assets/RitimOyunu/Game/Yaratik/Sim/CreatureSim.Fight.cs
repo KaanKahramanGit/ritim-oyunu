@@ -110,6 +110,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             if ((c.IsGuard || c.IsCamp) && arms.Speed <= 0 && Tick >= c.Cooldown && TryBurrow(c, target)) return;
             if (target < 0)
             {
+                if (c.IsGuard && Defend(c)) return;
                 if (speed > 0 && Tick >= c.PushEnd && c.Blocked < 60) MoveTo(c, c.SpotX, c.SpotY, speed * 0.6f, 1.2f);
                 return;
             }

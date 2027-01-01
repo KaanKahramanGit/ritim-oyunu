@@ -174,6 +174,7 @@ namespace RitimOyunu.Harita
                 float X = k.S.Plan.GateX, Y = k.S.Plan.Yard.MinY; if (!_sisYok && _sis[(int)(Y / SisK) * SisN + (int)(X / SisK)] < 128 || Disarida(X, Y)) continue;
                 float a = x + X / N * s, b = y + Y / N * s, w = q * 1.6f; bool bitti = k.S.Stage == CampStage.Open; Simge(SimgeKamp, a, b, w, bitti ? .4f : 1); Cerceve(new Rect(a - w, b - w, w * 2, w * 2), bitti ? new Color(.6f, .6f, .6f, .5f) : Isaret, 1.5f);
             }
+            if (Zindan && !_koruyucu.IsCleared) Simge(System.Array.IndexOf(SimgeSira, "boss"), x + _zindanYer.x / N * s, y + _zindanYer.y / N * s, q * 1.9f, 1);
             if (Koyum == null) return;
             float kx = x + (float)Koyum.Grid.CentreX / N * s, ky = y + (float)Koyum.Grid.CentreY / N * s, kq = q * 1.9f;
             Simge(16 + _ben, kx, ky, kq, 1); Cerceve(new Rect(kx - kq, ky - kq, kq * 2, kq * 2), Turuncu, 1.5f); // Köyün: çerçeveli kamp simgesi

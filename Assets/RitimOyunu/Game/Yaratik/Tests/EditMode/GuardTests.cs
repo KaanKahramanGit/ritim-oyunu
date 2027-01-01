@@ -162,5 +162,32 @@ namespace RitimOyunu.Game.Yaratik.Tests
         }
 
         private static float Gap(Creature c, CreatureTarget t) => MathF.Sqrt((c.X - t.X) * (c.X - t.X) + (c.Y - t.Y) * (c.Y - t.Y));
+
+        [Test]
+        public void TheFallenBaseBecomesADungeonWithAStrongerBoss()
+        {
+            float last = 0;
+            for (int level = 0; level < 4; level++)
+            {
+                var rig = new Rig();
+                rig.Guard.SetLevel(level);
+                rig.Kill(rig.Guard.Boss); // Ölüyken yıkılsa da zindanda kalkar
+                rig.Run(0.1f);
+                rig.Guard.Fall();
+                rig.Run(5);
+                Assert.IsFalse(rig.Guard.Boss.IsAlive);
+                Assert.IsFalse(rig.Guard.IsCleared);
+                rig.Run(2);
+                Assert.IsTrue(rig.Guard.Boss.IsAlive);
+                Assert.AreEqual(rig.Guard.Now.Health * 1.5f, rig.Guard.Boss.MaxHealth, 0.01f);
+                Assert.IsTrue(rig.Guard.Boss.MaxHealth > last);
+                last = rig.Guard.Boss.MaxHealth;
+                Assert.AreEqual(Math.Min(4, rig.Guard.Now.Helpers + 2), rig.Guard.Helpers.Count(h => h.IsAlive));
+                rig.Kill(rig.Guard.Boss);
+                rig.Run(300);
+                Assert.IsTrue(rig.Guard.IsCleared);
+                Assert.IsFalse(rig.Guard.Boss.IsAlive); // Bir daha gelmez
+            }
+        }
     }
 }

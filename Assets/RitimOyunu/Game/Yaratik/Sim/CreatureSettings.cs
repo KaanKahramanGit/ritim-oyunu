@@ -68,6 +68,9 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public float RaidRing = 16;
         /// <summary>Köyün çevresinde bu kadar süre kimse kalmazsa kuşatma biter: uzakta takılan tek yaratık köyü kilitlemesin.</summary>
         public float RaidEmpty = 30;
+        // Kuşatma: yapıya değme uzaklığı, iki darbenin arası, türlerin yapılara hasarı (Yavru, Tosvuran, Dikenli, Koca Boynuz)
+        public float SiegeReach = 1.3f, SiegeRest = 1.5f;
+        public float[] SiegeDamage = { 2, 10, 2, 14, 0, 0, 0, 0, 0, 0, 0, 0 };
 
         // Tosvuran
         public float RamRange = 20, RamStun = 2.5f;
