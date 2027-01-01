@@ -17,7 +17,7 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 | İnşa aracı seçiliyken | sol tık yer seçer ve inşa eder, sağ tık aracı bırakır; saldırı ve blok araç bırakılınca döner |
 | Boşluk + sol tık | atılarak saldırı; dash'in ardından basılan sol tık hızlı ve hafif vurur |
 | Boşluk | dash |
-| Tab | çanta, ele alma, base'de yapım ([Esya.md](Esya.md)) |
+| I | envanter, ekipman, ana binada yapım ([Esya.md](Esya.md)) |
 | X | öteki eldeki silaha geç |
 | L | fener |
 | G | silah deneme paneli: basılan silahı ele verir (deneme) |
@@ -26,7 +26,8 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 | F1-F8 | karakter seç (deneme) |
 | F | topla, çıkış yap; kampın kapısını ve sandığını açar; ağacın yanında basılı tutunca keser, oltayla su kenarında balık tutar |
 | Q, E, tekerlek | kamerayı döndür, yakınlaş; araç seçili ve imleç banttaysa tekerlek bandı çevirir |
-| M, I | büyük harita (tıklayınca ışınlanır, yanında bölge ve boss listesi), düğme paneli |
+| 5, 6 | can ve mana iksirleri |
+| M, Tab | büyük harita (tıklayınca ışınlanır, yanında bölge ve boss listesi), düğme paneli |
 | T | farenin olduğu yere ışınlan (test) |
 | P | pasif yetenek ağacı ([Yetenek.md](Yetenek.md)) |
 | Esc | açık sayfayı kapatır, inşa aracını bırakır; hiçbiri yoksa menüyü açar |
@@ -106,6 +107,7 @@ Haritada dolaşan yaratıklar henüz oyuncunun canını azaltmaz ve Dikenli dı�
 | `Kod/HaritaYaratik.cs` | yaratıkları haritaya bağlar, yaratık sergisi |
 | `Kod/HaritaSavasci.cs` | bütün karakterlerin hareketleri ve yönü |
 | `Kod/HaritaSaldiri.cs` | saldırılar, mermiler, dalgalar |
+| `Kod/HaritaEnvanter.cs` | envanter, iksir göstergeleri, nadirlik renkleri ve mod açıklamaları |
 | `Kod/HaritaEsya.cs` | eşyaları haritaya bağlar: çanta, eldeki silah, uçan balta, fener, olta |
 | `Kod/HaritaBina.cs` | ana bina sergisi (yalnız ön izleme, kural içermez) |
 | `Kod/HaritaArayuz.cs` | deneme arayüzü (IMGUI) |
@@ -338,4 +340,4 @@ Kurallar `Game/Yaratik/Sim/CreatureSim.Trial.cs`, ekran `Harita/Kod/HaritaKamp.c
 - Köy çizimleri yer tutucudur; ana bina, maden, bant ve cevher çizimleri üretilecek (liste yukarıda). Ok ve büyü binaların içinden geçer.
 - Haritanın otomatik testi yok (köyün var); sahne Unity içinde `harita-dene` ile gezilerek denendi.
 
-Karakter animasyonları, karakterler, kule, çadır ve boynuzlu yaratık AI ile üretildi (ElevenLabs, gpt-image-2.6-sunburst); yetenek ve ağaç görselleri, portreler, menü ve yükleme resimleri Higgsfield ile. Steam beyanına yazılmalı.
+Karakter animasyonları, karakterler, kule, çadır ve boynuzlu yaratık AI ile üretildi (ElevenLabs, gpt-image-2.6-sunburst); yetenek ve ağaç görselleri, portreler, menü ve yükleme resimleri Higgsfield ile. Ekipman, silah atlası ve envanter zemini Imagegen ile üretildi. [İstemler](EnvanterGorselleri.md). Steam beyanına yazılmalı.

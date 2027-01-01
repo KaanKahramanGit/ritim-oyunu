@@ -107,6 +107,8 @@ namespace RitimOyunu.Game.Combat.Sim
             fighter.Health = MaxHealth(id);
             fighter.Stamina = MaxStamina(id);
             fighter.Mana = MaxMana(id);
+            fighter.HealthFlask = new FlaskState(fighter.HealthFlask.Charge);
+            fighter.ManaFlask = new FlaskState(fighter.ManaFlask.Charge);
             fighter.ActionDirection = fighter.Aim = fighter.Facing;
             fighter.AttackHeld = fighter.BlockHeld = fighter.FaceHeld = fighter.InFight = fighter.IsHidden = false;
             fighter.IsWeaponAway = fighter.IsSwapping = false;
@@ -260,6 +262,10 @@ namespace RitimOyunu.Game.Combat.Sim
             double aim = Normalize(command.Aim);
             switch (command.Action)
             {
+                case CombatAction.DrinkHealth:
+                case CombatAction.DrinkMana:
+                    Drink(fighter, command.Action == CombatAction.DrinkMana);
+                    break;
                 case CombatAction.Aim:
                     fighter.Aim = aim;
                     fighter.AimDistance = Math.Max(0, command.Distance);

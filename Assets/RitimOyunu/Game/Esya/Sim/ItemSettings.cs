@@ -3,17 +3,43 @@ using RitimOyunu.Game.Combat.Sim;
 
 namespace RitimOyunu.Game.Esya.Sim
 {
+    public enum GearKind { None, Weapon, Helmet, Body, Boots, Gloves, Ring, Necklace, Belt, Health, Mana }
+    public enum GearSlot { First, Second, Helmet, Body, Boots, Gloves, RingA, RingB, Necklace, Belt, Health, Mana, Count }
+
     public enum ToolKind { None, Rod, Lantern }
 
     /// <summary>Bir temel eşya (base item): silah, alet ya da ikisi birden.</summary>
     [Serializable]
-    public sealed class ItemSettings
+    public sealed partial class ItemSettings
     {
         /// <summary>Kayıtlarda ve komutlarda geçen ad; değişmez.</summary>
         public string Id;
         public string Name;
         public string Description;
         public ToolKind Tool;
+        public GearKind Wearable;
+        public int Width, Height;
+        public GearKind Kind => IsWeapon ? GearKind.Weapon : Wearable;
+        public bool IsFlask => Kind == GearKind.Health || Kind == GearKind.Mana;
+
+        // Veri dosyasında boyut verilmemiş silahlar aynı türün kalıbına uyar.
+        public (int W, int H) Size
+        {
+            get
+            {
+                if (Width > 0 && Height > 0) return (Width, Height);
+                if (!IsWeapon) return Tool == ToolKind.Rod ? (1, 3) : (1, 2);
+                return Weapon.Type switch
+                {
+                    WeaponType.MixedKnife or WeaponType.Dagger or WeaponType.Flask => (1, 2),
+                    WeaponType.Glove or WeaponType.Book or WeaponType.Whip or WeaponType.Instrument => (2, 2),
+                    WeaponType.Sword or WeaponType.Rapier or WeaponType.Blowpipe or WeaponType.Javelin => (1, 3),
+                    WeaponType.Spear or WeaponType.Staff => (1, 4),
+                    WeaponType.Greatsword or WeaponType.Scythe or WeaponType.Halberd or WeaponType.Gun => (2, 4),
+                    _ => (2, 3)
+                };
+            }
+        }
         /// <summary>Ele alınır mı? Alınmayan alet çantadayken iş görür.</summary>
         public bool IsWeapon;
         /// <summary>Yalnız IsWeapon ise geçerli.</summary>
@@ -30,10 +56,11 @@ namespace RitimOyunu.Game.Esya.Sim
 
     /// <summary>Eşyaların bütün sayıları. Süreler saniye, uzunluklar metre.</summary>
     [Serializable]
-    public sealed class ItemsSettings
+    public sealed partial class ItemsSettings
     {
         /// <summary>Çantadaki eşya gözü. Kaynaklar burada yer tutmaz.</summary>
-        public int BagSize = 24;
+        public int BagSize = 60, BagColumns = 12;
+        public ModifierSettings Modifiers = new ModifierSettings();
 
         public ItemSettings[] Items = Join(new[]
         {
@@ -115,7 +142,19 @@ namespace RitimOyunu.Game.Esya.Sim
                 Id = "fener", Name = "Fener", Tool = ToolKind.Lantern, Wood = 5, Stone = 10,
                 Description = "Gece görüşünü açar ama seni de belli eder. Çalıdakini göstermez; çalıya girince kendiliğinden söner."
             }
-        }, WeaponCatalog.Create());
+        }, Join(WeaponCatalog.Create(), new[]
+        {
+            new ItemSettings { Id = "kaya-baslik", Name = "Kaya Miğferi", Wearable = GearKind.Helmet, Width = 2, Height = 2 },
+            new ItemSettings { Id = "kaya-zirh", Name = "Kaya Zırhı", Wearable = GearKind.Body, Width = 2, Height = 3 },
+            new ItemSettings { Id = "kaya-cizme", Name = "Kaya Çizmeleri", Wearable = GearKind.Boots, Width = 2, Height = 2 },
+            new ItemSettings { Id = "kaya-eldiven", Name = "Kaya Eldivenleri", Wearable = GearKind.Gloves, Width = 2, Height = 2 },
+            new ItemSettings { Id = "yakut", Name = "Yakut Yüzük", Wearable = GearKind.Ring, Width = 1, Height = 1 },
+            new ItemSettings { Id = "safir", Name = "Safir Yüzük", Wearable = GearKind.Ring, Width = 1, Height = 1 },
+            new ItemSettings { Id = "ay-kolye", Name = "Ay Kolyesi", Wearable = GearKind.Necklace, Width = 1, Height = 1 },
+            new ItemSettings { Id = "gunes-kemer", Name = "Güneş Kemeri", Wearable = GearKind.Belt, Width = 2, Height = 1 },
+            new ItemSettings { Id = "can-iksiri", Name = "Can İksiri", Wearable = GearKind.Health, Width = 1, Height = 2 },
+            new ItemSettings { Id = "mana-iksiri", Name = "Mana İksiri", Wearable = GearKind.Mana, Width = 1, Height = 2 },
+        }));
 
 
         // Fener: karanlıkta görüş yarıçapına eklenen (harita birimi) ve ışığının yarıçapı

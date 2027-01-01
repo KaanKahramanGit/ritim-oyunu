@@ -48,7 +48,9 @@ namespace RitimOyunu.Game.Online.Tests
             frames[1].Commands.Add(new InputCommand(InputKind.Combat, (int)CombatAction.Ability, 2, 45, 6.5));
             frames[1].Commands.Add(new InputCommand(InputKind.Room, (int)RoomAction.SetPvp, 1));
             frames[3].Commands.Add(new InputCommand(InputKind.Hands, 2, 1));
-            frames[3].IsLit = true;
+            frames[0].Gear = frames[1].Gear = new[] { 5001234, 125, 0, 0, 401, 0, 0, 0, 0, 0 };
+            frames[2].Gear = frames[3].Gear = new[] { 5001234, 125, 0, 0, 401, 0, 215, 0, 0, 0 };
+            frames[3].IsLit = true; frames[3].Equipment = 2047;
             var w = new PacketWriter();
             Codec.WriteInput(w, 33, frames, frames.Count);
             PacketReader r = Read(w);
@@ -57,6 +59,15 @@ namespace RitimOyunu.Game.Online.Tests
             Codec.ReadInput(r, out int note, back);
             Assert.AreEqual(33, note);
             Assert.AreEqual(5, back.Count);
+            Assert.AreEqual(2047, back[3].Equipment);
+            Assert.AreEqual(5001234, back[1].Gear[0]);
+            Assert.AreEqual(0, back[1].Gear[6]);
+            Assert.AreEqual(215, back[3].Gear[6]);
+            Assert.AreEqual(0, back[4].Gear.Count);
+            var history = new InputHistory();
+            foreach (var frame in back) history.Add(frame);
+            history.Confirm(702);
+            Assert.AreEqual(215, history.ConfirmedGear[6]);
             Assert.IsTrue(back[4].Tick == 704 && back[2].Ran && !back[3].Ran && back[3].X == 3 && back[3].Y == -3);
             Assert.AreEqual(2, back[1].Commands.Count);
             Assert.AreEqual(45, back[1].Commands[0].Aim, 0.01);
@@ -73,6 +84,7 @@ namespace RitimOyunu.Game.Online.Tests
             {
                 s.Players[i] = new PlayerState { IsPresent = true, Class = 3 * i, Level = 7, Xp = 33 + i, X = 10 + i, Y = 20, Facing = 90, IsMoving = i == 0, IsLit = i == 1 };
                 FighterState f = s.Fighters[i];
+                f.Equipment = 530; f.HealthFlask = new FlaskState(80, 261, .1); f.ManaFlask = new FlaskState(67);
                 f.IsPresent = true; f.Health = 80 - i; f.Stamina = 50; f.Mana = 30; f.Phase = FighterPhase.Windup; f.PhaseStart = 4990; f.PhaseEnd = 5010; f.Team = i;
                 f.Casting = heroes.Kits[i].Abilities[2]; f.CastingSlot = 2; f.CastingPower = 1.25; f.CastingKey = f.Casting;
                 f.Effects.Add(new FighterState.Effect { Settings = venom, Name = "Zehir", Source = 0, StartTick = 4900, EndTick = 5100, Scale = 1, Power = 0.5 });
@@ -110,6 +122,11 @@ namespace RitimOyunu.Game.Online.Tests
             Assert.IsTrue(s.Tick == 5000 && s.Ack == 4321 && s.You == 1 && s.Pvp && s.Family == 1 && s.Day == 2);
             Assert.IsTrue(s.Players[0].IsMoving && !s.Players[1].IsMoving && s.Players[1].Class == 3 && !s.Players[2].IsPresent && s.Fighters[2].Phase == FighterPhase.Dead);
             FighterState other = s.Fighters[0], own = s.Fighters[1];
+            Assert.AreEqual(530, other.Equipment);
+            Assert.AreEqual(80, own.HealthFlask.Charge);
+            Assert.AreEqual(261, own.HealthFlask.Left);
+            Assert.AreEqual(.1, own.HealthFlask.Rate, 1e-6);
+            Assert.AreEqual(67, own.ManaFlask.Charge);
             Assert.IsTrue(other.Casting == heroes.Kits[0].Abilities[2] && own.CastingKey == heroes.Kits[1].Abilities[2]);
             Assert.IsTrue(own.PhaseStart == 4990 && own.PhaseEnd == 5010 && own.PressTick < -1000000 && own.LastHarmTick == 4999 && own.BlockHeld);
             Assert.IsTrue(s.Players[1].IsLit && !s.Players[0].IsLit);

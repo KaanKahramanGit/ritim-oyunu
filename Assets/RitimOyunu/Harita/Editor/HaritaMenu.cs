@@ -92,6 +92,14 @@ oyun.StartCoroutine(Calistir(oyun, File.ReadAllLines(yol)));
             t.wrapMode = TextureWrapMode.Clamp; t.filterMode = atlas ? FilterMode.Trilinear : FilterMode.Bilinear; t.mipmapEnabled = atlas;
             t.alphaSource = TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = false;
             t.textureCompression = atlas ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
+            string name = Path.GetFileNameWithoutExtension(assetPath);
+            if (name == "Equipment" || name == "Arsenal" || name == "Inventory")
+            {
+                t.mipmapEnabled = true;
+                t.filterMode = FilterMode.Trilinear;
+                t.alphaIsTransparency = name != "Inventory";
+                t.maxTextureSize = 2048;
+            }
         }
     }
 }

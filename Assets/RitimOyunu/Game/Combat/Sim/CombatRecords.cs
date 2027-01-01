@@ -15,7 +15,8 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Slot: yetenek tuşu, 0'dan. Distance: yere nişanın uzaklığı.</summary>
         Ability,
         /// <summary>Öteki eldeki silaha geçer.</summary>
-        SwapWeapon
+        SwapWeapon,
+        DrinkHealth, DrinkMana
     }
 
     /// <summary>Bir oyuncunun bir adımdaki girdisi. Ağdan da aynı biçimde gelecek.</summary>

@@ -18,7 +18,11 @@ MonoBehaviour:
     MaxMana: 100
     HealthRegenPerSecond: 1
     ManaRegenPerSecond: 1
-    FreeMana: 1
+    FreeMana: 0
+    FlaskCost: 20
+    FlaskBase: 30
+    FlaskPerLevel: 5
+    FlaskSeconds: 5
     Windup: 0.5
     Strike: 0.1
     Recovery: 0.4

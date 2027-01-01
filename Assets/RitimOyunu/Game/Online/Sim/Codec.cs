@@ -122,8 +122,15 @@ namespace RitimOyunu.Game.Online.Sim
                 InputFrame f = frames[i];
                 int commands = Math.Min(f.Commands.Count, MaxCommands);
                 if (i == 0) w.Int(f.Tick); // ötekiler ardışıktır
-                w.Flags(f.Ran, f.IsMoving, f.IsRunning, f.IsCrouching, commands > 0, f.IsLit);
-                w.Float(f.X); w.Float(f.Y); w.Angle(f.Facing);
+                // A packet is self-contained. Consecutive ticks normally share the same immutable loadout.
+                bool changed = i == 0 ? f.Gear.Count > 0 : !ReferenceEquals(f.Gear, frames[i - 1].Gear);
+                w.Flags(f.Ran, f.IsMoving, f.IsRunning, f.IsCrouching, commands > 0, f.IsLit, changed);
+                if (changed)
+                {
+                    w.Int(f.Gear.Count);
+                    for (int slot = 0; slot < f.Gear.Count; slot++) w.Int(f.Gear[slot]);
+                }
+                w.Int(f.Equipment); w.Float(f.X); w.Float(f.Y); w.Angle(f.Facing);
                 if (commands == 0) continue;
                 w.Int(commands);
                 for (int k = 0; k < commands; k++)
@@ -144,10 +151,17 @@ namespace RitimOyunu.Game.Online.Sim
             {
                 if (i == 0) first = r.Int();
                 int flags = r.Byte();
+                IReadOnlyList<int> gear = i > 0 ? frames[i - 1].Gear : Array.Empty<int>();
+                if ((flags & 64) != 0)
+                {
+                    var codes = new int[r.Count(10)];
+                    for (int slot = 0; slot < codes.Length; slot++) codes[slot] = r.Int();
+                    gear = codes;
+                }
                 var f = new InputFrame
                 {
                     Tick = first + i, Ran = (flags & 1) != 0, IsMoving = (flags & 2) != 0, IsRunning = (flags & 4) != 0, IsCrouching = (flags & 8) != 0, IsLit = (flags & 32) != 0,
-                    X = r.Float(), Y = r.Float(), Facing = r.Angle()
+                    Gear = gear, Equipment = r.Int(), X = r.Float(), Y = r.Float(), Facing = r.Angle()
                 };
                 frames.Add(f);
                 if ((flags & 16) == 0) continue;
@@ -291,6 +305,12 @@ namespace RitimOyunu.Game.Online.Sim
             foreach (WeaponSettings weapon in f.Weapons) w.Byte(WeaponNumber(weapon));
             w.Byte(f.Team); w.Angle(f.Facing); w.Angle(f.ActionDirection); w.Angle(f.Aim); w.Float(f.AimDistance);
             w.Float(f.Health); w.Float(f.Stamina); w.Float(f.Mana);
+            w.Int(f.Equipment);
+            if (own)
+            {
+                w.Byte(f.HealthFlask.Charge); w.Int(f.HealthFlask.Left); w.Float((float)f.HealthFlask.Rate);
+                w.Byte(f.ManaFlask.Charge); w.Int(f.ManaFlask.Left); w.Float((float)f.ManaFlask.Rate);
+            }
             int casting = Number(f.Casting);
             w.Int(casting);
             if (casting >= 0) { w.Byte(f.CastingSlot); w.Float(f.CastingPower); }
@@ -343,6 +363,12 @@ namespace RitimOyunu.Game.Online.Sim
             }
             f.Team = r.Byte(); f.Facing = r.Angle(); f.ActionDirection = r.Angle(); f.Aim = r.Angle(); f.AimDistance = r.Float();
             f.Health = r.Float(); f.Stamina = r.Float(); f.Mana = r.Float();
+            f.Equipment = r.Int();
+            if (own)
+            {
+                f.HealthFlask = new FlaskState(r.Byte(), r.Int(), r.Float());
+                f.ManaFlask = new FlaskState(r.Byte(), r.Int(), r.Float());
+            }
             f.Casting = Ability(r.Int());
             if (f.Casting != null) { f.CastingSlot = r.Byte(); f.CastingPower = r.Float(); if (f.CastingSlot >= HeroSettings.AbilityCount) throw new PacketException("Böyle bir tuş yok."); }
             for (int i = r.Count(MaxEffects); i > 0; i--)

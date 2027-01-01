@@ -31,10 +31,12 @@ Herkesin işi bu dalda birleşti; `s1-skill-tree` de içindedir. **Yeni işlere 
 | Ana bina çizimleri | 8 karakter için 4'er seviye. Şimdilik yalnız sergide (B tuşu); köydeki bina yer tutucudur |
 | Henüz yok | Seviye yükseltme, kule, duvar, Dikenli dışındaki yaratıkların canı, yaratıkların oyuncuya hasarı, bölgelerin hasar ve dirençleri, mağaraların içi, extraction kuralları, online'da kaynak ve köy |
 
-## Son değişiklikler (31 Aralık 2026)
+## Son değişiklikler (2 Ocak 2027)
 
 En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/GUNLUK.md).
 
+- **Eşya modları** beyaz Normal, mavi Magic, sarı Rare ve turuncu Unique renkleriyle ayrılır. Modları görmek için fareyi eşyanın üzerinde tut. [Nadirlik kuralları](Docs/Esya.md#nadirlik).
+- **Envanter** sağda I ile açılır. Eşyaları 12 × 5 çantada taşı, sürükleyerek veya çift tıklayarak takıp çıkar. 5 ve 6 ile can ve mana iksirlerini kullan. Her yudum %20 harcar, 5 saniyede etki eder. Yaratık öldürdükçe ikisi de dolar. Ayrıntılar [eşya belgesinde](Docs/Esya.md).
 - **Üç karakter güçlendi (1 Ocak 2027):** Simyacının düz vuruşu, 1. yeteneği ve ultisi üst üste biriken zehir bırakır (x3'e kadar).
   Usta yere taret kurar; çekiciyle vurunca taret kayıp kızar, örsü onu onarır ve çoğaltır. Davulcunun 1 ve 2'si sen durdurana kadar
   her saniye çalar, canı ve gücü dostlara da gider. Odadaki herkeste aynı sürüm olmalı. Ayrıntı `Docs/Beceri.md`.
@@ -46,11 +48,11 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
   Her seviye en çok cana 10 ekler.
 - **Yetenek dengesi:** zehir oyunculara saniyede bir ve daha zayıf işler, üst üste binen bulutlar birikmez. Kasırga'da yürüme yavaşladı.
   Koruyucunun ultisi Meydan Okuma (çevresindekileri üstüne çeker), Simyacının 2. yeteneği Uyku Gazı, Ustanınki Çark Tuzağı oldu.
-  İksirler sonra eşya olarak gelecek. Odadaki herkeste aynı sürüm olmalı.
+  Can ve mana iksirleri artık eşya olarak taşınır. Odadaki herkeste aynı sürüm olmalı.
 - **Online denemesi:** ana menüde "Arkadaşınla oyna". En çok 4 kişi aynı kampta oynar, sağ üstteki düğme PvP'yi açıp kapatır. Oda
   internette bir kodla ya da aynı ağda adresle kurulur. Toplama, ağaç
   kesme ve köy odada henüz kapalı. Ayrıntı `Docs/Online.md`. Ekip onayı bekliyor.
-- **Silahlar, aletler ve çanta** geldi (Tab). Kınlı Kılıç, Dönen Balta, Olta ve Fener; ana binanın yanında odun ve taşla yapılır. Silahlar
+- **Silahlar, aletler ve çanta** geldi (artık I). Kınlı Kılıç, Dönen Balta, Olta ve Fener; ana binanın yanında odun ve taşla yapılır. Silahlar
   online'da da çalışır, G ile denenir. Eli boş olan yine karakterinin kendi saldırısıyla vurur. Ayrıntı `Docs/Esya.md`.
 - **Kaynaklar değişti:** lif, kil ve şifalı ot kalktı.
 - **Koşu düzeldi:** test modundaki aşırı hız kalktı, savaşta koşulmaz.
@@ -72,7 +74,7 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 - **Yaratıklar** canlandı: Boynuzlular, Kayıplar, Taşkanlar. Y tuşuyla hepsi yan yana görülür.
 - **Hareket değişti:** zıplama, takla ve eğilme kalktı, Boşluk dash oldu. Boşluk ile sol tığa birlikte basınca karakter
   atılarak vurur. Çalıya giren kendiliğinden eğilir ve görünmez olur.
-- **Karakter yetenekleri** eklendi: 1-3 yetenek, 4 ulti, mana çubuğu ve ekranın altında yetenek çubuğu. Karakter seçimi F1-F8 oldu. Savaş dışında can ve mana yavaşça dolar. Her yeteneğin kendi hareket kareleri, efekti ve simgesi var. Yetenekler rahat denensin diye şimdilik mana gitmez (`DovusAyarlari` > Free Mana). Ayrıntı `Docs/Beceri.md`.
+- **Karakter yetenekleri** eklendi: 1-3 yetenek, 4 ulti, mana çubuğu ve ekranın altında yetenek çubuğu. Karakter seçimi F1-F8 oldu. Savaş dışında can ve mana yavaşça dolar. Her yeteneğin kendi hareket kareleri, efekti ve simgesi var. Mana harcaması açık. Ayrıntı `Docs/Beceri.md`.
 - **Pasif yetenek ağacı** eklendi (P): büyük ve bedelli node'lar, serbest geri alma. Ayrıntı `Docs/Yetenek.md`.
 - **Saldıran yerinde durur.** Vururken ya da ağır saldırıyı basılı tutarken WASD karakteri kaydırmaz.
 - **Ana bina çizimleri** eklendi: 32 bina, haritada B tuşuyla gezilir.
@@ -104,7 +106,9 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 | Sol tık (basılı tut) | saldırı (ağır saldırı) |
 | Sağ tık | blok; saldırı hazırlığında iptal |
 | Boşluk | dash |
-| Tab, X, L | çanta ve yapım, öteki eldeki silah, fener |
+| I, X, L | envanter ve yapım, öteki eldeki silah, fener |
+| 5, 6 | can ve mana iksirleri |
+| Tab | bilgi paneli |
 | Boşluk + sol tık | atılarak saldırı; dash'in ardından hızlı vuruş |
 | G | silah deneme paneli |
 | Sağ alttaki menü | ana bina, maden, bant, yık |

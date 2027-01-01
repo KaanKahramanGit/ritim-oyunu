@@ -280,6 +280,8 @@ namespace RitimOyunu.Harita
         public void KenarIsigi(bool a) { MatOyuncu.SetFloat("_RimU", a ? 1 : 0); foreach (Material m in _matDizili) m.SetFloat("_RimU", a ? 1 : 0); foreach (Material m in _matYetenek) m.SetFloat("_RimU", a ? 1 : 0); }
         /// <summary>Gölge kopyalar hangi karakterin yetenek çizimlerinden çıksın.</summary>
         public void KopyaSec(int klas) => _matKopya.SetTexture("_Atlas", _beceriDoku[klas]);
+        public Texture2D HeroAtlas(int index) => _klas[index];
+
         public void Gizlilik(int klas, float g) { MatOyuncu.SetFloat("_GizU", g); for (int i = 0; i < _matYetenek.Length; i++) _matYetenek[i].SetFloat("_GizU", i == klas ? g : 0); }
 
         public void Sil() { foreach (Object o in _sil) if (o) Object.Destroy(o); }

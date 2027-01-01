@@ -25,7 +25,7 @@ Ana menü > **Arkadaşınla oyna**. En çok 4 kişi. Herkes kampın kapısının
 | Paylaşılıyor | Henüz değil |
 | --- | --- |
 | Oyuncuların yeri, hareketi, karakteri, seviyesi, tecrübesi | Kaynak toplama ve çıkış (odada kapalı) |
-| Saldırı, blok, dash, yetenekler, can, stamina, etkiler | Ağaç kesme (odada kapalı) |
+| Saldırı, blok, dash, yetenekler, can, stamina, etkiler, iksir tüketimi ve dolumu | Ağaç kesme (odada kapalı) |
 | Eldeki silahlar, kın, karşılık, uçan balta, mermiler, yağ, dikilen silahlar, zincir, aşırma, yanan fener ([Esya.md](Esya.md)) | Çanta: herkesinki kendi bilgisayarında durur |
 | Bütün haritadaki yaratıklar, saldırıları, kamp, hasar sayıları | Köy ve bina (odada kapalı) |
 | Ustanın taretleri (kurar, ateş eder, hasar yer: karar oda sahibinde), davulcunun dostlara verdiği can, yaratıklardaki zehir sayısı | |
@@ -62,3 +62,7 @@ yalnız paket taşıyan bir hat yetti.
 
 Geliştirme derlemesi `-dene <klasör>` ile açılınca klasördeki `komut.txt` satırlarını çalıştırır (`HaritaDene.cs`); aynı bilgisayarda
 birkaç oyuncu böyle denenir. `online kotu <gecikme ms> <oynama ms> <kayıp %>` kötü internet taklit eder, yalnız o tarafın gönderdiğine uygulanır.
+
+## Ekipman ve iksirler · protokol 9
+
+Çantayı oyuncu yönetir. Girdi kareleri iksir yuvalarını bitlerle, on ekipman yuvasını katalog numarası, nadirlik ve tohumla bildirir. Aynı pakette değişmeyen yuvalar grubu tekrar yazılmaz. Oda sahibi modları kendi kataloğundan hesaplar. Aşırma aynı eşya kodunu aktarır. Oda sahibi iki iksirin doluluğunu, kalan tikini ve tik başına miktarını yalnız sahibine gönderir. İçme komutuna oda sahibi karar verir. Tekrar oynatma, o tikteki ekipmanı kullanır. Yaratık ölümü doğrudan vuranın veya öldüren süreli etkiyi uygulayanın iki haznesini doldurur. Çantadaki sahiplik hâlâ yereldir. Odada aynı sürümle oynanır.

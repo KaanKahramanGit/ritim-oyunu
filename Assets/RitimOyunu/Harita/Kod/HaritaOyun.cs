@@ -139,14 +139,16 @@ namespace RitimOyunu.Harita
                 sy = (k.wKey.isPressed || k.upArrowKey.isPressed ? 1 : 0) - (k.sKey.isPressed || k.downArrowKey.isPressed ? 1 : 0);
                 if (k.qKey.wasPressedThisFrame) _hAci -= Mathf.PI / 4;
                 if (k.eKey.wasPressedThisFrame) _hAci += Mathf.PI / 4;
-                if (k.mKey.wasPressedThisFrame) { if (_agac) AgacAcKapa(); _cantaAcik = false; _harita = !_harita; }
-                if (k.pKey.wasPressedThisFrame) { _cantaAcik = false; AgacAcKapa(); }
-                if (k.tabKey.wasPressedThisFrame) CantaAcKapa();
+                if (k.mKey.wasPressedThisFrame) { if (_agac) AgacAcKapa(); if (_cantaAcik) CantaAcKapa(); _harita = !_harita; }
+                if (k.pKey.wasPressedThisFrame) { if (_cantaAcik) CantaAcKapa(); AgacAcKapa(); }
+                if (k.iKey.wasPressedThisFrame) CantaAcKapa();
+                if (k.digit5Key.wasPressedThisFrame && !SayfaAcik) UseFlask(false);
+                if (k.digit6Key.wasPressedThisFrame && !SayfaAcik) UseFlask(true);
                 if (k.xKey.wasPressedThisFrame) SilahDegis();
                 if (k.gKey.wasPressedThisFrame && !SayfaAcik) _silahPanel = !_silahPanel;
                 if (k.lKey.wasPressedThisFrame && !SayfaAcik) FenerAcKapa();
                 if (k.tKey.wasPressedThisFrame && !SayfaAcik && Mouse.current != null && ZeminNoktasi(Mouse.current.position.ReadValue(), out float tx, out float ty)) Isinlan(tx, ty);
-                if (k.iKey.wasPressedThisFrame && !SayfaAcik) _panel = !_panel;
+                if (k.tabKey.wasPressedThisFrame && !SayfaAcik) _panel = !_panel;
                 _fTus = k.fKey.isPressed; if (k.fKey.wasPressedThisFrame && !SayfaAcik) EylemYap(true);
                 KeyControl[] beceri = { k.digit1Key, k.digit2Key, k.digit3Key, k.digit4Key };
                 for (int i = 0; i < beceri.Length; i++) if (beceri[i].wasPressedThisFrame) BeceriBas(i);
