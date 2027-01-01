@@ -240,6 +240,25 @@ namespace RitimOyunu.Game.Koy.Tests
         }
 
         [Test]
+        public void TheGroupPaysMoreButLessPerPlayer()
+        {
+            var rig = new Rig();
+            rig.Base.Players = 4;
+            Assert.AreEqual(25, rig.Base.StashSlots);
+            BaseCost cost = rig.Base.NextCost;
+            Assert.AreEqual("168 0 140", cost.Wood + " " + cost.Stone + " " + cost.Gold);
+            int gold = rig.Store.Gold;
+            rig.Raise(3);
+            Assert.AreEqual(140 + 420 + 700, gold - rig.Store.Gold);
+            Assert.AreEqual(1260, rig.Base.Spent.Gold);
+            Assert.AreEqual(420, rig.Base.Spent.Stone);
+            Assert.AreEqual(55, rig.Base.StashSlots);
+            for (int level = 1; level < 4; level++)
+                for (int players = 2; players < 5; players++)
+                    Assert.IsTrue(rig.Set.CostOf(level, players).Gold < rig.Set.Levels[level].Gold * players);
+        }
+
+        [Test]
         public void TheFirstWallOnTheWayIsWhatAttackersHit()
         {
             var rig = new Rig();

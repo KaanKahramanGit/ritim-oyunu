@@ -104,7 +104,7 @@ namespace RitimOyunu.Harita
             SiteVerdict s = KurUygun(x, y, out _);
             if (s == SiteVerdict.Ok) { Vector2 ben = KoyBen; s = _koyler.TryFound(x, y, ben.x, ben.y, Govde); }
             if (s != SiteVerdict.Ok) { Mesaj(Neden(s), 3); return Neden(s); }
-            _stash = new Stash(_baseAyar.Levels[0].StashSlots, _baseAyar.StackSize); _koyCiz = new VillageView(Koyum, transform, _v.Yukseklik); _susDegisti = true;
+            _stash = new Stash(Koyum.StashSlots, _baseAyar.StackSize); _koyCiz = new VillageView(Koyum, transform, _v.Yukseklik); _susDegisti = true;
             AracBirak(); Mesaj("Ana bina kuruluyor", 3);
             return Neden(s);
         }
@@ -302,11 +302,11 @@ namespace RitimOyunu.Harita
                 : _arac == null ? "Base’in: seviye " + Koyum.Main.Level : _arac == BaseArac.Sur ? "Basılı tutup sürükle. Sağ tık: bırak"
                 : _arac == BaseArac.Kapi ? "Boş yere ya da surun üstüne tıkla. Sağ tık: bırak" : "Parçaya tıkla ya da sürükle, odunu döner. Sağ tık: bırak";
             Yazi(new Rect(x + 10, y + 6, en - 20, 20), ipucu, 13, Kagit);
-            BaseLevel s = kurulu ? Koyum.NextLevel : null; int o = TurNo("odun"), t = TurNo("tas"), a = TurNo("altin");
-            bool yeter = s != null && Varim(o) >= s.Wood && Varim(t) >= s.Stone && Varim(a) >= s.Gold;
+            bool son = !kurulu || Koyum.NextLevel == null; BaseCost s = kurulu ? Koyum.NextCost : default; int o = TurNo("odun"), t = TurNo("tas"), a = TurNo("altin");
+            bool yeter = !son && Varim(o) >= s.Wood && Varim(t) >= s.Stone && Varim(a) >= s.Gold;
             if (acik)
-                Yazi(new Rect(x + 10, y + 26, en - 20, 20), Koyum.Main.IsUpgrading ? "Yükseliyor, " + Mathf.CeilToInt((float)Koyum.Main.SecondsLeft) + " sn" : s == null ? "En üst seviye"
-                    : "Yükselt: odun " + Varim(o) + "/" + s.Wood + ", altın " + Varim(a) + "/" + s.Gold + (s.Stone > 0 ? ", taş " + Varim(t) + "/" + s.Stone : ""), 13, s == null || yeter || Koyum.Main.IsUpgrading ? Altin : AgYetmez);
+                Yazi(new Rect(x + 10, y + 26, en - 20, 20), Koyum.Main.IsUpgrading ? "Yükseliyor, " + Mathf.CeilToInt((float)Koyum.Main.SecondsLeft) + " sn" : son ? "En üst seviye"
+                    : "Yükselt: odun " + Varim(o) + "/" + s.Wood + ", altın " + Varim(a) + "/" + s.Gold + (s.Stone > 0 ? ", taş " + Varim(t) + "/" + s.Stone : ""), 13, son || yeter || Koyum.Main.IsUpgrading ? Altin : AgYetmez);
             float ustY = y; x += 10; y += 52;
             bool Dug(string m, bool secili, bool etkin)
             {
@@ -394,7 +394,7 @@ namespace RitimOyunu.Harita
         private string KoyDurum()
         {
             string yigin = ""; foreach (Yigin g in _yigin) yigin += $" ({g.X:0} {g.Y:0} göz {g.Icerik.Slots.Count})";
-            if (Koyum == null) return $"köy yok, yıkıldı {_koyler.IsLost}, ana bina aracı {(_kurSec ? "seçili" : "seçili değil")}, yığın{yigin}, çanta {Liste(_canta)}, mesaj {_mesaj}";
+            if (Koyum == null) return $"köy yok, yıkıldı {_koyler.IsLost}{(Zindan ? $" zindan {_koruyucu.Boss.Species} {_koruyucu.Boss.Health:0}/{_koruyucu.Boss.MaxHealth:0} {_koruyucu.Boss.Mood} temiz {_koruyucu.IsCleared} can {Benim.Health:0}" : "")}, ana bina aracı {(_kurSec ? "seçili" : "seçili değil")}, yığın{yigin}, çanta {Liste(_canta)}, mesaj {_mesaj}";
             string sur = ""; int parca = 0; foreach (WallPiece w in Koyum.Walls.Pieces) if (parca++ < 12) { Cell c = Koyum.Grid.OffsetOf(w.Cell); sur += $" ({c.X},{c.Y}{(w.IsGate ? " kapı" : "")} {w.Body.Health:0}/{w.Body.Max:0})"; }
             string boss = "yok"; if (_koruyucu != null) { Creature b = _koruyucu.Boss; int y = 0; foreach (Creature c in _koruyucu.Helpers) if (c.IsAlive) y++; boss = $"{b.Species} {b.Health:0}/{b.MaxHealth:0} ({b.X - AnaYeri.x:0.0} {b.Y - AnaYeri.y:0.0}) {b.Mood} dönüş {_koruyucu.SecondsToReturn:0} yardımcı {y}"; }
             return $"köy {Koyum.Grid.CentreX} {Koyum.Grid.CentreY} seviye {Koyum.Main.Level} çizim {_kampKlas}/{_kampSv} can {Koyum.Main.Body.Health:0}/{Koyum.Main.Body.Max:0} inşaat %{Koyum.Main.Progress * 100:0} araç {(_arac.HasValue ? _arac.ToString() : "yok")} rakip {_baseRakip} sur {Koyum.Walls.Pieces.Count}:{sur} boss {boss} depo {DepoYazi()} çanta {Liste(_canta)} yığın{yigin} ben {_x - AnaYeri.x:0.0} {_y - AnaYeri.y:0.0} can {Benim.Health:0} tik {_koyler.Clock.Tick} mesaj {_mesaj}";

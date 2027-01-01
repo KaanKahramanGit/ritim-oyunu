@@ -67,13 +67,22 @@ namespace RitimOyunu.Game.Koy.Sim
         /// <summary>Sıradaki seviye; en üstteyse null.</summary>
         public BaseLevel NextLevel => Main.Level < Main.MaxLevel ? _settings.Levels[Main.Level + 1] : null;
 
+        /// <summary>Base'i paylaşan grubun oyuncu sayısı; bedeli ve depoyu büyütür. Haritanın kuralları söyler.</summary>
+        public int Players { get; set; } = 1;
+        public int StashSlots => _settings.SlotsOf(Main.Level, Players);
+        public BaseCost NextCost => NextLevel == null ? default : _settings.CostOf(Main.Level + 1, Players);
+        /// <summary>Yükseltmelere bugüne kadar harcanan.</summary>
+        public BaseCost Spent { get; private set; }
+
         /// <summary>Bedeli ödeyip yükseltmeyi başlatır: tezgâh, sur, depo ve boss birlikte yükselir.</summary>
         public BaseResult TryUpgrade(IBaseStore store)
         {
             if (!Main.IsDone) return BaseResult.NotOpen;
             if (NextLevel == null) return BaseResult.MaxLevel;
             if (Main.IsUpgrading) return BaseResult.Busy;
-            if (!store.TrySpend(NextLevel.Wood, NextLevel.Stone, NextLevel.Gold)) return BaseResult.NoResources;
+            BaseCost cost = NextCost;
+            if (!store.TrySpend(cost.Wood, cost.Stone, cost.Gold)) return BaseResult.NoResources;
+            Spent = new BaseCost { Wood = Spent.Wood + cost.Wood, Stone = Spent.Stone + cost.Stone, Gold = Spent.Gold + cost.Gold };
             Main.StartUpgrade();
             return BaseResult.Ok;
         }

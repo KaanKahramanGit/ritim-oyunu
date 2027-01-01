@@ -141,6 +141,8 @@ uzakta olan yerdir. Bina konunca karakter ağaç, su ve bina arasında kapalı k
 Binaların altında kalan ot, saz ve çiçek çizilmez, yıkınca geri gelir. Ölü karakter kuramaz ve inşa edemez. Base iki haritada da
 çerçeveli kamp simgesiyle görünür.
 
+**Grup.** Base grubundur: her ek oyuncu yükseltme bedelini %60 artırır, depoya 5 göz ekler (`BaseSettings`). Odada base kapalı olduğu için şimdilik herkes tek kişidir.
+
 **Seviye.** Tezgâh, boss, depo ve sur hep base'in seviyesindedir. Yükselirken base eski seviyesiyle çalışmayı sürdürür.
 
 | Seviye | Bedel | Süre | Sur parçası | Ana bina | Depo | Boss | Boss'un açılan özelliği | Dönüşü |
@@ -167,7 +169,10 @@ Yakında rakip oyuncu yoksa base'i kuşatan sürüye vurur: 4 saniyede bir, yard
 gidip F ile alınır. Ortaya 600 birimden yakın yatak zengin, 1000'den yakın olan orta, kalanı küçüktür; zengin olan hem daha çok altın
 taşır hem daha hızlı kazılır. Küçük yatak da 3. seviyeye yeter.
 
-**Yıkılma ve maç sonu.** Ana binanın canı bitince base kalkar, deposu yerde sandık olarak kalır ve herkes alabilir. Haritadan çıkınca maç biter:
+**Yıkılma ve maç sonu.** Ana binanın canı bitince base kalkar, yeri **zindan** olur ve haritada boss simgesiyle görünür.
+6 saniye sonra base'in boss'u 1,5 kat canla, bir fazla yetenekle ve 2 fazla yardımcıyla kalkar; eski sahibine de saldırır, ölünce geri gelmez.
+Ortadaki sandık o ölünce açılır (F): deponun tamamı, yükseltmelere harcananın yarısı ve 30 altın. Kırık surlar ve totemler geçici çizimdir.
+Denemek için base'in yanında **Deneme: base'ine saldır** ile ana binayı yık; `koy hasar 5000` ve `yaratik boss 99999` komutları da kısaltır. Haritadan çıkınca maç biter:
 base ve depo sıfırlanır, yataklar dolar.
 
 **Tek başına denemek için:** base'in yakınındayken menünün üstündeki **Deneme: base'ine saldır** düğmesi kendi base'ini sana düşman yapar: boss

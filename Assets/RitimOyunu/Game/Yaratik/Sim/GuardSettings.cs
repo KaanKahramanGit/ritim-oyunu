@@ -42,6 +42,10 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <summary>Köklü boss'lar yürümez: rakip gövdelerinden bu kadar uzaksa toprağa girip yanında çıkar.</summary>
         public float BurrowRange = 9, BurrowTime = 0.9f, BurrowRest = 7;
 
+        /// <summary>Yıkılan base'in zindanı: boss bu kadar saniye sonra, canı bu kadar katıyla kalkar; yanında bu kadar fazla yardımcı olur.</summary>
+        public float RuinWait = 6, RuinHealth = 1.5f;
+        public int RuinHelpers = 2;
+
         /// <summary>
         /// Haritadaki bölgelerin sırasıyla boss'un ailesi: 0 Koca Boynuz, 1 Çağıran, 2 Ocakkalp. Orta yeşil 0, batı karanlık 1, güney
         /// ateş 2. GEÇİCİ: kuzeydeki buzun ve doğudaki şimşeğin kendi boss'u çizilene kadar kuzey 0, doğu 2 kullanır.

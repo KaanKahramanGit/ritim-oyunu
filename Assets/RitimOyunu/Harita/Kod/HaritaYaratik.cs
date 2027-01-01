@@ -118,7 +118,9 @@ namespace RitimOyunu.Harita
                 foreach (Creature t in _yar.Trials) if (t.IsAlive) return;
                 Mesaj("Deneme alanı temizlendi, R ile yenile", 6); return;
             }
-            if (c.IsGuard && _koruyucu != null && c == _koruyucu.Boss && o.Kind == CreatureEventKind.Died) Mesaj("Koruyucun düştü, " + Mathf.RoundToInt(_koruyucu.Now.Respawn) + " sn sonra döner", 6);
+            if (c.IsGuard && Zindan && c == _koruyucu.Boss && o.Kind == CreatureEventKind.Spawned) { Cal(_sesKukre, uzak); Mesaj(BossAd(c.Family) + " zindanında kalktı ve artık kimseyi tanımıyor", 6); }
+            if (c.IsGuard && Zindan && c == _koruyucu.Boss && o.Kind == CreatureEventKind.Died) { foreach (Yigin y in _yigin) y.Kilitli = false; Mesaj("Zindan temizlendi, sandığı açık", 7); }
+            else if (c.IsGuard && _koruyucu != null && c == _koruyucu.Boss && o.Kind == CreatureEventKind.Died) Mesaj("Koruyucun düştü, " + Mathf.RoundToInt(_koruyucu.Now.Respawn) + " sn sonra döner", 6);
             if (c.IsCamp || c.IsGuard)
             {
                 if (o.Kind == CreatureEventKind.Spawned) { FilmOynat(Film.Duman, o.X, o.Y, 2.4f, .6f, Ak); Cal(_sesBlok, ses * .5f); }
@@ -282,6 +284,7 @@ namespace RitimOyunu.Harita
         {
             if (p.Length > 1 && p[1] == "sergi") YaratikSergiGit();
             if (p.Length > 1 && p[1] == "baskin") _yar.BringSiege(0);
+            if (p.Length > 2 && p[1] == "boss" && _koruyucu != null) _yar.Hit(_koruyucu.Boss, int.Parse(p[2]), 0, 1, 0); // base'in ya da zindanın boss'u
             var say = new SortedDictionary<string, int>(); foreach (Creature c in _yar.Creatures) if (!c.IsShow) { string s = c.Species + "/" + c.Mood; say.TryGetValue(s, out int n); say[s] = n + 1; }
             string y = ""; foreach (KeyValuePair<string, int> s in say) y += s.Key + " " + s.Value + ", ";
             return $"yaratık {_yar.Creatures.Count}, gece {_yar.IsNight}, baskın [{BaskinYazi()}] {y}mesaj {_mesaj}";

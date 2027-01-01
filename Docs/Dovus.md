@@ -117,6 +117,7 @@ Bloklanan ağır ok itmez. Deneme rakibi saldırılarının bir kısmını ağı
 
 Yeni fikir ve tartışmalar önce buraya tarihle yazılır, netleşince yukarıdaki bölümlere taşınır. En yenisi üstte.
 
+- **2 Ocak 2027** Yıkılan base'in zindanı **eklendi**: base'in boss'u 1,5 kat canla ve bir fazla yetenekle kalkar, herkese saldırır. Sayıları ÖNERİ.
 - **2 Ocak 2027** Sur yalnız düşmanın oklarını ve büyülerini durdursun, savunanınki geçsin: karar verildi ve **eklendi**. Gaz ve alan saldırıları surun üstünden işler. Kuşatan Boynuzlular artık sura ve ana binaya vurur, boss da onlara karşılık verir.
 - **2 Ocak 2027** Base savunması **eklendi** ([Harita.md](Harita.md), "Base"): ateş eden kule yerine base'in kendi boss'u, canı olan sur ve ana bina. Boss yalnız base'in düşmanlarına vurur, seviyeyle yetenek açar, ölünce 2-3,5 dakikada döner. Oyuncuların bütün saldırıları rakip base'in suruna ve binasına da işler.
 - **1 Ocak 2027** Zayıf kalan karakterler yenilensin istendi ve **eklendi** ([Beceri.md](Beceri.md)): Simyacının düz vuruşu, 1. yeteneği ve ultisi ayrı zehirler bırakır, zehirler birikir (x3'e kadar). Ustanın 2. yeteneği 50 canlı taret oldu; çekiç onu kaydırıp kızdırır, örs onarıp çoğaltır; yaratıklar ve rakipler tarete saldırabilir. Davulcunun iki davulu aç / kapa oldu, saniyede bir vurur ve her vuruş mana yer; canı ve gücü dostlara da işler. **Bakılacak:** taret ve davul sayıları ilk tahmindir; deneme sürümünde mana gitmediği için davulun bedeli henüz hissedilmez.

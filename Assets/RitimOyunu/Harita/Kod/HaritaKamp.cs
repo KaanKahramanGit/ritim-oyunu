@@ -163,7 +163,7 @@ namespace RitimOyunu.Harita
                 int zehir = CreatureSim.PoisonStacks(c); if (zehir > 0) Yazi(new Rect(p.x + en / 2 + 4, p.y - (boss ? 13 : 15), 90, 18), ZehirYazisi(zehir), 12, ZehirYazi, TextAnchor.UpperLeft, true);
                 if (!c.IsTrial && !((c.IsCamp || c.IsGuard) && boss)) continue;
                 Yazi(new Rect(p.x - 110, p.y - (boss ? 48 : 27), 220, 18), m.Tur.ad, boss ? 17 : 12, boss ? Altin : Kagit, TextAnchor.UpperCenter, boss);
-                if (boss) Yazi(new Rect(p.x - 110, p.y - 28, 220, 16), Mathf.CeilToInt(c.Health) + " / " + Say(c.MaxHealth), 12, Color.white, TextAnchor.UpperCenter, true);
+                if (boss) Yazi(new Rect(p.x - 110, p.y - 28, 220, 16), Mathf.CeilToInt(c.Health - .01f) + " / " + Say(c.MaxHealth), 12, Color.white, TextAnchor.UpperCenter, true);
             }
             foreach (Sayi s in _sayilar)
             {

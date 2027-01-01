@@ -21,7 +21,7 @@ namespace RitimOyunu.Harita
         private enum BaseArac { Sur, Kapi, Yik }
 
         /// <summary>Yerdeki yağma: yıkılan base'in deposu ya da ölenin altını.</summary>
-        private sealed class Yigin { public float X, Y; public Stash Icerik; public bool Sandik; public string Ad; }
+        private sealed class Yigin { public float X, Y; public Stash Icerik; public bool Sandik, Kilitli; public string Ad; } // Kilitli: zindanın boss'u ölünce açılır
 
         /// <summary>Base'in bedelleri önce depodan, yetmezse çantadan ödenir.</summary>
         private sealed class BaseKasa : IBaseStore
@@ -41,6 +41,8 @@ namespace RitimOyunu.Harita
         private static readonly string[] YatakAd = { "Küçük altın yatağı", "Altın yatağı", "Zengin altın yatağı" };
 
         private BaseSettings _baseAyar; private BaseKasa _kasa; private Stash _stash; private GuardSim _koruyucu;
+        private bool Zindan => _koruyucu != null && _koruyucu.IsRuin; // yıkılan base'in yeri
+        private Vector2 _zindanYer;
         private bool _baseRakip, _altinDustu; // _baseRakip: deneme düğmesi, kendi base'in sana düşman olur
         private readonly List<Yigin> _yigin = new List<Yigin>();
 
@@ -74,7 +76,9 @@ namespace RitimOyunu.Harita
                 float X = (float)Koyum.Grid.CentreX, Y = (float)Koyum.Grid.CentreY, r = (float)_koyler.Settings.BuildRadius;
                 _c.SusGizle(X - r, Y - r, X + r, Y + r, (a, b) => false); _susDegisti = false;
             }
-            _koruyucu?.Dismiss(); _koruyucu = null; _stash = null; _v.Yaratiklar = Array.FindAll(_v.Yaratiklar, m => !m.C.IsGuard);
+            _stash = null;
+            if (yikildi && _koruyucu != null) _koruyucu.Fall(); // boss'u zindanda bekleyecek
+            else { _koruyucu?.Dismiss(); _koruyucu = null; _v.Yaratiklar = Array.FindAll(_v.Yaratiklar, m => !m.C.IsGuard); }
             _koyCiz?.Dispose(); _koyCiz = null; if (_kampAtes != null) _v.Isiklar = Array.FindAll(_v.Isiklar, q => q != _kampAtes);
             _kampAtes = null; _kampKlas = _kampSv = -1; _koyAcildi = false;
             if (yikildi) _koyler.Lose(); else _koyler.Restart();
@@ -85,7 +89,7 @@ namespace RitimOyunu.Harita
         private void BaseAdim()
         {
             if (!Koyum.Main.IsDone) return;
-            int sv = Koyum.Main.Level; _stash.Capacity = _baseAyar.Levels[sv].StashSlots;
+            int sv = Koyum.Main.Level; _stash.Capacity = Koyum.StashSlots;
             if (_koruyucu == null) KoruyucuKur();
             if (_koruyucu.Level == sv) return;
             _koruyucu.SetLevel(sv); Cal(_sesKirik, .6f); FilmOynat(Film.Duman, (float)Koyum.Grid.CentreX, (float)Koyum.Grid.CentreY, 5, .8f, Ak);
@@ -127,7 +131,7 @@ namespace RitimOyunu.Harita
         private Yigin YiginYakin()
         {
             Yigin en = null; float d = YiginUzak;
-            foreach (Yigin y in _yigin) { float u = Uz(y.X - _x, y.Y - _y); if (u < d) { d = u; en = y; } }
+            foreach (Yigin y in _yigin) if (!y.Kilitli) { float u = Uz(y.X - _x, y.Y - _y); if (u < d) { d = u; en = y; } }
             return en;
         }
 
@@ -150,12 +154,13 @@ namespace RitimOyunu.Harita
         /// <summary>Yaratık hedef listesindeki bu sıra base'in düşmanı mı? Dövüşçü numarası da verilebilir.</summary>
         private bool BaseDusmani(int i)
         {
+            if (Zindan) return true; // zindanın boss'u eski sahibini de tanımaz
             if (i >= _yarHedef.Length) { Turret t = _taret.At(i - _yarHedef.Length); return t != null && BaseDusmani(t.Owner); }
             return i == Ben ? _baseRakip : i >= 0 && i < _sim.Fighters.Count && _sim.CanHarm(i, Ben);
         }
 
         /// <summary>Kendi koruyucun: ona vuramazsın, yolunu da kesmez.</summary>
-        private bool Koruyucum(Creature c) => c.IsGuard && !_baseRakip;
+        private bool Koruyucum(Creature c) => c.IsGuard && !_baseRakip && !Zindan;
 
         private Vector2 HucreYeri(Cell h) { GridPoint p = Koyum.Grid.ToMap(h); return new Vector2((float)p.X, (float)p.Y); }
         private Vector2 AnaYeri => new Vector2((float)Koyum.Grid.CentreX, (float)Koyum.Grid.CentreY);
@@ -241,9 +246,11 @@ namespace RitimOyunu.Harita
         {
             if (Koyum == null) return; Vector2 p = AnaYeri; SayiEkle(p.x, p.y, _v.Yukseklik(p.x, p.y) + 5, (float)hasar, Kagit);
             if (!Koyum.HurtMain(hasar)) return;
-            if (!_stash.IsEmpty) _yigin.Add(new Yigin { X = p.x, Y = p.y, Icerik = _stash, Sandik = true, Ad = "Yıkılan base’in deposunu" });
+            Stash s = _stash; BaseCost b = Koyum.Spent; float pay = _baseAyar.RuinShare; s.Capacity = int.MaxValue; // zindanın ganimeti: depo ve base'e harcananın bir payı
+            s.Add(TurNo("odun"), (int)(b.Wood * pay)); s.Add(TurNo("tas"), (int)(b.Stone * pay)); s.Add(TurNo("altin"), (int)(b.Gold * pay) + _baseAyar.RuinGold);
+            _yigin.Add(new Yigin { X = p.x, Y = p.y + 3, Icerik = s, Sandik = true, Kilitli = true, Ad = "Zindanın sandığını" }); _zindanYer = p;
             KoyKaldir(true);
-            FilmOynat(Film.Patlama, p.x, p.y, 7, .8f, Ak); FilmOynat(Film.Duman, p.x, p.y, 7, 1.2f, Ak, -1, .15f); CalUzak(_sesKirik, p, 1); Mesaj("Base’in yıkıldı! Deposu yağmaya açık", 8);
+            FilmOynat(Film.Patlama, p.x, p.y, 7, .8f, Ak); FilmOynat(Film.Duman, p.x, p.y, 7, 1.2f, Ak, -1, .15f); CalUzak(_sesKirik, p, 1); Mesaj("Base’in yıkıldı, yeri zindan oluyor! Boss’unu yenen deposunu alır", 8);
         }
 
         // ------------------------------------------------------------------ görüntü
@@ -260,6 +267,12 @@ namespace RitimOyunu.Harita
                     else Ekle(O, ad, p.x, y, z, -boy, (w.Cell.X + w.Cell.Y) % 2 != 0);
                 }
             }
+            if (Zindan && Uz(_zindanYer.x - _x, _zindanYer.y - _y) < 120) // GEÇİCİ çizim: çevresinde kırık surlar, girişinde totemler
+                for (int i = 0; i < 10; i++)
+                {
+                    float q = i * Mathf.PI / 5 + .3f, x = _zindanYer.x + Mathf.Cos(q) * 13, y = _zindanYer.y + Mathf.Sin(q) * 13;
+                    if (_v.ZeminUygun(x, y)) Ekle(O, i % 5 == 1 ? "totem" : "duvar", x, y, _v.Yukseklik(x, y), i % 5 == 1 ? -5 : -2.6f, i % 2 != 0);
+                }
             foreach (Yigin y in _yigin)
                 if (Uz(y.X - _x, y.Y - _y) < 100 && Gorur(y.X, y.Y)) Ekle(O, y.Sandik ? "sandik" : "altin", y.X, y.Y, _v.Yukseklik(y.X, y.Y), y.Sandik ? -3.2f : -1.8f, false);
         }
@@ -267,6 +280,9 @@ namespace RitimOyunu.Harita
         /// <summary>Hasarlı yapıların can çubuğu, düşen koruyucunun dönüş süresi.</summary>
         private void BaseArayuz()
         {
+            if (Zindan && Uz(_zindanYer.x - _x, _zindanYer.y - _y) < 70)
+                foreach (Yigin y in _yigin)
+                    if (y.Kilitli) { Vector2 z = Ekran(y.X, y.Y, _v.Yukseklik(y.X, y.Y) + 3.6f); Yazi(new Rect(z.x - 150, z.y - 18, 300, 20), "Kilitli: önce boss’u yen", 14, Turuncu, TextAnchor.UpperCenter, true); }
             if (Koyum == null || KoyUzak(_x, _y) > 70) return;
             foreach (WallPiece w in Koyum.Walls.Pieces)
             {

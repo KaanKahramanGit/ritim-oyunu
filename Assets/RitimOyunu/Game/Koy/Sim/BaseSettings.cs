@@ -16,6 +16,12 @@ namespace RitimOyunu.Game.Koy.Sim
         public int StashSlots;
     }
 
+    /// <summary>Grubun ödeyeceği ya da ödediği kaynak.</summary>
+    public struct BaseCost
+    {
+        public int Wood, Stone, Gold;
+    }
+
     /// <summary>Altın yatağının bir boyu.</summary>
     [Serializable]
     public sealed class DepositSettings
@@ -42,6 +48,23 @@ namespace RitimOyunu.Game.Koy.Sim
             new BaseLevel { Wood = 150, Gold = 150, BuildSeconds = 20, WallHealth = 500, MainHealth = 1700, StashSlots = 30 },
             new BaseLevel { Wood = 250, Stone = 150, Gold = 250, BuildSeconds = 30, WallHealth = 750, MainHealth = 2400, StashSlots = 40 }
         };
+
+        /// <summary>Base grubundur. Her ek oyuncu bedeli bu kadar artırır, depoya da bu kadar göz ekler.</summary>
+        public float ExtraPlayerCost = 0.6f;
+        public int ExtraPlayerSlots = 5;
+
+        public BaseCost CostOf(int level, int players)
+        {
+            BaseLevel l = Levels[level];
+            double many = 1 + ExtraPlayerCost * (Math.Max(1, players) - 1);
+            return new BaseCost { Wood = (int)Math.Round(l.Wood * many), Stone = (int)Math.Round(l.Stone * many), Gold = (int)Math.Round(l.Gold * many) };
+        }
+
+        public int SlotsOf(int level, int players) => Levels[level].StashSlots + ExtraPlayerSlots * (Math.Max(1, players) - 1);
+
+        /// <summary>Yıkılan base'in zindanındaki sandık: deponun yanında yükseltmelere harcananın bu payı ve bu kadar altın. ÖNERİ.</summary>
+        public float RuinShare = 0.5f;
+        public int RuinGold = 30;
 
         /// <summary>İnşa alanının yarıçapı: surun en geniş hâli. En büyük ana bina içinde kalır, baskın halkası (16) dışında.</summary>
         public float BuildRadius = 15;

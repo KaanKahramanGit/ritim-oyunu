@@ -161,7 +161,7 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 **KARAR (base'in ayrıntıları, 2 Ocak 2027, Rol 1; kodda, sayılar oynanarak ayarlanacak)**
 - Taşınan altın en çok 50'dir ve ölünce olduğu yere düşer. Öteki kaynakların taşıma sınırı yok.
 - Üç altın yatağı: zengin olan ortaya yakın ve daha hızlı kazılır. Küçük yatak da seviye 3'e yeter, yalnız daha geç.
-- Ana binanın canı vardır (800, 1200, 1700, 2400). Biterse base yıkılır, deposu yerde sandık olarak kalır, o maçta yenisi kurulamaz.
+- Ana binanın canı vardır (800, 1200, 1700, 2400). Biterse base yıkılır, yeri zindan olur, o maçta yenisi kurulamaz.
 - Yıkılan sur parçası kendiliğinden gelmez, 2 odunla yeniden çizilir. Kapıdan yalnız sahibi ve takımı geçer, canı surun yarısıdır.
 - Sur ve binalar yalnız düşmanın oklarını ve büyülerini durdurur; savunanınkiler içinden geçer.
 - Kuşatan Boynuzlular yollarını kesen sura, sonra ana binaya vurur; base'i yıkabilirler. Boss ve yardımcıları yakında rakip oyuncu yoksa onlara vurur. Kuşatma sürerken tezgâh çalışmaz.
@@ -169,10 +169,15 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 - Tezgâhın bedeli her silahta aynıdır (15 odun, 20 taş), hangisinin çıkacağı önceden belli olmadığı için. 3. seviyede 10 altın da ister.
 - Depoya kaynaklar topluca ya da tek tek bırakılır.
 
-**SIRADA (Rol 1 istedi, kodda yok):** base'in odada çalışması; yıkılan base'in zindana dönüşmesi. Modların etkisi sonraya kaldı.
-- **YENİ (2 Ocak 2027, Rol 1):** odada herkesin kendi base'i olur; oyuncular isterse base'lerini birleştirip 4 base'i tek alanda kullanır.
-- **YENİ:** yıkılan base'in zindanında o base'in kendi boss'u daha güçlü hâliyle bekler. Base'i yıkılan oyuncu maçta kalır, yenisini kuramaz, zindana girip eşyasını geri almayı deneyebilir.
-- **ÖNERİ (ortak alan, onay bekliyor):** ikinci oyuncu ana binasını dostunun base'inin yanına kurar, o da kabul ederse alanlar birleşir ve ikisi takım olur. Seviye, depo ve tezgâh herkesin kendisinindir; sur ortaktır, parçanın gücünü en yakın base'in seviyesi belirler. Her boss kendi base'ini bekler, komşuya koşmaz. Birleşmenin bedeli: yakındaki altın daha çabuk tükenir, baskın base sayısıyla büyür. Bir base yıkılınca ötekiler durur, yeri alanın ortasında zindan olur.
+**KARAR (grup ve zindan, 2 Ocak 2027, Rol 1; Kaan'a da sorulacak)**
+- Grup başına bir base vardır; yalnız oynayan tek kişilik gruptur. Seviye, sur, boss ve depo grubundur, tezgâhtan herkes kendi blueprint'leriyle silah yapar. (Dört base'i tek alanda birleştirme fikri bunun için bırakıldı.)
+- Yükseltmenin bedeli her ek oyuncuyla %60 artar: 4 kişi 2,8 katını öder, kişi başına %70'ini. Her ek oyuncu depoya 5 göz ekler. Silah bedeli, sur ve boss değişmez. (Kural kodda; oda desteği gelene kadar herkes tek kişi sayılır.)
+- Grup maçtan önce odada kurulur, maçta değişmez.
+- Yıkılan base'in yeri zindan olur: o base'in kendi boss'u daha güçlü hâliyle bekler. Base'i yıkılan oyuncu maçta kalır, zindana girip eşyasını geri almayı deneyebilir.
+
+**ÖNERİ (zindanın sayıları; kodda, onay bekliyor):** boss 6 saniye sonra 1,5 kat canla, bir fazla yetenekle ve 2 fazla yardımcıyla kalkar; herkese, eski sahibine de saldırır; ölünce geri gelmez. Sandığı o ölünce açılır: içinde deponun tamamı, yükseltmelere harcananın yarısı ve 30 altın vardır.
+
+**SIRADA (kodda yok):** grup ve base'in odada çalışması. Modların etkisi sonraya kaldı.
 
 **ÖNERİ**
 - Binalar istenen yere ve açıya konur. Bantlar serbest çizilir, ucu makinenin giriş veya çıkış noktasına yaklaşınca oraya oturur. Kaan'ın bant kodunda akış ve üretim kuralları korunur, yerleşim ve yön kısmı yeniden yazılır.
