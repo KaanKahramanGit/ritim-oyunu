@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using RitimOyunu.Game.Agac.Sim;
 using RitimOyunu.Game.Combat.Client;
 using RitimOyunu.Game.Combat.Sim;
+using RitimOyunu.Game.Esya.Sim;
 using RitimOyunu.Game.Skill.Client;
 using RitimOyunu.Game.Skill.Sim;
 using RitimOyunu.Game.Yaratik.Client;
@@ -164,7 +165,7 @@ namespace RitimOyunu.Harita
                 Vector2 p = f.position.ReadValue();
                 _fare = DenemeSuruyor && _denemeFare is Vector3 df ? (Vector2)kamera.WorldToScreenPoint(df) : p; _fareVar = true;
                 float w = f.scroll.ReadValue().y;
-                if (w != 0 && !_agac && !_cantaAcik && Application.isFocused && !KoyTekerlek(p, w)) _hUz = Mathf.Clamp(_hUz * (w > 0 ? .9f : 1.11f), 42, 170);
+                if (w != 0 && !_agac && !_cantaAcik && Application.isFocused) _hUz = Mathf.Clamp(_hUz * (w > 0 ? .9f : 1.11f), 42, 170);
                 bool arac = AracVar; KoyFare(f, p); // inşa aracı seçiliyken fare köyündür: sol tık inşa eder, sağ tık aracı bırakır
                 if (f.leftButton.wasPressedThisFrame && !SayfaAcik && !ArayuzdeMi(p) && !KoyTik(p))
                 { _saldiriTus = true; SaldiriBas(); }
@@ -185,7 +186,7 @@ namespace RitimOyunu.Harita
             Girdi(out float sx, out float sy);
             if (DenemeYon.sqrMagnitude > 0) { sx = DenemeYon.x; sy = DenemeYon.y; }
             _aci += (_hAci - _aci) * Mathf.Min(1, _dt * 9); _uz += (_hUz - _uz) * Mathf.Min(1, _dt * 7);
-            DovusIlerle(sx, sy, Uz(sx, sy)); _baglanti?.Flush(); KoyAksin();
+            DovusIlerle(sx, sy, Uz(sx, sy)); _baglanti?.Flush(); KoyAksin(); KazSurdur();
 
             if (saatAksin && !Misafir) { saat += _dt / 12; if (saat >= 24) { saat -= 24; _gunNo++; } }
             _h += (_v.Yukseklik(_x, _y) - _h) * Mathf.Min(1, _dt * 14);
@@ -298,7 +299,7 @@ namespace RitimOyunu.Harita
                 for (int i = 0; i < 3; i++)
                 {
                     Kaynak p = _v.Kaynaklar[Rastgele.Range(0, _v.Kaynaklar.Length)];
-                    if (Gorur(p.x, p.y, 6)) continue;
+                    if (p.Yatak != null || Gorur(p.x, p.y, 6)) continue; // altın yatağı yalnız kazılarak azalır, geri dolmaz
                     if (p.mik > 0 && Rastgele.value < .5f) p.mik--; else if (p.mik < p.max) p.mik++;
                 }
             }
@@ -311,8 +312,9 @@ namespace RitimOyunu.Harita
             kaynak = null; yer = default; sn = 0; float m = 5.2f;
             string kamp = KampEylem(out _); if (kamp != null) return kamp;
             if (Online) return null; // toplama, ağaç ve çıkış odada henüz paylaşılmıyor
+            if (!Olu && YiginYakin() is Yigin yg) return yg.Ad + " al (F)";
             foreach (Kaynak p in _v.Kaynaklar) { float d = Uz(p.x - _x, p.y - _y); if (d < m && p.mik > 0) { m = d; kaynak = p; } }
-            if (kaynak != null) return _v.Turler[kaynak.tur].ad + " topla (F)";
+            if (kaynak != null) return kaynak.Yatak != null ? "Altın kaz (F basılı)" : _v.Turler[kaynak.tur].ad + " topla (F)";
             foreach (Yer p in _v.Yerler)
             {
                 if (p.t == "baz" && p.no == _ben && Uz(p.x - _x, p.y - 11 - _y) < 5) { yer = new Vector3(p.x, p.y - 11, 6); sn = 5; return "Base’inden çıkış yap (F)"; }
@@ -320,7 +322,7 @@ namespace RitimOyunu.Harita
             }
             if (KesiyorMu || _oltaIs != OltaIsi.Yok) return null;
             Tree a = YakinAgacim(); if (a != null) return AgacYazi(a) + " (F basılı)";
-            OltaIsi o = OltaNe(out _, out _); return o == OltaIsi.Yok ? null : o == OltaIsi.Balik ? "Balık tut (F basılı)" : "Banttan cevher aşır (F basılı)";
+            return OltaNe(out _) == OltaIsi.Yok ? null : "Balık tut (F basılı)";
         }
 
 
@@ -328,6 +330,8 @@ namespace RitimOyunu.Harita
         private void EylemYap(bool tus = false)
         {
             if (KampEylemYap() || Eylem(out Kaynak k, out Vector3 yer, out float sn) == null) return;
+            if (!Olu && YiginYakin() != null) { EsyaKomut(ItemAction.Loot); return; }
+            if (k?.Yatak != null) { AltinKaz(k); return; }
             if (k == null && sn == 0) { Tree a = YakinAgacim(); if (a != null) KesBasla(a, !tus); else OltaBasla(!tus); return; }
             if (k != null)
             {
@@ -346,12 +350,13 @@ namespace RitimOyunu.Harita
             if (_sayac > 0) return;
             _sayacVar = false; int n = 0;
             for (int i = 0; i < _canta.Length; i++) { n += _canta[i]; _depo[i] += _canta[i]; _canta[i] = 0; }
-            Basla(); YeniKosu(); Mesaj(n > 0 ? "Çıkış başarılı, " + n + " kaynak base deposuna girdi" : "Çıkış başarılı, çantan boştu", 6);
+            string plan = BlueprintAc(); MacBitti(); Basla(); YeniKosu();
+            Mesaj((n > 0 ? "Çıkış başarılı, " + n + " kaynak çıkardın" : "Çıkış başarılı") + (plan.Length > 0 ? ". Yeni blueprint: " + plan : ". Yeni maç başladı"), 8);
         }
 
         private void BaskaBase()
         {
-            AracBirak(); _ben = (_ben + 1) % _v.Bazlar.Length; Array.Clear(_sis, 0, _sis.Length);
+            MacBitti(); _ben = (_ben + 1) % _v.Bazlar.Length; Array.Clear(_sis, 0, _sis.Length);
             foreach (Yer p in _v.Yerler) { p.kesif = p.acildi = false; p.gSev = 0; }
             foreach (Kaynak p in _v.Kaynaklar) { p.kesif = false; p.gMik = -1; }
             Array.Clear(_canta, 0, _canta.Length); Array.Clear(_depo, 0, _depo.Length);
@@ -379,7 +384,7 @@ namespace RitimOyunu.Harita
                     _yakinEngel.Add(KaynakEngel(p, i));
             }
             DovusEngeli();
-            foreach (Yaratik m in _v.Yaratiklar) if (m.Var && Mathf.Abs(m.x - _x) < 8 && Mathf.Abs(m.y - _y) < 8) _yakinEngel.Add(new Vector3(m.x, m.y, m.Govde));
+            foreach (Yaratik m in _v.Yaratiklar) if (m.Var && !Koruyucum(m.C) && Mathf.Abs(m.x - _x) < 8 && Mathf.Abs(m.y - _y) < 8) _yakinEngel.Add(new Vector3(m.x, m.y, m.Govde));
             foreach (Yer p in _v.Bazlar)
                 if (Uz(p.x - _x, p.y - _y) < 24)
                     for (int i = 0; i < Mathf.Min(5, p.sev); i++)
@@ -447,7 +452,7 @@ namespace RitimOyunu.Harita
                     Ekle(O, "cadir", X, Y, _v.Yukseklik(X, Y), -6.4f, i % 2 > 0);
                 }
             }
-            KampCanli(O);
+            KampCanli(O); BaseCanli(O);
             // adım tozu
             int ayak = Mathf.FloorToInt(_adim / Mathf.PI);
             if (_adim > 0 && ayak != _sonAyak) { _sonAyak = ayak; _toz.Add(new Vector3(_x + (ayak % 2 != 0 ? .45f : -.45f), _y + .1f, 0)); }

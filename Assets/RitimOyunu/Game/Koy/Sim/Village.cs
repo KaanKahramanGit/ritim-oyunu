@@ -5,44 +5,101 @@ using RitimOyunu.Game.Town.Sim;
 
 namespace RitimOyunu.Game.Koy.Sim
 {
+    /// <summary>Base'in bedelleri buradan ödenir: çanta ve depo birlikte.</summary>
+    public interface IBaseStore
+    {
+        /// <summary>Hepsi yetiyorsa harcar; yetmiyorsa hiçbirine dokunmaz.</summary>
+        bool TrySpend(int wood, int stone, int gold);
+        void ReturnWood(int wood);
+    }
+
+    public enum BaseResult { Ok, NotOpen, MaxLevel, Busy, NoResources, Occupied }
+
     /// <summary>
     /// Kurulmuş bir köy. Kurallar ve doluluk kasabanınkidir (TownSim, World); burada yalnız ana binanın inşaatı, haritadaki
     /// yeri ve haritada gezen karakterle ilişkisi vardır. Konumlar harita birimindedir.
     /// </summary>
     public sealed class Village
     {
-        private readonly Func<Cell, bool> _isSolid;
+        private readonly Func<Cell, bool> _isSolid, _isSolidToFriend;
+        private readonly BaseSettings _settings;
         private readonly int _visitor;
         private readonly List<Cell> _touched = new List<Cell>(), _held = new List<Cell>();
 
         public VillageGrid Grid { get; }
         public World World { get; }
         public TownSim Town { get; }
-        public MainBuilding Main { get; } = new MainBuilding(0);
-        /// <summary>Çevresini yaratık sürüsü sardı: maden ve bantlar durur, inşaat sürer. Haritanın kuralları her tik söyler.</summary>
+        public MainBuilding Main { get; }
+        public Walls Walls { get; }
+        /// <summary>Çevresini yaratık sürüsü sardı: tezgâh durur, inşaat sürer. Haritanın kuralları her tik söyler.</summary>
         public bool IsBesieged { get; set; }
         /// <summary>Köyün sahibinin inşa hızı (pasif ağaçtaki craft hızı). Haritanın kuralları söyler.</summary>
         public double BuildSpeed { get; set; } = 1;
 
-        internal Village(VillageGrid grid, TownMap map, TownSettings town)
+        internal Village(VillageGrid grid, TownMap map, TownSettings town, BaseSettings settings)
         {
             Grid = grid;
             World = new World(map.Grid);
             Town = new TownSim(World, map, town) { IsOpen = false }; // Ana bina bitince açılır
+            _settings = settings;
+            Main = new MainBuilding(settings);
+            Walls = new Walls(World, settings);
             _visitor = World.AddVisitor();
             // Yalnız binalar: haritanın ağaç ve kayalarına çarpmak haritanın işidir
             _isSolid = cell =>
             {
                 TownBuilding building = Town.BuildingAt(cell);
-                return building != null && building.Kind != BuildingKind.Belt;
+                return building != null ? building.Kind != BuildingKind.Belt : Walls.At(cell) != null;
             };
+            _isSolidToFriend = cell => _isSolid(cell) && !(Walls.At(cell)?.IsGate ?? false);
         }
 
         internal void Tick()
         {
-            Main.Tick(BuildSpeed);
+            if (Main.Tick(BuildSpeed)) Walls.SetLevel(Main.Level);
+            Walls.Tick();
             Town.IsOpen = Main.IsDone;
             if (!IsBesieged) Town.Tick();
+        }
+
+        // ---- Base ----
+
+        /// <summary>Sıradaki seviye; en üstteyse null.</summary>
+        public BaseLevel NextLevel => Main.Level < Main.MaxLevel ? _settings.Levels[Main.Level + 1] : null;
+
+        /// <summary>Bedeli ödeyip yükseltmeyi başlatır: tezgâh, sur, depo ve boss birlikte yükselir.</summary>
+        public BaseResult TryUpgrade(IBaseStore store)
+        {
+            if (!Main.IsDone) return BaseResult.NotOpen;
+            if (NextLevel == null) return BaseResult.MaxLevel;
+            if (Main.IsUpgrading) return BaseResult.Busy;
+            if (!store.TrySpend(NextLevel.Wood, NextLevel.Stone, NextLevel.Gold)) return BaseResult.NoResources;
+            Main.StartUpgrade();
+            return BaseResult.Ok;
+        }
+
+        public BaseResult TryBuildWall(Cell cell, bool gate, IBaseStore store)
+        {
+            if (!Main.IsDone) return BaseResult.NotOpen;
+            if (!Walls.CanBuild(cell, gate)) return BaseResult.Occupied;
+            if (!store.TrySpend(Walls.CostOf(cell), 0, 0)) return BaseResult.NoResources;
+            Walls.Build(cell, gate);
+            return BaseResult.Ok;
+        }
+
+        public bool DemolishWall(Cell cell, IBaseStore store)
+        {
+            if (Walls.At(cell) == null) return false;
+            store.ReturnWood(Walls.Demolish(cell));
+            return true;
+        }
+
+        /// <returns>Ana bina bu darbeyle yıkıldıysa true; köyü haritadan VillageWorld.Lose kaldırır.</returns>
+        public bool HurtMain(double damage)
+        {
+            if (Main.Body.IsBroken) return false;
+            Main.Body.Hurt(damage);
+            return Main.Body.IsBroken;
         }
 
         /// <summary>Karakter burada: gövdesinin değdiği hücrelere bina konamaz. Uzaktaysa hiçbir hücreyi tutmaz.</summary>
@@ -60,10 +117,11 @@ namespace RitimOyunu.Game.Koy.Sim
 
         /// <summary>Gövde bir binaya girdiyse en derin olandan dışarı iter.</summary>
         /// <returns>İtilen uzaklık; çakışma yoksa 0.</returns>
-        public double PushOut(ref double x, ref double y, double radius)
+        /// <param name="isFriend">Sahibi ya da takımı: kapıdan geçer.</param>
+        public double PushOut(ref double x, ref double y, double radius, bool isFriend = false)
         {
             GridPoint point = Grid.ToGrid(x, y);
-            double depth = CellBody.FindDeepest(point.X, point.Y, radius / Grid.CellSize, _isSolid, out double pushX, out double pushY);
+            double depth = CellBody.FindDeepest(point.X, point.Y, radius / Grid.CellSize, isFriend ? _isSolidToFriend : _isSolid, out double pushX, out double pushY);
             if (depth <= 0) return 0;
             x += pushX * Grid.CellSize;
             y -= pushY * Grid.CellSize;
@@ -106,6 +164,8 @@ namespace RitimOyunu.Game.Koy.Sim
         private readonly WalkMap _walk;
         private readonly IOreSource _ore;
         private readonly TownSettings _town;
+        private readonly BaseSettings _base;
+        private bool _isLost;
         private readonly Action _onTick;
         // Son bakılan yer ve son aranan çıkış; önizleme her karede aynı şeyi sorar
         private VillageGrid _site;
@@ -117,11 +177,15 @@ namespace RitimOyunu.Game.Koy.Sim
 
         public WorldClock Clock { get; }
         public VillageSettings Settings { get; }
-        /// <summary>Kurulmadıysa null.</summary>
+        /// <summary>Kurulmadıysa ya da yıkıldıysa null.</summary>
         public Village Village { get; private set; }
 
-        public VillageWorld(GroundMap ground, WalkMap walk, VillageSettings settings, TownSettings town, IOreSource ore, WorldClock clock = null)
+        /// <summary>Base'in yıkıldı; bu maçta yenisi kurulamaz.</summary>
+        public bool IsLost => _isLost;
+
+        public VillageWorld(GroundMap ground, WalkMap walk, VillageSettings settings, TownSettings town, IOreSource ore, WorldClock clock = null, BaseSettings bases = null)
         {
+            _base = bases ?? new BaseSettings();
             Clock = clock ?? new WorldClock();
             _ground = ground ?? throw new ArgumentNullException(nameof(ground));
             _walk = walk ?? throw new ArgumentNullException(nameof(walk));
@@ -154,7 +218,7 @@ namespace RitimOyunu.Game.Koy.Sim
         public SiteVerdict Check(double x, double y, double playerX, double playerY, double playerRadius, out TownMap map)
         {
             map = null;
-            if (Village != null) return SiteVerdict.AlreadyFounded;
+            if (Village != null || _isLost) return SiteVerdict.AlreadyFounded;
             double dx = playerX - Snap(x), dy = playerY - Snap(y);
             if (Math.Sqrt(dx * dx + dy * dy) > Settings.Reach) return SiteVerdict.TooFar;
             double half = TownSettings.CentreSize * Settings.CellSize / 2;
@@ -182,11 +246,23 @@ namespace RitimOyunu.Game.Koy.Sim
             _exitSite = null;
             SiteVerdict verdict = Check(x, y, playerX, playerY, playerRadius, out TownMap map);
             if (verdict != SiteVerdict.Ok) return verdict;
-            Village = new Village(new VillageGrid(Snap(x), Snap(y), Settings), map, _town);
+            Village = new Village(new VillageGrid(Snap(x), Snap(y), Settings), map, _town, _base);
             Village.SetVisitor(playerX, playerY, playerRadius);
             _site = _exitSite = null; // Harita artık köyündür
             _siteMap = null;
             return verdict;
+        }
+
+        /// <summary>Ana bina yıkıldı: köy haritadan kalkar, kurma hakkı geri gelmez.</summary>
+        public void Lose() { Restart(); _isLost = true; }
+
+        /// <summary>Yeni maç: köy kalkar, kurma hakkı geri gelir.</summary>
+        public void Restart()
+        {
+            Village = null;
+            _isLost = false;
+            _site = _exitSite = null;
+            _siteMap = null;
         }
 
         /// <summary>

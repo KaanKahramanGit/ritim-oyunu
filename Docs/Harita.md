@@ -24,8 +24,8 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 | H, K | darbe al, öl / kalk (deneme) |
 | 1, 2, 3 / 4 | yetenekler / ulti ([Beceri.md](Beceri.md)) |
 | F1-F8 | karakter seç (deneme) |
-| F | topla, çıkış yap; kampın kapısını ve sandığını açar; ağacın yanında basılı tutunca keser, oltayla su kenarında balık tutar |
-| Q, E, tekerlek | kamerayı döndür, yakınlaş; araç seçili ve imleç banttaysa tekerlek bandı çevirir |
+| F | topla, basılı tutunca altın kazar, yerdeki yığını alır, çıkış yap; kampın kapısını ve sandığını açar; ağacın yanında basılı tutunca keser, oltayla su kenarında balık tutar |
+| Q, E, tekerlek | kamerayı döndür, yakınlaş |
 | M, I | büyük harita (tıklayınca ışınlanır, yanında bölge ve boss listesi), düğme paneli |
 | T | farenin olduğu yere ışınlan (test) |
 | P | pasif yetenek ağacı ([Yetenek.md](Yetenek.md)) |
@@ -41,7 +41,7 @@ Unity'de **Ritim Oyunu > Harita sahnesini aç**, sonra Play. Harita yalnız Play
 - Altı base, ortak çıkışlar (4 saatte bir değişir), altı kaynak türü (lif, kil ve şifalı ot 31 Aralık 2026'da kalktı) ve balık, çanta ve base deposu.
 - Çarpışma, çalıya saklanma, ağaç kesme, 12 tür yaratık (aşağıda).
 - Sekiz karakter, on hareket, 360 derece yön.
-- Oyuncunun seçtiği yere bir kez kurduğu ana bina ve köyü: maden, bant, altın (aşağıda).
+- Oyuncunun seçtiği yere bir kez kurduğu base: dört seviye, sur, koruyucu boss, depo, tezgâh (aşağıda).
 
 | Karakter | Saldırı |
 | --- | --- |
@@ -91,7 +91,7 @@ Kurallar `Game/Yaratik`, sayılar `Ayarlar/YaratikAyarlari.asset`. Her aile kend
 | Taşkanlar | Çakıl: taş sanılır, basınca yuvarlanır. Yontuk: yuvanın yolunu kapatır. Oyucu: yerin altından gelir. Ocakkalp: yuvanın ocağı, yerinden ayrılmaz |
 
 **Baskın:** Dikenli seni görünce izler, köyünü bulursa kampına haber götürür. Sürü 30 saniye toplanır, köye yürür ve kuşatır;
-kuşatmada maden ve bant durur. On vuruş sürüyü dağıtır. Dikenli yolda öldürülürse baskın olmaz, kamp ertesi sabah yenisini yollar.
+kuşatmada tezgâh durur. On vuruş sürüyü dağıtır. Dikenli yolda öldürülürse baskın olmaz, kamp ertesi sabah yenisini yollar.
 Haritada dolaşan yaratıklar henüz oyuncunun canını azaltmaz ve Dikenli dışındakiler ölmez. Kamptakiler saldırır ve ölür.
 
 ## Kod
@@ -109,7 +109,8 @@ Haritada dolaşan yaratıklar henüz oyuncunun canını azaltmaz ve Dikenli dı�
 | `Kod/HaritaEsya.cs` | eşyaları haritaya bağlar: çanta, eldeki silah, uçan balta, fener, olta |
 | `Kod/HaritaBina.cs` | ana bina sergisi (yalnız ön izleme, kural içermez) |
 | `Kod/HaritaArayuz.cs` | deneme arayüzü (IMGUI) |
-| `Kod/HaritaKoy.cs` | köyü haritaya bağlar: fare, inşa menüsü, çarpışma, sis |
+| `Kod/HaritaKoy.cs` | base'i haritaya bağlar: yer seçme, fare, inşa menüsü, çarpışma |
+| `Kod/HaritaBase.cs` | surun ve ana binanın aldığı hasar, koruyucu boss, depo, altın kazma, yerdeki yığınlar |
 | `Kod/HaritaSinematik.cs` | açılış filmi ve menünün arkasındaki döngü; video yoksa menü resimle açılır |
 | `Kod/HaritaAnaMenu.cs` | yükleme ekranı, ana menü, karakter seçme, Esc menüsü |
 | `Kod/HaritaAyar.cs` | oyuncunun ayarları ve sayfası |
@@ -128,34 +129,53 @@ Haritayı `Tools/Harita/uret.py` üretir, `orman.py` ağaç ekler (`uret.py` yen
 Yeni karakter paketi: `Tools/Harita/karakter_paketle.py`. Haritanın tarayıcıdaki ilk hâli: `Tools/Harita/onizleme`
 (klasörde `python3 -m http.server` çalıştırıp açın; yeni yedi karakterin animasyonları orada yok).
 
-## Köy
+## Base
 
-Oyuna başlangıç kampında, köysüz başlanır. Sağ alttaki menüden **Ana bina** seçilip haritada istenen yere tıklanır, küçük bir
-onaydan sonra kurulur. Hak tektir: ana bina taşınmaz, yıkılmaz, ikinci kez kurulmaz. Ücretsizdir ve 10 saniyede biter; bu sırada
-gezilebilir. Bitince çevresinde iki cevher yatağı ortaya çıkar ve maden, bant, yık açılır (köyün yakınındayken).
+Oyuna başlangıç kampında, base'siz başlanır. Sağ alttaki menüden **Ana bina** seçilip haritada istenen yere tıklanır, küçük bir
+onaydan sonra kurulur; onay kutusu o bölgenin koruyucu boss'unu da yazar. Hak tektir: taşınmaz, yıkılırsa o maçta yenisi kurulmaz.
+Ücretsizdir ve 10 saniyede biter. Bitince boss gelir; sur, kapı, yık ve yükselt açılır (base'in yakınındayken).
 
-Yer seçerken 3x3'lük yer, köy alanının sınırı ve cevherin çıkacağı yerler görünür; yeşil uygun, kırmızı değil, nedeni menüde yazar.
-Uygun yer: su, dağ, ağaç, kaya, saklanma çalısı, kaynak, kamp, çıkış, mağara, harabe gibi yerlerin dışında, düz, karaktere en çok 12 birim uzakta
-ve çevresinde iki cevher yatağıyla bant yoluna yer olan yerdir. Bina konunca karakter ağaç, su ve bina arasında kapalı kalacaksa kurulmaz ("Çıkışını kapatır"; hesap
-`Game/Koy/Sim/WalkMap.cs`). Haritanın %12'si, yürünür karanın %17'si uygundur; asıl engel
-ağaçlardır. Yine de yürünen noktaların %97'sinde 12 birim içinde uygun bir yer vardır.
-
-Yaratığın değdiği hücreye maden konmaz, bant konur. Maden ve bantlar karakteri kapatabilir ama her zaman içeriden yıkılabilir.
-Binaların altında kalan ot, saz ve çiçek çizilmez, yıkınca geri gelir. Ölü karakter kuramaz ve inşa edemez. Köyün iki haritada da
+Uygun yer: su, dağ, ağaç, kaya, saklanma çalısı, kaynak, kamp, çıkış, mağara, harabe gibi yerlerin dışında, düz, karaktere en çok 12 birim
+uzakta olan yerdir. Bina konunca karakter ağaç, su ve bina arasında kapalı kalacaksa kurulmaz ("Çıkışını kapatır"; hesap `Game/Koy/Sim/WalkMap.cs`).
+Binaların altında kalan ot, saz ve çiçek çizilmez, yıkınca geri gelir. Ölü karakter kuramaz ve inşa edemez. Base iki haritada da
 çerçeveli kamp simgesiyle görünür.
 
-Kurallar kasabanınkilerin aynısıdır; altın, F ile toplanan kaynaklardan ve çantadan ayrıdır. Köy dünya saatiyle işler: oyuncu
-uzaktayken, çıkış yapınca ya da başlangıç kampı değişince de yerinde kalır ve üretir. Sayılar `Game/Koy/Sim/VillageSettings.cs`
-dosyasındadır, başlangıç değeridir:
+**Seviye.** Tezgâh, boss, depo ve sur hep base'in seviyesindedir. Yükselirken base eski seviyesiyle çalışmayı sürdürür.
 
-| Değer | Şimdi | Neden |
-| --- | --- | --- |
-| hücre | 2 birim | karakterin gövdesi 1,2 birim; bir hücrelik aradan rahat geçer. Ana bina 6 birim, çadır kadar |
-| inşa yarıçapı | 13 birim | yaklaşık 80 hücre; büyüme kuralı sonra |
-| eğim sınırı | ana binanın altında 1 birim | bina havada ya da gömülü durmasın |
-| cevher yatağı | 2 tane, her biri 2x2 hücre | GEÇİCİ: `TemporaryOre` uydurur. Haritadaki gerçek kaynaklardan mı geleceği ekibe soruldu |
+| Seviye | Bedel | Süre | Sur parçası | Ana bina | Depo | Boss | Boss'un açılan özelliği | Dönüşü |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | ücretsiz | 10 sn | 150 | 800 | 10 göz | 400 | düz vuruş ve 1. yetenek | 2 dk |
+| 1 | 60 odun, 50 altın | 15 sn | 300 | 1200 | 20 | 650 | 2. yetenek | 2,5 dk |
+| 2 | 150 odun, 150 altın | 20 sn | 500 | 1700 | 30 | 900 | 3. yetenek, 2 yardımcı | 3 dk |
+| 3 | 250 odun, 250 altın, 150 taş | 30 sn | 750 | 2400 | 40 | 1200 | yarı canın altında hızlanır, 4 yardımcı | 3,5 dk |
 
-Ana binanın seviyesi ve inşaat süreleri `MainBuilding.cs` dosyasındadır; şimdilik yalnız seviye 0 var.
+Bedeller, süreler ve ana binanın canı başlangıç değeridir, oynanarak ayarlanacak. Seviye atlayınca surun, ana binanın ve boss'un canı
+dolmaz; yalnız aradaki fark eklenir (120/300 olan 320/500 olur).
+
+**Sur.** Parçası 2 odundur, basılı tutup sürükleyerek çizilir. Kapı boş yere ya da duran surun üstüne konur, yalnız sahibine ve takımına
+açılır, canı surun yarısıdır. Son darbeden 20 saniye sonra onarım başlar, saniyede %1. Yıkılan parça geri gelmez, yeniden çizilir.
+Yık, sağlam parçanın odununu geri verir. Yaratığın ya da bir oyuncunun değdiği hücreye sur konmaz.
+
+**Boss.** Bölge belirler: orta ve kuzey Koca Boynuz, batı Çağıran, güney ve doğu Ocakkalp (kuzey ve doğu kendi boss'ları çizilene kadar
+böyle). Saldırıları sıra sıra aynı hasarda ve aynı beklemededir. Sahibine ve takımına dokunmaz, base'inden ayrılmaz. Çağıran ve Ocakkalp
+yürümez: rakip uzaktaysa toprağa girip yanında çıkar. Kendi boss'un yolunu kesmez ve sen ona vuramazsın. Düşen yardımcı 45 saniyede döner.
+
+**Altın.** Haritadaki 80 yatak tükenir ve o maçta dolmaz. Yanında F basılı tutulur. En çok 50 altın taşınır; ölünce olduğu yere düşer, yanına
+gidip F ile alınır. Ortaya 600 birimden yakın yatak zengin, 1000'den yakın olan orta, kalanı küçüktür; zengin olan hem daha çok altın
+taşır hem daha hızlı kazılır. Küçük yatak da 3. seviyeye yeter.
+
+**Yıkılma ve maç sonu.** Ana binanın canı bitince base kalkar, deposu yerde sandık olarak kalır ve herkes alabilir. Haritadan çıkınca maç biter:
+base ve depo sıfırlanır, yataklar dolar.
+
+**Tek başına denemek için:** base'in yakınındayken menünün üstündeki **Deneme: base'ine saldır** düğmesi kendi base'ini sana düşman yapar: boss
+saldırır, kapı kapanır, sur ve ana bina vurulabilir. Çanta sayfasındaki **Deneme: kaynak ver** odun, taş ve altın verir.
+
+Odada base hâlâ kapalıdır; odaya girince base'in kalkar. Görseller geçicidir: sur için haritanın kazık, duvar ve kapı çizimleri, yardımcılar ve
+boss'lar için yaratık çizimleri kullanılır.
+
+Sayılar: `Harita/Resources/Harita/BaseAyarlari.asset` (seviye, sur, altın), `EsyaAyarlari.asset` (tezgâh), `Ayarlar/YaratikAyarlari.asset` içinde
+**Guard** (boss). Yer seçme sayıları `Game/Koy/Sim/VillageSettings.cs` dosyasındadır: hücre 2 birim, inşa yarıçapı 15, eğim sınırı 1.
+Kasabanın maden ve bant kodu (`Game/Town`) duruyor ama haritada kullanılmıyor.
 
 **Çizimler.** PNG'ler `Assets/RitimOyunu/Game/Koy/Unity/Resources/Koy/Cizim` klasörüne aşağıdaki adlarla konur; dosya yoksa kodla
 boyanan yer tutucu görünür. İçe aktarma ayarları kendiliğinden yapılır. Boylar ve ayak noktaları `Game/Koy/Sim/ArtTable.cs` dosyasındadır.
@@ -165,19 +185,12 @@ Hepsi saydam zeminli PNG, eni ve boyu 4'ün katıdır.
 | --- | --- | --- | --- |
 | `ana-bina-0.png` (sonra `-1`, `-2`...) | 1024x1024 | resmin eni 8,5 birim | önden, 48 derece yukarıdan; tabanı yuvarlak ya da sekizgen, ayağı alt ortada, alttan %4 boşluk |
 | `ana-bina-insaat.png` | 1024x1024 | 8,5 birim | ana binayla aynı yer ve taban |
-| `maden.png` | 512x512 | 2,6 birim | ana bina gibi |
-| `cevher.png` | 128x128 | 0,9 birim | önden, ayağı alttan %10 |
-| `duman.png` (istenirse) | 128x128 | 0,8 birim | yumuşak top, ortadan |
-| `bant-duz.png` | 256x256 | bir hücre, 2x2 birim | tam tepeden; akış alttan üste, üst ve alt kenarı kesintisiz |
-| `bant-kose.png` | 256x256 | bir hücre | tam tepeden; soldan girer, üstten çıkar (sağdan giriş aynalanır) |
-| `bant-uc.png` | 256x256 | bir hücre | tam tepeden; alttan gelir, üstte biter |
-| `cevher-yatagi.png` | 256x256 | bir hücre, yan yana dört tane | tam tepeden |
 
-Akış oku ve kırmızı açık uç işareti kodla çizilir, resimlere konmaz. Gölge ve ışık da oyundan gelir.
+Çizilecek yeni parçalar: dört seviye sur, kapı (açık ve kapalı), depo sandığı, tezgâh, kuzeyin ve doğunun boss'ları. Gölge ve ışık oyundan gelir.
 
 `harita-dene` komutları: `koy uygun x y` (nedenini yazar), `koy kur x y` (onay sormaz; ikisi de harita noktası), `koy durum`. Köy
-kurulunca, hücreler ana binanın ortasına göre (x doğu, y kuzey): `koy arac ana|maden|bant|yik|yok`, `koy koy x y`,
-`koy surukle x1 y1 x2 y2`, `koy cevir x y`.
+kurulunca, hücreler ana binanın ortasına göre (x doğu, y kuzey): `koy arac ana|sur|kapi|yik|yok`, `koy koy x y`,
+`koy surukle x1 y1 x2 y2`, `koy yukselt`, `koy rakip 0|1`, `koy hasar n`. `koy altin` en yakın dolu yatağa götürür.
 
 ## Kararlar (30 Aralık 2026, Kaan)
 
@@ -335,7 +348,7 @@ Kurallar `Game/Yaratik/Sim/CreatureSim.Trial.cs`, ekran `Harita/Kod/HaritaKamp.c
 - Savaşçının önden ve arkadan kılıç kareleri eldeki çizimlerden kol döndürülerek yapıldı.
 - Ok, büyü, şişe ve dalgalar kodla çizilen geçici efektlerdir.
 - Yaratıkların yürüyüşü çizildi, saldırı ve ölüm çizimleri yok. Birçok nesne hâlâ kodla çizilmiş yer tutucudur.
-- Köy çizimleri yer tutucudur; ana bina, maden, bant ve cevher çizimleri üretilecek (liste yukarıda). Ok ve büyü binaların içinden geçer.
+- Köy çizimleri yer tutucudur; ana bina, sur, kapı ve boss çizimleri üretilecek (liste yukarıda).
 - Haritanın otomatik testi yok (köyün var); sahne Unity içinde `harita-dene` ile gezilerek denendi.
 
 Karakter animasyonları, karakterler, kule, çadır ve boynuzlu yaratık AI ile üretildi (ElevenLabs, gpt-image-2.6-sunburst); yetenek ve ağaç görselleri, portreler, menü ve yükleme resimleri Higgsfield ile. Steam beyanına yazılmalı.

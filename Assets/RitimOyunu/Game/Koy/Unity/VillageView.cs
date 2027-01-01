@@ -22,13 +22,12 @@ namespace RitimOyunu.Game.Koy.Client
             Good = new Color(0.42f, 0.72f, 0.42f);
         internal static readonly Vector2 North = new Vector2(0f, -1f);
 
-        private static readonly Color Arrow = new Color(0.90f, 0.86f, 0.68f), Dark = new Color(0.15f, 0.14f, 0.14f),
+        private static readonly Color Arrow = new Color(0.90f, 0.86f, 0.68f),
             Line = new Color(0.90f, 0.84f, 0.66f);
 
         private readonly Village _village;
         private readonly ArtTextures _art = new ArtTextures();
         private readonly List<MeshObject> _objects = new List<MeshObject>();
-        private readonly List<PlannedBelt> _planned = new List<PlannedBelt>();
 
         // Yere yatanlar
         private readonly FlatMesh _beds, _straight, _corners, _ends, _signs, _marks;
@@ -226,10 +225,9 @@ namespace RitimOyunu.Game.Koy.Client
         }
 
         /// <param name="pointed">İmlecin hücresi; yoksa null.</param>
-        /// <param name="direction">Bant aracında konacak yön.</param>
-        public void DrawMarks(TownTool tool, Cell? pointed, Direction direction, bool blocked = false)
+        /// <param name="valid">Araç o hücrede iş görür mü?</param>
+        public void DrawMarks(Cell? pointed, bool valid, bool demolish)
         {
-            TownSim town = _village.Town;
             _marksObject.SetActive(true);
             _mainObject.SetFloat("_Gorun", BuildingAlphaWhileBuilding);
             _marks.Clear();
@@ -237,31 +235,11 @@ namespace RitimOyunu.Game.Koy.Client
             for (int x = 0; x < _village.World.Width; x++)
             {
                 var cell = new Cell(x, y);
-                if (!_village.World.IsObstacle(cell) && town.BuildingAt(cell) == null) DrawFrame(cell, 0.05f, 0.03f, Fade(Line, 0.35f));
+                if (!_village.World.IsObstacle(cell) && _village.World.BuildingAt(cell) == 0) DrawFrame(cell, 0.05f, 0.03f, Fade(Line, 0.35f));
             }
-
-            town.GetPlanned(_planned);
-            foreach (PlannedBelt planned in _planned) DrawGhost(planned.Cell, true, planned.Direction);
-            if (pointed.HasValue)
-            {
-                Cell cell = pointed.Value;
-                if (tool == TownTool.Demolish) DrawFrame(cell, 1.3f, 0.12f, town.CanDemolish(cell) || town.IsWaiting(cell) ? Good : Bad);
-                else if (tool == TownTool.Belt && town.IsBelt(cell)) DrawFrame(cell, 0.5f, 0.08f, Line); // Tık burada çevirir
-                else
-                {
-                    BuildingKind kind = tool == TownTool.Mine ? BuildingKind.Mine : BuildingKind.Belt;
-                    DrawGhost(cell, !blocked && town.CanPlace(kind, cell) == PlaceResult.Ok, kind == BuildingKind.Belt ? direction : (Direction?)null);
-                }
-            }
+            if (pointed.HasValue && demolish) DrawFrame(pointed.Value, 1.3f, 0.12f, valid ? Good : Bad);
+            else if (pointed.HasValue) _marks.Add(MapPoint(pointed.Value), North, 0.88f, 0.88f, 0.1f, Fade(valid ? Good : Bad, 0.6f));
             _marks.Write();
-        }
-
-        private void DrawGhost(Cell cell, bool valid, Direction? arrow)
-        {
-            Vector2 at = MapPoint(cell);
-            float level = _village.Town.BuildingAt(cell) == null ? 0.1f : 1.3f;
-            _marks.Add(at, North, 0.88f, 0.88f, level, Fade(valid ? Good : Bad, 0.6f));
-            if (arrow.HasValue) DrawArrow(_marks, at, Forward(arrow.Value), level + 0.1f, Dark);
         }
 
         private void DrawFrame(Cell cell, float above, float half, Color color)

@@ -64,7 +64,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         {
             to.Clear();
             foreach (DangerZone z in _zones)
-                to.Add(new DangerState { Id = z.Id, Creature = z.Creature.Id, Attack = Array.IndexOf(_set.Arms[(int)z.Creature.Species].Attacks, z.Attack), Start = (int)(z.StartTick - Tick), Hit = (int)(z.HitTick - Tick), X = z.X, Y = z.Y, DirX = z.DirX, DirY = z.DirY, Radius = z.Radius });
+                to.Add(new DangerState { Id = z.Id, Creature = z.Creature.Id, Attack = Array.IndexOf(ArmsOf(z.Creature).Attacks, z.Attack), Start = (int)(z.StartTick - Tick), Hit = (int)(z.HitTick - Tick), X = z.X, Y = z.Y, DirX = z.DirX, DirY = z.DirY, Radius = z.Radius });
         }
 
         /// <param name="late">Durum bu kadar tik geriden gelir.</param>
@@ -74,7 +74,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             foreach (DangerState s in from)
             {
                 if (s.Creature < 0 || s.Creature >= _creatures.Count || _zones.Exists(z => z.Id == s.Id)) continue;
-                CreatureAttack[] attacks = _set.Arms[(int)_creatures[s.Creature].Species].Attacks;
+                CreatureAttack[] attacks = ArmsOf(_creatures[s.Creature]).Attacks;
                 if (s.Attack < 0 || s.Attack >= attacks.Length) continue;
                 _zones.Add(new DangerZone { Id = s.Id, Creature = _creatures[s.Creature], Attack = attacks[s.Attack], X = s.X, Y = s.Y, DirX = s.DirX, DirY = s.DirY, Radius = s.Radius, StartTick = Tick + s.Start - late, HitTick = Tick + s.Hit - late });
             }

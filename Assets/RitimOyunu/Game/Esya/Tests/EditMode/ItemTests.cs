@@ -12,6 +12,13 @@ namespace RitimOyunu.Game.Esya.Tests
             public int Wood { get; set; }
             public int Stone { get; set; }
             public void Spend(int wood, int stone) { Wood -= wood; Stone -= stone; }
+
+            // Tür 0: sınırsız, tür 1: altın gibi sınırlı
+            public readonly int[] Bag = new int[2];
+            public int Kinds => 2;
+            public int Carried(int kind) => Bag[kind];
+            public int Room(int kind) => kind == 1 ? 50 - Bag[1] : 100000;
+            public void Carry(int kind, int change) => Bag[kind] += change;
         }
 
         private sealed class Rig
@@ -98,7 +105,8 @@ namespace RitimOyunu.Game.Esya.Tests
             Assert.IsFalse(rig.Sim.Give(0, rig.Item("olta")));
             rig.Sim.SetState(0, false, true);
             rig.Materials.Wood = rig.Materials.Stone = 100;
-            Assert.AreEqual(ItemResult.BagFull, rig.Do(ItemAction.Craft));
+            Assert.AreEqual(ItemResult.BagFull, rig.Do(ItemAction.Craft, rig.Recipe("olta")));
+            Assert.AreEqual(ItemResult.BagFull, rig.Do(ItemAction.Forge));
             Assert.AreEqual(100, rig.Materials.Wood);
             rig.Do(ItemAction.Equip);
             rig.Sim.Give(0, rig.Item("olta"));

@@ -102,7 +102,7 @@ namespace RitimOyunu.Harita
                     m.H = Mathf.Max(m.H, zemin + 1.1f);
                     bitti = m.Yol >= m.Menzil || zemin > m.H0 + 2.5f;
                     if (m.Yol > 1) foreach (int e in _v.Engeller(m.X, m.Y)) { Vector4 q = _v.Engel(e); if (q.w > .5f && Uz(m.X - q.x, m.Y - q.y) < q.z) { bitti = true; break; } }
-                    if (KampaCarpti(m)) { bitti = true; break; }
+                    if (KampaCarpti(m) || YapiyaCarpti(m)) { bitti = true; break; }
                     int kim = MermiDegdi(m);
                     if (kim >= 0 && m.Beceri != null) { bitti = BeceriDegdi(m, kim); continue; }
                     if (kim >= 0) { if (m.Tur == MermiTur.Ok) UzakVur(m.Agir ? RangedKind.HeavyArrow : RangedKind.Arrow, m.Sahip, kim, m.X - m.Dx * 3, m.Y - m.Dy * 3); bitti = true; }

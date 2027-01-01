@@ -149,11 +149,29 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 
 **YENİ**
 - Kasaba görünmez sabit saatle çalışır. Kuleler, madenler ve bantlar bu saate bağlıdır.
+- **KARAR (2 Ocak 2027, Rol 1 ve Kaan; kodda, oynanıp onaylanmadı):** base tek bir seviyedir (0-3). Crafting bench, boss, stash ve sur onunla birlikte yükselir. Hedef: seviye 1 yaklaşık 4., seviye 2 9., seviye 3 15. dakikada. Bedel: seviye 1 odun ve altın, seviye 2 aynılarının fazlası, seviye 3 daha da fazlası ve taş. Boss parçası istenmez: yalnız base'de oynamak da bir seçenek olarak kalır. Nasıl oynandığı ve bütün sayılar: [Docs/Harita.md](Docs/Harita.md), "Base".
+  - **Altın kaynağı:** haritada hazır durur, base kurulunca yanında çıkmaz; base ona göre stratejik bir yere kurulur. **Bant ve maden kalktı.** Oyuncu altını kazıp sınırlı miktarda elle taşır. Yatak tükenir ve aynı yatağı birden çok oyuncu kullanabilir. Taş altından daha yaygındır. Yukarıdaki bantlı KARAR maddeleri (oyuncu taşıma, zehir taşıma, rezonans modülü) ve Yağmacıların bant hedefi bu yüzden sahipsiz kaldı: **AÇIK**.
+  - **Crafting bench:** seviye 0 beyaz (modsuz), 1 mavi (2 rastgele mod), 2 üç rastgele mod, 3 üç rastgele mod ve %5 unique (seviye 2'den tek farkı unique şansıdır). Çıkan silah seçilmez, blueprint'i açık silahlardan rastgele gelir.
+  - **Blueprint:** bir silahla haritadan çıkış yapınca açılır. Unique için de gerekir; açık unique blueprint'i yoksa sıradan silah çıkar. Yalnız base'de oynayan yeni blueprint alamaz, bu bilerek dışarı çıkmaya teşvik eder. Baştan açık silahlar: Kınlı Kılıç, Üçleme Hançerleri, Dönen Balta, Kor Çekici. Ban sistemi şimdilik yalnız fikir: oyuncu belli sayıda silahı havuzundan çıkarır, baştan açık olanlar banlanamaz, havuzda en az 8 silah kalır.
+  - **Boss:** ateş eden kulenin yerine geçer. Her base'in kendi boss'u vardır, yalnız savunur, saldırıya gönderilemez. Hangi boss'un geleceğini base'in kurulduğu bölge belirler, hepsi aynı güçtedir. Seviye atladıkça yeni özellik açılır, 2. seviyeden sonra yardımcıları gelir. Ölünce bekleme süresinden sonra geri gelir.
+  - **Sur:** base'e girmek için yıkılır. Oyuncu parça parça çizer. Canı vardır, hasar zamanla kendiliğinden onarılır. Seviye atlayınca can dolmaz, yalnız artan miktar eklenir.
+  - **Stash:** 10 gözle başlar, her seviyede 10 artar; kaynak ve ekipman aynı gözleri paylaşır. Yalnız o maçın deposudur, çıkarılacak eşya envantere alınmalıdır. Base yıkılınca yağmalanır.
+  - **Enchantmaster (kodda yok):** lobide durur, eşyanın boş slotuna mod ekler; mod sayısı arttığı için nadirliği de yükselir. Malzeme ister, eklenen mod rastgeledir, seçim yoktur (şimdilik). Unique'lere de mod eklenebilir. Mod yalnız sayı artırır, kural değiştirmez. Mod listesi henüz yok: eşya şimdilik yalnız mod sayısını taşır, modların etkisi yoktur.
+
+**ÖNERİ (base'i kodlarken doldurulan boşluklar, 2 Ocak 2027; onay bekliyor)**
+- Taşınan altın en çok 50'dir ve ölünce olduğu yere düşer. Öteki kaynakların taşıma sınırı yok.
+- Üç altın yatağı: zengin olan ortaya yakın ve daha hızlı kazılır. Küçük yatak da seviye 3'e yeter, yalnız daha geç.
+- Ana binanın canı vardır (800, 1200, 1700, 2400). Biterse base yıkılır, deposu yerde sandık olarak kalır, o maçta yenisi kurulamaz. Yıkılan base'in zindana dönüşmesi ayrı iştir.
+- Yıkılan sur parçası kendiliğinden gelmez, 2 odunla yeniden çizilir. Kapıdan yalnız sahibi ve takımı geçer, canı surun yarısıdır.
+- Sur ve binalar bütün okları, büyüleri ve mermileri durdurur; savunanınkileri de.
+- Kuşatma altında tezgâh çalışmaz. (Baskına gelen Boynuzlular sura henüz vurmaz.)
+- Haritadan çıkınca maç biter: base ve depo sıfırlanır, yataklar dolar. Çıkarılan kaynaklar ayrı durur ve maçta harcanamaz.
+- Tezgâhın bedeli her silahta aynıdır (15 odun, 20 taş); hangisinin çıkacağı önceden belli olmadığı için.
 
 **ÖNERİ**
 - Binalar istenen yere ve açıya konur. Bantlar serbest çizilir, ucu makinenin giriş veya çıkış noktasına yaklaşınca oraya oturur. Kaan'ın bant kodunda akış ve üretim kuralları korunur, yerleşim ve yön kısmı yeniden yazılır.
 - İnşa artık zamanlama istemez; tıklayınca kurulur.
-- Duvarlar can yerine darbe sayısıyla dayanır. Kule geliştirmesi hızı değil hasarı veya etkiyi artırır.
+- Duvarlar can yerine darbe sayısıyla dayanır (**DEĞİŞTİ**, 1 Ocak 2027: canı var, yukarıda). Kule geliştirmesi hızı değil hasarı veya etkiyi artırır.
 - Zehir, elektrik, soğuk ve yağ bantta, kulede, zeminde ve silahta farklı davranır, birleşince tepkime verir. İlk sürümde yalnızca zehir ve elektrik.
 
 ## 6. Düşmanlar, zindanlar ve harita

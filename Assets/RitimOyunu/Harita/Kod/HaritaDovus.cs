@@ -118,7 +118,7 @@ namespace RitimOyunu.Harita
             }
             foreach (Rakip r in _otekiler) if (_sim.Fighters[r.Id].IsAlive && _sim.CanHarm(Ben, r.Id) && Gorunur(r.Id)) Dene(r.GX, r.GY, KarakterBoy, 1.3f);
             foreach (Turret t in _taret.Turrets) { Vector2 p = Haritada(t.X, t.Z); if (_sim.CanHarm(Ben, t.Owner) && Gorur(p.x, p.y)) Dene(p.x, p.y, TaretBoy, 1.3f); }
-            foreach (Yaratik m in _v.Yaratiklar) if (m.Var && Mathf.Abs(m.gx - _x) < 70 && Mathf.Abs(m.gy - _y) < 70 && Gorur(m.gx, m.gy)) Dene(m.gx, m.gy, m.Tepe, Mathf.Max(1, m.Govde));
+            foreach (Yaratik m in _v.Yaratiklar) if (m.Var && !Koruyucum(m.C) && Mathf.Abs(m.gx - _x) < 70 && Mathf.Abs(m.gy - _y) < 70 && Gorur(m.gx, m.gy)) Dene(m.gx, m.gy, m.Tepe, Mathf.Max(1, m.Govde));
             if (en < float.MaxValue) return yer;
             Ray isin = kamera.ScreenPointToRay(_fare); float k = (_h + (yere ? 0 : 2.8f) - isin.origin.y) / isin.direction.y; Vector3 o = isin.origin + isin.direction * k;
             return new Vector2(o.x, -o.z);

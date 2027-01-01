@@ -66,11 +66,11 @@ namespace RitimOyunu.Harita
             foreach (Rakip r in _otekiler) // deneme rakibi yaratıkları ilgilendirmez
             {
                 Fighter f = _sim.Fighters[r.Id];
-                _yarHedef[r.Id] = new CreatureTarget { X = r.X, Y = r.Y, LookX = r.Dx, LookY = r.Dy, IsHidden = f.IsHidden, IsCrouching = r.Cokmus, IsIgnored = !Online || !f.IsAlive, IsLit = r.Fenerli };
+                _yarHedef[r.Id] = new CreatureTarget { X = r.X, Y = r.Y, LookX = r.Dx, LookY = r.Dy, IsHidden = f.IsHidden, IsCrouching = r.Cokmus, IsIgnored = !Online || !f.IsAlive, IsGuardPrey = f.IsAlive, IsLit = r.Fenerli };
             }
             _yarKoy.Clear(); if (Koyum != null) _yarKoy.Add(new VillageSpot { X = (float)Koyum.Grid.CentreX, Y = (float)Koyum.Grid.CentreY });
             _yar.Step(YaratikHedefleri(), _yarKoy, IsikSaati, _gunNo); // "hep gece" seçiliyse yaratıklar için de gecedir
-            YaratikVurdu(); _savas.Step(_yarHedef);
+            _koruyucu?.Step(); YaratikVurdu(); _savas.Step(_yarHedef);
             foreach (CreatureEvent o in _yar.Events) YaratikOldu(o);
             foreach (CampEvent o in _savas.Events) SavasOldu(o);
             _yar.ClearEvents(); _savas.ClearEvents(); YaratikGorsel();
@@ -118,7 +118,8 @@ namespace RitimOyunu.Harita
                 foreach (Creature t in _yar.Trials) if (t.IsAlive) return;
                 Mesaj("Deneme alanı temizlendi, R ile yenile", 6); return;
             }
-            if (c.IsCamp)
+            if (c.IsGuard && _koruyucu != null && c == _koruyucu.Boss && o.Kind == CreatureEventKind.Died) Mesaj("Koruyucun düştü, " + Mathf.RoundToInt(_koruyucu.Now.Respawn) + " sn sonra döner", 6);
+            if (c.IsCamp || c.IsGuard)
             {
                 if (o.Kind == CreatureEventKind.Spawned) { FilmOynat(Film.Duman, o.X, o.Y, 2.4f, .6f, Ak); Cal(_sesBlok, ses * .5f); }
                 else if (o.Kind == CreatureEventKind.Died) { FilmOynat(Film.Duman, o.X, o.Y, 2.6f, .6f, Ak); Cal(_sesKirik, ses * .7f); }
@@ -132,7 +133,7 @@ namespace RitimOyunu.Harita
                 case CreatureEventKind.Died: Mesaj("Dikenli öldü, kampı yarın yenisini yollar", 5); break;
                 case CreatureEventKind.RaidGathering: Cal(_sesKukre, Mathf.Max(.55f, uzak)); Mesaj("Boynuzlular kükredi: sürü 30 saniye sonra köyüne yürüyecek", 8); break;
                 case CreatureEventKind.RaidMarching: Mesaj("Sürü köyüne yürüyor", 6); break;
-                case CreatureEventKind.RaidArrived: Mesaj("Sürü köyünü sardı, maden ve bantlar durdu", 7); break;
+                case CreatureEventKind.RaidArrived: Mesaj("Sürü köyünü sardı, tezgâh durdu", 7); break;
                 case CreatureEventKind.RaidBroken: Mesaj("Sürü dağıldı", 5); break;
             }
         }
@@ -143,7 +144,7 @@ namespace RitimOyunu.Harita
             Clan k = _yar.RaidOn(0); if (k == null) return "";
             string vur = ", dağıtmak için vuruş " + k.RaidHits + "/" + yaratikAyari.Creatures.RaidHits;
             return k.Raid == RaidState.Gathering ? "Boynuzlular toplanıyor: " + Mathf.CeilToInt((k.RaidPhaseEnd - _yar.Tick) / 60f) + " sn"
-                : k.Raid == RaidState.Marching ? "Sürü köyüne geliyor" + vur : "Köyün kuşatma altında, üretim durdu" + vur;
+                : k.Raid == RaidState.Marching ? "Sürü köyüne geliyor" + vur : "Köyün kuşatma altında, tezgâh durdu" + vur;
         }
 
         // ------------------------------------------------------------------ görüntü
@@ -157,7 +158,7 @@ namespace RitimOyunu.Harita
                 Yumusat(c.PrevX, c.PrevY, c.X, c.Y, k, out m.gx, out m.gy);
                 float d = Uz(m.gx - _x, m.gy - _y); if (d > 100) continue;
                 if (c.ShowsNotice) _bakan.Add(m);
-                else if (d < 17 && c.IsSolid && !c.IsShow && !c.IsTrial && !c.IsCamp && c.Species != Species.Sentry && c.Mood != Mood.Pile) _yakinMob = true;
+                else if (d < 17 && c.IsSolid && !c.IsShow && !c.IsTrial && !c.IsCamp && !c.IsGuard && c.Species != Species.Sentry && c.Mood != Mood.Pile) _yakinMob = true;
                 float yan = c.FaceX * ca + c.FaceY * sa; if (Mathf.Abs(yan) > .15f) m.f = yan < 0; // kamera dönünce de gittiği yana baksın
                 if (c.Sink >= .98f || !_sisYok && d >= _gorus * .93f) continue;
 

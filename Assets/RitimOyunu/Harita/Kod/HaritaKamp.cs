@@ -101,7 +101,7 @@ namespace RitimOyunu.Harita
         private void Vur(Yaratik m, float a, float b, float sure, double hasar, int sahip = Ben, DamageType tur = DamageType.Melee, AbilitySettings beceri = null, double guc = 1)
         {
             if (Misafir) return; // sonucu oda sahibi bildirir
-            Vector2 atan = Yeri(sahip); if (_savas != null && !_savas.CanHurt(m.C, atan.x, atan.y)) return; // çitin dışından avlanılmaz
+            Vector2 atan = Yeri(sahip); if (_savas != null && !_savas.CanHurt(m.C, atan.x, atan.y) || m.C.IsGuard && !BaseDusmani(sahip)) return; // çitin dışından avlanılmaz
             if (beceri != null && beceri.Push < 0) // çeken yetenek: atanın yanına kadar gelir
             {
                 sure = Mathf.Clamp(Uz(a, b) - ((float)dovusAyari.Combat.PullGap * Olcek + m.Govde), 0, (float)-beceri.Push * Olcek) / yaratikAyari.Creatures.PushSpeed; a = -a; b = -b;
@@ -157,11 +157,11 @@ namespace RitimOyunu.Harita
         {
             foreach (Yaratik m in _v.Yaratiklar)
             {
-                Creature c = m.C; if (c.MaxHealth <= 0 || !c.IsSolid || !c.IsTrial && !c.IsCamp && c.Health >= c.MaxHealth || c.IsCamp && c.Mood == Mood.Sleep || Mathf.Abs(m.gx - _x) > 60 || Mathf.Abs(m.gy - _y) > 60 || !Gorur(m.gx, m.gy)) continue;
+                Creature c = m.C; if (c.MaxHealth <= 0 || !c.IsSolid || !c.IsTrial && !c.IsCamp && !(c.IsGuard && (int)c.Species % 4 == 3) && c.Health >= c.MaxHealth || c.IsCamp && c.Mood == Mood.Sleep || Mathf.Abs(m.gx - _x) > 60 || Mathf.Abs(m.gy - _y) > 60 || !Gorur(m.gx, m.gy)) continue;
                 bool boss = (int)c.Species % 4 == 3; Vector2 p = Ekran(m.gx, m.gy, _v.Yukseklik(m.gx, m.gy) + m.Tepe + .5f); float en = boss ? 150 : 70;
-                Cubuk(new Rect(p.x - en / 2, p.y - 10, en, boss ? 13 : 8), c.Health / c.MaxHealth, c.Afflictions.Count > 0 ? new Color(.52f, .66f, .16f) : Kan);
+                Cubuk(new Rect(p.x - en / 2, p.y - 10, en, boss ? 13 : 8), c.Health / c.MaxHealth, c.Afflictions.Count > 0 ? new Color(.52f, .66f, .16f) : Koruyucum(c) ? Yesil : Kan);
                 int zehir = CreatureSim.PoisonStacks(c); if (zehir > 0) Yazi(new Rect(p.x + en / 2 + 4, p.y - (boss ? 13 : 15), 90, 18), ZehirYazisi(zehir), 12, ZehirYazi, TextAnchor.UpperLeft, true);
-                if (!c.IsTrial && !(c.IsCamp && boss)) continue;
+                if (!c.IsTrial && !((c.IsCamp || c.IsGuard) && boss)) continue;
                 Yazi(new Rect(p.x - 110, p.y - (boss ? 48 : 27), 220, 18), m.Tur.ad, boss ? 17 : 12, boss ? Altin : Kagit, TextAnchor.UpperCenter, boss);
                 if (boss) Yazi(new Rect(p.x - 110, p.y - 28, 220, 16), Mathf.CeilToInt(c.Health) + " / " + Say(c.MaxHealth), 12, Color.white, TextAnchor.UpperCenter, true);
             }

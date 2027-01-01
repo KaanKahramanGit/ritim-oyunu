@@ -107,7 +107,8 @@ Bloklanan ağır ok itmez. Deneme rakibi saldırılarının bir kısmını ağı
 - Pasif ağacın puanı nasıl kazanılacak ve ölünce ne olacak? ([Yetenek.md](Yetenek.md))
 - Class sistemi, "Avcı bir sınıf değil, seçilen bir yoldur" kararıyla nasıl bir arada durur?
 - Saldıran artık yerinde durduğu için yürüyen hedefe yakın dövüşle vurmak zorlaştı: menzil (2 m) uzasın mı, hazırlık (0,5 sn) kısalsın mı?
-- Oklar, büyüler ve gaz binadan geçsin mi, binaların canı olsun mu? (Şimdi geçiyor, can yok.)
+- Sur ve ana bina okları, büyüleri ve mermileri durdurur, savunanınkileri de: böyle kalsın mı? (Gaz ve alan saldırıları surun üstünden işler.)
+- Base'in boss'u sahibiyle birlikte dövüşünce savunma çok mu güçlü olur? (Canı 400-1200, saldırıları 14, 20, 16, 22 hasar; kamp boss'unun uyarı süreleri geçerli.)
 - İnternet gecikmesinde son an süresi savunanın ekranına göre mi ölçülsün? (Şimdi oda sahibinin saatine göre ölçülüyor.)
 - Dosta işleyen yeteneklerde dost kim? (Şimdi davulcununkiler, zarar veremediğin herkese işler: PvP kapalıyken odanın tamamı.)
 - Taretin süresi olsun mu, mana bedava olmayınca 3 taret çok mu?
@@ -117,6 +118,7 @@ Bloklanan ağır ok itmez. Deneme rakibi saldırılarının bir kısmını ağı
 
 Yeni fikir ve tartışmalar önce buraya tarihle yazılır, netleşince yukarıdaki bölümlere taşınır. En yenisi üstte.
 
+- **2 Ocak 2027** Base savunması **eklendi** ([Harita.md](Harita.md), "Base"): ateş eden kule yerine base'in kendi boss'u, canı olan sur ve ana bina. Boss yalnız base'in düşmanlarına vurur, seviyeyle yetenek açar, ölünce 2-3,5 dakikada döner. Oyuncuların bütün saldırıları rakip base'in suruna ve binasına da işler.
 - **1 Ocak 2027** Zayıf kalan karakterler yenilensin istendi ve **eklendi** ([Beceri.md](Beceri.md)): Simyacının düz vuruşu, 1. yeteneği ve ultisi ayrı zehirler bırakır, zehirler birikir (x3'e kadar). Ustanın 2. yeteneği 50 canlı taret oldu; çekiç onu kaydırıp kızdırır, örs onarıp çoğaltır; yaratıklar ve rakipler tarete saldırabilir. Davulcunun iki davulu aç / kapa oldu, saniyede bir vurur ve her vuruş mana yer; canı ve gücü dostlara da işler. **Bakılacak:** taret ve davul sayıları ilk tahmindir; deneme sürümünde mana gitmediği için davulun bedeli henüz hissedilmez.
 - **1 Ocak 2027** Dört yeni karakter önerildi, kodda yok: Arıcı, Mezarcı, Fenerci, Aynacı ([TASARIM_TASLAK.md](../TASARIM_TASLAK.md), bölüm 4). Seçim bekleniyor.
 - **1 Ocak 2027** Kunai'nin atılması, dash atan rakibin eski yerine gidiyordu; Rol 1 rakibin son konumuna gitmesini istedi, **eklendi**: atılma sürerken de hedef izlenir, yetişmek için en çok 1,5 kat hızlanır. Atılma menzili 9 m'den 12 m'ye çıktı (8 m'den saplanıp dash ile kaçana yetişsin diye, ÖNERİ). Odaya katılanda atılma hiç çalışmıyordu, hedef artık ona da bildirilir (ağ sürümü 7).

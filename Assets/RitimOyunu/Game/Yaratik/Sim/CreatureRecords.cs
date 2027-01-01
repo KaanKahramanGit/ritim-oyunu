@@ -39,6 +39,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public bool IsIgnored;
         /// <summary>Yere kurulu taret: yalnız kamptakiler ve deneme alanındakiler ona saldırır, ötekiler için yoktur. IsIgnored da doğru olmalıdır.</summary>
         public bool IsTurret;
+        /// <summary>Haritadaki yaratıklar yok saysa da base koruyucusu saldırır (deneme rakibi).</summary>
+        public bool IsGuardPrey;
         internal bool IsPrey => !IsIgnored || IsTurret;
     }
 
@@ -82,6 +84,11 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public bool IsTrial { get; internal set; }
         /// <summary>Kampta yaşar: oyuncuya saldırır, dalgası gelene kadar ortada yoktur.</summary>
         public bool IsCamp { get; internal set; }
+        /// <summary>Bir base'i bekler: yalnız o base'in düşmanlarına saldırır.</summary>
+        public bool IsGuard { get; internal set; }
+        /// <summary>Saldırılarının kaçı açık; 0 ise hepsi.</summary>
+        internal int OpenAttacks;
+        internal bool Rages; internal long NextBurrow;
         /// <summary>Sürdürdüğü saldırı, yoksa null.</summary>
         public CreatureAttack Attack { get; internal set; }
         /// <summary>0: yerin üstünde, 1: bütünüyle gömülü.</summary>
@@ -97,7 +104,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <summary>Vurulabilir ve yolu kapatır.</summary>
         public bool IsSolid => IsAlive && Sink < 0.8f;
         /// <summary>Oyuncunun peşinde olduğu ekranda gösterilebilir; pusudakiler ele verilmez.</summary>
-        public bool ShowsNotice => !IsShow && !IsTrial && !IsCamp && IsSolid && Watching >= 0 && Species != Species.Sentry && Mood != Mood.Pile && Mood != Mood.Sleep;
+        public bool ShowsNotice => !IsShow && !IsTrial && !IsCamp && !IsGuard && IsSolid && Watching >= 0 && Species != Species.Sentry && Mood != Mood.Pile && Mood != Mood.Sleep;
 
         internal readonly List<Affliction> AfflictionList = new List<Affliction>();
         internal float SpotX, SpotY;            // Kamptaki kendi yeri: nöbet yeri, yuvası, yığını
@@ -160,6 +167,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         internal int RestDay = -1, RaidThirds;
         internal bool IsShow;
         internal Box Area, Sight; internal System.Func<float, float, float, bool> Free; // Yalnız kampta
+        internal System.Func<int, bool> IsFoe; // Yalnız base koruyucularında
         internal readonly System.Collections.Generic.Dictionary<int, FoePath> Paths = new System.Collections.Generic.Dictionary<int, FoePath>();
     }
 }

@@ -29,7 +29,8 @@ namespace RitimOyunu.Harita
                 {
                     if (_tik == _o._sim.Tick) return _liste;
                     _tik = _o._sim.Tick; _liste.Clear();
-                    foreach (Yaratik m in _o._v.Yaratiklar) if (m.Var && !m.C.IsShow && m.C.Mood != Mood.Sleep) _liste.Add(new FieldCreature(~m.C.Id, m.x / Olcek, -m.y / Olcek, m.Govde / Olcek));
+                    foreach (Yaratik m in _o._v.Yaratiklar) if (m.Var && !m.C.IsShow && m.C.Mood != Mood.Sleep) _liste.Add(new FieldCreature(~m.C.Id, m.x / Olcek, -m.y / Olcek, m.Govde / Olcek, _o.Koruyucum(m.C) ? Ben : -1));
+                    _o.YapiHedefleri(_liste);
                     foreach (Turret t in _o._taret.Turrets) _liste.Add(new FieldCreature(t.TargetId, t.X, t.Z, _o._taret.Settings.Radius, t.Owner));
                     return _liste;
                 }
@@ -53,7 +54,7 @@ namespace RitimOyunu.Harita
         /// <summary>Eldeki silahın ya da yumruğun darbesi yaratığa değdi.</summary>
         private void YaratigaVur(int kim, Yaratik m, float a, float b, float sure)
         {
-            if (Misafir) return; // sonucu oda sahibi bildirir
+            if (Misafir || m.C.IsGuard && !BaseDusmani(kim)) return; // sonucu oda sahibi bildirir; kendi koruyucuna vurulmaz
             WeaponTouch d = _sim.TouchCreature(kim, Hedef(m));
             Vur(m, a, b, d.Push > 0 ? ItSure((float)d.Push) : sure, d.Damage, kim); DegenUygula(m, d); SilahDegdi(kim, m);
         }
@@ -70,6 +71,7 @@ namespace RitimOyunu.Harita
 
         private void AlanVurdu(in FieldHit h)
         {
+            if (YapiMi(h.Target)) { if (!h.IsSoak) YapiHasar(h.Owner, h.Target, h.Damage); return; }
             if (_taret.Find(h.Target) is Turret t) { if (!Misafir && !h.IsSoak) _taret.Hurt(t, h.Damage); return; }
             Yaratik m = YaratikBul(h.Target); if (Misafir || m == null) return;
             if (h.IsSoak) { _yar.Afflict(m.C, "Yağ", 0, (float)h.Weapon.FoeEffect.MoveSpeed, (float)h.Weapon.FoeEffect.Duration); return; }
@@ -142,7 +144,7 @@ namespace RitimOyunu.Harita
             if (!Online) { if (hirsiz == Ben) { _canta[TurNo("odun")] += 3; Mesaj("Aşırdın: 3 odun (deneme rakibinin çantası yok)", 3); Cal(_sesTik, 1); } return; }
             if (!Misafir) _bekleyenHirsizlik.Add((kurban, hirsiz));
             if (kurban != Ben) return;
-            ItemSettings e = _esya.Take(Ben, Rastgele.value); int no = e == null ? 255 : Array.IndexOf(_esyaAyar.Items, e);
+            ItemSettings e = _esya.Take(Ben, Rastgele.value)?.Base; int no = e == null ? 255 : Array.IndexOf(_esyaAyar.Items, e);
             OdaKomut(RoomAction.GiveStolen, no * 16 + Snapshot.Local(hirsiz, _numaram));
         }
 
@@ -311,7 +313,7 @@ namespace RitimOyunu.Harita
         {
             int el = Benim.Hand; if (Elimdeki == e) return;
             if (Benim.IsWeaponAway || Benim.IsSwapping || Benim.Phase != FighterPhase.Free) { Mesaj("Hamlen bitsin, sonra bas", 2); return; }
-            if (e != null && Esyam.Hands[1 - el] == e) { Komut(Ben, CombatAction.SwapWeapon); return; }
+            if (e != null && Esyam.Hands[1 - el]?.Base == e) { Komut(Ben, CombatAction.SwapWeapon); return; }
             _esya.GiveToHand(Ben, el, e); ElleriVer(); Cal(_sesTik, .6f);
         }
     }

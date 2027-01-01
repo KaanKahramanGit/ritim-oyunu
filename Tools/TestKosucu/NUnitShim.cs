@@ -39,7 +39,7 @@ namespace NUnit.Framework
             Check(equal, $"beklenen {expected}, gelen {actual}");
         }
 
-        public static void IsTrue(bool condition) => Check(condition, "doğru bekleniyordu");
+        public static void IsTrue(bool condition, string message = "") => Check(condition, "doğru bekleniyordu " + message);
         public static void IsFalse(bool condition) => Check(!condition, "yanlış bekleniyordu");
 
         public static void LessOrEqual(double left, double right) => Check(left <= right, $"{left} <= {right} olmalıydı");

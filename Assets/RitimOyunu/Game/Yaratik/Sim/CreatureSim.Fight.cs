@@ -98,11 +98,13 @@ namespace RitimOyunu.Game.Yaratik.Sim
         {
             c.Watching = -1;
             if (!c.IsAlive) return;
+            if (c.IsGuard && StepBurrow(c)) return;
             StepPush(c);
             if (c.Mood == Mood.Sleep || StepAttack(c)) return;
-            CreatureArms arms = _set.Arms[(int)c.Species];
+            CreatureArms arms = ArmsOf(c);
             float speed = arms.Speed * Pace(c);
             int target = FoeTarget(c);
+            if (c.IsGuard && arms.Speed <= 0 && Tick >= c.Cooldown && TryBurrow(c, target)) return;
             if (target < 0)
             {
                 if (speed > 0 && Tick >= c.PushEnd && c.Blocked < 60) MoveTo(c, c.SpotX, c.SpotY, speed * 0.6f, 1.2f);
@@ -112,7 +114,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             FaceTarget(c, target);
             if (Tick < c.Cooldown) return;
             float gap = To(c, target) - c.Radius;
-            for (int i = arms.Attacks.Length - 1; i >= 0; i--)
+            for (int i = (c.OpenAttacks > 0 ? Math.Min(c.OpenAttacks, arms.Attacks.Length) : arms.Attacks.Length) - 1; i >= 0; i--)
             {
                 CreatureAttack a = arms.Attacks[i];
                 if (Tick < c.Ready[i] || gap < a.MinRange || gap > a.MaxRange) continue;
@@ -167,11 +169,11 @@ namespace RitimOyunu.Game.Yaratik.Sim
         private int FoeTarget(Creature c)
         {
             int best = -1;
-            float gap = c.IsCamp ? float.MaxValue : _set.TrialSight;
+            float gap = c.IsCamp || c.IsGuard ? float.MaxValue : _set.TrialSight;
             for (int i = 0; i < _targets.Count; i++)
             {
                 CreatureTarget t = _targets[i];
-                if (!t.IsPrey || t.IsHidden || c.IsCamp && !c.Clan.Sight.Contains(t.X, t.Y) || To(c, i) >= gap) continue;
+                if (!Preys(c, i) || t.IsHidden || !SeesFoe(c, i) || To(c, i) >= gap) continue;
                 best = i; gap = To(c, i);
             }
             return best;
@@ -179,7 +181,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
 
         private void Begin(Creature c, CreatureAttack a, int number, int target)
         {
-            bool angry = c.IsCamp && (int)c.Species % 4 == 3 && c.Health < c.MaxHealth * _set.AngryBelow; // Canı azalan boss hızlanır
+            bool angry = (c.IsCamp && (int)c.Species % 4 == 3 || c.Rages) && c.Health < c.MaxHealth * _set.AngryBelow; // Canı azalan boss hızlanır
             c.Attack = a; c.Struck = 0;
             c.Ready[number] = Tick + Ticks(a.Windup + a.Cooldown * (angry ? _set.AngryCooldown : 1));
             Set(c, a.Shape == AttackShape.Rain && a.IsSkill ? Mood.Roar : Mood.Windup, a.Windup);
@@ -189,7 +191,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             for (int i = 0; i < _targets.Count && seen < count; i++) // Her oyuncunun ayağının altına bir tane
             {
                 CreatureTarget t = _targets[i];
-                if (!t.IsPrey || t.IsHidden && i != target || c.IsCamp && !c.Clan.Sight.Contains(t.X, t.Y) || To(c, i) - c.Radius > a.MaxRange) continue;
+                if (!Preys(c, i) || t.IsHidden && i != target || !SeesFoe(c, i) || To(c, i) - c.Radius > a.MaxRange) continue;
                 AddZone(c, a, t.X, t.Y, a.Radius, a.Gap * seen++);
             }
             for (; seen < count; seen++) // Kalanı hedefin çevresine
@@ -239,7 +241,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             c.X = x; c.Y = y; c.IsMoving = true; c.Travelled += step;
             for (int i = 0; i < _targets.Count; i++)
             {
-                if (!_targets[i].IsPrey || (c.Struck & 1 << i) != 0 || To(c, i) > a.Radius + TargetBody) continue;
+                if (!Preys(c, i) || (c.Struck & 1 << i) != 0 || To(c, i) > a.Radius + TargetBody) continue;
                 c.Struck |= 1 << i;
                 _blows.Add(new CreatureBlow(c, a, i, c.X - c.DirX * 2, c.Y - c.DirY * 2));
             }
@@ -254,7 +256,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             {
                 if (z.HitTick != Tick || z.Shape == AttackShape.Charge) continue; // Şeritte koşan yaratığın kendisi vurur
                 for (int i = 0; i < _targets.Count; i++)
-                    if (_targets[i].IsPrey && IsInside(z, _targets[i].X, _targets[i].Y)) _blows.Add(new CreatureBlow(z.Creature, z.Attack, i, z.X, z.Y));
+                    if (Preys(z.Creature, i) && IsInside(z, _targets[i].X, _targets[i].Y)) _blows.Add(new CreatureBlow(z.Creature, z.Attack, i, z.X, z.Y));
             }
             _zones.RemoveAll(z => Tick >= z.HitTick + ZoneTrace);
         }

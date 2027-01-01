@@ -47,7 +47,7 @@ namespace RitimOyunu.Harita
         /// <param name="ilk">Birden çok tik süren vuruşta: bu taret bu vuruşta ilk kez mi değdi?</param>
         private void TaretVur(int sahip, double hasar, Func<float, float, float, bool> degdi, Func<int, bool> ilk = null)
         {
-            if (Misafir || hasar <= 0) return;
+            if (Misafir || hasar <= 0) return; YapiVur(sahip, hasar, degdi, ilk);
             for (int i = _taret.Turrets.Count - 1; i >= 0; i--)
             {
                 Turret t = _taret.Turrets[i]; if (!_sim.CanHarm(sahip, t.Owner)) continue;
@@ -77,7 +77,8 @@ namespace RitimOyunu.Harita
                 for (int i = 0; i < _taret.Hits.Count; i++)
                 {
                     TurretHit h = _taret.Hits[i];
-                    if (_taret.Find(h.Target) is Turret t) _taret.Hurt(t, h.Damage);
+                    if (YapiMi(h.Target)) YapiHasar(h.Owner, h.Target, h.Damage);
+                    else if (_taret.Find(h.Target) is Turret t) _taret.Hurt(t, h.Damage);
                     else if (YaratikBul(h.Target) is Yaratik m) Vur(m, (float)h.DirectionX, -(float)h.DirectionZ, .1f, h.Damage, h.Owner, DamageType.Projectile);
                 }
             }
@@ -89,7 +90,7 @@ namespace RitimOyunu.Harita
         {
             CombatSettings a = dovusAyari.Combat; if (Misafir || a.BrewTime <= 0) return; Vector2 atan = Yeri(b.Sahip);
             foreach (Yaratik m in _v.Yaratiklar)
-                if (m.Var && m.C.IsAlive && m.C.MaxHealth > 0 && Uz(m.x - b.X, m.y - b.Y) < b.Yaricap + m.Govde && (_savas == null || _savas.CanHurt(m.C, atan.x, atan.y)))
+                if (m.Var && m.C.IsAlive && m.C.MaxHealth > 0 && (!m.C.IsGuard || BaseDusmani(b.Sahip)) && Uz(m.x - b.X, m.y - b.Y) < b.Yaricap + m.Govde && (_savas == null || _savas.CanHurt(m.C, atan.x, atan.y)))
                     _yar.Afflict(m.C, CombatSim.BrewName, (float)(a.BrewDamage * Guc(b.Sahip).PoisonDamage), 1, (float)a.BrewTime);
         }
 

@@ -73,12 +73,12 @@ namespace RitimOyunu.Game.Yaratik.Sim
             foreach (Creature o in _creatures)
             {
                 float gap = Distance(c.X, c.Y, o.X, o.Y);
-                if (o == c || !o.IsSolid || o.IsShow || o.MaxHealth <= 0 || o.IsCamp != c.IsCamp || o.IsCamp && o.Mood == Mood.Sleep || gap >= best) continue;
+                if (o == c || !o.IsSolid || o.IsShow || o.MaxHealth <= 0 || o.IsCamp != c.IsCamp || o.Clan == c.Clan && c.IsGuard || o.IsCamp && o.Mood == Mood.Sleep || gap >= best) continue;
                 foe = o; best = gap;
             }
             if (foe == null) return true;
             float reach = c.Radius + foe.Radius + 0.8f;
-            if (best > reach) { MoveTo(c, foe.X, foe.Y, Math.Max(_set.WalkSpeed * 1.6f, _set.Arms[(int)c.Species].Speed) * Pace(c), reach * 0.95f); return true; }
+            if (best > reach) { MoveTo(c, foe.X, foe.Y, Math.Max(_set.WalkSpeed * 1.6f, ArmsOf(c).Speed) * Pace(c), reach * 0.95f); return true; }
             Face(c, foe.X, foe.Y);
             if (Tick < c.CharmStrike) return true;
             c.CharmStrike = Tick + Ticks(CharmRest);

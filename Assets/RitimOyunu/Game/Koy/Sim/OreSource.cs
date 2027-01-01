@@ -15,8 +15,15 @@ namespace RitimOyunu.Game.Koy.Sim
         bool TryPlace(TownMap map);
     }
 
+    /// <summary>Köyün kendi cevheri yoktur: altın haritadaki yataklardan elle taşınır (GoldDeposit).</summary>
+    public sealed class NoOre : IOreSource
+    {
+        public bool TryPlace(TownMap map) => true;
+    }
+
     /// <summary>
-    /// GEÇİCİ: inşa alanının içinde 2x2'lik yataklar uydurur. Cevherin haritadaki gerçek kaynak düğümlerinden gelip
+    /// Oyunda artık kullanılmıyor (2 Ocak 2027: maden ve bant kalktı); yalnız kasaba kurallarının testleri kullanır.
+    /// İnşa alanının içinde 2x2'lik yataklar uydurur. Cevherin haritadaki gerçek kaynak düğümlerinden gelip
     /// gelmeyeceğine ekip karar verecek; o zaman yalnız bu sınıfın yerine başka bir IOreSource verilir.
     ///
     /// Yataklar ana binadan olabildiğince uzağa (en uzun bant), sonra birbirinden uzağa konur. Ötekiler tamamen madenle

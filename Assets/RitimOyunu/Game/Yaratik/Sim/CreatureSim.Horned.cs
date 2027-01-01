@@ -265,6 +265,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <summary>Köye bakarken yürüyerek en yakın Boynuzlu kampını arar. Aynı anda tek arama yapılır.</summary>
         private void Search(Creature c)
         {
+            if (c.PathAt >= _villages.Count) { if (_searcher == c) { _searcher = null; _search = null; } Set(c, Mood.Calm); return; } // Köy bu arada yıkıldı
             VillageSpot v = _villages[c.PathAt];
             Face(c, v.X, v.Y);
             if (_searcher != null && (_searcher.Mood != Mood.Found || _searcher.Clan.IsShow)) { _searcher = null; _search = null; }

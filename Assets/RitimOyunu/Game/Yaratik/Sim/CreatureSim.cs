@@ -140,7 +140,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
                 if (c.IsShow) { StepShow(c); continue; }
                 StepAfflictions(c);
                 if (StepHeld(c)) continue;
-                if (c.IsCamp || c.IsTrial && TrialsFight) { StepFoe(c); continue; }
+                if (c.IsCamp || c.IsGuard || c.IsTrial && TrialsFight) { StepFoe(c); continue; }
                 if (c.IsTrial) { StepTrial(c); continue; }
                 if (!c.IsAlive) { if (day > c.DeadDay && morning) Revive(c); continue; }
                 StepPush(c);
@@ -384,7 +384,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             if (c.IsShow || c.IsCamp && c.Mood == Mood.Sleep) return; // Boss sırası gelene kadar uyandırılamaz
             if (c.Species != Species.Caller && c.Species != Species.Hearth) // Köklüler yerinden oynamaz
             { c.PushX = dirX / d; c.PushY = dirY / d; c.PushEnd = Tick + Ticks(pushSeconds); }
-            if (c.IsTrial || c.IsCamp) { Hurt(c, damage); return; }
+            if (c.IsTrial || c.IsCamp || c.IsGuard) { Hurt(c, damage); return; }
             RaidHit(c, damage);
             switch (c.Species)
             {
@@ -412,7 +412,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             if (c.Mood != Mood.Calm || Tick < c.LostSince || c.Species != Species.Cub && c.Species != Species.Scout && c.Species != Species.Lantern) return;
             foreach (Creature o in _creatures)
             {
-                if (o.Family == c.Family || !o.IsSolid || o.IsShow || o.IsTrial || o.IsCamp || o.Mood == Mood.Pile || Math.Abs(o.X - c.X) > 7 || Math.Abs(o.Y - c.Y) > 7) continue;
+                if (o.Family == c.Family || !o.IsSolid || o.IsShow || o.IsTrial || o.IsCamp || o.IsGuard || o.Mood == Mood.Pile || Math.Abs(o.X - c.X) > 7 || Math.Abs(o.Y - c.Y) > 7) continue;
                 Face(c, o.X, o.Y);
                 Say(CreatureEventKind.Growled, c);
                 float a = c.X - o.X, b = c.Y - o.Y, d = Math.Max(0.1f, MathF.Sqrt(a * a + b * b));

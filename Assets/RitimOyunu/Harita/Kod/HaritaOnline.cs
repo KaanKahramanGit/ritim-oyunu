@@ -43,13 +43,13 @@ namespace RitimOyunu.Harita
             _baglanti = hat; _kapat = null; _bagli = false; _selamAn = 0;
             hat.Connected += es => _bagli = true;
             hat.Disconnected += Koptu; hat.Received += PaketGeldi;
-            unchecked { _codec = new Codec(Kahramanlar, () => _sim.Venom, () => _sim.Brew, Mathf.RoundToInt(_kampYeri.x) * 7919 + Mathf.RoundToInt(_kampYeri.y) * 31 + Mathf.RoundToInt(_savasYeri.x) * 1013 + Mathf.RoundToInt(_savasYeri.y) * 101 + _yar.Creatures.Count, Silahlar()); }
+            unchecked { _codec = new Codec(Kahramanlar, () => _sim.Venom, () => _sim.Brew, Mathf.RoundToInt(_kampYeri.x) * 7919 + Mathf.RoundToInt(_kampYeri.y) * 31 + Mathf.RoundToInt(_savasYeri.x) * 1013 + Mathf.RoundToInt(_savasYeri.y) * 101 + _yar.WildCount, Silahlar()); }
         }
 
         /// <summary>Oda başlıyor: herkes sıfırdan, kampın kapısında.</summary>
         private void OdayaGir(int numara)
         {
-            _odada = true; _numaram = numara; _pvp = false; _oluydum = false; _odaMesgul = false; _odaYazi = ""; Application.runInBackground = true; // arkaya atılan oyun odayı dondurmasın
+            MacBitti(); _odada = true; _numaram = numara; _pvp = false; _oluydum = false; _odaMesgul = false; _odaYazi = ""; Application.runInBackground = true; // arkaya atılan oyun odayı dondurmasın
             _notlar = new NoteLog(); _gecmis = new InputHistory(); _akis = new SnapshotBuffer(); _kare = new InputFrame(); _alinanNot = _islenenNot = 0;
             _sim.IsMirror = Misafir; _mermi.Clear(); _bulut.Clear(); _yerAlani.Clear(); SilahAlaniKur();
             foreach (Rakip r in _otekiler) { _sim.Leave(r.Id); r.Pesinde = false; r.Hat = null; }
@@ -184,7 +184,7 @@ namespace RitimOyunu.Harita
             {
                 if (r.Hat == null) continue;
                 _durum.You = r.Id; _durum.Ack = r.Hat.Sira.Ack; _notlar.CopyAfter(r.Hat.SonNot, _durum.Notes, 60); _durum.Creatures.Clear();
-                foreach (CreatureState c in _yarDurum) if (!_yar.Creatures[c.Id].IsShow && Uz(c.X - r.X, c.Y - r.Y) < YaratikUzak) _durum.Creatures.Add(c);
+                foreach (CreatureState c in _yarDurum) if (!_yar.Creatures[c.Id].IsShow && !_yar.Creatures[c.Id].IsGuard && Uz(c.X - r.X, c.Y - r.Y) < YaratikUzak) _durum.Creatures.Add(c);
                 _codec.WriteSnapshot(_paket, _durum); Yolla(r.Hat.Es);
             }
         }

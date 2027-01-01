@@ -1,0 +1,53 @@
+using System;
+using System.Collections.Generic;
+
+namespace RitimOyunu.Game.Esya.Sim
+{
+    /// <summary>Crafting bench'in bir base seviyesindeki hâli.</summary>
+    [Serializable]
+    public sealed class BenchLevel
+    {
+        /// <summary>Çıkan silahın mod sayısı; nadirliği bu belirler.</summary>
+        public int Mods;
+        /// <summary>0-1 arası unique ihtimali.</summary>
+        public float UniqueChance;
+    }
+
+    [Serializable]
+    public sealed class BenchSettings
+    {
+        /// <summary>Bir silahın bedeli: hangisi çıkacağı belli olmadığı için hepsinin aynıdır.</summary>
+        public int Wood = 15, Stone = 20;
+        /// <summary>Sıra numarası base seviyesidir. 3. seviyenin 2.'den tek farkı unique ihtimalidir.</summary>
+        public BenchLevel[] Levels = { new BenchLevel(), new BenchLevel { Mods = 2 }, new BenchLevel { Mods = 3 }, new BenchLevel { Mods = 3, UniqueChance = 0.05f } };
+        /// <summary>Blueprint'i baştan açık silahlar.</summary>
+        public string[] OpenFromStart = { "kinli-kilic", "ucleme-hanceri", "donen-balta", "kor-cekici" };
+    }
+
+    /// <summary>
+    /// Tezgâh: blueprint'i açık silahlardan rastgele birini yapar, silah seçilemez. Blueprint, o silahla haritadan çıkınca açılır;
+    /// unique'ler için de gerekir.
+    /// </summary>
+    public static class Bench
+    {
+        /// <param name="random">0-1 arası sıradaki rastgele sayı.</param>
+        /// <returns>Yapılan silah; açık blueprint yoksa null.</returns>
+        public static Item Forge(ItemsSettings settings, int level, ICollection<string> open, Func<double> random)
+        {
+            BenchLevel now = settings.Bench.Levels[Math.Max(0, Math.Min(settings.Bench.Levels.Length - 1, level))];
+            List<ItemSettings> uniques = Pool(settings, open, true), normal = Pool(settings, open, false);
+            bool isUnique = random() < now.UniqueChance && uniques.Count > 0; // Açık unique yoksa sıradan silah çıkar
+            List<ItemSettings> pool = isUnique ? uniques : normal;
+            return pool.Count == 0 ? null : new Item(pool[Math.Min(pool.Count - 1, (int)(random() * pool.Count))], now.Mods);
+        }
+
+        /// <summary>Tezgâhtan çıkabilecek silahlar.</summary>
+        public static List<ItemSettings> Pool(ItemsSettings settings, ICollection<string> open, bool unique)
+        {
+            var pool = new List<ItemSettings>();
+            foreach (ItemSettings item in settings.Items)
+                if (item.IsWeapon && item.IsUnique == unique && open.Contains(item.Id)) pool.Add(item);
+            return pool;
+        }
+    }
+}

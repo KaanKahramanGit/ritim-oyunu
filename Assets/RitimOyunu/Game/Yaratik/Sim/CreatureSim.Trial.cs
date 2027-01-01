@@ -39,6 +39,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <summary>Kampın yeri öteki yaratıklara kapalıdır; kamptakiler de yerlerinden çok uzağa itilmez. Saldıran daha geniş dolaşır.</summary>
         private bool Fits(Creature c, float x, float y) =>
             c.IsCamp ? c.Clan.Area.Contains(x, y, Math.Min(2, c.Radius)) && c.Clan.Free(x, y, Math.Min(Body, c.Radius))
+            : c.IsGuard ? c.Clan.Area.Contains(x, y) && _world.CanStand(x, y, Body)
             : c.IsTrial ? _world.IsGround(x, y) && Distance(x, y, c.SpotX, c.SpotY) < (TrialsFight ? _set.TrialSight + 6 : TrialRoam) : _world.CanStand(x, y, Body);
 
         private void StepTrial(Creature c)
@@ -103,7 +104,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             if (c.Health > 0) return;
             c.Health = 0;
             Set(c, Mood.Dead); c.Attack = null; DropZones(c);
-            c.DeadDay = c.IsTrial || c.IsCamp ? int.MaxValue : Day;
+            c.DeadDay = c.IsTrial || c.IsCamp || c.IsGuard ? int.MaxValue : Day;
             Say(CreatureEventKind.Died, c);
         }
     }

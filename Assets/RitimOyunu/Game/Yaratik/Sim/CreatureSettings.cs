@@ -125,20 +125,23 @@ namespace RitimOyunu.Game.Yaratik.Sim
                 Swing("Köz", 14, 4.5f, 0.8f, 2.4f, 160), Slam("Alev Halkası", 22, 10, 1.4f, 9, 9), Rain("Lav Topları", 18, 4.2f, 5, 9, 0.2f, 1.4f, 7, 45) } }
         };
 
-        private static CreatureAttack Swing(string name, float damage, float radius, float windup, float cooldown, float arc = 100) => new CreatureAttack
+        internal static CreatureAttack Swing(string name, float damage, float radius, float windup, float cooldown, float arc = 100) => new CreatureAttack
         { Name = name, Shape = AttackShape.Swing, Damage = damage, Radius = radius, MaxRange = radius * 0.8f, Windup = windup, Cooldown = cooldown, Arc = arc };
 
-        private static CreatureAttack Slam(string name, float damage, float radius, float windup, float cooldown, float range) => new CreatureAttack
+        internal static CreatureAttack Slam(string name, float damage, float radius, float windup, float cooldown, float range) => new CreatureAttack
         { Name = name, Shape = AttackShape.Slam, IsSkill = true, Damage = damage, Radius = radius, MaxRange = range, Windup = windup, Cooldown = cooldown, Rest = 0.8f };
 
-        private static CreatureAttack Charge(string name, float damage, float width, float length, float speed, float windup, float cooldown, float min, float max) => new CreatureAttack
+        internal static CreatureAttack Charge(string name, float damage, float width, float length, float speed, float windup, float cooldown, float min, float max) => new CreatureAttack
         { Name = name, Shape = AttackShape.Charge, IsSkill = true, Damage = damage, Radius = width, Length = length, Speed = speed, Windup = windup, Cooldown = cooldown, MinRange = min, MaxRange = max, Rest = 0.8f };
 
-        private static CreatureAttack Rain(string name, float damage, float radius, int count, float spread, float gap, float windup, float cooldown, float range) => new CreatureAttack
+        internal static CreatureAttack Rain(string name, float damage, float radius, int count, float spread, float gap, float windup, float cooldown, float range) => new CreatureAttack
         { Name = name, Shape = AttackShape.Rain, IsSkill = true, Damage = damage, Radius = radius, Count = count, Spread = spread, Gap = gap, Windup = windup, Cooldown = cooldown, MaxRange = range, Rest = 0.8f };
 
         // Kamp
         public CampSettings Camp = new CampSettings();
+
+        // Base'in koruyucu boss'u
+        public GuardSettings Guard = new GuardSettings();
 
         public bool IsNight(float hour) => hour >= NightStart || hour < NightEnd;
     }

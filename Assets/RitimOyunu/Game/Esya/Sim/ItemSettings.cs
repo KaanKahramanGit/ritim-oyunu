@@ -22,10 +22,10 @@ namespace RitimOyunu.Game.Esya.Sim
         /// <summary>Bir temel silahın kuralını bozan sürümü.</summary>
         public bool IsUnique;
 
-        // Base'de yapma bedeli; ikisi de 0 ise base'de yapılamaz
+        // Aletin base'de yapma bedeli; ikisi de 0 ise yapılamaz. Silahlar tezgâhta rastgele çıkar (Bench).
         public int Wood;
         public int Stone;
-        public bool CanBeCrafted => Wood > 0 || Stone > 0;
+        public bool CanBeCrafted => !IsWeapon && (Wood > 0 || Stone > 0);
     }
 
     /// <summary>Eşyaların bütün sayıları. Süreler saniye, uzunluklar metre.</summary>
@@ -35,29 +35,31 @@ namespace RitimOyunu.Game.Esya.Sim
         /// <summary>Çantadaki eşya gözü. Kaynaklar burada yer tutmaz.</summary>
         public int BagSize = 24;
 
+        public BenchSettings Bench = new BenchSettings();
+
         public ItemSettings[] Items = Join(new[]
         {
             new ItemSettings
             {
-                Id = "kinli-kilic", Name = "Kınlı Kılıç", IsWeapon = true, Wood = 10, Stone = 25,
+                Id = "kinli-kilic", Name = "Kınlı Kılıç", IsWeapon = true,
                 Description = "2 sn vurmayınca kın dolar; ilk darbe uzaktan ve sert çıkar. Kın doluyken son anda savuşturursan karşılık verir. Düz blok kını boşa harcar.",
                 Weapon = new WeaponSettings { Type = WeaponType.Sword, DeflectDiscount = 10, Damage = 9, HeavyDamage = 18, SheathTime = 2, DrawDamage = 22, DrawRange = 3.5, DrawArc = 60 }
             },
             new ItemSettings
             {
-                Id = "donen-balta", Name = "Dönen Balta", IsWeapon = true, Wood = 25, Stone = 20,
+                Id = "donen-balta", Name = "Dönen Balta", IsWeapon = true,
                 Description = "Ağır saldırıda bumerang gibi uçar, giderken de dönerken de vurur. Dönene kadar yumrukla dövüşürsün.",
                 Weapon = new WeaponSettings { Type = WeaponType.Thrown, Damage = 11, HeavyDamage = 18, ThrowDistance = 8, ThrowSpeed = 7, ThrowDamage = 18 }
             },
             new ItemSettings
             {
-                Id = "ucleme-hanceri", Name = "Üçleme Hançerleri", IsWeapon = true, Wood = 10, Stone = 15,
+                Id = "ucleme-hanceri", Name = "Üçleme Hançerleri", IsWeapon = true,
                 Description = "Aynı hedefe üst üste üçüncü isabet çok sert vurur. Boşa giden ya da bloklanan vuruş sayacı siler.",
                 Weapon = new WeaponSettings { Type = WeaponType.Dagger, FullDashStrike = true, Damage = 7, HeavyDamage = 14, ComboHits = 3, ComboDamage = 24 }
             },
             new ItemSettings
             {
-                Id = "kor-cekici", Name = "Kor Çekici", IsWeapon = true, Wood = 15, Stone = 30,
+                Id = "kor-cekici", Name = "Kor Çekici", IsWeapon = true,
                 Description = "Blokladıkça ısınır, savuşturma iki kat ısıtır. Kızgınken ağır saldırı çevrene patlar. Temas kesilince soğur.",
                 Weapon = new WeaponSettings { Type = WeaponType.Mace, BlockedExtra = 15, Damage = 10, Windup = 0.6, HeavyDamage = 20, HeatMax = 3, BlockedScale = 0.72, BlastDamage = 28, BlastRadius = 1.8 }
             },
@@ -108,7 +110,7 @@ namespace RitimOyunu.Game.Esya.Sim
             new ItemSettings
             {
                 Id = "olta", Name = "Olta", Tool = ToolKind.Rod, Wood = 15,
-                Description = "Su kenarında balık tutar, banttan cevher aşırır. Dövüşte işe yaramaz."
+                Description = "Su kenarında balık tutar. Dövüşte işe yaramaz."
             },
             new ItemSettings
             {
