@@ -166,6 +166,17 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Bıçağının saplandığı hedef; ağır saldırı yanına atar.</summary>
         internal int StuckTarget = CombatSim.NoTarget, StuckEnd = Never;
         internal double LeapLength;
+        /// <summary>Fırlattığı silahına zıplıyor; inince vurur.</summary>
+        public bool IsJumping => IsLeaping && Weapon != null && Weapon.JumpsToThrown;
+        /// <summary>Kalkanda biriken güç, hasar olarak.</summary>
+        public double Charge { get; internal set; }
+        internal int ChargeTick = Never;
+        /// <summary>Süren darbenin harcadığı güç: aynı darbede değen herkese eklenir.</summary>
+        internal double Released;
+        internal int ReleaseStart = Never;
+        /// <summary>Fırlattığı silahın yeri; dönüşe geçince oraya zıplanamaz. ThrownWeapons bildirir.</summary>
+        internal double ThrownX, ThrownZ;
+        internal bool CanJumpToThrown;
         internal double BlockTax;
         internal int TaxCount, TaxEnd = Never;
         internal int TetherTarget = CombatSim.NoTarget, TetherEnd = Never;

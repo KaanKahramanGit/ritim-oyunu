@@ -111,7 +111,11 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Bekletilen saldırı bırakılınca, stamina bitince ya da (kendiliğinden vuran silahta) önüne biri girince iner.</summary>
         private void AdvanceArsenal(Fighter fighter)
         {
+            if (!IsMirror && fighter.Charge > 0 && Tick - fighter.ChargeTick > ToTicks(fighter.Weapon?.ChargeTime ?? 0)) fighter.Charge = 0; // misafire oda sahibi bildirir
+            if (fighter.IsJumping) SteerJump(fighter);
+            else if (CanJump(fighter)) StartJump(fighter);
             if (CanQuick(fighter)) StartPressed(fighter);
+            if (fighter.Phase == FighterPhase.Strike && fighter.IsLeaping && Tick < fighter.PhaseEnd) FollowLeap(fighter);
             if (!fighter.IsHolding || fighter.Phase != FighterPhase.Windup) return;
             WeaponSettings weapon = InHand(fighter);
             if (weapon == null) return;
@@ -473,6 +477,7 @@ namespace RitimOyunu.Game.Combat.Sim
             touch.Tethers = weapon.TetherTime > 0 && heavy;
             touch.Charm = weapon.CharmTime;
             touch.Damage += popped;
+            if (weapon.Charges && !shot) touch.Damage += Release(attacker);
             return touch;
         }
 
@@ -534,6 +539,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 else if (!(InHand(target)?.DropsArrows ?? false))
                     Spend(target, (weapon.ShotBlockedCost > 0 ? weapon.ShotBlockedCost : _settings.WeaponShot.BlockedCost) * attacker.Stats.StaminaDamage * target.Stats.BlockedCost * BlockedScale(target));
                 HeatUp(target, outcome == Outcome.Deflected);
+                Absorb(target, attacker, hit.Damage, outcome == Outcome.Deflected, false);
                 Emit(outcome == Outcome.Blocked ? CombatEventKind.Blocked : CombatEventKind.Deflected, attacker, target);
                 return;
             }
@@ -549,6 +555,92 @@ namespace RitimOyunu.Game.Combat.Sim
             Stagger(target, stagger);
             if (hit.Pull > 0) PushAway(target, hit.Pull, hit);
             AfterTouch(attacker, target, weapon, touch);
+        }
+
+        // ---- kalkan
+
+        private readonly List<(int Defender, int Source, double Damage)> _reflections = new List<(int, int, double)>();
+        /// <summary>Son adımda yaratıklara geri yansıyan hasar; Source ~Id'dir. Harita uygular.</summary>
+        public IReadOnlyList<(int Defender, int Source, double Damage)> Reflections => _reflections;
+
+        /// <summary>Birikmiş güç, 0-1. Biriktirmeyen silahta -1.</summary>
+        public double ChargeFraction(int id) { WeaponSettings w = InHand(_fighters[id]); return w == null || !w.Charges ? -1 : Math.Min(1, _fighters[id].Charge / w.ChargeMax); }
+
+        /// <summary>Blok bir darbe karşıladı: yakın darbe yansır, yansımayan kalkanda birikir.</summary>
+        /// <param name="attacker">Vuran dövüşçü; yaratıkta null, yerine source gelir.</param>
+        private void Absorb(Fighter defender, Fighter attacker, double damage, bool deflected, bool close, int source = NoTarget)
+        {
+            WeaponSettings weapon = InHand(defender);
+            if (weapon == null || damage <= 0 || IsMirror) return;
+            double back = close ? damage * (deflected ? weapon.DeflectReflect : weapon.BlockReflect) : 0;
+            if (back > 0)
+            {
+                if (attacker == null) { _reflections.Add((defender.Id, source, back)); return; }
+                attacker.Health = Math.Max(0, attacker.Health - back * attacker.Stats.DamageTaken);
+                CountHarm(defender, attacker);
+                Emit(CombatEventKind.Reflected, defender, attacker);
+                return;
+            }
+            if (!weapon.Charges) return;
+            defender.Charge = Math.Min(weapon.ChargeMax, defender.Charge + damage * weapon.ChargeShare);
+            defender.ChargeTick = Tick;
+        }
+
+        /// <summary>Biriken gücü bu darbeye verir. Aynı darbe birkaç kişiye değerse hepsine eklenir.</summary>
+        private static double Release(Fighter fighter)
+        {
+            if (fighter.Charge > 0)
+            {
+                fighter.Released = fighter.Charge;
+                fighter.ReleaseStart = fighter.PhaseStart;
+                fighter.Charge = 0;
+            }
+            return fighter.ReleaseStart == fighter.PhaseStart ? fighter.Released : 0;
+        }
+
+        /// <summary>Fırlatılan silah şimdi burada.</summary>
+        internal void TrackThrown(int id, double x, double z, bool canJump)
+        {
+            Fighter fighter = _fighters[id];
+            fighter.ThrownX = x; fighter.ThrownZ = z; fighter.CanJumpToThrown = canJump;
+        }
+
+        /// <summary>Fırlatmanın toparlanması beklenmez: kalkan daha havadayken de zıplanır.</summary>
+        private bool CanJump(Fighter fighter) =>
+            fighter.IsWeaponAway && fighter.CanJumpToThrown && fighter.Weapon != null && fighter.Weapon.JumpsToThrown && fighter.Stamina > 0 && !fighter.WantsLunge &&
+            (fighter.Phase == FighterPhase.Free || fighter.Phase == FighterPhase.Recovery) && IsAttack(fighter.Pressed) && Tick - fighter.PressTick <= ToTicks(_settings.InputMemory);
+
+        private void StartJump(Fighter fighter)
+        {
+            fighter.PressTick = Fighter.Never;
+            Spend(fighter, fighter.Weapon.Cost);
+            fighter.Struck.Clear();
+            Enter(fighter, FighterPhase.Strike, ToTicks(fighter.Weapon.LeapTime));
+            fighter.IsHeavy = false;
+            fighter.Casting = null;
+            fighter.IsLeaping = true;
+            SteerJump(fighter);
+            Emit(CombatEventKind.StrikeStarted, fighter);
+        }
+
+        /// <summary>Kalan yolu kalan süreye böler; zıplama başlayınca kalkan yerinde durur.</summary>
+        private void SteerJump(Fighter fighter)
+        {
+            if (Tick >= fighter.PhaseEnd) return;
+            double dx = fighter.ThrownX - fighter.X, dz = fighter.ThrownZ - fighter.Z, gap = Math.Sqrt(dx * dx + dz * dz);
+            fighter.LeapLength = Math.Min(fighter.Weapon.JumpDistance, gap * (fighter.PhaseEnd - fighter.PhaseStart) / (fighter.PhaseEnd - Tick));
+            if (gap > 0.05) fighter.ActionDirection = fighter.Facing = Normalize(Math.Atan2(dx, dz) * 180 / Math.PI);
+        }
+
+        /// <summary>Kalkan ele geçer, iniş çevresine vurur.</summary>
+        private void LandJump(Fighter fighter)
+        {
+            ReturnWeapon(fighter.Id);
+            fighter.Struck.Clear();
+            Enter(fighter, FighterPhase.Strike, ToTicks(_settings.Strike));
+            fighter.IsBlasting = true;
+            Emit(CombatEventKind.Blasted, fighter);
+            Emit(CombatEventKind.StrikeStarted, fighter);
         }
 
         // ---- savuşturma
@@ -585,11 +677,36 @@ namespace RitimOyunu.Game.Combat.Sim
         {
             fighter.LeapLength = fighter.Weapon.LeapDistance;
             if (!fighter.Weapon.LeapsToStuck) return;
-            (double X, double Z) to = PlaceOf(fighter.StuckTarget).Value;
-            double dx = to.X - fighter.X, dz = to.Z - fighter.Z;
-            fighter.LeapLength = Math.Max(0, Math.Min(fighter.Weapon.LeapDistance, Math.Sqrt(dx * dx + dz * dz) - 1));
-            fighter.ActionDirection = fighter.Facing = Normalize(Math.Atan2(dx, dz) * 180 / Math.PI);
+            SteerLeap(fighter, 1, 1);
             fighter.StuckEnd = Fighter.Never;
+        }
+
+        /// <summary>Atılma kaçan hedefe yetişmek için en çok bu kadar hızlanır.</summary>
+        private const double LeapCatchUp = 1.5;
+
+        /// <summary>Hedef atılma sürerken kaçarsa eski yerine değil, o an durduğu yere gidilir. Hedef yok olursa son yön sürer.</summary>
+        private void FollowLeap(Fighter fighter)
+        {
+            if (fighter.Weapon == null || !fighter.Weapon.LeapsToStuck) return;
+            SteerLeap(fighter, (fighter.PhaseEnd - Tick) / (double)Math.Max(1, fighter.PhaseEnd - fighter.PhaseStart), LeapCatchUp);
+        }
+
+        /// <param name="left">Atılmanın kalan payı, 0-1. Kalan yol kalan sürede alınır; hız, LeapDistance'ın hızının rush katını geçmez.</param>
+        private void SteerLeap(Fighter fighter, double left, double rush)
+        {
+            if (!(PlaceOf(fighter.StuckTarget) is (double X, double Z) to)) return;
+            double dx = to.X - fighter.X, dz = to.Z - fighter.Z, gap = Math.Sqrt(dx * dx + dz * dz);
+            fighter.LeapLength = Math.Max(0, Math.Min(fighter.Weapon.LeapDistance * rush, (gap - 1) / left));
+            if (gap > 1e-3) fighter.ActionDirection = fighter.Facing = Normalize(Math.Atan2(dx, dz) * 180 / Math.PI);
+        }
+
+        /// <summary>Atılmanın gideceği hedefin şu anki yeri; hedefe atılmayan silahta ya da hedef bilinmiyorsa yanlış.</summary>
+        public bool TryLeapTarget(int id, out double x, out double z)
+        {
+            Fighter fighter = _fighters[id];
+            (double X, double Z)? to = fighter.Weapon != null && fighter.Weapon.LeapsToStuck ? PlaceOf(fighter.StuckTarget) : null;
+            x = to?.X ?? 0; z = to?.Z ?? 0;
+            return to != null;
         }
 
         // ---- bağ
@@ -727,7 +844,8 @@ namespace RitimOyunu.Game.Combat.Sim
             BreakTether(fighter);
             fighter.IsPlanted = fighter.WantsLunge = fighter.GuardUsed = fighter.HasRetrieved = fighter.AmbushUsed = false;
             fighter.LoadTicks = fighter.Page = 0;
-            fighter.Heads = 0;
+            fighter.CanJumpToThrown = false;
+            fighter.Heads = fighter.Charge = 0;
             fighter.QuickEnd = fighter.LungeBonusEnd = fighter.DashLockEnd = fighter.RevealedEnd = fighter.StealReadyTick = fighter.CoverTick = fighter.RuneEnd = fighter.StuckEnd = fighter.TaxEnd = fighter.TetherEnd = Fighter.Never;
             fighter.OathTarget = fighter.StuckTarget = fighter.TetherTarget = NoTarget;
             fighter.LastHurtBy = -1;

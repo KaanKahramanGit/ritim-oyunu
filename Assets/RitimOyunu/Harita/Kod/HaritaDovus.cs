@@ -442,6 +442,7 @@ namespace RitimOyunu.Harita
                 case CombatEventKind.Stole: Calindi(o.Actor, o.Target); break;
                 case CombatEventKind.Slept: Halka(o.Actor, 2.6f, .5f, Mor); break;
                 case CombatEventKind.Tethered: Halka(o.Actor, 2.4f, .5f, Celik); Cal(_sesBlok, .7f); break;
+                case CombatEventKind.Reflected: Halka(o.Actor, 2.6f, .7f, Kan); Halka(o.Target, 2, .5f, Kan); Cal(_sesDarbe, .8f); break;
                 case CombatEventKind.Popped: Cal(_sesDarbe, .9f); break;
                 case CombatEventKind.Exhausted: Cal(_sesKirik, .8f); break;
             }
