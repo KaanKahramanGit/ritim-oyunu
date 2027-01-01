@@ -4,18 +4,46 @@ using System.Collections.Generic;
 namespace RitimOyunu.Game.Yaratik.Sim
 {
     /// <summary>
-    /// Baskın: gözcü kampa varınca sürü toplanır, köye yürür ve çevresini sarar. Hasar vermez; köyün üretimini durdurmak
-    /// köyün işidir (IsBesieged). Yeterince vuruş yiyince dağılır ve o gün bir daha gelmez.
+    /// Baskın: gözcü kampa varınca sürü toplanır, köye yürür, çevresini sarar ve binaları kırar (RaidBlows). Köyün üretimini
+    /// durdurmak köyün işidir (IsBesieged). Yeterince vuruş yiyince dağılır ve o gün bir daha gelmez.
     /// </summary>
     public sealed partial class CreatureSim
     {
         private const float RaidTimeout = 240; // Yolda takılan sürü oyunu kilitlemesin
+        private const float RaidReach = 1.4f;  // Gövdesinden binanın kenarına
+
+        private readonly List<RaidBlow> _raidBlows = new List<RaidBlow>();
+
+        /// <summary>Köylerin kırılabilecek binaları; verilmezse sürü yalnız çevreyi sarar.</summary>
+        public IRaidTargets RaidTargets { get; set; }
+        /// <summary>Son adımda binalara inen darbeler.</summary>
+        public IReadOnlyList<RaidBlow> RaidBlows => _raidBlows;
 
         /// <summary>Bu köyün çevresini saran bir sürü var mı?</summary>
         public bool IsBesieged(int village) => RaidOn(village)?.Raid == RaidState.Besieging;
 
         /// <summary>Bu köye yönelmiş sürü, yoksa null.</summary>
         public Clan RaidOn(int village) => _clans.Find(k => k.RaidVillage == village);
+
+        /// <summary>Deneme: bu köye en yakın Boynuzlu kampını alıp köyün güneyine, yürüyüşün sonuna koyar. Kamp yoksa null.</summary>
+        public Clan StartTrialRaid(int village, float distance)
+        {
+            VillageSpot v = _villages[village];
+            Clan best = null;
+            foreach (Clan k in _clans)
+                if (k.Family == Family.Horned && !k.IsBoss && !k.IsShow && k.Raid == RaidState.None && k.List.Exists(c => c.IsAlive) &&
+                    (best == null || Distance(k.X, k.Y, v.X, v.Y) < Distance(best.X, best.Y, v.X, v.Y))) best = k;
+            if (best == null) return null;
+            StartRaid(best, village, new List<GridSpot> { new GridSpot(v.X, v.Y), new GridSpot(best.X, best.Y) });
+            best.Raid = RaidState.Marching; best.RaidPhaseEnd = Tick + Ticks(RaidTimeout);
+            foreach (Creature c in best.List)
+            {
+                if (!c.IsAlive) continue;
+                if (TryAround(v.X, v.Y + distance, 0, 8, Body, out float x, out float y)) { c.X = c.PrevX = x; c.Y = c.PrevY = y; }
+                c.PathAt = 0;
+            }
+            return best;
+        }
 
         private void StartRaid(Clan camp, int village, List<GridSpot> path)
         {
@@ -36,6 +64,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
 
         private void StepRaids()
         {
+            _raidBlows.Clear();
             foreach (Clan k in _clans)
             {
                 if (k.Raid == RaidState.None) continue;
@@ -55,7 +84,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
                     {
                         if (!c.IsAlive) continue;
                         all++;
-                        if (Distance(c.X, c.Y, _villages[k.RaidVillage].X, _villages[k.RaidVillage].Y) < _set.RaidRing + 7) here++;
+                        if (Distance(c.X, c.Y, _villages[k.RaidVillage].X, _villages[k.RaidVillage].Y) < _set.RaidRing + 7 || IsAtWall(c, k.RaidVillage)) here++;
                     }
                     if (here * 2 >= all) { k.Raid = RaidState.Besieging; Say(CreatureEventKind.RaidArrived, first); }
                     else if (Tick >= k.RaidPhaseEnd) EndRaid(k);
@@ -98,14 +127,33 @@ namespace RitimOyunu.Game.Yaratik.Sim
                 GoBack(c);
                 return true;
             }
-            if (c.Mood != Mood.Raid) { Set(c, Mood.Raid); c.HasGoal = false; }
+            if (c.Mood != Mood.Raid && (c.Mood != Mood.Strike || Tick >= c.MoodEnd)) { Set(c, Mood.Raid); c.HasGoal = false; }
             VillageSpot v = _villages[k.RaidVillage];
             if (k.Raid == RaidState.Gathering) { if (GoHome(c, c.SpotX, c.SpotY, _set.RaidSpeed * 1.3f)) Face(c, v.X, v.Y); return true; }
 
+            if (c.Mood == Mood.Strike && Tick < c.MoodEnd) return true;
+            if (k.Raid == RaidState.Besieging && Break(c, k.RaidVillage)) return true;
             float d = Distance(c.X, c.Y, v.X, v.Y);
             if (d > _set.RaidRing + 5) { FollowPath(c, k.Path, -1, _set.RaidSpeed); return true; }
             float a = k.List.IndexOf(c) * 2 * MathF.PI / k.List.Count, x = v.X + MathF.Cos(a) * _set.RaidRing, y = v.Y + MathF.Sin(a) * _set.RaidRing;
             if (c.Blocked > 90 || MoveTo(c, x, y, _set.RaidSpeed * 0.7f, 1.5f)) Face(c, v.X, v.Y); // Halkadaki yeri kapalıysa olduğu yerden bakar
+            return true;
+        }
+
+        /// <summary>Surun dibine dayanan sürü merkeze varamasa da kuşatmış sayılır.</summary>
+        private bool IsAtWall(Creature c, int village) =>
+            RaidTargets != null && RaidTargets.TryNearest(village, c.X, c.Y, out float x, out float y, out _) && Distance(c.X, c.Y, x, y) < c.Radius + RaidReach + 2;
+
+        /// <summary>En yakın binaya yürür, yetişince vurur. Kırılacak bir şey kalmadıysa false.</summary>
+        private bool Break(Creature c, int village)
+        {
+            if (RaidTargets == null || !RaidTargets.TryNearest(village, c.X, c.Y, out float x, out float y, out int building)) return false;
+            if (Distance(c.X, c.Y, x, y) > c.Radius + RaidReach) { MoveTo(c, x, y, _set.RaidSpeed * 0.7f, 0.1f); return true; }
+            Face(c, x, y);
+            if (Tick < c.Cooldown) return true;
+            c.Cooldown = Tick + Ticks(_set.RaidStrikeTime);
+            Set(c, Mood.Strike, StrikeTime);
+            _raidBlows.Add(new RaidBlow(c, village, building, _set.RaidBlows[Math.Min((int)c.Species, _set.RaidBlows.Length - 1)]));
             return true;
         }
 

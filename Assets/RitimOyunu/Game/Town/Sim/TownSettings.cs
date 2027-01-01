@@ -14,6 +14,7 @@ namespace RitimOyunu.Game.Town.Sim
         /// <summary>Kasaba merkezinin kenarı, hücre.</summary>
         public const int CentreSize = 3;
 
+        public BuildingSettings Buildings { get; }
         public int StartGold { get; }
         /// <summary>İlk madenin fiyatı; ayaktaki her maden sonrakini MineCostStep kadar pahalılaştırır.</summary>
         public int MineCost { get; }
@@ -27,8 +28,10 @@ namespace RitimOyunu.Game.Town.Sim
         public double WalkSpeed { get; }
 
         public TownSettings(int startGold = 60, int mineCost = 40, int mineCostStep = 10, int beltCost = 1,
-            double mineSeconds = 2, double beltSpeed = 4, double walkSpeed = 4)
+            double mineSeconds = 2, double beltSpeed = 4, double walkSpeed = 4,
+            BuildingSettings buildings = null)
         {
+            Buildings = buildings ?? new BuildingSettings();
             StartGold = NotNegative(startGold, nameof(startGold));
             MineCost = NotNegative(mineCost, nameof(mineCost));
             MineCostStep = NotNegative(mineCostStep, nameof(mineCostStep));

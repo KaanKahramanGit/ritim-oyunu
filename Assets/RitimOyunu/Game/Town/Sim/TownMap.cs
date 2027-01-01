@@ -4,16 +4,31 @@ using RitimOyunu.Game.Sim;
 
 namespace RitimOyunu.Game.Town.Sim
 {
-    /// <summary>Haritada duran, içindeki kadar cevher veren maden. Bitince biter, yenilenmez.</summary>
+    /// <summary>
+    /// Haritada duran, içindeki kadar kaynak veren yatak: altın madeni, odunluk, taş yatağı. Bitince biter, yenilenmez.
+    /// </summary>
     public sealed class OreMine
     {
         /// <summary>Madenin kapladığı karenin kenarı, hücre.</summary>
         public const int Size = 3;
 
+        public Resource Resource { get; }
         public int Total { get; }
         public int Left { get; internal set; }
 
-        public OreMine(int total) => Total = Left = total > 0 ? total : throw new ArgumentOutOfRangeException(nameof(total));
+        public OreMine(int total, Resource resource = Resource.Gold)
+        {
+            Total = Left = total > 0 ? total : throw new ArgumentOutOfRangeException(nameof(total));
+            Resource = resource;
+        }
+
+        /// <summary>Elle kazma: en çok bu kadar alır, aldığını verir.</summary>
+        public int Take(int amount)
+        {
+            int taken = Math.Min(Left, Math.Max(0, amount));
+            Left -= taken;
+            return taken;
+        }
     }
 
     /// <summary>Kasaba haritası: engeller, cevherli hücreler, merkezin ve oyuncunun yeri. Cevher yürümeyi engellemez.</summary>

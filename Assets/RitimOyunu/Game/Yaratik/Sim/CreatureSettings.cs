@@ -52,6 +52,10 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public int RaidHits = 10;
         /// <summary>Aynı savuruşun değdiği birkaç yaratık tek vuruş sayılsın.</summary>
         public float RaidHitGap = 0.35f;
+        /// <summary>Binaya vuran yaratığın iki darbesi arası.</summary>
+        public float RaidStrikeTime = 1.6f;
+        /// <summary>Boynuzluların bir vuruşta binaya indirdiği darbe: Yavru, Tosvuran, Dikenli, Koca Boynuz.</summary>
+        public int[] RaidBlows = { 1, 2, 1, 3 };
 
         // Tosvuran
         public float RamRange = 20, RamWindup = 1, RamSpeed = 24, RamDistance = 28, RamStun = 2.5f, RamCooldown = 3;

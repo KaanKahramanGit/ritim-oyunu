@@ -174,6 +174,35 @@ namespace RitimOyunu.Game.Yaratik.Tests
             Assert.AreEqual(1, camp.RaidHits);
         }
 
+        private sealed class OneWall : IRaidTargets
+        {
+            public int Left = 12;
+            public bool TryNearest(int village, float x, float y, out float atX, out float atY, out int building)
+            {
+                atX = 535; atY = 400; building = 7;
+                return Left > 0;
+            }
+        }
+
+        [Test]
+        public void BesiegersBreakTheNearestBuildingThenCircle()
+        {
+            CreatureRig rig = MeetScout(out Clan camp, out _);
+            rig.Villages.Add(new VillageSpot { X = 520, Y = 400 });
+            var wall = new OneWall(); int blows = 0;
+            rig.Sim.RaidTargets = wall;
+            rig.Run(3);
+            Assert.IsTrue(rig.Until(() => rig.Sim.IsBesieged(0), 200, () => { if (rig.Players[0].X < 520) rig.Players[0].X += 8f / 60; }) >= 0);
+            Assert.IsTrue(rig.Until(() => wall.Left <= 0, 60, () =>
+            {
+                foreach (RaidBlow b in rig.Sim.RaidBlows) { Assert.AreEqual(7, b.Building); wall.Left -= b.Blows; blows++; }
+            }) >= 0);
+            Assert.IsTrue(blows > 0);
+            rig.Run(20);
+            Assert.AreEqual(0, rig.Sim.RaidBlows.Count);
+            Assert.IsTrue(rig.Sim.IsBesieged(0));
+        }
+
         [Test]
         public void ReportingScoutIsFasterThanWalkingAndSlowerThanRunning()
         {

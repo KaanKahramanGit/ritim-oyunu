@@ -2,11 +2,15 @@ using RitimOyunu.Game.Sim;
 
 namespace RitimOyunu.Game.Town.Sim
 {
-    public enum BuildingKind { Centre, Mine, Belt }
+    /// <summary>
+    /// LumberCamp ve Quarry haritadaki yatağın üstüne kurulur; yıkılınca yerinde yeniden çıplak yatak (Mine) kalır.
+    /// </summary>
+    public enum BuildingKind { Centre, Mine, Belt, LumberCamp, Quarry, Store, Wall, Gate, ArcherTower, Catapult, WeaponSmith, Armoury }
 
-    public enum TownTool { Mine, Belt, Demolish }
+    /// <summary>Upgrade: hasarlı binayı onarır, sağlamsa yükseltir. Build: TownSim.Chosen türünü kurar.</summary>
+    public enum TownTool { Mine, Belt, Demolish, Build, Upgrade }
 
-    public enum PlaceResult { Ok, Outside, NotOre, Occupied, NoGold, NotOpen }
+    public enum PlaceResult { Ok, Outside, NotOre, Occupied, NoGold, NotOpen, NoMaterial, NotWood, NotStone, MaxLevel }
 
     public enum TownEventKind
     {
@@ -19,7 +23,13 @@ namespace RitimOyunu.Game.Town.Sim
         /// <summary>İstenen yapılamadı (bkz. Refusal).</summary>
         Refused,
         /// <summary>Haritadaki madenin son cevheri çıktı.</summary>
-        MineEmptied
+        MineEmptied,
+        Upgraded,
+        Repaired,
+        /// <summary>Darbe yedi ama ayakta.</summary>
+        Damaged,
+        /// <summary>Darbelerle yıkıldı; bedeli geri gelmez.</summary>
+        Destroyed
     }
 
     /// <summary>Oyuncunun yaptığı işin sonucu; ekrandaki yazı ve ses içindir.</summary>
@@ -29,9 +39,12 @@ namespace RitimOyunu.Game.Town.Sim
         public readonly TownTool Tool;
         public readonly Cell Cell;
         public readonly PlaceResult Refusal;
+        /// <summary>Olayın binası; yoksa null.</summary>
+        public readonly TownBuilding Building;
 
-        internal TownEvent(TownEventKind kind, TownTool tool, Cell cell, PlaceResult refusal = PlaceResult.Ok)
+        internal TownEvent(TownEventKind kind, TownTool tool, Cell cell, PlaceResult refusal = PlaceResult.Ok, TownBuilding building = null)
         {
+            Building = building;
             Kind = kind;
             Tool = tool;
             Cell = cell;
@@ -50,8 +63,11 @@ namespace RitimOyunu.Game.Town.Sim
         /// <summary>Vardığı ve doldurduğu hücre.</summary>
         public Cell Cell { get; private set; }
 
-        internal TownItem(int id, Cell mine, Cell belt)
+        public Resource Resource { get; }
+
+        internal TownItem(int id, Cell mine, Cell belt, Resource resource = Resource.Gold)
         {
+            Resource = resource;
             Id = id;
             _before = From = mine;
             Cell = belt;
@@ -76,25 +92,40 @@ namespace RitimOyunu.Game.Town.Sim
     {
         /// <summary>World'deki kimliği.</summary>
         public int Id { get; }
-        public BuildingKind Kind { get; }
+        public BuildingKind Kind { get; internal set; }
+        /// <summary>Kapladığı alanın en küçük x ve y'li hücresi.</summary>
         public Cell Cell { get; }
+        /// <summary>Kapladığı karenin kenarı, hücre.</summary>
+        public int Size { get; }
         /// <summary>Bandın akış yönü. Öteki binalarda anlamsızdır.</summary>
         public Direction Direction { get; internal set; }
-        /// <summary>Ödenen altın; yıkınca tamamı geri verilir.</summary>
-        public int Paid { get; }
+        /// <summary>Ödenen altın; yıkınca sağlam kalan payı geri verilir.</summary>
+        public int Paid { get; internal set; }
+        public int PaidWood { get; internal set; }
+        public int PaidStone { get; internal set; }
+        /// <summary>1'den başlar.</summary>
+        public int Level { get; internal set; } = 1;
+        /// <summary>Kaldırabileceği darbe. MaxBlows 0 ise bina yıkılmaz.</summary>
+        public int Blows { get; internal set; }
+        public int MaxBlows { get; internal set; }
+        /// <summary>0-1.</summary>
+        public double Health => MaxBlows == 0 ? 1 : (double)Blows / MaxBlows;
         /// <summary>Banttaki cevher; yoksa null.</summary>
         public TownItem Item { get; internal set; }
 
         /// <summary>Haritadan gelen madenin içi; oyuncunun kurduğu binada null.</summary>
         public OreMine Ore { get; }
+        /// <summary>Üstüne henüz bina kurulmamış yatak.</summary>
+        public bool IsBareDeposit => Ore != null && Kind == BuildingKind.Mine;
 
         /// <summary>Madenin sonraki cevheri çıkaracağı tik.</summary>
         internal long ReadyAt;
         /// <summary>Banda en son hangi yandan girildi; birleşmede yanlar sırayla geçer.</summary>
         internal int LastSide;
 
-        internal TownBuilding(int id, BuildingKind kind, Cell cell, Direction direction, int paid, OreMine ore = null)
+        internal TownBuilding(int id, BuildingKind kind, Cell cell, Direction direction, int paid, OreMine ore = null, int size = 1)
         {
+            Size = size;
             Ore = ore;
             Id = id;
             Kind = kind;
@@ -129,13 +160,14 @@ namespace RitimOyunu.Game.Town.Sim
     }
 
     /// <summary>
-    /// Cevher ve altın defteri. Her zaman: Mined = bantlardaki + Delivered + Removed ve
-    /// altın = başlangıç + Delivered + Deposited - Spent + Refunded.
+    /// Cevher ve altın defteri; Mined, Delivered ve Removed bütün kaynakları sayar. Her zaman: Mined = bantlardaki +
+    /// Delivered + Removed ve altın = başlangıç + DeliveredGold + Deposited - Spent + Refunded.
     /// </summary>
     public sealed class TownLedger
     {
         public int Mined { get; internal set; }
         public int Delivered { get; internal set; }
+        public int DeliveredGold { get; internal set; }
         /// <summary>Oyuncunun elle getirip bıraktığı altın.</summary>
         public int Deposited { get; internal set; }
         /// <summary>Üstünde durduğu bant yıkıldığı için kaybolan cevher.</summary>

@@ -50,7 +50,7 @@ namespace RitimOyunu.Harita
         {
             if (kim != Ben && !Online) return; // deneme rakibi hep aynı güçtedir
             SkillTotals t = _yetenek.Build(kim).Totals.With(_kahraman.Passive(kim), yetenekAyari.Skills);
-            FighterStats g = t.ForFighter(); g.ExtraHealth += _kahraman.LevelHealth(kim); g.ExtraMana += _kahraman.LevelMana(kim);
+            FighterStats g = t.ForFighter(); g.ExtraHealth += _kahraman.LevelHealth(kim); g.ExtraMana += _kahraman.LevelMana(kim); if (kim == Ben) GerecUygula(g);
             _sim.SetStats(kim, g); _sim.SetAbilities(kim, _kahraman.Slots(kim, t));
             if (kim != Ben) return;
             _gucum = t; int sv = _kahraman.Level(Ben);

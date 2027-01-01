@@ -115,7 +115,7 @@ namespace RitimOyunu.Harita
             foreach (Kaynak p in _v.Kaynaklar)
             {
                 float d = Uz(p.x - _x, p.y - _y) - p.r; if (d >= m) continue; m = d;
-                ne = p.Maden != null ? MadenYazi(p.Maden) : _v.Turler[p.tur].ad + " noktası, " + (p.mik > 0 ? p.mik + " kaldı" : "tükenmiş");
+                ne = p.Maden != null ? YatakYazi(p) : _v.Turler[p.tur].ad + " noktası, " + (p.mik > 0 ? p.mik + " kaldı" : "tükenmiş");
             }
             return ne;
         }

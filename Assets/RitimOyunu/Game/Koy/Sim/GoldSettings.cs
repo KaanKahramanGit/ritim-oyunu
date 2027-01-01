@@ -3,8 +3,8 @@ using System;
 namespace RitimOyunu.Game.Koy.Sim
 {
     /// <summary>
-    /// Altının sayıları. Altın beklemekle artmaz: haritadan toplanır, sınırlı madenlerden bantla çekilir ya da yere düşenden
-    /// alınır. Yaratıkların ve sandığın bıraktığı altın CampSettings'tedir. Uzunluklar harita birimidir.
+    /// Altının ve haritadaki yatakların sayıları. Altın beklemekle artmaz: haritadan toplanır, sınırlı madenlerden elle ya da
+    /// taş ocağı ve conveyor ile çıkar, yere düşenden alınır. Binaların sayıları BuildingSettings'tedir. Yaratıkların ve sandığın bıraktığı altın CampSettings'tedir. Uzunluklar harita birimidir.
     /// </summary>
     [Serializable]
     public sealed class GoldSettings
@@ -14,8 +14,11 @@ namespace RitimOyunu.Game.Koy.Sim
         /// <summary>Haritadaki altın noktasının bir parçası, F ile bir alışta.</summary>
         public int NodeGold = 5;
 
-        /// <summary>Bandı bağlı madenin iki altını arası, saniye.</summary>
-        public double MineSeconds = 1;
+        /// <summary>Yatakta F basılıyken iki kazma arası, saniye.</summary>
+        public double HandSeconds = 0.7;
+        /// <summary>Bir kazmada çıkan kaynak.</summary>
+        public int HandAmount = 1;
+
         /// <summary>Başlangıç kamplarının yakınındaki madenlerin altını.</summary>
         public int NearMineGold = 100;
         /// <summary>Haritaya yayılan madenlerin en az ve en çok altını.</summary>
@@ -30,10 +33,16 @@ namespace RitimOyunu.Game.Koy.Sim
         /// <summary>İki maden birbirine bundan yakın olmaz.</summary>
         public double MinGap = 50;
 
+        /// <summary>Her altın madeninin yakınında bir odunluk ve bir taş yatağı aranır: uzaklığı ve içindeki.</summary>
+        public double CompanionFrom = 18;
+        public double CompanionTo = 34;
+        public int DepositWood = 250;
+        public int DepositStone = 250;
+
         /// <summary>Köyün inşa alanı: bant ana binadan bu kadar uzağa döşenir.</summary>
         public double BuildRadius = 40;
         /// <summary>Çantadaki altın ana binaya bu kadar yakından bırakılır.</summary>
-        public double DepositReach = 7;
+        public double DepositReach = 9;
         /// <summary>Deneme rakibinin üstündeki altın; bir kez düşer.</summary>
         public int RivalGold = 20;
     }

@@ -28,13 +28,13 @@ namespace RitimOyunu.Game.Koy.Tests
             const int size = 200;
             var ground = new GroundMap(size, new float[size * size], (x, y) => true);
             var walk = new WalkMap(size, (x, y) => true, Body);
-            var set = new GoldSettings { NearMines = 1, NearMineGold = gold, NearFrom = 0, NearTo = 1, MinGap = 1000 };
+            var set = new GoldSettings { NearMines = 1, NearMineGold = gold, NearFrom = 0, NearTo = 1, MinGap = 1000, DepositWood = 0, DepositStone = 0 };
             var mines = new GoldMines(ground, walk, new[] { new GridPoint(100, 100) }, set, 3);
             Assert.AreEqual(1, mines.All.Count);
             mine = mines.All[0];
             ground.AddObstacle(mine.X, mine.Y, GoldMines.Radius);
             var world = new VillageWorld(ground, walk, new VillageSettings(buildRadius: set.BuildRadius),
-                new TownSettings(startGold: set.StartGold, mineSeconds: set.MineSeconds), mines);
+                new TownSettings(startGold: set.StartGold), mines);
             Assert.AreEqual(SiteVerdict.Ok, world.TryFound(mine.X - 20, mine.Y, mine.X - 20, mine.Y + 6, Body));
             world.Village.SetVisitor(10, 10, Body);
             Run(world, 11);
@@ -42,6 +42,17 @@ namespace RitimOyunu.Game.Koy.Tests
         }
 
         private static void Run(VillageWorld world, double seconds) { for (int i = 0; i < seconds * 60; i++) world.Tick(); }
+
+        private static void Quarry(VillageWorld world, GoldMine mine)
+        {
+            TownSim town = world.Village.Town;
+            town.Deposit(Resource.Wood, 25);
+            town.Deposit(Resource.Stone, 10);
+            town.Chosen = BuildingKind.Quarry;
+            town.Press(TownTool.Build, world.Village.Grid.CellAt(mine.X, mine.Y), Direction.Up);
+            town.Release();
+            Assert.AreEqual(0, town.Wood + town.Stone);
+        }
 
         /// <summary>Madenin ortasından ana binaya sürükler.</summary>
         private static void Connect(VillageWorld world, GoldMine mine)
@@ -76,7 +87,7 @@ namespace RitimOyunu.Game.Koy.Tests
         public void EveryMineCanBeReachedByAVillage()
         {
             GroundMap ground = MapFile.Load().Ground;
-            foreach (GoldMine m in OnMap().All) ground.AddObstacle(m.X, m.Y, GoldMines.Radius);
+            foreach (GoldMine m in OnMap().Deposits) ground.AddObstacle(m.X, m.Y, GoldMines.Radius);
             try
             {
                 var world = new VillageWorld(ground, MapFile.Load().Walk, new VillageSettings(buildRadius: Set.BuildRadius), new TownSettings(), OnMap());
@@ -92,7 +103,7 @@ namespace RitimOyunu.Game.Koy.Tests
                     Assert.IsTrue(found);
                 }
             }
-            finally { foreach (GoldMine m in OnMap().All) ground.RemoveObstacle(m.X, m.Y, GoldMines.Radius); }
+            finally { foreach (GoldMine m in OnMap().Deposits) ground.RemoveObstacle(m.X, m.Y, GoldMines.Radius); }
         }
 
         [Test]
@@ -112,17 +123,60 @@ namespace RitimOyunu.Game.Koy.Tests
             int emptied = 0;
             town.Happened += e => { if (e.Kind == TownEventKind.MineEmptied) emptied++; };
             Connect(world, mine);
+            Run(world, 20);
+            Assert.AreEqual(50, mine.Ore.Left); // üstünde taş ocağı yokken conveyor çekmez
+            Quarry(world, mine);
             int belts = town.Buildings.Count(b => b.Kind == BuildingKind.Belt);
             Assert.IsTrue(belts > 0 && belts <= 10);
             Assert.AreEqual(Set.StartGold - belts, town.Gold);
             Run(world, 20);
-            Assert.IsTrue(town.Gold > Set.StartGold - belts + 10 && mine.Ore.Left > 0);
+            Assert.IsTrue(town.Gold > Set.StartGold - belts + 5 && mine.Ore.Left > 0);
             Run(world, 200);
             Assert.AreEqual(0, mine.Ore.Left);
             Assert.AreEqual(1, emptied);
             Assert.AreEqual(Set.StartGold - belts + 50, town.Gold); // ne eksik ne fazla
             Run(world, 200);
             Assert.AreEqual(Set.StartGold - belts + 50, town.Gold);
+        }
+
+        [Test]
+        public void MineWaitsUntilTheConveyorReachesTheMainBuilding()
+        {
+            VillageWorld world = Founded(50, out GoldMine mine);
+            Village v = world.Village;
+            Quarry(world, mine);
+            v.Town.Press(TownTool.Belt, v.Grid.CellAt(mine.X, mine.Y), Direction.Up);
+            v.Town.DragTo(v.Grid.CellAt(v.Grid.CentreX + 8, mine.Y)); // ana binaya varmadan bırakılır
+            v.Town.Release();
+            TownBuilding deposit = v.Town.BuildingAt(v.Grid.CellAt(mine.X, mine.Y));
+            Run(world, 20);
+            Assert.IsFalse(v.Town.IsConnected(deposit));
+            Assert.AreEqual(50, mine.Ore.Left);
+            v.Town.Press(TownTool.Belt, v.Grid.CellAt(v.Grid.CentreX + 8, mine.Y), Direction.Up);
+            v.Town.DragTo(v.Grid.CellAt(v.Grid.CentreX, mine.Y));
+            v.Town.Release();
+            Assert.IsTrue(v.Town.IsConnected(deposit));
+            Run(world, 20);
+            Assert.IsTrue(mine.Ore.Left < 50);
+        }
+
+        [Test]
+        public void HandDiggingTakesWhatIsLeft()
+        {
+            var ore = new OreMine(5);
+            Assert.AreEqual(3, ore.Take(3));
+            Assert.AreEqual(2, ore.Take(3));
+            Assert.AreEqual(0, ore.Take(3));
+        }
+
+        [Test]
+        public void MostMinesHaveWoodAndStoneNearby()
+        {
+            GoldMines mines = OnMap();
+            int both = mines.All.Count(m => new[] { Resource.Wood, Resource.Stone }.All(r =>
+                mines.Companions.Any(c => c.Ore.Resource == r && new GridPoint(c.X, c.Y).DistanceTo(new GridPoint(m.X, m.Y)) <= Set.CompanionTo + 1)));
+            TestContext.WriteLine($"{mines.All.Count} madenin {both} tanesinin yanında hem odun hem taş var");
+            Assert.IsTrue(both >= mines.All.Count * 9 / 10);
         }
 
         [Test]

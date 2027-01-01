@@ -11,13 +11,16 @@ namespace RitimOyunu.Game.Koy.Sim
     /// </summary>
     public sealed class Village
     {
-        private readonly Func<Cell, bool> _isSolid;
+        private readonly Func<Cell, bool> _isSolid, _stopsOwner;
         private readonly int _visitor;
         private readonly List<Cell> _touched = new List<Cell>(), _held = new List<Cell>();
 
         public VillageGrid Grid { get; }
         public World World { get; }
         public TownSim Town { get; }
+        public Towers Towers { get; }
+        /// <summary>Kulelerin görebileceği canavarlar. Haritanın kuralları her tik söyler.</summary>
+        public IReadOnlyList<TowerTarget> Threats { get; set; } = Array.Empty<TowerTarget>();
         public MainBuilding Main { get; } = new MainBuilding(0);
         /// <summary>Çevresini yaratık sürüsü sardı: maden ve bantlar durur, inşaat sürer. Haritanın kuralları her tik söyler.</summary>
         public bool IsBesieged { get; set; }
@@ -34,8 +37,10 @@ namespace RitimOyunu.Game.Koy.Sim
             _isSolid = cell =>
             {
                 TownBuilding building = Town.BuildingAt(cell);
-                return building != null && building.Kind != BuildingKind.Belt && building.Ore == null; // Haritadaki madene harita çarptırır
+                return building != null && building.Kind != BuildingKind.Belt && !building.IsBareDeposit; // Çıplak yatağa harita çarptırır
             };
+            _stopsOwner = cell => _isSolid(cell) && Town.BuildingAt(cell).Kind != BuildingKind.Gate;
+            Towers = new Towers(this);
         }
 
         internal void Tick()
@@ -43,6 +48,7 @@ namespace RitimOyunu.Game.Koy.Sim
             Main.Tick(BuildSpeed);
             Town.IsOpen = Main.IsDone;
             if (!IsBesieged) Town.Tick();
+            Towers.Step(Threats);
         }
 
         /// <summary>Karakter burada: gövdesinin değdiği hücrelere bina konamaz. Uzaktaysa hiçbir hücreyi tutmaz.</summary>
@@ -58,19 +64,45 @@ namespace RitimOyunu.Game.Koy.Sim
                 if (World.TryReserve(_visitor, cell)) _held.Add(cell);
         }
 
-        /// <summary>Gövde bir binaya girdiyse en derin olandan dışarı iter.</summary>
+        /// <summary>Binanın ortası, haritada.</summary>
+        public GridPoint MiddleOf(TownBuilding building) =>
+            Grid.ToMap(new GridPoint(building.Cell.X + (building.Size - 1) / 2.0, building.Cell.Y + (building.Size - 1) / 2.0));
+
+        /// <summary>Canavarın vurabileceği en yakın bina ve ona en yakın noktası.</summary>
+        public TownBuilding NearestTarget(double x, double y, out double atX, out double atY)
+        {
+            TownBuilding best = null;
+            double near = double.MaxValue;
+            atX = atY = 0;
+            foreach (TownBuilding building in Town.Buildings)
+            {
+                if (building.MaxBlows == 0) continue;
+                GridPoint middle = MiddleOf(building);
+                double half = building.Size * Grid.CellSize / 2;
+                double px = Math.Max(middle.X - half, Math.Min(middle.X + half, x)), py = Math.Max(middle.Y - half, Math.Min(middle.Y + half, y));
+                double d = (px - x) * (px - x) + (py - y) * (py - y);
+                if (d >= near) continue;
+                near = d;
+                best = building;
+                atX = px;
+                atY = py;
+            }
+            return best;
+        }
+
+        /// <summary>Sahibin gövdesi bir binaya girdiyse en derin olandan dışarı iter. Kendi kapısından geçer.</summary>
         /// <returns>İtilen uzaklık; çakışma yoksa 0.</returns>
         public double PushOut(ref double x, ref double y, double radius)
         {
             GridPoint point = Grid.ToGrid(x, y);
-            double depth = CellBody.FindDeepest(point.X, point.Y, radius / Grid.CellSize, _isSolid, out double pushX, out double pushY);
+            double depth = CellBody.FindDeepest(point.X, point.Y, radius / Grid.CellSize, _stopsOwner, out double pushX, out double pushY);
             if (depth <= 0) return 0;
             x += pushX * Grid.CellSize;
             y -= pushY * Grid.CellSize;
             return depth * Grid.CellSize;
         }
 
-        /// <summary>Bu gövde burada bir binaya girer mi?</summary>
+        /// <summary>Bu gövde burada bir binaya girer mi? Kapı da kapalı sayılır: canavar ve mermi geçemez.</summary>
         public bool Hits(double x, double y, double radius)
         {
             GridPoint point = Grid.ToGrid(x, y);

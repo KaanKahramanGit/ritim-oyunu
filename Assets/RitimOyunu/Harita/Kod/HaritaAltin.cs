@@ -2,13 +2,15 @@ using RitimOyunu.Game.Koy.Client;
 using RitimOyunu.Game.Koy.Sim;
 using RitimOyunu.Game.Online.Sim;
 using RitimOyunu.Game.Sim;
+using RitimOyunu.Game.Town.Sim;
 using RitimOyunu.Game.Yaratik.Sim;
 using UnityEngine;
 
 namespace RitimOyunu.Harita
 {
     /// <summary>
-    /// Altın: haritadaki noktalardan F ile toplanır, sınırlı madenlerden conveyor ile çekilir, ölenin üstünden düşer.
+    /// Altın ve yataklar: haritadaki noktalardan F ile toplanır, sınırlı yataklardan elle ya da bina ve conveyor ile çıkar,
+    /// ölenin üstünden altın düşer.
     /// Beklemekle artmaz. Üstünde taşıdığın ölünce düşer, ana binaya bıraktığın güvendedir.
     /// </summary>
     public sealed partial class HaritaOyun
@@ -23,10 +25,10 @@ namespace RitimOyunu.Harita
             _altinAyar = ayar ? ayar.Gold : new GoldSettings(); _altinNo = TurNo("altin"); _rakipAltin = _altinAyar.RivalGold;
             foreach (Kaynak k in _v.Kaynaklar) if (k.tur == _altinNo) k.ver = _altinAyar.NodeGold;
             var m = new GoldMines(zemin, yol, System.Array.ConvertAll(_v.Bazlar, b => new GridPoint(b.x, b.y)), _altinAyar, MadenTohumu);
-            int n = _v.Kaynaklar.Length; System.Array.Resize(ref _v.Kaynaklar, n + m.All.Count);
-            foreach (GoldMine g in m.All)
+            int n = _v.Kaynaklar.Length; System.Array.Resize(ref _v.Kaynaklar, n + m.All.Count + m.Companions.Count);
+            foreach (GoldMine g in m.Deposits)
             {
-                Kaynak k = _v.Kaynaklar[n++] = new Kaynak { t = "altin", tur = _altinNo, x = (float)g.X, y = (float)g.Y, r = 3, Maden = g, yer = MadenParca };
+                Kaynak k = _v.Kaynaklar[n++] = new Kaynak { t = KaynakId(g.Ore.Resource), tur = TurNo(KaynakId(g.Ore.Resource)), x = (float)g.X, y = (float)g.Y, r = 3, Maden = g, yer = MadenParca };
                 k.mik = k.max = k.yer.Length; zemin.AddObstacle(g.X, g.Y, GoldMines.Radius);
                 for (int i = 0; i < k.yer.Length; i++) { Vector3 e = KaynakEngel(k, i); yol.AddObstacle(e.x, e.y, e.z); }
             }
@@ -40,31 +42,47 @@ namespace RitimOyunu.Harita
             new KaynakParca { a = 1.3f, b = .7f, s = 1.35f }, new KaynakParca { a = .1f, b = 1.35f, s = 1 }
         };
 
-        private static string MadenYazi(GoldMine m) => m.Ore.Left > 0 ? "Altın madeni, " + m.Ore.Left + " altın kaldı. Conveyor ile ana binaya bağlanır" : "Altın madeni, tükendi";
-
         /// <summary>Madenlerin haritadaki görüntüsü içindeki altını izler.</summary>
         private void MadenIzle()
         {
-            if (Koyum == null) return;
             foreach (Kaynak k in _v.Kaynaklar) if (k.Maden != null) k.mik = Mathf.CeilToInt(k.max * (float)k.Maden.Ore.Left / k.Maden.Ore.Total);
         }
 
         // ------------------------------------------------------------------ ana binaya bırakma
-        private bool AltinBirakilir => !Online && !Olu && Koyum != null && Koyum.Main.IsDone && _canta[_altinNo] > 0 && KoyUzak(_x, _y) < _altinAyar.DepositReach;
-
-        private void AltinBirak()
+        private static readonly Resource[] Birikenler = { Resource.Gold, Resource.Wood, Resource.Stone };
+        private bool AltinBirakilir
         {
-            int n = _canta[_altinNo]; _canta[_altinNo] = 0; Koyum.Town.Deposit(n);
-            Mesaj(n + " altın ana binada, artık güvende", 3); Cal(_sesSavustur, .5f);
+            get
+            {
+                if (Online || Olu || Koyum == null || !Koyum.Main.IsDone || KoyUzak(_x, _y) >= _altinAyar.DepositReach) return false;
+                foreach (Resource r in Birikenler) if (_canta[TurNo(KaynakId(r))] > 0 && !Koyum.Town.IsFull(r)) return true;
+                return false;
+            }
         }
 
-        /// <summary>Köy varken güvendeki altının tek yeri ana binadır; depodaki oraya geçer.</summary>
-        private void KoyAltini() { if (Koyum == null) return; Koyum.Town.Deposit(_depo[_altinNo]); _depo[_altinNo] = 0; }
+        /// <summary>Üstündeki altın, odun ve taşı ana binaya bırakır; depoya sığmayan üstünde kalır.</summary>
+        private void AltinBirak()
+        {
+            string s = "";
+            foreach (Resource r in Birikenler)
+            {
+                int no = TurNo(KaynakId(r)), n = Koyum.Town.Deposit(r, _canta[no]); _canta[no] -= n;
+                if (n > 0) s += (s.Length > 0 ? ", " : "") + n + " " + _v.Turler[no].ad.ToLowerInvariant();
+            }
+            Mesaj(s + " ana binada, artık güvende", 3); Cal(_sesSavustur, .5f);
+        }
+
+        /// <summary>Köy varken güvendeki altın, odun ve taşın tek yeri ana binadır; depodaki oraya geçer.</summary>
+        private void KoyAltini()
+        {
+            if (Koyum == null) return;
+            foreach (Resource r in Birikenler) { int no = TurNo(KaynakId(r)); Koyum.Town.Deposit(r, _depo[no], true); _depo[no] = 0; }
+        }
 
         private string DepoListe()
         {
             if (Koyum == null) return Liste(_depo);
-            _depo[_altinNo] = Koyum.Town.Gold; string s = Liste(_depo); _depo[_altinNo] = 0; return s;
+            var d = (int[])_depo.Clone(); foreach (Resource r in Birikenler) d[TurNo(KaynakId(r))] += Koyum.Town.StockOf(r); return Liste(d);
         }
 
         // ------------------------------------------------------------------ düşen altın
