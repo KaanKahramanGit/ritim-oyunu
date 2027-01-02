@@ -579,6 +579,7 @@ namespace RitimOyunu.Game.Combat.Sim
 
             ResolveRanged();
             ResolveCounters();
+            ResolveBones();
 
             foreach (Fighter fighter in _fighters)
             {
@@ -731,6 +732,9 @@ namespace RitimOyunu.Game.Combat.Sim
                 case FighterPhase.Recovery:
                 case FighterPhase.Dodge:
                     break;
+                case FighterPhase.Strike when Bonds(target): // can çeken bağ sendeleyince kopar
+                    if (target.Casting.Channel) StartCooldown(target);
+                    break;
                 default:
                     return; // Çıkmış darbe kesilmez; sendeleyen, açık kalan ve kırılanın süresi uzamaz
             }
@@ -813,6 +817,8 @@ namespace RitimOyunu.Game.Combat.Sim
             if (fighter.Phase == FighterPhase.Strike && fighter.Casting == null) CountCombo(fighter);
             if (fighter.Phase == FighterPhase.Strike && CastsFromPlant(fighter)) Unplant(fighter);
             fighter.Phase = phase;
+            if (phase != FighterPhase.Strike) fighter.BondList.Clear();
+            if (phase == FighterPhase.Dead) fighter.CageEnd = Fighter.Never;
             if (phase != FighterPhase.Strike && phase != FighterPhase.Recovery)
             {
                 fighter.IsHeavy = false;
@@ -844,7 +850,7 @@ namespace RitimOyunu.Game.Combat.Sim
                     actor.RevealTick = Tick;
                     break;
                 case CombatEventKind.AbilityStarted:
-                    if (actor.Casting.Damage > 0) actor.RevealTick = Tick; // iyileştirmek ve güçlenmek çalıdan çıkarmaz
+                    if (actor.Casting.Harms) actor.RevealTick = Tick; // iyileştirmek ve güçlenmek çalıdan çıkarmaz
                     break;
                 case CombatEventKind.Hit:
                 case CombatEventKind.Poisoned:

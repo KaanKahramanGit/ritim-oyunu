@@ -35,6 +35,8 @@ Herkesin işi bu dalda birleşti; `s1-skill-tree` de içindedir. **Yeni işlere 
 
 En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/GUNLUK.md).
 
+- **Yeni karakter, Ölüm Şövalyesi (F11):** kemik kıymıkları saplar, kıymıklı hedeften can çeker, kemikleri ayrılıp süzülür, kafes kurar.
+  Görünüşü temsili. Odadaki herkeste aynı sürüm olmalı. Ayrıntı `Docs/Beceri.md`.
 - **İki yeni karakter:** Derin Kâhin (F9) yeteneklerini canıyla öder; kol, sürü ve girdap çağırır. Araf (F10) terazisini doldurunca şeytana ya da
   meleğe dönüşür. Görünüşleri temsili. Odadaki herkeste aynı sürüm olmalı. Ayrıntı `Docs/Beceri.md`.
 - **Kamp:** N ile kapısının önüne gidilir, F ile açılınca savaş başlar. Dört dalga yaratık, sonra boss gelir; düşürdüğü anahtar arkadaki
@@ -115,7 +117,7 @@ En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/
 | 1, 2, 3, 4 | yetenekler; 4 ulti |
 | N, R | deneme kampına git, kampı yenile |
 | Esc | geri, menü |
-| F1-F8 | karakter seç (deneme) |
+| F1-F11 | karakter seç (deneme) |
 
 ## Belgeler
 

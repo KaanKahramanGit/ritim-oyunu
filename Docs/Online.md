@@ -52,6 +52,8 @@ yalnız paket taşıyan bir hat yetti.
 
 ## Bilinen sınırlar
 
+- **Sürüm 8:** dövüşçünün durumuna bağlı olduğu hedefler ve ayaktaki kafesi, yaratığın durumuna onu alan oyuncunun kıymık sayısı eklendi; oyuncudaki kıymık süren bir etki
+  olarak gider. Bağı ve kafesi yalnız oda sahibi yürütür (`BoneField`). İki bilgisayarla denenmedi.
 - **Sürüm 7:** dövüşçünün durumuna beden (insan, şeytan, melek), terazi ve kalkan eklendi; odadaki herkeste aynı sürüm olmalı. Çağrılan kol, sürü ve girdap ayrı
   paketle gitmez: her bilgisayar yetenek çıkınca kendi kopyasını yürütür, hasarı oda sahibi verir. Sürünün yeri iki ekranda biraz farklı olabilir. İki bilgisayarla denenmedi.
 - **Gecikme telafisi yok.** Darbe, oda sahibinin o andaki dünyasına göre ölçülür; misafir hareketli hedefi biraz ilerisinden vurur.

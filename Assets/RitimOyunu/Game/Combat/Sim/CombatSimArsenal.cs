@@ -18,6 +18,7 @@ namespace RitimOyunu.Game.Combat.Sim
             public int Stacks, StackTick = Fighter.Never;
             public int BloodEnd = Fighter.Never, SealEnd = Fighter.Never;
             public AbilityEffect SealEffect;
+            public int Splinters, SplinterEnd = Fighter.Never;
         }
 
         private readonly Dictionary<(int Attacker, int Target), Traces> _traces = new Dictionary<(int, int), Traces>();

@@ -179,6 +179,7 @@ namespace RitimOyunu.Game.Combat.Sim
             if (damage > 0 && trait.BloodShare > 0 && _traces.TryGetValue((id, target), out Traces marked) && Tick < marked.BloodEnd) HealBy(attacker, damage * trait.BloodShare);
             if (ability == null) return;
             if (ability.HealPerTarget > 0) HealBy(attacker, ability.HealPerTarget);
+            AddSplinters(id, target, ability.Splinters);
             if (damage > 0 && attacker.Form == BodyForm.Angel) AddShield(attacker, damage * trait.ShieldShare, trait.ShieldMax, trait.ShieldTime);
             if (ability.Mark == AbilityMark.None) return;
             Traces traces = TracesOf(id, target);

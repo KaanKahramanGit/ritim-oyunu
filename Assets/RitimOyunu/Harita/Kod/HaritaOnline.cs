@@ -184,7 +184,7 @@ namespace RitimOyunu.Harita
             {
                 if (r.Hat == null) continue;
                 _durum.You = r.Id; _durum.Ack = r.Hat.Sira.Ack; _notlar.CopyAfter(r.Hat.SonNot, _durum.Notes, 60); _durum.Creatures.Clear();
-                foreach (CreatureState c in _yarDurum) if (!_yar.Creatures[c.Id].IsShow && Uz(c.X - r.X, c.Y - r.Y) < YaratikUzak) _durum.Creatures.Add(c);
+                foreach (CreatureState c in _yarDurum) if (!_yar.Creatures[c.Id].IsShow && Uz(c.X - r.X, c.Y - r.Y) < YaratikUzak) { CreatureState d = c; d.Splinters = _sim.Splinters(r.Id, ~c.Id); _durum.Creatures.Add(d); }
                 _codec.WriteSnapshot(_paket, _durum); Yolla(r.Hat.Es);
             }
         }
@@ -271,7 +271,7 @@ namespace RitimOyunu.Harita
             {
                 if (!_yarNo.TryGetValue(c.Id, out Yaratik m)) continue;
                 _yar.Mirror(m.C, c); if (_t - m.SonGelen > 1) m.Yazilan = m.C.Taken; // uzaktayken yediği hasar sayı olarak uçmasın
-                m.SonGelen = _t;
+                m.SonGelen = _t; _sim.MirrorSplinters(Ben, ~c.Id, c.Splinters);
             }
         }
 

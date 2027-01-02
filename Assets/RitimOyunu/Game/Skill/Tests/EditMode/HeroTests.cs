@@ -40,8 +40,8 @@ namespace RitimOyunu.Game.Skill.Tests
         [Test]
         public void EveryClassHasPassiveThreeSkillsAndUltimate()
         {
-            Assert.AreEqual(10, Settings.Kits.Select(k => k.Class).Distinct().Count());
-            Assert.AreEqual(40, Settings.Kits.SelectMany(k => k.Abilities).Select(a => a.Name).Distinct().Count());
+            Assert.AreEqual(11, Settings.Kits.Select(k => k.Class).Distinct().Count());
+            Assert.AreEqual(44, Settings.Kits.SelectMany(k => k.Abilities).Select(a => a.Name).Distinct().Count());
             foreach (HeroKit kit in Settings.Kits)
             {
                 Assert.IsTrue(kit.PassiveName.Length > 0 && kit.PassivePerLevel.All(p => p.Value > 0));
@@ -50,11 +50,13 @@ namespace RitimOyunu.Game.Skill.Tests
                 {
                     Assert.IsTrue(a.Description.Length > 0 && a.Cooldown > 0);
                     Assert.AreEqual(kit.Trait.Kind == TraitKind.BloodDebt, a.ManaCost == 0, a.Name); // canla ödeyen mana harcamaz
-                    Assert.AreEqual(a.ManaCost == 0, a.HealthCost + a.HealthShare > 0, a.Name);
+                    if (kit.Trait.Kind != TraitKind.Bones) Assert.AreEqual(a.ManaCost == 0, a.HealthCost + a.HealthShare > 0, a.Name); // Ölüm Şövalyesi ikisini birden öder
                     Assert.LessOrEqual(a.ManaCost, 100); // başlangıç manasıyla kullanılabilir
                     // Vuran her yeteneğin hazırlığı görülür; kısa hazırlık yalnız kaçışlarındır
-                    bool harms = a.Damage > 0;
-                    if (harms) Assert.GreaterOrEqual(a.Windup, 0.5, a.Name);
+                    bool harms = a.Damage > 0 || a.Bond.Kind != BondKind.None || a.Cage.Time > 0;
+                    bool light = kit.Class == 9 && (a.Name == "Işık Halkası" || a.Name == "Kanat Hamlesi"); // onaylanan istisna: düşük hasarlı savunma ve kaçış
+                    if (light) Assert.LessOrEqual(a.Damage, 10, a.Name);
+                    else if (harms) Assert.GreaterOrEqual(a.Windup, 0.5, a.Name);
                     if (harms && a.Shape == AbilityShape.Ground) Assert.GreaterOrEqual(a.Delay, 0.5, a.Name);
                     Assert.IsTrue(harms || a.Heals || a.Dash != 0 || a.SelfEffect.Duration > 0 || a.Shield > 0 || a.Summon.Kind != SummonKind.None);
                     if (a != ultimate) Assert.IsTrue(ultimate.Cooldown > a.Cooldown && (ultimate.ManaCost > a.ManaCost || ultimate.HealthShare > 0));
@@ -308,7 +310,7 @@ namespace RitimOyunu.Game.Skill.Tests
                     Assert.AreEqual(1, cast);
                     Assert.IsTrue(a.ManaCost > 0 ? combat.Fighters[0].Mana < mana : combat.Fighters[0].Health < health);
                     if (a.StrikesNearby && a.Damage > 0) Assert.IsTrue(combat.Fighters[1].Health < 100);
-                    if (a.SelfEffect.Duration > 0) Assert.AreEqual(1, combat.Fighters[0].Effects.Count);
+                    if (a.SelfEffect.Duration > 0 && a.Cage.Time <= 0) Assert.AreEqual(1, combat.Fighters[0].Effects.Count);
                 }
         }
     }

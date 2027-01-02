@@ -121,7 +121,7 @@ namespace RitimOyunu.Harita
         /// <summary>Dövüş kurallarından sonra: uçan silahlar ilerler, dövüşçülere kural, yaratıklara burası vurur.</summary>
         private void UcanAdim()
         {
-            _ucan.Step(); SilahAlaniAdim(); CagriAdim();
+            _ucan.Step(); SilahAlaniAdim(); CagriAdim(); KemikAdim();
             foreach (ThrownWeapon t in _ucan.Flying)
             {
                 float x = (float)t.X * Olcek, y = -(float)t.Z * Olcek, r = (float)t.Weapon.ThrowRadius * Olcek;

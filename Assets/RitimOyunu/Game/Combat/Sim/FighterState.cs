@@ -54,6 +54,12 @@ namespace RitimOyunu.Game.Combat.Sim
         public BodyForm Form;
         public int FormEnd, ShieldEnd;
         public double Balance, Shield;
+        /// <summary>Bağlı olduğu hedefler: oyuncu numarası ya da eksi yaratık numarası.</summary>
+        public readonly List<int> Bonds = new List<int>();
+        /// <summary>Ayaktaki kafesi; yoksa null.</summary>
+        public AbilitySettings Cage;
+        public double CageX, CageZ, CageRadius;
+        public int CageStart, CageEnd;
 
         // Buradan sonrası yalnız dövüşçünün kendi bilgisayarına gider: hamlelerini beklemeden göstermesi için
         public bool IsCounterReady;

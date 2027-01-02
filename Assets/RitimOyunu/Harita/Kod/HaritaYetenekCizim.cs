@@ -189,8 +189,8 @@ namespace RitimOyunu.Harita
                 Rect uv = PortreUv(DilimKlas(n.Sector)); float k = n.Sector == b.Sector ? 1 : .6f;
                 ResimDaire(AgacEkran(n) * _ol, NodeYari(n.Kind) * birim * 1.06f, new Rect(uv.x + uv.width * .22f, uv.y + uv.height * .4f, uv.width * .56f, uv.height * .56f), new Color(k, k, k), 32);
             }
-            float q0 = (float)SkillTree.CentreRadius * birim * Delik; if (_secili >= KlasKahin) { Kapat(); Ac(_agPortreEk); }
-            ResimDaire(orta, q0 * 1.06f, _secili >= KlasKahin ? PortreEkUv(_secili) : PortreUv(_secili), Color.white, 72);
+            float q0 = (float)SkillTree.CentreRadius * birim * Delik; if (EkPortre(_secili)) { Kapat(); Ac(_agPortreEk); }
+            ResimDaire(orta, q0 * 1.06f, EkPortre(_secili) ? PortreEkUv(_secili) : PortreUv(Benzer(_secili)), PortreBoya(_secili), 72);
             Kapat();
 
             Ac(_agResim);

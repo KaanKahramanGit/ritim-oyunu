@@ -117,6 +117,7 @@ namespace RitimOyunu.Harita
                 if (!bitti) continue;
                 _mermi.RemoveAt(i);
                 if (m.Beceri != null && m.Beceri.Radius > 0) { BeceriPatladi(m); continue; }
+                if (m.Beceri != null) { _toz.Add(new Vector3(m.X, m.Y, 0)); continue; } // patlamayan yetenek mermisi temel saldırı gibi patlamaz
                 if (m.Tur == MermiTur.Ok || m.Tur == MermiTur.Bicak) _toz.Add(new Vector3(m.X, m.Y, 0));
                 else if (m.Tur == MermiTur.Buyu) 
                 {

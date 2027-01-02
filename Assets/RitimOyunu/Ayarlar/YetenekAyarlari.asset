@@ -929,3 +929,9 @@ MonoBehaviour:
       Strength: 12
       Dexterity: 8
       Intelligence: 10
+    - Class: 10
+      Host: 0
+      Style: 0
+      Strength: 12
+      Dexterity: 5
+      Intelligence: 13

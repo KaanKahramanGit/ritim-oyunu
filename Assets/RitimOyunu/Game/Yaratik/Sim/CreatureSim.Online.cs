@@ -11,6 +11,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public Mood Mood;
         public bool IsMoving, IsStirring, IsAfflicted;
         public int Watching;
+        /// <summary>Durumu alan oyuncunun bu yaratıktaki kemik kıymıkları; dövüş kuralları doldurur.</summary>
+        public int Splinters;
     }
 
     /// <summary>Yerdeki bir tehlikenin ağdan geçen hâli. Tikler, durumun çekildiği tike göredir.</summary>

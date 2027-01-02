@@ -254,7 +254,7 @@ namespace RitimOyunu.Harita
         private void KarakterSayfasi()
         {
             SayfaBasi("Karakter", "Tıklayınca seçilir. Her karakterin yetenek ağacı ve puanı ayrıdır.");
-            const float k = 112, ara = 12; const int sutun = 5; float x0 = 70, y0 = 148;
+            const float k = 92, ara = 14; const int sutun = 6; float x0 = 70, y0 = 148;
             for (int i = 0; i < KlasSayi; i++)
             {
                 var r = new Rect(x0 + i % sutun * (k + ara), y0 + i / sutun * (k + 42), k, k); bool uz = r.Contains(Event.current.mousePosition);
@@ -293,7 +293,7 @@ namespace RitimOyunu.Harita
         };
         private static readonly (string tus, string ne)[] DenemeTuslari =
         {
-            ("N, R", "kampın kapısına git, yenile"), ("F1 - F10", "karakter değiştir"), ("T", "farenin olduğu yere ışınlan"), ("B, Y", "ana bina ve yaratık sergisi"), ("I", "deneme düğmeleri"), ("K", "öl, kalk")
+            ("N, R", "kampın kapısına git, yenile"), ("F1 - F11", "karakter değiştir"), ("T", "farenin olduğu yere ışınlan"), ("B, Y", "ana bina ve yaratık sergisi"), ("I", "deneme düğmeleri"), ("K", "öl, kalk")
         };
 
         private void NasilSayfasi()

@@ -149,7 +149,7 @@ namespace RitimOyunu.Harita
                 _fTus = k.fKey.isPressed; if (k.fKey.wasPressedThisFrame && !SayfaAcik) EylemYap(true);
                 KeyControl[] beceri = { k.digit1Key, k.digit2Key, k.digit3Key, k.digit4Key };
                 for (int i = 0; i < beceri.Length; i++) if (beceri[i].wasPressedThisFrame) BeceriBas(i);
-                KeyControl[] sayi = { k.f1Key, k.f2Key, k.f3Key, k.f4Key, k.f5Key, k.f6Key, k.f7Key, k.f8Key, k.f9Key, k.f10Key }; // yalnız denemede: oyunda karakter baştan seçilir
+                KeyControl[] sayi = { k.f1Key, k.f2Key, k.f3Key, k.f4Key, k.f5Key, k.f6Key, k.f7Key, k.f8Key, k.f9Key, k.f10Key, k.f11Key }; // yalnız denemede: oyunda karakter baştan seçilir
                 for (int i = 0; i < sayi.Length; i++) if (sayi[i].wasPressedThisFrame) KarakterSec(i);
                 _kosTus = k.leftShiftKey.isPressed || k.rightShiftKey.isPressed;
                 if (k.spaceKey.wasPressedThisFrame) DodgeBas(sx, sy);

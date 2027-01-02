@@ -70,7 +70,8 @@ namespace RitimOyunu.Harita
             if (SayfaAcik || Havada) return;
             bool acik = Benim.IsChannelling && Benim.CastingSlot == tus;
             if (!acik && !_sim.IsReady(Ben, tus)) { _redTus = tus; _redAn = _t; return; }
-            Komut(Ben, CombatAction.Ability, Nisan(tus), tus);
+            double yon = Nisan(tus); if (!acik && Tusta(tus).Bond.Kind != BondKind.None && _kemik.Aimed(Ben, Tusta(tus).Range, yon, _nisan / Olcek) == CombatSim.NoTarget) { _redTus = tus; _redAn = _t; return; } // bağlanacak kimse yok: bedeli boşa gitmesin
+            Komut(Ben, CombatAction.Ability, yon, tus);
         }
 
         private int KlasOf(int kim) => kim == Ben ? _secili : _otekiler[kim - 1].Klas;
@@ -88,7 +89,7 @@ namespace RitimOyunu.Harita
         {
             new[] { Celik, Ates, Celik, Ates }, new[] { Altin, Altin, Toprak, Altin }, new[] { Mor, Yesil, new Color(.62f, .62f, .68f), Mor }, new[] { Celik, Yesil, Turkuaz, Yesil },
             new[] { Ates, Buz, Mor, Ates }, new[] { Davul, Yesil, Altin, Davul }, new[] { Zehir, Zehir, new Color(.8f, .6f, .2f), Zehir }, new[] { Toprak, Celik, Ates, Ates },
-            new[] { Mor, Mor, Hastalik, Hastalik }, new[] { Kor, SolukAltin, Celik, SolukAltin }, new[] { Kor, Kor, Kor, Kor }, new[] { SolukAltin, SolukAltin, SolukAltin, SolukAltin } // Kâhin, Araf, şeytan, melek
+            new[] { Mor, Mor, Hastalik, Hastalik }, new[] { Kor, SolukAltin, Celik, SolukAltin }, new[] { Kemik, RuhIsik, RuhIsik, Kemik }, new[] { Kor, Kor, Kor, Kor }, new[] { SolukAltin, SolukAltin, SolukAltin, SolukAltin } // Kâhin, Araf, Ölüm Şövalyesi, şeytan, melek
         };
 
         private Color BeceriRenk(int kim, int tus) => BeceriRenkleri[GorunusKlas(kim)][Mathf.Clamp(tus, 0, 3)];
@@ -177,7 +178,7 @@ namespace RitimOyunu.Harita
         /// <summary>Atılırken ve dönerken değilen yaratıklar: her vuruşta her yaratığa bir kez, dövüşçülerdeki kuralın aynısı.</summary>
         private void BeceriYaratikTara(Fighter f, float x, float y, float r)
         {
-            AbilitySettings a = f.Casting; if (r <= 0 || a.Damage <= 0) return;
+            AbilitySettings a = f.Casting; if (r <= 0 || a.Damage <= 0 && a.Splinters <= 0) return;
             int n = Mathf.Max(1, a.Hits), boy = Mathf.Max(1, f.PhaseEnd - f.PhaseStart), no = Mathf.Clamp((_sim.Tick - f.PhaseStart) * n / boy, 0, n - 1);
             while (_taranan.Count <= f.Id) _taranan.Add((0, 0, new HashSet<int>()));
             (int bas, int vurus, HashSet<int> kimler) = _taranan[f.Id];
@@ -185,9 +186,11 @@ namespace RitimOyunu.Harita
             foreach (Yaratik m in _v.Yaratiklar)
             {
                 float dx = m.x - x, dy = m.y - y;
-                if (m.Var && Uz(dx, dy) < r + m.Govde && kimler.Add(m.C.Id)) Vur(m, dx, dy, .2f, _sim.AbilityDamage(f.Id, a, f.CastingPower), f.Id, a.Type, a, f.CastingPower);
+                if (!m.Var || Uz(dx, dy) >= r + m.Govde || !kimler.Add(m.C.Id)) continue;
+                if (a.Damage <= 0) { if (m.C.IsAlive && m.C.MaxHealth > 0 && !m.C.IsShow) _sim.Dealt(f.Id, ~m.C.Id, 0, a); } // yalnız kıymık saplar
+                else Vur(m, dx, dy, .2f, _sim.AbilityDamage(f.Id, a, f.CastingPower), f.Id, a.Type, a, f.CastingPower);
             }
-            KutuKir(f.Id, (X, Y, R) => Uz(X - x, Y - y) < r + R);
+            if (a.Damage > 0) KutuKir(f.Id, (X, Y, R) => Uz(X - x, Y - y) < r + R);
         }
 
         private void BeceriPatladi(Mermi m)
@@ -267,6 +270,7 @@ namespace RitimOyunu.Harita
                     {
                         case AbilityShape.Ground: Vector2 k = new Vector2(x, y) + on * YereUzaklik(f, uzak); Uyari(E, k.x, k.y, r, p, c); break;
                         case AbilityShape.Circle: Uyari(E, x, y, r, p, c); break;
+                        case AbilityShape.Bond: YerDaire(E, x, y, boy - .15f, boy, Alfa(c, .4f)); HedefGoster(E, f, a, c, p); break;
                         case AbilityShape.Cone: boy *= Alan(kim); YerSerit(E, x, y, .8f, .8f + (boy - .8f) * p, yon - yari, yon + yari, Alfa(c, .2f)); YerSerit(E, x, y, boy - .2f, boy, yon - yari, yon + yari, Alfa(c, .7f)); break;
                         case AbilityShape.Projectile: case AbilityShape.Dash:
                             float u = a.Shape == AbilityShape.Dash ? (float)a.Dash * Olcek : boy;
@@ -280,7 +284,7 @@ namespace RitimOyunu.Harita
             foreach (Golge g in _golge) { if (g.Klas >= 0) continue; float k = 1 - g.T / GolgeSure; Vector3 o = Dunya(g.X, g.Y, _v.Yukseklik(g.X, g.Y) + 1.9f); E.Daire(o, sag, ust, 1.1f * k + .1f, Alfa(g.Renk, .06f * k)); E.Daire(o - ust * .9f, sag, ust, .8f * k, Alfa(g.Renk, .14f * k)); }
             OynayanDiz(sag, ust, isik);
             foreach (YerAlani a in _yerAlani) AlanDiz(E, a, sag, ust, isik);
-            YeniKlasDiz(E, sag, ust, isik);
+            YeniKlasDiz(E, sag, ust, isik); KemikDiz(E, sag, ust, isik);
         }
 
         /// <summary>Üstünde süren etkiler ayağının altında halka olarak görünür.</summary>
@@ -352,6 +356,7 @@ namespace RitimOyunu.Harita
         {
             if (m.Tur == MermiTur.Bicak) { float a = m.Yol * .9f; MermiCiz(MermiResim.Bicak, o, d * Mathf.Cos(a) + Vector3.Cross(d, kamera.transform.forward) * Mathf.Sin(a), 1, isik); } // dönerek uçar
             else if (m.Tur == MermiTur.Ok) MermiCiz(m.Beceri.Pierce ? MermiResim.GucluOk : MermiResim.Ok, o, d, m.Beceri.Pierce ? 2 : 1.4f, isik);
+            else if (m.Beceri.Splinters > 0) MermiCiz(MermiResim.Bicak, o, d, .85f, 1.2f); // kemik kıymığı
             else if (m.Beceri.Mark == AbilityMark.Seal) MermiCiz(MermiResim.GucluOk, o, d, 2.4f, 1.25f); // ışıktan mızrak
             else MermiCiz(MermiResim.Ates, o - d * .5f, d, 2.1f, 1);
         }
@@ -420,7 +425,7 @@ namespace RitimOyunu.Harita
             }
             float ex = x; foreach (ActiveEffect a in f.Effects) // süren etkiler
             {
-                string m = a.Name + " " + Math.Ceiling((a.EndTick - _sim.Tick) / (double)CombatSim.TicksPerSecond); _st.fontSize = 12; _st.fontStyle = FontStyle.Normal; float w = _st.CalcSize(new GUIContent(m)).x + 12;
+                string m = a.Name + (a.Name == CombatSim.SplinterName ? " x" + a.Count : "") + " " + Math.Ceiling((a.EndTick - _sim.Tick) / (double)CombatSim.TicksPerSecond); _st.fontSize = 12; _st.fontStyle = FontStyle.Normal; float w = _st.CalcSize(new GUIContent(m)).x + 12;
                 Kutu(new Rect(ex, ust - 20, w, 18), a.Source == Ben ? new Color(.16f, .3f, .14f, .85f) : new Color(.4f, .12f, .1f, .85f)); Yazi(new Rect(ex, ust - 20, w, 18), m, 12, Color.white, TextAnchor.MiddleCenter); ex += w + 4;
             }
             for (int i = 0; i < 5; i++) if (kareler[i].Contains(e.mousePosition)) ipucu = i;
@@ -473,8 +478,8 @@ namespace RitimOyunu.Harita
             var s = new List<(string, int, Color)> { (a.Name, 18, AgAltin), (a.Description, 14, Kagit) }; var mavi = new Color(.62f, .78f, 1); var soluk = new Color(.72f, .68f, .6f);
             AbilitySlot k = _sim.Ability(Ben, tus); FighterStats st = Benim.Stats; bool simdiki = k.Ability == a;
             double hasar = simdiki ? _sim.AbilityDamage(Ben, tus) : a.Damage * k.Power * (a.Type == DamageType.Projectile ? st.ProjectileDamage : a.Type == DamageType.Spell ? st.SpellDamage : a.Type == DamageType.Poison ? st.PoisonDamage : st.MeleeDamage);
-            string bedel = a.ManaCost > 0 ? "Mana " + Say(a.ManaCost) : ""; if (a.HealthCost > 0) bedel += "Can " + Say(a.HealthCost); if (a.HealthShare > 0) bedel += "O anki canının %" + Say(a.HealthShare * 100) + "'u";
-            s.Add((bedel + "     Bekleme " + Say(a.Cooldown / k.Recharge) + " sn" + (a.Channel ? " (bitince başlar)" : ""), 13, mavi));
+            string bedel = a.ManaCost > 0 ? "Mana " + Say(a.ManaCost) : ""; if (a.HealthCost > 0) bedel += (bedel.Length > 0 ? " + " : "") + "Can " + Say(a.HealthCost); if (a.HealthShare > 0) bedel += "O anki canının %" + Say(a.HealthShare * 100) + "'u";
+            s.Add((bedel + (bedel.Length > 0 ? "     " : "") + "Bekleme " + Say(a.Cooldown / k.Recharge) + " sn" + (a.Channel ? " (bitince başlar)" : ""), 13, mavi));
             if (a.Channel) s.Add(("Aynı tuşla durur. Saniyede " + (a.HealthPerSecond > 0 ? Say(a.HealthPerSecond) + " can" : Say(a.ManaPerSecond) + " mana") + " yer", 13, AgYetmez));
             if (a.Damage > 0) s.Add(("Hasar " + Say(hasar) + (a.Hits > 1 ? " x " + a.Hits + (a.Channel ? " (her " + Say(a.Strike) + " sn)" : "") : a.Count > 1 ? " x " + a.Count + " mermi" : ""), 14, Color.white));
             YeniIpucu(s, a, k.Power);

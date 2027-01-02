@@ -132,6 +132,16 @@ namespace RitimOyunu.Game.Combat.Sim
         public int FormEnd { get; internal set; } = Never;
         /// <summary>Candan önce giden koruma.</summary>
         public double Shield { get; internal set; }
+        /// <summary>Ruh Çekimi'nin bağlı olduğu hedefler: oyuncu numarası ya da eksi yaratık numarası (~Id).</summary>
+        public IReadOnlyList<int> Bonds => BondList;
+        /// <summary>Kurduğu kafesin yeteneği, yeri ve süresi; ayakta olup olmadığını HasCage söyler.</summary>
+        public AbilitySettings Cage { get; internal set; }
+        public double CageX { get; internal set; }
+        public double CageZ { get; internal set; }
+        public double CageRadius { get; internal set; }
+        public int CageStart { get; internal set; } = Never;
+        public int CageEnd { get; internal set; } = Never;
+        public bool HasCage(int tick) => Cage != null && IsAlive && tick < CageEnd;
         public IReadOnlyList<ActiveEffect> Effects => EffectList;
         public bool IsAlive => Phase != FighterPhase.Dead;
 
@@ -197,6 +207,10 @@ namespace RitimOyunu.Game.Combat.Sim
         internal bool HasMarks;
 
         internal readonly List<ActiveEffect> EffectList = new List<ActiveEffect>();
+        internal readonly List<int> BondList = new List<int>();
+        /// <summary>Süren bağ yeteneğinin çıktığı an.</summary>
+        internal int BondTick = Never;
+        internal double CagePower = 1;
         /// <summary>İçinde durduğu gazlar: sıradaki zehir vuruşunda her birinden bir kez hasar alır.</summary>
         internal readonly List<(int Source, object Gas, double Damage)> Gas = new List<(int, object, double)>();
         internal FighterStats BaseStats = new FighterStats();

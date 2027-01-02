@@ -314,8 +314,8 @@ namespace RitimOyunu.Game.Skill.Sim
                 Abilities = new[]
                 {
                     new AbilitySettings { Name = "Kızıl Pençe", Description = "Geniş bir pençe. Teraziyi şeytana kaydırır.", Shape = AbilityShape.Cone, ManaCost = 15, Cooldown = 5, Damage = 16, Stagger = 0.3, Range = 2.6, Arc = 110, Balance = -20 },
-                    new AbilitySettings { Name = "Işık Halkası", Description = "Kalkan kazanır, yakındakileri hafifçe iter. Teraziyi meleğe kaydırır.", Shape = AbilityShape.Circle, Type = DamageType.Spell, Windup = 0.3, ManaCost = 20, Cooldown = 8, Stagger = 0.2, Push = 1.2, Radius = 2.6, Shield = 20, ShieldTime = 3, Balance = 20 },
-                    new AbilitySettings { Name = "Kanat Hamlesi", Description = "Kanatla öne atılır. Teraziyi ağır basan yana kaydırır.", Shape = AbilityShape.Dash, ManaCost = 15, Cooldown = 10, Windup = 0.15, Strike = 0.2, Recovery = 0.2, StartsFight = false, Dash = 4, BalanceOnward = 10 },
+                    new AbilitySettings { Name = "Işık Halkası", Description = "Yakındakilere hafif hasar verip iter, kalkan kazanır. Teraziyi meleğe kaydırır.", Shape = AbilityShape.Circle, Type = DamageType.Spell, Windup = 0.3, ManaCost = 20, Cooldown = 8, Damage = 8, Stagger = 0.2, Push = 1.2, Radius = 2.6, Shield = 20, ShieldTime = 3, Balance = 20 },
+                    new AbilitySettings { Name = "Kanat Hamlesi", Description = "Kanatla öne atılır, içinden geçtiğine vurur. Teraziyi ağır basan yana kaydırır.", Shape = AbilityShape.Dash, ManaCost = 15, Cooldown = 10, Windup = 0.15, Strike = 0.2, Recovery = 0.2, Damage = 10, Radius = 1.2, Dash = 4, BalanceOnward = 10 },
                     new AbilitySettings { Name = "Hüküm", Description = "Terazi bir uçtaysa 12 saniye o uca dönüşürsün: şeytan ya da melek. Değilse 6 saniye saldırı hızın ve gücün artar.", Shape = AbilityShape.Self, Windup = 0.8, ManaCost = 40, Cooldown = 50, StartsFight = false, FormTime = 12, SelfEffect = new AbilityEffect { Duration = 6, AttackRate = 1.1, Damage = 1.1 } }
                 },
                 MasterySlot = 3,
@@ -346,6 +346,40 @@ namespace RitimOyunu.Game.Skill.Sim
                             new AbilitySettings { Name = "Göğün İnişi", Description = "Süzülüp iner. Mühürlü hedefe değerse Işık Mızrağı hemen hazır olur.", Shape = AbilityShape.Dash, Type = DamageType.Spell, ManaCost = 15, Cooldown = 9, Strike = 0.4, Damage = 14, Stagger = 0.3, Radius = 2.2, Dash = 5, SealRefreshes = true }
                         }
                     }
+                }
+            },
+            new HeroKit // Ölüm Şövalyesi
+            {
+                Class = 10, PassiveName = "Sahipsiz Kemikler", PassivePerLevel = Per(SkillStat.SkillPower, 1),
+                PassiveDescription = "Üstünde kıymık olan düşman ölünce en çok 4 kıymık, 5 metre içindeki en yakın düşmana saplanır.",
+                Trait = new TraitSettings { Kind = TraitKind.Bones, Splinter = new AbilityEffect { Duration = 8 }, SplinterMax = 8, JumpMax = 4, JumpRange = 5 },
+                Abilities = new[]
+                {
+                    new AbilitySettings { Name = "Kemik Kıymıkları", Description = "Yelpaze gibi beş kıymık atar. Değen kıymık saplı kalır, yenisi süreyi tazeler; bir hedefte en çok 8 kıymık birikir.",
+                        Shape = AbilityShape.Projectile, Type = DamageType.Spell, ManaCost = 15, HealthCost = 6, Cooldown = 5, StartsFight = false,
+                        Damage = 4, BlockedCost = 6, Range = 9, Arc = 60, Count = 5, Speed = 18, Splinters = 1 },
+                    new AbilitySettings { Name = "Ruh Çekimi", Description = "İmlece en yakın düşmana bağlanıp canını çeker. Hedefteki kıymıklar hasarı ve gelen canı artırır, hedefi yavaşlatır; bağ tamamlanınca düşerler. Uzaklaşmak ya da seni sendeletmek bağı koparır.",
+                        Shape = AbilityShape.Bond, Type = DamageType.Spell, Strike = 3, ManaCost = 25, Cooldown = 12, StartsFight = false, Range = 7, Interval = 0.5, MoveScale = 1,
+                        TargetEffect = new AbilityEffect { Duration = 0.6, MoveSpeed = 0.97 },
+                        Bond = new BondSettings { Kind = BondKind.Drain, BreakRange = 9, Damage = 2, DamagePerSplinter = 0.5, Heal = 0.3, HealPerSplinter = 0.05, CreatureHeal = 0.5, ExtraHeal = 0.5 } },
+                    new AbilitySettings { Name = "Dağılış", Description = "Kemikleri ayrılır ve süzülür; süzülürken hasar almaz. İçinden geçtiği her düşmana kıymık saplar.",
+                        Shape = AbilityShape.Dash, Type = DamageType.Spell, Windup = 0.25, Strike = 0.5, Recovery = 0.25, ManaCost = 20, Cooldown = 14, StartsFight = false,
+                        CanBeBlocked = false, Radius = 1.3, Dash = 4.5, Safe = true, Splinters = 2 },
+                    new AbilitySettings { Name = "Kemik Kafes", Description = "Yerden çıkan kaburgalar çevresini kapatır. İçeridekine sürekli hasar verip kıymık saplar; kenarı geçen hasar alır ve yavaşlar. İçindeyken hızlanırsın, ikinci yeteneğin 3 hedefe işler.",
+                        Shape = AbilityShape.Circle, Type = DamageType.Spell, Windup = 0.8, Recovery = 0.5, ManaCost = 50, HealthCost = 15, Cooldown = 60, StartsFight = false,
+                        CanBeBlocked = false, Radius = 6, SelfEffect = new AbilityEffect { Duration = 0.5, MoveSpeed = 1.1 }, TargetEffect = new AbilityEffect { Duration = 1, MoveSpeed = 0.7 },
+                        Cage = new CageSettings { Time = 6, Interval = 1, Damage = 4, Splinters = 1, EdgeDamage = 8, EdgeSplinters = 2, EdgeWait = 0.5, CloseDamage = 3, Links = 3 } }
+                },
+                MasterySlot = 1,
+                Masteries = new[]
+                {
+                    new AbilitySettings { Name = "Doymak Bilmez", Description = "Bağ, hedefteki kıymıklar bitene kadar sürer; saniyede bir kıymık yer. Yeniden basınca bırakır.",
+                        Shape = AbilityShape.Bond, Type = DamageType.Spell, Strike = 1, ManaCost = 0, Cooldown = 12, StartsFight = false, Range = 7, Interval = 0.5, Channel = true, ManaPerSecond = 9, MoveScale = 1,
+                        TargetEffect = new AbilityEffect { Duration = 0.6, MoveSpeed = 0.97 },
+                        Bond = new BondSettings { Kind = BondKind.Feast, BreakRange = 9, Damage = 2, DamagePerSplinter = 0.5, Heal = 0.3, HealPerSplinter = 0.05, CreatureHeal = 0.5, ExtraHeal = 0.5, EatTime = 1 } },
+                    new AbilitySettings { Name = "Ruhu Sök", Description = "Bağ kurmaz: hedefteki bütün kıymıkları tek darbede söker.",
+                        Shape = AbilityShape.Bond, Type = DamageType.Spell, ManaCost = 25, Cooldown = 12, StartsFight = false, Range = 7,
+                        Bond = new BondSettings { Kind = BondKind.Rip, BreakRange = 9, Damage = 8, DamagePerSplinter = 4, Heal = 0.4, CreatureHeal = 0.5, ExtraHeal = 0.5 } }
                 }
             }
         };

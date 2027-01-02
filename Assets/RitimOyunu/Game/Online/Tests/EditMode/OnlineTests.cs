@@ -81,7 +81,7 @@ namespace RitimOyunu.Game.Online.Tests
                 f.Form = BodyForm.Angel; f.FormEnd = 5400; f.Balance = -40; f.Shield = 12.5; f.ShieldEnd = 5100;
                 f.Cooldowns.Add(new FighterState.Cooldown { Key = heroes.Kits[i].Abilities[1], StartTick = 4800, EndTick = 5300 });
             }
-            s.Creatures.Add(new CreatureState { Id = 12, X = 5, Y = 6, FaceX = 0.6f, FaceY = 0.8f, Mood = Mood.Charge, Health = 40, MaxHealth = 60, Taken = 20, IsMoving = true, Watching = 1 });
+            s.Creatures.Add(new CreatureState { Id = 12, X = 5, Y = 6, FaceX = 0.6f, FaceY = 0.8f, Mood = Mood.Charge, Health = 40, MaxHealth = 60, Taken = 20, IsMoving = true, Watching = 1, Splinters = 6 });
             s.Creatures.Add(new CreatureState { Id = 13, Mood = Mood.Dead, MaxHealth = 60, Taken = 60, Watching = -1 });
             s.Camp.Stage = CampStage.Key; s.Camp.Wave = 4; s.Camp.KeyHolder = 1; s.Camp.Broken = 5;
             s.Camp.Orbs.Add(new XpOrb { Id = 7, Amount = 20, X = 3, Y = 4 });
@@ -99,7 +99,13 @@ namespace RitimOyunu.Game.Online.Tests
             var venom = new AbilityEffect { DamagePerSecond = 3, Duration = 2 };
             var codec = new Codec(heroes, () => venom, 0, Weapons);
             var w = new PacketWriter();
-            codec.WriteSnapshot(w, Sample(heroes, venom));
+            Snapshot sent = Sample(heroes, venom);
+            HeroKit knight = heroes.KitOf(10);
+            sent.Fighters[0].Bonds.AddRange(new[] { 1, ~12 });
+            sent.Fighters[0].Cage = knight.Abilities[3];
+            sent.Fighters[0].CageX = 7; sent.Fighters[0].CageZ = -8; sent.Fighters[0].CageRadius = 6; sent.Fighters[0].CageStart = 4900; sent.Fighters[0].CageEnd = 5260;
+            sent.Fighters[0].Effects.Add(new FighterState.Effect { Settings = knight.Trait.Splinter, Source = 1, StartTick = 4990, EndTick = 5470, Scale = 1, Power = 5 });
+            codec.WriteSnapshot(w, sent);
             PacketReader r = Read(w);
             Assert.AreEqual((int)PacketKind.Snapshot, r.Byte());
             Snapshot s = codec.ReadSnapshot(r);
@@ -112,7 +118,12 @@ namespace RitimOyunu.Game.Online.Tests
             Assert.IsTrue(s.Players[1].IsLit && !s.Players[0].IsLit);
             Assert.IsTrue(own.Weapons[1] == Sword && own.Weapons[0] == Axe && own.Hand == 1 && own.IsWeaponAway && own.IsThrowing && !own.IsDrawing && own.IsSwapping && own.IsCounterReady);
             Assert.IsTrue(own.SwapEnd == 5020 && own.SheathReadyTick == 5100 && own.StuckEnd == 5050 && own.StuckTarget == 0 && own.Charge == 12 && other.Charge == 12);
+            FighterState.Effect splinter = other.Effects[other.Effects.Count - 1];
+            Assert.IsTrue(splinter.Settings == knight.Trait.Splinter && splinter.Name == CombatSim.SplinterName && splinter.Power == 5 && splinter.EndTick == 5470);
+            Assert.IsTrue(other.Cage == knight.Abilities[3] && other.CageX == 7 && other.CageZ == -8 && other.CageRadius == 6 && other.CageStart == 4900 && other.CageEnd == 5260 && own.Cage == null && own.Bonds.Count == 0);
+            Assert.IsTrue(other.Bonds.Count == 2 && other.Bonds[0] == 1 && other.Bonds[1] == ~12 && s.Creatures[0].Splinters == 6);
             s.MakeLocal();
+            Assert.IsTrue(other.Bonds[0] == 0 && other.Bonds[1] == ~12); // bağ misafirin kendisinde
             Assert.AreEqual(1, s.Fighters[0].StuckTarget); // oda sahibi misafirde 1 numaradır
             s.MakeLocal();
             Assert.IsTrue(other.Weapons[0] == Sword && other.Hand == 0 && other.IsDrawing && !other.IsWeaponAway);

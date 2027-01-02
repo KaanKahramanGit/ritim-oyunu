@@ -345,7 +345,8 @@ namespace RitimOyunu.Game.Skill.Sim
         public GuestClass[] Guests =
         {
             new GuestClass { Class = 8, Host = 4, Style = AttackStyle.Spell, Strength = 7, Dexterity = 5, Intelligence = 18 }, // Derin Kâhin, Büyücü'nün dalında
-            new GuestClass { Class = 9, Host = 0, Style = AttackStyle.Melee, Strength = 12, Dexterity = 8, Intelligence = 10 } // Araf, Savaşçı'nın dalında
+            new GuestClass { Class = 9, Host = 0, Style = AttackStyle.Melee, Strength = 12, Dexterity = 8, Intelligence = 10 }, // Araf, Savaşçı'nın dalında
+            new GuestClass { Class = 10, Host = 0, Style = AttackStyle.Melee, Strength = 12, Dexterity = 5, Intelligence = 13 } // Ölüm Şövalyesi, Savaşçı'nın dalında
         };
 
         /// <summary>Karakterin başlangıç tarzı ve nitelikleri; yoksa false.</summary>

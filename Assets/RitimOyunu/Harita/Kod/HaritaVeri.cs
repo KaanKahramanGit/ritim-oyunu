@@ -100,10 +100,11 @@ namespace RitimOyunu.Harita
         /// </summary>
         private static void TemsiliKlaslar(HaritaVeri v)
         {
-            var ad = new List<Adli>(v.Klaslar) { new Adli { id = "kahin", ad = "Derin Kâhin", rol = "Canıyla büyü yapan" }, new Adli { id = "araf", ad = "Araf", rol = "Yarı şeytan yarı melek" } };
+            var ad = new List<Adli>(v.Klaslar) { new Adli { id = "kahin", ad = "Derin Kâhin", rol = "Canıyla büyü yapan" }, new Adli { id = "araf", ad = "Araf", rol = "Yarı şeytan yarı melek" },
+                new Adli { id = "olum-sovalyesi", ad = "Ölüm Şövalyesi", rol = "Zırhlı iskelet" } };
             v.Klaslar = ad.ToArray(); var ani = new List<KlasVeri>(v.KlasAni);
             void Ekle(string id, int kaynak, Color boya) => ani.Add(new KlasVeri { id = id, atlas = v.KlasAni[kaynak].atlas, saldiri = v.KlasAni[kaynak].saldiri, ani = v.KlasAni[kaynak].ani, Boya = boya });
-            Ekle("kahin", 4, new Color(.42f, .36f, .48f)); Ekle("araf", 2, new Color(1.15f, 1.02f, .9f)); Ekle("araf-seytan", 2, new Color(.95f, .42f, .3f)); Ekle("araf-melek", 2, new Color(1.5f, 1.38f, 1.05f));
+            Ekle("kahin", 4, new Color(.42f, .36f, .48f)); Ekle("araf", 2, new Color(1.15f, 1.02f, .9f)); Ekle("olum-sovalyesi", 1, new Color(.72f, .92f, .98f)); Ekle("araf-seytan", 2, new Color(.95f, .42f, .3f)); Ekle("araf-melek", 2, new Color(1.5f, 1.38f, 1.05f));
             v.KlasAni = ani.ToArray();
         }
 

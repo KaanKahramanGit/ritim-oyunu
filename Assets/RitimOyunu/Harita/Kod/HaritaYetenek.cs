@@ -146,7 +146,7 @@ namespace RitimOyunu.Harita
             if (Dugme(new Rect(132, _yuk - 48, 140, 36), butun ? "Kendi dalım" : "Bütün ağaç")) { if (butun) AgacDilime(b.Sector); else { _agOlcek = AgacEnAz; _agKay = Vector2.zero; } }
             if (Dugme(new Rect(278, _yuk - 48, 140, 36), "Hepsini geri al")) AgacKomut(SkillAction.RefundAll);
             if (Dugme(new Rect(424, _yuk - 48, 180, 36), "+" + yetenekAyari.Skills.TrialPoints + " puan (deneme)")) AgacKomut(SkillAction.GrantTrialPoints);
-            Yazi(new Rect(16, _yuk - 76, 700, 20), "Sol tık: al (yolu da alır)   Sağ tık: geri al   Sürükle: gez   Tekerlek: yakınlaş   F1-F8: karakter", 13, Kagit);
+            Yazi(new Rect(16, _yuk - 76, 700, 20), "Sol tık: al (yolu da alır)   Sağ tık: geri al   Sürükle: gez   Tekerlek: yakınlaş   F1-F11: karakter", 13, Kagit);
             if (_agUst >= 0 && !_agSurukle && e.type == EventType.Repaint) AgacIpucu(b, e.mousePosition);
             AgacFare(e, b);
         }

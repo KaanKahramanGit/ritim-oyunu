@@ -7,19 +7,19 @@ using UnityEngine;
 namespace RitimOyunu.Harita
 {
     /// <summary>
-    /// Derin Kâhin ve Araf'ın haritadaki yanı: çağrılan yaratıklar, girdabın çekişi, terazi ve TEMSİLİ görünüş. Kendi çizimleri
+    /// Derin Kâhin, Araf ve Ölüm Şövalyesi'nin haritadaki yanı: çağrılan yaratıklar, girdabın çekişi, terazi (kemikler HaritaKemik.cs'de) ve TEMSİLİ görünüş. Kendi çizimleri
     /// gelene kadar eldeki karakterlerin boyanmış halini kullanırlar. Kurallar CombatSim ile SummonField'dadır.
     /// </summary>
     public sealed partial class HaritaOyun
     {
         /// <summary>Seçilebilen karakter sayısı. Sonraki görünüş sıraları (şeytan, melek) seçilmez, dönüşünce görünür.</summary>
-        private const int KlasSayi = 10, KlasKahin = 8, KlasAraf = 9, KlasSeytan = 10, KlasMelek = 11;
+        private const int KlasSayi = 11, KlasKahin = 8, KlasAraf = 9, KlasOlum = 10, KlasSeytan = 11, KlasMelek = 12;
 
         private SummonField _cagri;
 
         // ------------------------------------------------------------------ kim neye benziyor
         /// <summary>Kendi çizimi olmayanın ödünç aldığı karakter.</summary>
-        private static int Benzer(int klas) => klas == KlasKahin ? 4 : klas >= KlasAraf ? 2 : klas;
+        private static int Benzer(int klas) => klas == KlasKahin ? 4 : klas == KlasOlum ? 1 : klas >= KlasAraf ? 2 : klas;
         private static bool UzakciMi(int klas) { int k = Benzer(klas); return k >= 3 && k <= 6; }
         /// <summary>Görünüş sırası: dönüşen Araf başka boyanır.</summary>
         private int GorunusKlas(int kim)
@@ -31,9 +31,11 @@ namespace RitimOyunu.Harita
         /// <summary>Portre: ilk sekizi ortak resimde, yeniler ek resimde.</summary>
         private void PortreCiz(Rect r, int klas, bool yuz = false)
         {
-            Rect uv = klas < KlasKahin ? PortreUv(klas) : PortreEkUv(klas); if (yuz) uv = new Rect(uv.x + uv.width * .22f, uv.y + uv.height * .4f, uv.width * .56f, uv.height * .56f);
-            GUI.DrawTextureWithTexCoords(r, klas < KlasKahin ? _c.Portreler : _c.PortreEk, uv);
+            bool ek = EkPortre(klas); Rect uv = ek ? PortreEkUv(klas) : PortreUv(Benzer(klas)); if (yuz) uv = new Rect(uv.x + uv.width * .22f, uv.y + uv.height * .4f, uv.width * .56f, uv.height * .56f);
+            Color eski = GUI.color; GUI.color = eski * PortreBoya(klas); GUI.DrawTextureWithTexCoords(r, ek ? _c.PortreEk : _c.Portreler, uv); GUI.color = eski;
         }
+        private static bool EkPortre(int klas) => klas == KlasKahin || klas == KlasAraf;
+        private static Color PortreBoya(int klas) => klas == KlasOlum ? new Color(.6f, .88f, 1) : Color.white;
         private static Rect PortreEkUv(int klas) => new Rect((klas - KlasKahin) * .5f, 0, .5f, 1);
 
         // ------------------------------------------------------------------ çağrılanlar
@@ -125,6 +127,7 @@ namespace RitimOyunu.Harita
                     Goz(Dunya(p.x, p.y, yer) + ust * 5.6f, .62f, hal / 3f, sakla);
                 }
                 else if (klas == KlasAraf) { E.Dortgen(arka + ust * 4.9f - sag * .55f, arka + ust * 5.05f - sag * .1f, arka + ust * 4.9f - sag * .1f, arka + ust * 4.75f - sag * .55f, L(SolukAltin, .9f * sakla)); } // kırık hale parçası
+                else if (klas == KlasOlum) { foreach (int y in new[] { -1, 1 }) E.Daire(Dunya(p.x, p.y, yer) + ust * (4.35f + cirp * .3f) + sag * (y * .2f) - kamera.transform.forward * .6f, sag, ust, .1f, Alfa(RuhIsik, .9f * sakla), 8); } // miğferin göz yarığındaki ruh ateşi
                 else
                 {
                     bool seytan = klas == KlasSeytan; Color c = seytan ? new Color(.16f, .07f, .06f) : SolukAltin;
@@ -175,13 +178,18 @@ namespace RitimOyunu.Harita
 
         // ------------------------------------------------------------------ ekran
         private AbilitySettings Tusta(int i) => _sim.Ability(Ben, i).Ability;
-        private string BedelYazi(int i) { double c = _sim.HealthCost(Ben, i); return c > 0 ? Say(System.Math.Ceiling(c)) : Say(Tusta(i).ManaCost); }
+        private string BedelYazi(int i)
+        {
+            double c = _sim.HealthCost(Ben, i); AbilitySettings a = Tusta(i); if (a.ManaCost <= 0 && a.ManaPerSecond > 0) return Say(a.ManaPerSecond) + "/sn";
+            return c > 0 && a.ManaCost > 0 ? Say(a.ManaCost) + "+" + Say(System.Math.Ceiling(c)) : c > 0 ? Say(System.Math.Ceiling(c)) : Say(a.ManaCost);
+        }
 
         /// <summary>Simge: ilk sekiz karakter ortak resimde, yeniler ve dönüşmüş bedenler ek resimde.</summary>
         private bool EkSimge(Rect k, int no, int usta)
         {
             if (_secili < KlasKahin) return false;
-            int sat = usta >= 0 ? 5 + usta : no, sut = _secili - KlasKahin; if (_sim != null && _ekran == Ekranlar.Oyun && no >= 1 && no <= 3 && usta < 0) { int g = GorunusKlas(Ben); if (g >= KlasSeytan) sut = g - KlasKahin; }
+            int sat = usta >= 0 ? 5 + usta : no; if (_secili == KlasOlum) { KemikSimge(k, sat); return true; }
+            int sut = _secili - KlasKahin; if (_sim != null && _ekran == Ekranlar.Oyun && no >= 1 && no <= 3 && usta < 0) { int g = GorunusKlas(Ben); if (g >= KlasSeytan) sut = g - KlasKahin; }
             GUI.DrawTextureWithTexCoords(k, _c.SimgeEk, new Rect((sut + .02f) / 4f, 1 - (sat + .98f) / 8f, .96f / 4f, .96f / 8f)); return true;
         }
 
@@ -205,6 +213,7 @@ namespace RitimOyunu.Harita
         /// <summary>İpucunda yalnız bu karakterlerde olan satırlar.</summary>
         private void YeniIpucu(List<(string, int, Color)> s, AbilitySettings a, double guc)
         {
+            KemikIpucu(s, a, guc);
             SummonSettings c = a.Summon;
             if (c.Kind != SummonKind.None) s.Add(((c.Kind == SummonKind.Sleeper ? "Girdabın ortası: " : c.Count > 1 ? c.Count + " küçük yaratık: " : "Kol: ") + Say(c.Damage * guc * _sim.Fervour(Ben) * Benim.Stats.SpellDamage) + " hasar, " + Say(c.Interval) + " sn'de bir, " + Say(c.Time) + " sn", 14, Color.white));
             if (a.HealPerTarget > 0) s.Add(("Değdiği her hedef için +" + Say(a.HealPerTarget) + " can", 13, Yesil));

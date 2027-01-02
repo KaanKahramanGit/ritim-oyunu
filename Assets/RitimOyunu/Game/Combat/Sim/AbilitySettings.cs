@@ -15,7 +15,9 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Mermi haritada yürür.</summary>
         Projectile,
         /// <summary>Nişan alınan yerdeki alan. Haritada yaşar.</summary>
-        Ground
+        Ground,
+        /// <summary>İmlece en yakın hedefe bağlanır. BoneField yürütür.</summary>
+        Bond
     }
 
     /// <summary>Hangi hasar güçlendirmesinin işlediği.</summary>
@@ -147,10 +149,17 @@ namespace RitimOyunu.Game.Combat.Sim
         public AbilityEffect Lasting = new AbilityEffect();
         public SummonSettings Summon = new SummonSettings();
 
+        /// <summary>Değdiğine saplanan kemik kıymığı.</summary>
+        public int Splinters;
+        public BondSettings Bond = new BondSettings();
+        public CageSettings Cage = new CageSettings();
+
         /// <summary>Nişan alınır; ötekiler farenin nerede olduğuna bakmaz ya da her yöne hemen çıkar.</summary>
-        public bool IsAimed => Shape == AbilityShape.Cone || Shape == AbilityShape.Projectile || Shape == AbilityShape.Ground;
+        public bool IsAimed => Shape == AbilityShape.Cone || Shape == AbilityShape.Projectile || Shape == AbilityShape.Ground || Shape == AbilityShape.Bond;
         /// <summary>Değdiğine dövüş kuralları karar verir; mermi ve yerdeki alan haritadan bildirilir.</summary>
-        public bool StrikesNearby => Shape == AbilityShape.Cone || Shape == AbilityShape.Circle || Shape == AbilityShape.Dash;
+        public bool StrikesNearby => Shape == AbilityShape.Cone || Shape == AbilityShape.Circle && Cage.Time <= 0 || Shape == AbilityShape.Dash;
+        /// <summary>Düşmana işler; iyileştirmek ve güçlenmek gibi değildir.</summary>
+        public bool Harms => Damage > 0 || Splinters > 0 || Bond.Kind != BondKind.None || Cage.Time > 0;
         public bool Heals => Heal > 0 || SelfEffect.Duration > 0 && SelfEffect.HealPerSecond > 0;
     }
 
@@ -202,9 +211,12 @@ namespace RitimOyunu.Game.Combat.Sim
         public int EndTick { get; internal set; }
         /// <summary>Çarpanların gücü.</summary>
         internal double Scale;
-        /// <summary>Zamanla işleyen hasar ve iyileştirmenin gücü.</summary>
-        internal double Power;
+        /// <summary>Zamanla işleyen hasar ve iyileştirmenin gücü; kıymıkta kıymık sayısı.</summary>
+        public double Power { get; internal set; }
         /// <summary>Bu kadar isabet ya da yenen darbe sonra biter; 0: saymaz.</summary>
         internal int HitsLeft, GuardsLeft;
+
+        /// <summary>Üst üste binen kemik kıymıklarının sayısı; öteki etkilerde anlamsızdır.</summary>
+        public int Count => (int)Math.Round(Power);
     }
 }

@@ -60,7 +60,7 @@ namespace RitimOyunu.Harita
             switch (f.Phase)
             {
                 case FighterPhase.Windup: k = p < .5f ? 0 : 1; break;
-                case FighterPhase.Strike: k = CokVuran(f) || f.Casting.Channel ? 2 + sure / (Donuyor(f) ? 7 : 14) % 2 : p < .55f ? 2 : 3; break;
+                case FighterPhase.Strike: k = CokVuran(f) || f.Casting.Channel || f.Casting.Shape == AbilityShape.Bond ? 2 + sure / (Donuyor(f) ? 7 : 14) % 2 : p < .55f ? 2 : 3; break;
                 case FighterPhase.Recovery: k = p < .3f ? 3 : p < .75f ? 4 : 5; break;
                 default: return -1;
             }
@@ -118,7 +118,7 @@ namespace RitimOyunu.Harita
 
         private static readonly Color Ak = Color.white, MorAk = new Color(.82f, .66f, 1), AltinAk = new Color(1, .86f, .5f), YesilAk = new Color(.68f, 1, .6f), KizilAk = new Color(1, .62f, .42f), UykuAk = new Color(.78f, .95f, .5f, .92f);
         private static readonly Color[] KlasIsik = { Ak, AltinAk, MorAk, YesilAk, new Color(.8f, .9f, 1), KizilAk, new Color(.85f, 1, .45f), new Color(1, .8f, .55f),
-            new Color(.62f, .4f, .82f), new Color(1, .86f, .7f), new Color(1, .55f, .25f), new Color(1, .95f, .72f) }; // Kâhin, Araf, şeytan, melek
+            new Color(.62f, .4f, .82f), new Color(1, .86f, .7f), new Color(.72f, .95f, .95f), new Color(1, .55f, .25f), new Color(1, .95f, .72f) }; // Kâhin, Araf, Ölüm Şövalyesi, şeytan, melek
 
         /// <summary>Yetenek çıktığı an. Her karakterin izi kendine özgüdür; aynı biçimdeki yetenekler bile benzemez.</summary>
         private void BeceriResmi(int kim, AbilitySettings a, int tus, float x, float y, float r, float boy, float yon)

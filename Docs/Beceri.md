@@ -6,7 +6,7 @@ Bütün sayılar başlangıç değeridir; yetenekler ve ultiler deneme için se�
 
 ## Kurallar
 
-- Yetenekler **1, 2, 3** tuşlarında, **ulti 4** tuşunda. Karakter seçimi **F1-F10** oldu (yalnız deneme için).
+- Yetenekler **1, 2, 3** tuşlarında, **ulti 4** tuşunda. Karakter seçimi **F1-F11** oldu (yalnız deneme için).
 - Bir koşuda en çok **15 seviye** (31 Aralık 2026'da istek üzerine 50'den indi). Seviye oyuncunundur; ulti derecesi ve ustalık seçimi karaktere özeldir.
 - **Tecrübe:** yaratıkların, kutuların ve kampın sandığının yere bıraktığı sarı ışık toplarından gelir; üstünden geçen alır. 2. seviye 20, sonraki her seviye 10 fazla ister (`Xp Per Level`, `Xp Growth`). Bir kampın tamamı tek oyuncuyu 9. seviyeye getirir.
 - **Pasif** 1. seviyede açıktır ve her seviyede büyür. Yetenekler 2, 4 ve 6. seviyede, ulti 10. seviyede açılır.
@@ -22,7 +22,7 @@ Bütün sayılar başlangıç değeridir; yetenekler ve ultiler deneme için se�
 - Savaş dışında saniyede **1 can ve 1 mana** dolar. 6 saniye boyunca hasar almamak ve vermemek gerekir; uzaktan vurulan ok ve süren zehir de sayılır.
 
 **Dövüşle ilişkisi**
-- Hasar veren her yeteneğin en az 0,5 sn hazırlığı vardır ve vuracağı yer yerde görünür. Yalnız kaçış yetenekleri hızlıdır (Geri Sıçrama 0,15 sn, Işınlanma 0,25 sn).
+- Hasar veren her yeteneğin en az 0,5 sn hazırlığı vardır ve vuracağı yer yerde görünür. Yalnız kaçış yetenekleri hızlıdır (Geri Sıçrama 0,15 sn, Işınlanma 0,25 sn). **İstisna (2 Ocak 2027, onaylandı):** Araf'ın düşük hasarlı savunma ve kaçışı, Işık Halkası (8 hasar, 0,3 sn) ile Kanat Hamlesi (10 hasar, 0,15 sn).
 - Hazırlıktaki yetenek saldırı gibi sağ tıkla iptal edilir ve darbeyle kesilir.
 - Yetenek tam imlece gider; imleç arkadaysa önce gövde döner (0,15 sn).
 - **Dash (Boşluk) ile:** hazırlıktaki ya da çıkan yetenek dash ile kesilmez; önce sağ tıkla iptal edilir. Yetenek biterken basılan dash hemen ardından çıkar. Yetenek atılarak saldırıya dönmez.
@@ -75,7 +75,7 @@ Hasar, menzil, süre, mana ve beklemeler: `Ayarlar/KarakterYetenekleri.asset`.
 
 ## Yeni karakterler (1 Ocak 2027)
 
-Kuralları kodda ve testli; **görünüşleri temsili**. Tasarımlarının `TASARIM_TASLAK.md`'ye ÖNERİ olarak yazılması bekliyor.
+Kuralları kodda ve testli; **görünüşleri temsili**. Kâhin ve Araf'ın tasarımlarının `TASARIM_TASLAK.md`'ye ÖNERİ olarak yazılması bekliyor; Ölüm Şövalyesi orada yazılı.
 
 **Derin Kâhin** mana harcamaz, canıyla öder. Pasif **Kan Borcu**: eksik canı kadar yetenekleri sertleşir (en çok +%30), bedel öldürmez.
 
@@ -95,16 +95,37 @@ Kâhin'in sersemletmesinden ya da korkusundan kurtulan 4 sn ikisine de dayanır.
 | Tuş | İnsan | Şeytan (12 sn, +%25 saldırı hızı ve gücü, her 3. silah vuruşu +%50) | Melek (12 sn, +%30 yetenek gücü, +%10 zırh) |
 | --- | --- | --- | --- |
 | 1 | Kızıl Pençe: 16 hasar, 20 şeytana | Parçala: 3 x 7, 4 sn kan izi: o hedefe verilen hasarın %20'si can | Işık Mızrağı: delip geçer, 20 hasar, 4 sn mühür |
-| 2 | Işık Halkası: 20 kalkan, iter, 20 meleğe | Zincir: 10 hasar, çeker | Yargı Halkası: 18 hasar, mühürlüye +10 |
-| 3 | Kanat Hamlesi: 4 m, 10 ağır basan yana | Çakılma: 16 hasar, yavaşlatır | Göğün İnişi: 14 hasar, mühürlüde mızrak hemen hazır |
+| 2 | Işık Halkası: 8 hasar, 20 kalkan, iter, 20 meleğe | Zincir: 10 hasar, çeker | Yargı Halkası: 18 hasar, mühürlüye +10 |
+| 3 | Kanat Hamlesi: 4 m, içinden geçtiğine 10 hasar, 10 ağır basan yana | Çakılma: 16 hasar, yavaşlatır | Göğün İnişi: 14 hasar, mühürlüde mızrak hemen hazır |
 | 4 | Hüküm: uçtaysa dönüştürür, değilse 6 sn +%10 güç | | |
 | Ustalık (4) | Düşmüş: terazi iki kat hızlı / Başkaldırı: hiç dönüşmez, sürekli güçlü, basınca 10 sn daha güçlü | | |
 
 Meleğin yetenek hasarının %30'u kalkan olur (en çok 25, 4 sn); her yetenekten sonraki ilk silah vuruşu 8 fazla vurur.
 
+**Ölüm Şövalyesi** (F11) hedefe kemik kıymığı biriktirir, sonra onu can olarak çeker. Pasif **Sahipsiz Kemikler**: her seviye +%1 yetenek gücü; kıymıklı düşman ölünce
+en çok 4 kıymık 5 m içindeki en yakın düşmana sıçrar. Kıymık hedefte 8 sn kalır, her yenisi süreyi yeniler, en çok 8. Her Ölüm Şövalyesi yalnız kendi kıymığını kullanır.
+
+| Tuş | Yetenek | Ne yapar |
+| --- | --- | --- |
+| 1 | Kemik Kıymıkları | 15 mana + 6 can. 60 derecelik yelpazede 5 kıymık, 9 m, her biri 4 hasar. Yakındaki hedefe birkaçı birden değebilir |
+| 2 | Ruh Çekimi | 25 mana. 7 m'den imlece en yakın düşmana bağlanır, 9 m'de kopar. 3 sn'de 6 vuruş: 2 + kıymık başına 0,5 hasar; %30'u + kıymık başına %5'i can. Her kıymık hedefi %3 yavaşlatır |
+| 3 | Dağılış | 20 mana. 0,5 sn'de 4,5 m süzülür, hasar almaz; içinden geçtiğine 2 kıymık. Sonraki 0,25 sn vurulabilir |
+| 4 | Kemik Kafes | 50 mana + 15 can. 6 m, 6 sn: içeridekine saniyede 4 hasar ve 1 kıymık, kapanırken kıymık başına 3. Kenarı geçene 8 hasar, 2 kıymık, 1 sn %30 yavaşlatma; dash korumaz. Sahibi içindeyken %10 hızlıdır ve bağı 3 hedefe işler |
+| Ustalık (2) | Doymak Bilmez / Ruhu Sök | kıymıklar bitene kadar süren bağ, saniyede 9 mana ve 1 kıymık / bağsız tek darbe: 8 + kıymık başına 4 hasar, %40'ı can |
+
+Konuşulmadan seçilenler (hepsi ÖNERİ):
+- Ulaşabileceği kimse yokken Ruh Çekimi tuşu çıkmaz, bedel alınmaz.
+- Zehri ve yavaşlatmayı silen yetenek (Meydan Okuma, Başkaldırı) kıymıkları da siler.
+- Dört yeteneği de uzaktan işleyenler gibi kimseyi savaşa zorlamaz.
+- Kafesin kenarında titreyene 0,5 sn'de en çok bir kez işler. Kafes, sahibi ölünce kalkar. Bağ duvarın arkasına da uzanır.
+- Kıymıkların her birini bloklamak 6 stamina, Ruh Çekimi'ni bloklamak 25 stamina götürür.
+- Kafes yaratıklara da işler; yaratıktan gelen can iki ustalıkta da yarımdır.
+
 **Geçici olanlar**
-- Pasif ağaç sekiz dilimlik çizildi. Kâhin şimdilik Büyücü'nün, Araf Savaşçı'nın dalından başlar (`Guests`); nitelikleri kendilerinindir (7/5/18 ve 12/8/10, öneri).
+- Pasif ağaç sekiz dilimlik çizildi. Kâhin şimdilik Büyücü'nün, Araf ve Ölüm Şövalyesi Savaşçı'nın dalından başlar (`Guests`); nitelikleri kendilerinindir (7/5/18, 12/8/10 ve 12/5/13, öneri).
 - Çizim: Kâhin Büyücü'nün, Araf Suikastçı'nın boyanmış halidir (`HaritaVeri.TemsiliKlaslar`). Kanat, hale, kol ve göz koddan çizilir (`HaritaYeniKlas.cs`). Portre ve simgeler: `PortreEk.png`, `BeceriSimgeEk.png`.
+- Ölüm Şövalyesi için yeni çizim yapılmadı: gövdesi ve portresi Koruyucu'nun boyanmış hali, simgeleri öteki karakterlerinkidir; kıymık bıçak resmiyle uçar, kafes Koruyucu'nun kale izidir (`HaritaKemik.cs`).
+- Ölüm Şövalyesi'nin silahı yok: eline eşya alana kadar Koruyucu gibi vurur.
 - Sürünün yaratıklarına yalnız yakın silah darbesi işler; yetenek ve mermi değmez.
 
 ## AÇIK

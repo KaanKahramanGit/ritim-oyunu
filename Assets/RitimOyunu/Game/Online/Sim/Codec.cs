@@ -16,12 +16,12 @@ namespace RitimOyunu.Game.Online.Sim
     /// </summary>
     public sealed class Codec
     {
-        private const int MaxCreatures = 400, MaxNotes = 64, MaxCommands = 64, MaxFrames = 64, MaxEffects = 64, MaxOrbs = 100, MaxDangers = 100;
+        private const int MaxCreatures = 400, MaxNotes = 64, MaxCommands = 64, MaxFrames = 64, MaxEffects = 64, MaxOrbs = 100, MaxDangers = 100, MaxBonds = 8;
         /// <summary>Bundan eski tikler "hiç olmadı" diye gider; hiçbir kural bu kadar geriye bakmaz.</summary>
         private const int OldestTick = 60 * 60 * 5;
         private const int Never = int.MinValue / 2;
         /// <summary>Haritadaki son karakterin sıra numarası.</summary>
-        private const int LastClass = 9;
+        private const int LastClass = 10;
 
         private readonly List<AbilitySettings> _abilities = new List<AbilitySettings>();
         private readonly Dictionary<AbilitySettings, int> _numbers = new Dictionary<AbilitySettings, int>();
@@ -47,6 +47,7 @@ namespace RitimOyunu.Game.Online.Sim
                 if (kit.Trait.Kind == TraitKind.None) continue;
                 AddEffect(kit.Trait.Devil, "Şeytan");
                 AddEffect(kit.Trait.Angel, "Melek");
+                AddEffect(kit.Trait.Splinter, CombatSim.SplinterName);
                 AddFields(kit.Trait, ref key);
             }
             if (weapons != null) foreach (WeaponSettings w in weapons) Add(w, ref key);
@@ -96,9 +97,11 @@ namespace RitimOyunu.Game.Online.Sim
             _abilities.Add(a);
             AddFields(a.Lasting, ref key);
             AddFields(a.Summon, ref key);
+            AddFields(a.Bond, ref key);
+            AddFields(a.Cage, ref key);
             foreach (double v in new[] { (double)a.Shape, (double)a.Type, a.Windup, a.Strike, a.Recovery, a.Damage, a.Hits, a.Range, a.Radius, a.Cooldown, a.Dash, a.Speed, a.Push, a.MoveScale, a.SelfEffect.Duration, a.TargetEffect.Duration,
                 a.HealthCost, a.HealthShare, a.HealPerTarget, a.CalmTime, a.CharmTime, a.Shield, a.ShieldTime, a.Balance, a.BalanceOnward, a.BalanceRate, a.FormTime, (double)a.Mark, a.SealBonus,
-                a.Spreads ? 1 : 0, a.BreaksBalance ? 1 : 0, a.SealRefreshes ? 1 : 0 })
+                a.Spreads ? 1 : 0, a.BreaksBalance ? 1 : 0, a.SealRefreshes ? 1 : 0, a.Splinters, a.Interval, a.ManaPerSecond, a.TargetEffect.MoveSpeed })
                 unchecked { key = key * 31 + (int)Math.Round(v * 1000); }
         }
 
@@ -297,6 +300,11 @@ namespace RitimOyunu.Game.Online.Sim
                 if (number < 0 || effects-- <= 0) continue;
                 w.Int(number); w.Byte(e.Source); WriteTick(w, e.StartTick, now); WriteTick(w, e.EndTick, now); w.Float(e.Scale); w.Float(e.Power);
             }
+            int bonds = Math.Min(f.Bonds.Count, MaxBonds), cage = Number(f.Cage);
+            w.Int(bonds);
+            for (int i = 0; i < bonds; i++) w.Int(f.Bonds[i]);
+            w.Int(cage);
+            if (cage >= 0) { w.Float(f.CageX); w.Float(f.CageZ); w.Float(f.CageRadius); WriteTick(w, f.CageStart, now); WriteTick(w, f.CageEnd, now); }
             if (!own) { w.Float(f.ExtraHealth); w.Float(f.ExtraStamina); w.Float(f.AreaSize); return; }
             WriteTick(w, f.SwapEnd, now); WriteTick(w, f.SheathReadyTick, now); WriteTick(w, f.HeatTick, now); WriteTick(w, f.LeapReadyTick, now);
             w.Flags(f.HasDiscount); w.Int(f.LoadTicks); w.Float(f.BlockTax); w.Float(f.Heads);
@@ -355,6 +363,14 @@ namespace RitimOyunu.Game.Online.Sim
                 });
                 if (f.Effects[f.Effects.Count - 1].Source >= OnlineRules.MaxPlayers) throw new PacketException("Böyle bir oyuncu yok.");
             }
+            for (int i = r.Count(MaxBonds); i > 0; i--)
+            {
+                int target = r.Int();
+                if (target >= OnlineRules.MaxPlayers) throw new PacketException("Böyle bir oyuncu yok.");
+                f.Bonds.Add(target);
+            }
+            f.Cage = Ability(r.Int());
+            if (f.Cage != null) { f.CageX = r.Float(); f.CageZ = r.Float(); f.CageRadius = r.Float(); f.CageStart = ReadTick(r, now); f.CageEnd = ReadTick(r, now); }
             if (!own) { f.ExtraHealth = r.Float(); f.ExtraStamina = r.Float(); f.AreaSize = r.Float(); return; }
             f.SwapEnd = ReadTick(r, now); f.SheathReadyTick = ReadTick(r, now); f.HeatTick = ReadTick(r, now); f.LeapReadyTick = ReadTick(r, now);
             f.HasDiscount = (r.Byte() & 1) != 0; f.LoadTicks = r.Int(); f.BlockTax = r.Float(); f.Heads = r.Float();
@@ -376,11 +392,12 @@ namespace RitimOyunu.Game.Online.Sim
         {
             bool life = c.MaxHealth > 0, alive = c.Mood != Mood.Dead;
             w.Int(c.Id); w.Byte((int)c.Mood);
-            w.Flags(c.IsMoving, c.IsStirring, c.IsAfflicted, life, c.Watching >= 0);
+            w.Flags(c.IsMoving, c.IsStirring, c.IsAfflicted, life, c.Watching >= 0, c.Splinters > 0);
             if (life) { w.Float(c.Health); w.Float(c.MaxHealth); w.Float(c.Taken); }
             if (!alive) return; // ölünün yeri görünmez
             w.Float(c.X); w.Float(c.Y); w.Angle(Math.Atan2(c.FaceX, c.FaceY) * 180 / Math.PI); w.Byte((int)Math.Round(Math.Min(1, Math.Max(0, c.Sink)) * 255));
             if (c.Watching >= 0) w.Byte(c.Watching);
+            if (c.Splinters > 0) w.Byte(c.Splinters);
         }
 
         private static CreatureState ReadCreature(PacketReader r)
@@ -395,6 +412,7 @@ namespace RitimOyunu.Game.Online.Sim
             double face = r.Angle() * Math.PI / 180;
             c.FaceX = (float)Math.Sin(face); c.FaceY = (float)Math.Cos(face); c.Sink = r.Byte() / 255f;
             if ((flags & 16) != 0) c.Watching = r.Byte();
+            if ((flags & 32) != 0) c.Splinters = r.Byte();
             return c;
         }
     }

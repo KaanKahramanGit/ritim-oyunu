@@ -104,6 +104,8 @@ namespace RitimOyunu.Game.Combat.Sim
             }
             if (ability.Heal > 0) HealBy(fighter, ability.Heal * fighter.CastingPower * fighter.Stats.HealPower);
             CastTrait(fighter);
+            fighter.BondTick = ability.Bond.Kind == BondKind.None ? Fighter.Never : Tick;
+            RaiseCage(fighter);
             if (!TryTransform(fighter)) AddSelfEffect(fighter);
             Emit(CombatEventKind.AbilityCast, fighter);
         }
@@ -153,7 +155,7 @@ namespace RitimOyunu.Game.Combat.Sim
         {
             AbilitySettings ability = attacker.Casting;
             if (!ability.StrikesNearby) return;
-            if (ability.Damage > 0) attacker.RevealTick = Tick; // dönerek vuran çalıda da görünür
+            if (ability.Harms) attacker.RevealTick = Tick; // dönerek vuran çalıda da görünür
             int hits = Math.Max(1, ability.Hits), length = Math.Max(1, attacker.PhaseEnd - attacker.PhaseStart);
             int index = Math.Min(hits - 1, (Tick - attacker.PhaseStart) * hits / length);
             if (index != attacker.HitIndex) attacker.Struck.Clear();

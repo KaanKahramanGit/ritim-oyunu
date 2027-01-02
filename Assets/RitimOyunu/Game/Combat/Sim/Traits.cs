@@ -8,7 +8,9 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Canı azaldıkça yetenekleri sertleşir.</summary>
         BloodDebt,
         /// <summary>İki ucu olan bir terazi taşır; ucundayken o uca dönüşebilir.</summary>
-        Scales
+        Scales,
+        /// <summary>Hedefte kemik kıymıkları biriktirir; taşıyan ölünce kıymıklar yakınındakine sıçrar.</summary>
+        Bones
     }
 
     /// <summary>Terazinin dönüştürdüğü bedenler.</summary>
@@ -38,6 +40,11 @@ namespace RitimOyunu.Game.Combat.Sim
         public double ShieldShare, ShieldMax, ShieldTime;
         /// <summary>Melekken her yetenekten sonraki ilk silah vuruşuna eklenen hasar.</summary>
         public double Burst;
+        /// <summary>Hedefe saplanan kıymık; her yenisi süresini yeniler. Duration'ı kalış süresidir.</summary>
+        public AbilityEffect Splinter = new AbilityEffect();
+        /// <summary>Bir hedefte birikebilen kıymık; ölenden en yakındakine sıçrayan kıymık ve sıçradığı uzaklık, metre.</summary>
+        public int SplinterMax, JumpMax;
+        public double JumpRange;
     }
 
     public enum SummonKind

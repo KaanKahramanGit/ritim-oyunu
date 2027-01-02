@@ -7,7 +7,7 @@ namespace RitimOyunu.Game.Online.Sim
     public static class OnlineRules
     {
         /// <summary>Paketlerin biçimi değişince artar; farklı sürümler birbirine bağlanmaz.</summary>
-        public const int Version = 7;
+        public const int Version = 8;
         /// <summary>Odayı kuran dahil.</summary>
         public const int MaxPlayers = 4;
         /// <summary>Oda sahibi kaç tikte bir durum yollar: saniyede 30.</summary>
@@ -132,6 +132,7 @@ namespace RitimOyunu.Game.Online.Sim
             foreach (FighterState f in Fighters)
             {
                 if (f.StuckTarget >= 0) f.StuckTarget = Local(f.StuckTarget, You);
+                for (int i = 0; i < f.Bonds.Count; i++) if (f.Bonds[i] >= 0) f.Bonds[i] = Local(f.Bonds[i], You);
                 for (int i = 0; i < f.Effects.Count; i++)
                 {
                     FighterState.Effect e = f.Effects[i];

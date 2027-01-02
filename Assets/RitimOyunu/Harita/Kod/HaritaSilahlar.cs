@@ -20,8 +20,9 @@ namespace RitimOyunu.Harita
         /// <summary>Haritanın silah kurallarına görünen yüzü.</summary>
         private sealed class AlanDunya : IFieldWorld
         {
-            private readonly HaritaOyun _o; private readonly List<FieldCreature> _liste = new List<FieldCreature>(); private int _tik = -1;
-            public AlanDunya(HaritaOyun o) { _o = o; }
+            private readonly HaritaOyun _o; private readonly List<FieldCreature> _liste = new List<FieldCreature>(); private int _tik = -1; private readonly bool _canli;
+            /// <param name="canli">Yalnız canı olanlar.</param>
+            public AlanDunya(HaritaOyun o, bool canli = false) { _o = o; _canli = canli; }
             public bool IsSolid(int owner, double x, double z) => _o.SilahDurur(owner, x, z, false);
             public IReadOnlyList<FieldCreature> Creatures
             {
@@ -29,7 +30,7 @@ namespace RitimOyunu.Harita
                 {
                     if (_tik == _o._sim.Tick) return _liste;
                     _tik = _o._sim.Tick; _liste.Clear();
-                    foreach (Yaratik m in _o._v.Yaratiklar) if (m.Var && !m.C.IsShow && m.C.Mood != Mood.Sleep) _liste.Add(new FieldCreature(~m.C.Id, m.x / Olcek, -m.y / Olcek, m.Govde / Olcek));
+                    foreach (Yaratik m in _o._v.Yaratiklar) if (m.Var && !m.C.IsShow && m.C.Mood != Mood.Sleep && (!_canli || m.C.MaxHealth > 0 && m.C.IsAlive)) _liste.Add(new FieldCreature(~m.C.Id, m.x / Olcek, -m.y / Olcek, m.Govde / Olcek));
                     return _liste;
                 }
             }
@@ -38,7 +39,7 @@ namespace RitimOyunu.Harita
         private WeaponField _silahAlani; private readonly List<WeaponShot> _ucanMermi = new List<WeaponShot>();
         private readonly HashSet<(int Veren, int Alan)> _bekleyenHirsizlik = new HashSet<(int, int)>(); // oda sahibi: kurbanın çantasından ne çıktığını bekler
 
-        private void SilahAlaniKur() { _silahAlani = new WeaponField(_sim, new AlanDunya(this)); _cagri = new SummonField(_sim, new AlanDunya(this)); _sim.Locate = YaratikYeri; _bekleyenHirsizlik.Clear(); }
+        private void SilahAlaniKur() { _silahAlani = new WeaponField(_sim, new AlanDunya(this)); _cagri = new SummonField(_sim, new AlanDunya(this)); _kemik = new BoneField(_sim, new AlanDunya(this, true), YaratikOlduMu); _sim.Locate = YaratikYeri; _bekleyenHirsizlik.Clear(); }
 
         private static Vector2 Haritada(double x, double z) => new Vector2((float)x * Olcek, -(float)z * Olcek);
 
