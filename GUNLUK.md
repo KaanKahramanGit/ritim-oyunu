@@ -2,6 +2,15 @@
 
 En yeni kayıt en üsttedir. Bu dosyayı her push'tan sonra GitHub yazar; elle düzenlemeyin.
 
+## 02.01.2027 04:25 · Enfantsss · oneri-olum-sovalyesi
+
+**Değişen yerler:** Oyun kodu (9 dosya değişti); Harita ve karakterler (7 dosya değişti); Diğer dosyalar (5 dosya değişti); README (1 dosya değişti)
+
+**2 commit** (yeniden eskiye):
+
+- [f778700](https://github.com/KaanKahramanGit/ritim-oyunu/commit/f7787004f61d8bf504836503552e57522f568f86) Yıkılan taretten kıymık sıçramaz; bağın hedef önceliği onaylandı · Enfantsss
+- [ca22349](https://github.com/KaanKahramanGit/ritim-oyunu/commit/ca22349d4021648f18c282fe85623294029113ae) Ölüm Şövalyesi rakibin taretine, suruna ve binasına da vurur: can gelmez, kıymık yalnız tarete saplanır · Enfantsss
+
 ## 02.01.2027 03:48 · Enfantsss · oneri-olum-sovalyesi
 
 **Değişen yerler:** README (36 dosya değişti); Oyun kodu (150 dosya yeni, 320 dosya değişti, 8 dosya silindi); Harita ve karakterler (349 dosya değişti, 138 dosya yeni); Diğer dosyalar (127 dosya değişti, 13 dosya yeni); Köy (63 dosya değişti, 50 dosya yeni, 4 dosya silindi); Görüntü ayarları (35 dosya değişti, 6 dosya yeni); Yardımcı araçlar (54 dosya yeni, 19 dosya değişti); Kasaba (29 dosya yeni, 56 dosya değişti); Ortak dünya kuralları (13 dosya değişti, 13 dosya yeni, 7 dosya silindi); Unity paketleri (2 dosya değişti, 2 dosya yeni); Unity proje ayarları (2 dosya değişti, 28 dosya yeni); Ortak dünya testleri (4 dosya değişti, 7 dosya silindi, 11 dosya yeni); Unity editör araçları (2 dosya değişti, 6 dosya yeni); Sahneler (2 dosya silindi, 1 dosya değişti, 4 dosya yeni); Ritim ve tempo kuralları (12 dosya silindi, 12 dosya yeni); Ritim testleri (5 dosya silindi, 5 dosya yeni); Ritim deneme ekranı (8 dosya silindi, 8 dosya yeni); Oyun varlıkları (2 dosya yeni)
