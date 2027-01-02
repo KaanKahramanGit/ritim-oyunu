@@ -300,7 +300,7 @@ namespace RitimOyunu.Game.Online.Sim
         private static void WriteTurret(PacketWriter w, in TurretState t, int now)
         {
             w.Byte(t.Slot); w.Byte(t.Owner); w.Int(t.Number); w.Float((float)t.X); w.Float((float)t.Z); w.Angle(t.Facing); w.Float((float)t.Health);
-            WriteTick(w, t.AngerEnd, now); WriteTick(w, t.ShotTick, now); w.Float((float)t.ShotX); w.Float((float)t.ShotZ);
+            WriteTick(w, t.AngerEnd, now); WriteTick(w, t.ShotTick, now); w.Float((float)t.ShotX); w.Float((float)t.ShotZ); w.Byte(t.Splinters);
         }
 
         private static TurretState ReadTurret(PacketReader r, int now)
@@ -308,7 +308,7 @@ namespace RitimOyunu.Game.Online.Sim
             var t = new TurretState
             {
                 Slot = r.Byte(), Owner = r.Byte(), Number = r.Int(), X = r.Float(), Z = r.Float(), Facing = r.Angle(), Health = r.Float(),
-                AngerEnd = ReadTick(r, now), ShotTick = ReadTick(r, now), ShotX = r.Float(), ShotZ = r.Float()
+                AngerEnd = ReadTick(r, now), ShotTick = ReadTick(r, now), ShotX = r.Float(), ShotZ = r.Float(), Splinters = r.Byte()
             };
             if (t.Slot >= TurretField.MaxCount || t.Owner >= OnlineRules.MaxPlayers) throw new PacketException("Bozuk taret.");
             return t;

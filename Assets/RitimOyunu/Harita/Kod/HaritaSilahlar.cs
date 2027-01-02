@@ -21,7 +21,7 @@ namespace RitimOyunu.Harita
         private sealed class AlanDunya : IFieldWorld
         {
             private readonly HaritaOyun _o; private readonly List<FieldCreature> _liste = new List<FieldCreature>(); private int _tik = -1; private readonly bool _canli;
-            /// <param name="canli">Yalnız canı olanlar.</param>
+            /// <param name="canli">Yaratıklardan yalnız canı olanlar.</param>
             public AlanDunya(HaritaOyun o, bool canli = false) { _o = o; _canli = canli; }
             public bool IsSolid(int owner, double x, double z) => _o.SilahDurur(owner, x, z, false);
             public IReadOnlyList<FieldCreature> Creatures
@@ -31,9 +31,8 @@ namespace RitimOyunu.Harita
                     if (_tik == _o._sim.Tick) return _liste;
                     _tik = _o._sim.Tick; _liste.Clear();
                     foreach (Yaratik m in _o._v.Yaratiklar) if (m.Var && !m.C.IsShow && m.C.Mood != Mood.Sleep && (!_canli || m.C.MaxHealth > 0 && m.C.IsAlive)) _liste.Add(new FieldCreature(~m.C.Id, m.x / Olcek, -m.y / Olcek, m.Govde / Olcek, m.C.IsGuard && !_o.Zindan && !_o._baseRakip ? _o._baseSahip : -1));
-                    if (_canli) return _liste; // kemik yapıya ve tarete saplanmaz
                     _o.YapiHedefleri(_liste);
-                    foreach (Turret t in _o._taret.Turrets) _liste.Add(new FieldCreature(t.TargetId, t.X, t.Z, _o._taret.Settings.Radius, t.Owner));
+                    foreach (Turret t in _o._taret.Turrets) _liste.Add(new FieldCreature(t.TargetId, t.X, t.Z, _o._taret.Settings.Radius, t.Owner, FieldKind.Turret));
                     return _liste;
                 }
             }

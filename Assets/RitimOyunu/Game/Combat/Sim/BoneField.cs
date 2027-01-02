@@ -5,7 +5,7 @@ namespace RitimOyunu.Game.Combat.Sim
 {
     /// <summary>
     /// Süren bağlar, kafesler ve ölenden sıçrayan kıymıklar. CombatSim'in Step'inden sonra her tikte bir kez Step çağrılır.
-    /// Dövüşçülere işleyeni CombatSim'e, yaratıklara işleyeni Hits ile haritaya bildirir. Misafirde çalışmaz: durum oda
+    /// Dövüşçülere işleyeni CombatSim'e, yaratıklara, taretlere ve yapılara işleyeni Hits ile haritaya bildirir. Misafirde çalışmaz: durum oda
     /// sahibinden gelir.
     /// </summary>
     public sealed class BoneField
@@ -32,7 +32,7 @@ namespace RitimOyunu.Game.Combat.Sim
         private readonly Dictionary<int, (double X, double Z)> _places = new Dictionary<int, (double, double)>();
         private readonly List<(int Owner, int Target)> _splintered = new List<(int, int)>();
 
-        /// <param name="world">Yalnız canı olan, ayaktaki yaratıkları vermeli.</param>
+        /// <param name="world">Yalnız canı olan, ayaktaki yaratıkları, taretleri ve yapıları vermeli.</param>
         /// <param name="isFallen">Listeden düşen yaratık (~Id) öldü mü? null ise listede olmayan ölmüş sayılır.</param>
         public BoneField(CombatSim sim, IFieldWorld world, Func<int, bool> isFallen = null)
         {
@@ -41,7 +41,7 @@ namespace RitimOyunu.Game.Combat.Sim
             _isFallen = isFallen;
         }
 
-        /// <summary>Son adımda yaratıklara işleyenler.</summary>
+        /// <summary>Son adımda yaratıklara, taretlere ve yapılara işleyenler.</summary>
         public IReadOnlyList<BoneHit> Hits => _hits;
 
         public void Step()
@@ -84,13 +84,20 @@ namespace RitimOyunu.Game.Combat.Sim
             return false;
         }
 
+        private FieldKind KindOf(int target)
+        {
+            if (target < 0) foreach (FieldCreature c in _world.Creatures) if (c.Id == target) return c.Kind;
+            return FieldKind.Creature;
+        }
+
         private bool IsFoe(int owner, in FieldCreature target) => target.Owner < 0 || _sim.CanHarm(owner, target.Owner);
 
         private static double Distance(double x, double z, double X, double Z) => Math.Sqrt((x - X) * (x - X) + (z - Z) * (z - Z));
 
-        /// <summary>owner'ın vurabileceği herkesten, (x, z)'ye en yakın olanı. Sahibinden range'den uzaktakiler ve taken'dakiler sayılmaz.</summary>
+        /// <summary>owner'ın vurabileceği herkesten, (x, z)'ye en yakın olanı. Sahibinden range'den uzaktakiler ve taken'dakiler sayılmaz.
+        /// Sur ve bina ancak başka hedef yoksa seçilir.</summary>
         /// <param name="measure">Yakınlığın ölçüldüğü yer.</param>
-        private int Nearest(int owner, double x, double z, double range, (double X, double Z) measure, ICollection<int> taken)
+        private int Nearest(int owner, double x, double z, double range, (double X, double Z) measure, ICollection<int> taken, bool structures = true)
         {
             int best = CombatSim.NoTarget;
             double least = double.MaxValue;
@@ -104,7 +111,9 @@ namespace RitimOyunu.Game.Combat.Sim
             }
             foreach (Fighter f in _sim.Fighters)
                 if (_sim.CanHarm(owner, f.Id) && f.IsAlive && f.IsPresent && !f.IsHidden) Try(f.Id, f.X, f.Z, 0);
-            foreach (FieldCreature c in _world.Creatures) if (IsFoe(owner, c)) Try(c.Id, c.X, c.Z, c.Radius);
+            foreach (FieldCreature c in _world.Creatures) if (c.Kind != FieldKind.Structure && IsFoe(owner, c)) Try(c.Id, c.X, c.Z, c.Radius);
+            if (best != CombatSim.NoTarget || !structures) return best;
+            foreach (FieldCreature c in _world.Creatures) if (c.Kind == FieldKind.Structure && IsFoe(owner, c)) Try(c.Id, c.X, c.Z, c.Radius);
             return best;
         }
 
@@ -182,7 +191,7 @@ namespace RitimOyunu.Game.Combat.Sim
         {
             Fighter f = _sim.Fighters[bond.Owner];
             BondSettings set = f.Casting.Bond;
-            double heal = (set.Heal + set.HealPerSplinter * splinters) * (target < 0 ? set.CreatureHeal : 1) * (target != bond.Main ? set.ExtraHeal : 1);
+            double heal = KindOf(target) != FieldKind.Creature ? 0 : (set.Heal + set.HealPerSplinter * splinters) * (target < 0 ? set.CreatureHeal : 1) * (target != bond.Main ? set.ExtraHeal : 1);
             Send(new BoneHit(f.Id, target, f.Casting, _sim.BoneDamage(f.Id, set.Damage + set.DamagePerSplinter * splinters, f.CastingPower), heal, 0, slow));
         }
 
@@ -215,27 +224,27 @@ namespace RitimOyunu.Game.Combat.Sim
             if (gone % EmboldenEvery == 0 && !closes && Distance(f.X, f.Z, f.CageX, f.CageZ) <= f.CageRadius) _sim.Embolden(f.Id);
             foreach (Fighter foe in _sim.Fighters)
             {
-                if (foe.IsAlive && foe.IsPresent && _sim.CanHarm(f.Id, foe.Id)) Hold(foe.Id, foe.X, foe.Z);
+                if (foe.IsAlive && foe.IsPresent && _sim.CanHarm(f.Id, foe.Id)) Hold(foe.Id, foe.X, foe.Z, 0, true);
                 else crossing.Seen.Remove(foe.Id); // ölüp başka yerde kalkan kenarı geçmiş sayılmaz
             }
-            foreach (FieldCreature c in _world.Creatures) if (IsFoe(f.Id, c)) Hold(c.Id, c.X, c.Z);
+            foreach (FieldCreature c in _world.Creatures) if (IsFoe(f.Id, c)) Hold(c.Id, c.X, c.Z, c.Kind == FieldKind.Structure ? c.Radius : 0, c.Kind != FieldKind.Structure); // binanın kenarı girince yeter
 
-            void Hold(int id, double x, double z)
+            void Hold(int id, double x, double z, double radius, bool sticks)
             {
-                bool inside = Distance(x, z, f.CageX, f.CageZ) <= f.CageRadius, known = crossing.Seen.TryGetValue(id, out (bool Inside, int Ready) was);
+                bool inside = Distance(x, z, f.CageX, f.CageZ) - radius <= f.CageRadius, known = crossing.Seen.TryGetValue(id, out (bool Inside, int Ready) was);
                 int ready = known ? was.Ready : 0;
                 if (known && was.Inside != inside && _sim.Tick >= ready)
                 {
                     ready = _sim.Tick + CombatSim.ToTicks(set.EdgeWait);
-                    Strike(id, set.EdgeDamage, set.EdgeSplinters, 1);
+                    Strike(id, set.EdgeDamage, sticks ? set.EdgeSplinters : 0, 1);
                 }
                 crossing.Seen[id] = (inside, ready);
                 if (!inside) return;
                 int splinters = _sim.Splinters(f.Id, id);
                 if (beats)
                 {
-                    Strike(id, set.Damage, set.Splinters, 0);
-                    splinters = Math.Min(f.Trait.SplinterMax, splinters + set.Splinters); // son saplanan da kapanışta sayılır
+                    Strike(id, set.Damage, sticks ? set.Splinters : 0, 0);
+                    if (sticks) splinters = Math.Min(f.Trait.SplinterMax, splinters + set.Splinters); // son saplanan da kapanışta sayılır
                 }
                 if (closes && splinters > 0) Strike(id, set.CloseDamage * splinters, 0, 0);
             }
@@ -280,7 +289,7 @@ namespace RitimOyunu.Game.Combat.Sim
         private void Scatter(Fighter owner, int dead, double x, double z, int splinters)
         {
             if (!owner.IsPresent) return;
-            int next = Nearest(owner.Id, x, z, owner.Trait.JumpRange, (x, z), new[] { dead });
+            int next = Nearest(owner.Id, x, z, owner.Trait.JumpRange, (x, z), new[] { dead }, false);
             if (next != CombatSim.NoTarget) _sim.AddSplinters(owner.Id, next, Math.Min(owner.Trait.JumpMax, splinters));
         }
     }

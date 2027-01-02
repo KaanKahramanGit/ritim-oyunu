@@ -22,6 +22,8 @@ namespace RitimOyunu.Harita
             _kemik.Step();
             foreach (BoneHit h in _kemik.Hits)
             {
+                if (YapiMi(h.Target)) { if (h.Damage > 0) YapiHasar(h.Owner, h.Target, h.Damage); continue; } // can gelmez, kıymık saplanmaz
+                if (_taret.Find(h.Target) is Turret t) { _sim.Sapped(h); _taret.Hurt(t, h.Damage); continue; } // can gelmez; kıymık önce: yıkılan taretten de sıçrar
                 if (!(YaratikBul(h.Target) is Yaratik m)) continue;
                 if (h.Damage > 0)
                 {
@@ -38,6 +40,7 @@ namespace RitimOyunu.Harita
         {
             p = default; if (hedef == CombatSim.NoTarget) return false;
             if (hedef >= 0) { p = Cizilen(hedef); return Gorunur(hedef); }
+            if (YapiMi(hedef) || _taret.Find(hedef) != null) { if (!(YaratikYeri(hedef) is var (x, z))) return false; p = Haritada(x, z); return true; }
             if (!(YaratikBul(hedef) is Yaratik m)) return false; p = new Vector2(m.gx, m.gy); return true;
         }
 
@@ -60,6 +63,7 @@ namespace RitimOyunu.Harita
                 foreach (int hedef in f.Bonds) if (HedefYeri(hedef, out Vector2 o)) BagDiz(E, o, ben, sag, ust);
             }
             if (Benim.Trait.Kind != TraitKind.Bones) return;
+            foreach (Turret t in _taret.Turrets) { Vector2 p = Haritada(t.X, t.Z); if (Gorur(p.x, p.y)) KiymikDiz(E, p, TaretBoy * .6f, _sim.Splinters(Ben, t.TargetId), sag, ust); }
             foreach (Yaratik m in _v.Yaratiklar) // yaratıkta yalnız kendi kıymıkların
                 if (m.Var && m.C.MaxHealth > 0 && Gorur(m.gx, m.gy)) KiymikDiz(E, new Vector2(m.gx, m.gy), 1.6f + m.Govde, _sim.Splinters(Ben, ~m.C.Id), sag, ust);
         }
@@ -112,7 +116,7 @@ namespace RitimOyunu.Harita
             if (b.Kind != BondKind.None)
             {
                 s.Add(("Hasar " + V(b.Damage) + ", kıymık başına +" + V(b.DamagePerSplinter) + (b.Kind == BondKind.Rip ? "" : "; her " + Say(a.Interval) + " sn'de bir" + (b.Kind == BondKind.Drain ? ", " + Say(a.Strike) + " sn" : "")), 14, Color.white));
-                s.Add(("Hasarın " + Y(b.Heal) + (b.HealPerSplinter > 0 ? "'u + kıymık başına " + Y(b.HealPerSplinter) + "'i" : "'ı") + " can olur; yaratıktan yarısı", 13, Yesil));
+                s.Add(("Hasarın " + Y(b.Heal) + (b.HealPerSplinter > 0 ? "'u + kıymık başına " + Y(b.HealPerSplinter) + "'i" : "'ı") + " can olur; yaratıktan yarısı, taret ve yapıdan hiç", 13, Yesil));
                 s.Add((Say(a.Range) + " m'den bağlanır" + (b.Kind == BondKind.Rip ? "" : ", " + Say(b.BreakRange) + " m'de kopar") + "; yalnız bağlanırken bloklanır", 13, Kagit));
             }
             if (c.Time <= 0) return;

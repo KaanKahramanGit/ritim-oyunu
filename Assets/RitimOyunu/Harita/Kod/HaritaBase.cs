@@ -175,11 +175,13 @@ namespace RitimOyunu.Harita
         private void YapiHedefleri(List<FieldCreature> liste)
         {
             if (Koyum == null) return; int sahip = _baseRakip ? -1 : _baseSahip;
-            foreach (WallPiece w in Koyum.Walls.Pieces) { Vector2 p = HucreYeri(w.Cell); liste.Add(new FieldCreature(YapiIlk - w.Id, p.x / Olcek, -p.y / Olcek, (SurYari + .7f) / Olcek, sahip)); }
-            liste.Add(new FieldCreature(YapiIlk, AnaYeri.x / Olcek, -AnaYeri.y / Olcek, (AnaYari + .9f) / Olcek, sahip));
+            foreach (WallPiece w in Koyum.Walls.Pieces) { Vector2 p = HucreYeri(w.Cell); liste.Add(new FieldCreature(SurNo(w), p.x / Olcek, -p.y / Olcek, (SurYari + .7f) / Olcek, sahip, FieldKind.Structure)); }
+            liste.Add(new FieldCreature(YapiIlk, AnaYeri.x / Olcek, -AnaYeri.y / Olcek, (AnaYari + .9f) / Olcek, sahip, FieldKind.Structure));
         }
 
-        private WallPiece SurBul(int hedef) { foreach (WallPiece w in Koyum.Walls.Pieces) if (YapiIlk - w.Id == hedef) return w; return null; }
+        /// <summary>Hücresinden gelir: parçanın kimliği odadaki bilgisayarlarda aynı değildir.</summary>
+        private int SurNo(WallPiece w) => YapiIlk - 1 - w.Cell.Y * Koyum.Grid.Size - w.Cell.X;
+        private WallPiece SurBul(int hedef) { foreach (WallPiece w in Koyum.Walls.Pieces) if (SurNo(w) == hedef) return w; return null; }
         private bool YapiMi(int hedef) => hedef <= YapiIlk && hedef > YapiIlk - 1000000;
 
         private (double, double)? YapiYeri(int hedef)
@@ -201,7 +203,7 @@ namespace RitimOyunu.Harita
             for (int i = Koyum.Walls.Pieces.Count - 1; i >= 0; i--)
             {
                 WallPiece w = Koyum.Walls.Pieces[i]; Vector2 p = HucreYeri(w.Cell);
-                if (degdi(p.x, p.y, SurYari) && (ilk == null || ilk(YapiIlk - w.Id))) SurHasar(w, hasar);
+                if (degdi(p.x, p.y, SurYari) && (ilk == null || ilk(SurNo(w)))) SurHasar(w, hasar);
             }
             if (degdi(AnaYeri.x, AnaYeri.y, AnaYari) && (ilk == null || ilk(YapiIlk))) AnaHasar(hasar);
         }
@@ -214,7 +216,7 @@ namespace RitimOyunu.Harita
             double hasar = m.Beceri != null ? _sim.AbilityDamage(m.Sahip, m.Beceri, m.Guc) : (m.Agir ? dovusAyari.Combat.HeavyArrow : dovusAyari.Combat.Arrow).Damage * Guc(m.Sahip).ProjectileDamage;
             int hedef = YapiIlk; float en = float.MaxValue;
             if (Uz(AnaYeri.x - m.X, AnaYeri.y - m.Y) > AnaYari * 1.5f)
-                foreach (WallPiece w in Koyum.Walls.Pieces) { Vector2 p = HucreYeri(w.Cell); float d = Uz(p.x - m.X, p.y - m.Y); if (d < en) { en = d; hedef = YapiIlk - w.Id; } }
+                foreach (WallPiece w in Koyum.Walls.Pieces) { Vector2 p = HucreYeri(w.Cell); float d = Uz(p.x - m.X, p.y - m.Y); if (d < en) { en = d; hedef = SurNo(w); } }
             YapiHasar(m.Sahip, hedef, hasar); return true;
         }
 
@@ -236,7 +238,7 @@ namespace RitimOyunu.Harita
             foreach (SiegeBlow b in _yar.SiegeBlows)
             {
                 if (Koyum == null) return; // ana bina bu tikte yıkıldı
-                if (b.Structure == 0) AnaHasar(b.Damage); else if (SurBul(YapiIlk - (b.Structure - 1)) is WallPiece w) SurHasar(w, b.Damage);
+                if (b.Structure == 0) AnaHasar(b.Damage); else foreach (WallPiece w in Koyum.Walls.Pieces) if (w.Id == b.Structure - 1) { SurHasar(w, b.Damage); break; }
                 CalUzak(_sesBlok, new Vector2(b.Creature.X, b.Creature.Y), .5f);
             }
         }

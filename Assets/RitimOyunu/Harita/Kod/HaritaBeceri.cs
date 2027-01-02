@@ -221,6 +221,8 @@ namespace RitimOyunu.Harita
                 else Vur(m, dx, dy, .2f, _sim.AbilityDamage(f.Id, a, f.CastingPower), f.Id, a.Type, a, f.CastingPower);
             }
             if (a.Damage > 0) { KutuKir(f.Id, (X, Y, R) => Uz(X - x, Y - y) < r + R); TaretVur(f.Id, _sim.AbilityDamage(f.Id, a, f.CastingPower), (X, Y, R) => Uz(X - x, Y - y) < r + R, kimler.Add); }
+            else foreach (Turret t in _taret.Turrets) // yalnız kıymık saplar; yapılara saplanmaz
+                { Vector2 p = Haritada(t.X, t.Z); if (_sim.CanHarm(f.Id, t.Owner) && Uz(p.x - x, p.y - y) < r + TaretGovde && kimler.Add(t.TargetId)) _sim.Dealt(f.Id, t.TargetId, 0, a); }
         }
 
         private void BeceriPatladi(Mermi m)

@@ -192,6 +192,7 @@ namespace RitimOyunu.Harita
             {
                 if (r.Hat == null) continue;
                 _durum.You = r.Id; _savaslar.Capture(_durum.Camp, r.X, r.Y); _durum.Ack = r.Hat.Sira.Ack; _notlar.CopyAfter(r.Hat.SonNot, _durum.Notes, 60); _durum.Creatures.Clear();
+                for (int i = 0; i < _durum.Turrets.Count; i++) { TurretState t = _durum.Turrets[i]; t.Splinters = _sim.Splinters(r.Id, TurretField.TargetOf(t.Slot)); _durum.Turrets[i] = t; }
                 foreach (CreatureState c in _yarDurum) if (!_yar.Creatures[c.Id].IsShow && !_yar.Creatures[c.Id].IsGuard && Uz(c.X - r.X, c.Y - r.Y) < YaratikUzak) { CreatureState d = c; d.Splinters = _sim.Splinters(r.Id, ~c.Id); _durum.Creatures.Add(d); }
                 foreach (Creature c in Koruyucular()) if (Uz(c.X - r.X, c.Y - r.Y) < YaratikUzak) { CreatureState s = CreatureSim.Capture(c); s.Id = YarNo(c); s.Splinters = _sim.Splinters(r.Id, ~c.Id); _durum.Creatures.Add(s); } // numaraları en büyük, sonda durur
                 _codec.WriteSnapshot(_paket, _durum); Yolla(r.Hat.Es);
@@ -284,7 +285,7 @@ namespace RitimOyunu.Harita
                 r.Klas = p.Class; r.Seviye = p.Level; r.Yuruyor = p.IsMoving; r.Kosuyor = p.IsRunning; r.Cokmus = p.IsCrouching; r.Fenerli = p.IsLit; Vector2 d = Yonu(p.Facing); r.Dx = d.x; r.Dy = d.y;
                 if (yeni) { r.X = r.OncX = r.GX = p.X; r.Y = r.OncY = r.GY = p.Y; }
             }
-            _taret.Mirror(s.Turrets, kay);
+            _taret.Mirror(s.Turrets, kay); foreach (TurretState t in s.Turrets) _sim.MirrorSplinters(Ben, TurretField.TargetOf(t.Slot), t.Splinters);
             foreach (CreatureState c in s.Creatures)
             {
                 if (!_yarNo.TryGetValue(c.Id, out Yaratik m)) continue;

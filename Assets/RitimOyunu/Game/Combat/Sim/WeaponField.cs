@@ -10,8 +10,12 @@ namespace RitimOyunu.Game.Combat.Sim
         public readonly double X, Z, Radius;
         /// <summary>Bir oyuncunun taretiyse sahibi, değilse -1. Dost taretlere silahlar değmez.</summary>
         public readonly int Owner;
-        public FieldCreature(int id, double x, double z, double radius, int owner = -1) { Id = id; X = x; Z = z; Radius = radius; Owner = owner; }
+        public readonly FieldKind Kind;
+        public FieldCreature(int id, double x, double z, double radius, int owner = -1, FieldKind kind = FieldKind.Creature) { Id = id; X = x; Z = z; Radius = radius; Owner = owner; Kind = kind; }
     }
+
+    /// <summary>Structure: sur ya da bina. Kemikler yapıya saplanmaz, tarete saplanır; ikisinden de can gelmez.</summary>
+    public enum FieldKind { Creature, Turret, Structure }
 
     /// <summary>Silah alanının haritadan öğrendikleri. Uzunluklar metre.</summary>
     public interface IFieldWorld

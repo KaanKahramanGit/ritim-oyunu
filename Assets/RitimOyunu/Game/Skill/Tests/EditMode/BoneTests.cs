@@ -242,6 +242,60 @@ namespace RitimOyunu.Game.Skill.Tests
             Assert.Greater(s.Sim.Splinters(0, ~4), 0);
         }
 
+        /// <summary>Sur ve bina: bağ ve kafes hasar verir, kıymık saplanmaz, can gelmez.</summary>
+        [Test]
+        public void StructuresTakeDamageOnly()
+        {
+            var s = new Scene(Drain, (20, 20));
+            s.World.All.Add(new FieldCreature(-50, 0, 7.5, 2, 1, FieldKind.Structure)); // yalnız kenarı menzilde ve kafeste
+            s.World.All.Add(new FieldCreature(-51, 0, 3, 0.5, 0, FieldKind.Structure)); // kendi suru
+            s.Hurt(0, 60);
+            s.Press(1);
+            s.Run(4);
+            Assert.AreEqual(12, s.Hits.Sum(h => h.Damage), 1e-6);
+            Assert.AreEqual(40, s.Knight.Health, 1e-6);
+            s.Hits.Clear();
+            s.Press(3);
+            s.Run(8);
+            Assert.AreEqual(24, s.Hits.Sum(h => h.Damage), 1e-6); // kapanışın kıymık hasarı yok
+            Assert.IsTrue(s.Hits.All(h => h.Target == -50 && h.Splinters == 0));
+            Assert.AreEqual(0, s.Sim.Splinters(0, -50));
+        }
+
+        /// <summary>Tarete kıymık saplanır ve hasarı büyütür; can yine gelmez.</summary>
+        [Test]
+        public void TurretsTakeSplintersButGiveNoHealth()
+        {
+            var s = new Scene(Drain, (20, 20));
+            int turret = TurretField.TargetOf(0);
+            s.World.All.Add(new FieldCreature(turret, 0, 4, 0.5, 1, FieldKind.Turret));
+            s.Hurt(0, 60);
+            s.Stick(turret, 8);
+            s.Press(1);
+            s.Run(4);
+            Assert.AreEqual(36, s.Hits.Sum(h => h.Damage), 1e-6);
+            Assert.AreEqual(40, s.Knight.Health, 1e-6);
+            s.Press(3);
+            s.Run(3);
+            Assert.Greater(s.Sim.Splinters(0, turret), 0);
+        }
+
+        /// <summary>Duvarın dibindeki rakip varken bağ sura gitmez; kıymık da sura sıçramaz.</summary>
+        [Test]
+        public void LivingTargetsComeBeforeStructures()
+        {
+            var s = new Scene(Drain, (0, 6));
+            s.World.All.Add(new FieldCreature(-50, 0, 3, 0.5, 1, FieldKind.Structure));
+            Assert.AreEqual(1, s.Field.Aimed(0, Drain.Range, 0, 3));
+            s.World.All.Add(new FieldCreature(~7, 2, 2, 0.5));
+            s.Stick(~7, 4);
+            s.Run(0.1);
+            s.World.All.RemoveAt(1);
+            s.Run(0.1);
+            Assert.AreEqual(0, s.Sim.Splinters(0, -50));
+            Assert.AreEqual(4, s.Sim.Splinters(0, 1));
+        }
+
         [Test]
         public void CreaturesGiveHalfTheHealth()
         {

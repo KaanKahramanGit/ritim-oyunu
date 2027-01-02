@@ -23,7 +23,7 @@ namespace RitimOyunu.Game.Combat.Sim
         public double ShotZ { get; internal set; }
 
         /// <summary>Silah alanının ve mermilerin gördüğü numara; yaratıklarla ve dövüşçülerle karışmaz.</summary>
-        public int TargetId => TurretField.FirstTarget - Slot;
+        public int TargetId => TurretField.TargetOf(Slot);
 
         internal double Power = 1, SlideLeft, SlideX, SlideZ;
         internal int NextShot;
@@ -41,6 +41,8 @@ namespace RitimOyunu.Game.Combat.Sim
     public struct TurretState
     {
         public int Slot, Number, Owner, AngerEnd, ShotTick;
+        /// <summary>Durumu alan oyuncunun saplı kıymıkları.</summary>
+        public int Splinters;
         public double X, Z, Facing, Health, ShotX, ShotZ;
     }
 
@@ -52,6 +54,7 @@ namespace RitimOyunu.Game.Combat.Sim
     {
         public const int MaxCount = 16;
         internal const int FirstTarget = -1000000;
+        public static int TargetOf(int slot) => FirstTarget - slot;
         private const double Spacing = 1.6;
 
         private readonly CombatSim _sim;

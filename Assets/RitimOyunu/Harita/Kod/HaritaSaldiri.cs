@@ -117,7 +117,7 @@ namespace RitimOyunu.Harita
                     if (!bitti && TaretDegdi(m, pay) is Turret t)
                     {
                         if (m.Beceri == null) { if (m.Tur == MermiTur.Ok && !Misafir) _taret.Hurt(t, (m.Agir ? dovusAyari.Combat.HeavyArrow : dovusAyari.Combat.Arrow).Damage * Guc(m.Sahip).ProjectileDamage); bitti = true; }
-                        else { m.Vurulan.Add(t.TargetId); bitti = m.Beceri.Radius > 0 || !m.Beceri.Pierce; if (m.Beceri.Radius <= 0 && !Misafir) _taret.Hurt(t, _sim.AbilityDamage(m.Sahip, m.Beceri, m.Guc)); }
+                        else { m.Vurulan.Add(t.TargetId); bitti = m.Beceri.Radius > 0 || !m.Beceri.Pierce; if (m.Beceri.Radius <= 0 && !Misafir) { if (m.Beceri.Splinters > 0) _sim.Dealt(m.Sahip, t.TargetId, 0, m.Beceri); _taret.Hurt(t, _sim.AbilityDamage(m.Sahip, m.Beceri, m.Guc)); } }
                     }
                 }
                 if (!bitti) continue;

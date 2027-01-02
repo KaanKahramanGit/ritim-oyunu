@@ -159,7 +159,8 @@ Konuşulmadan seçilenler (hepsi ÖNERİ):
 - Hareketler (yürüyüş, vuruş, düşüş) Büyücü ile Suikastçı'nın duruşlarından çizildi; kendilerine özgü bir yürüyüşleri yok. Kâhin'in başının üstünde, canı azaldıkça açılan göz hâlâ koddan çizilir.
 - Ölüm Şövalyesi için yeni çizim yapılmadı: gövdesi ve portresi Koruyucu'nun boyanmış hali, simgeleri öteki karakterlerinkidir; kıymık bıçak resmiyle uçar, kafes Koruyucu'nun kale izidir (`HaritaKemik.cs`).
 - Ölüm Şövalyesi'nin silahı yok: eline eşya alana kadar Koruyucu gibi vurur.
-- Ölüm Şövalyesi'nin kıymığı, bağı ve kafesi oyunculara ve yaratıklara işler; surlara, binalara ve taretlere işlemez. Kendi tarafının base koruyucusuna dokunmaz (birleşince doğan kural, ÖNERİ).
+- **KARAR, 2 Ocak 2027:** Ölüm Şövalyesi rakibin taretine, suruna ve binasına da vurur: kıymık mermisi, bağ ve kafes hasar verir, **can gelmez**. Kıymık yalnız tarete saplanır, sura ve binaya saplanmaz. Kendi tarafının taretine, yapısına ve base koruyucusuna hiç dokunmaz.
+- Aynı işten doğanlar (ÖNERİ): bağ, menzilde canlı hedef ya da taret varken sura ve binaya gitmez; yıkılan taretteki kıymıklar ölen düşmanınkiler gibi sıçrar; kıymığı olmayan yapıda Doymak Bilmez hemen biter.
 - Sürünün yaratıklarına yalnız yakın silah darbesi işler; yetenek ve mermi değmez.
 
 ## AÇIK
