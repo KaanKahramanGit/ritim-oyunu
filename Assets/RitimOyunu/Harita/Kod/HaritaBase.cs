@@ -139,20 +139,20 @@ namespace RitimOyunu.Harita
         /// <summary>F basılıyken de sürer.</summary>
         private void AltinKaz(Kaynak k)
         {
-            if (Olu || _t - _toplaAn < _baseAyar.DigTime / (float)Gucum.Scale(SkillStat.GatherSpeed)) return;
-            _toplaAn = _t; int yer = _baseAyar.GoldLimit - _canta[k.tur], n = yer <= 0 || Misafir ? 0 : k.Yatak.Dig(_baseAyar, yer);
+            if (Olu || _t - _toplaAn < _baseAyar.DigTime / (float)(Gucum.Scale(SkillStat.GatherSpeed) * Guc(Ben).GatherRate)) return;
+            _toplaAn = _t; int yer = AltinSiniri - _canta[k.tur], n = yer <= 0 || Misafir ? 0 : k.Yatak.Dig(_baseAyar, yer);
             if (Misafir && yer > 0) { OdaKomut(RoomAction.Gather, KaynakNo(k), yer); Cal(_sesBlok, .45f); HalkaEkle(k.x, k.y, .3f, 1.8f, .25f, .4f, Altin); return; } // çıkanı oda sahibi bildirir
-            if (n <= 0) { Mesaj("En çok " + _baseAyar.GoldLimit + " altın taşıyabilirsin, base’ine bırak", 2.5f); return; }
+            if (n <= 0) { Mesaj("En çok " + AltinSiniri + " altın taşıyabilirsin, base’ine bırak", 2.5f); return; }
             _canta[k.tur] += n; k.mik = k.Yatak.Pieces(k.max); Cal(_sesBlok, .45f);
             for (int i = 0; i < 4; i++) _toz.Add(new Vector3(k.x + UnityEngine.Random.value * 2 - 1, k.y + UnityEngine.Random.value - .5f, -i * .02f));
             HalkaEkle(k.x, k.y, .3f, 1.8f, .25f, .4f, Altin);
-            Mesaj("+" + n + " altın (" + _canta[k.tur] + "/" + _baseAyar.GoldLimit + ")" + (k.Yatak.Left > 0 ? ", yatakta " + k.Yatak.Left + " kaldı" : ". Yatak tükendi"), 2.5f);
+            Mesaj("+" + n + " altın (" + _canta[k.tur] + "/" + AltinSiniri + ")" + (k.Yatak.Left > 0 ? ", yatakta " + k.Yatak.Left + " kaldı" : ". Yatak tükendi"), 2.5f);
         }
 
         private void KazSurdur()
         {
             if (!_fTus || SayfaAcik || YiginYakin() != null) return;
-            if (MadenYakin() is Mine m) { if (_t - _toplaAn > _baseAyar.DigTime && _canta[_altinNo] < _baseAyar.GoldLimit) MadenAl(m); return; }
+            if (MadenYakin() is Mine m) { if (_t - _toplaAn > _baseAyar.DigTime && _canta[_altinNo] < AltinSiniri) MadenAl(m); return; }
             if (Eylem(out Kaynak k, out _, out _) != null && k?.Yatak != null) AltinKaz(k);
         }
 
@@ -211,7 +211,7 @@ namespace RitimOyunu.Harita
         {
             if (Koyum == null || !BaseDusmani(m.Sahip) || KoyUzak(m.X, m.Y) > 30 || !Koyum.Hits(m.X, m.Y, .2)) return false;
             if (m.Beceri != null ? m.Beceri.Radius > 0 : m.Tur != MermiTur.Ok) return true; // patlayanlar kendi alanıyla vurur
-            double hasar = m.Beceri != null ? _sim.AbilityDamage(m.Sahip, m.Beceri, m.Guc) : (m.Agir ? dovusAyari.Combat.HeavyArrow : dovusAyari.Combat.Arrow).Damage * Guc(m.Sahip).ProjectileDamage;
+            double hasar = m.Beceri != null ? _sim.AbilityDamage(m.Sahip, m.Beceri, m.Guc) : (m.Agir ? dovusAyari.Combat.HeavyArrow : dovusAyari.Combat.Arrow).Damage * OkGucu(m.Sahip, m.Agir);
             int hedef = YapiIlk; float en = float.MaxValue;
             if (Uz(AnaYeri.x - m.X, AnaYeri.y - m.Y) > AnaYari * 1.5f)
                 foreach (WallPiece w in Koyum.Walls.Pieces) { Vector2 p = HucreYeri(w.Cell); float d = Uz(p.x - m.X, p.y - m.Y); if (d < en) { en = d; hedef = YapiIlk - w.Id; } }
@@ -347,7 +347,7 @@ namespace RitimOyunu.Harita
             if (_stash != null) Yazi(new Rect(X + 240, Y + 2, en - 240, 32), "Yalnız bu maçın deposu:\nçıkarken çantana al", 11, Kagit);
         }
 
-        /// <summary>Tezgâh sayfası: rastgele silah, açık blueprint'ler ve aletler.</summary>
+        /// <summary>Tezgâh sayfası: rastgele eşya, açık blueprint'ler ve aletler.</summary>
         private void TezgahEkrani(float X, float Y, float en, Vector2 fare, ref ItemSettings bak)
         {
             int sv = Koyum == null ? 0 : Koyum.Main.Level; BenchSettings b = _esyaAyar.Bench; BenchLevel bl = b.Levels[sv]; var renk = new Color(.16f, .135f, .105f);
@@ -358,8 +358,8 @@ namespace RitimOyunu.Harita
                 Yazi(new Rect(k.xMax - 158, k.y, 150, k.height), s == ItemResult.NotAtBase ? "base’inin yanında" : s == ItemResult.Besieged ? "kuşatma var" : s == ItemResult.BagFull ? "çanta dolu" : "yetmiyor", 13, Alfa(Kagit, .7f), TextAnchor.MiddleRight);
             }
             ItemResult r = _esya.CanForge(Ben); var f = new Rect(X, Y, en, 60); Kutu(f, renk); Cerceve(f, Altin, 1);
-            Yazi(new Rect(X + 10, Y + 4, 260, 20), "Rastgele silah yap", 16, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(X + 10, Y + 24, 280, 16), b.Wood + " odun, " + b.Stone + " taş" + (bl.Gold > 0 ? ", " + bl.Gold + " altın" : ""), 12, r == ItemResult.NoResources ? AgYetmez : Kagit);
-            Yazi(new Rect(X + 10, Y + 40, 300, 16), sv + ". seviye tezgâh: " + (bl.Tier == Rarity.Normal ? "modsuz silah" : bl.Tier == Rarity.Magic ? "2 modlu silah" : "3-6 modlu silah") + (bl.UniqueChance > 0 ? ", %" + Mathf.RoundToInt(bl.UniqueChance * 100) + " unique" : ""), 12, Kagit); Sag(f, r, "Yap", ItemAction.Forge, 0); Y += 66;
+            Yazi(new Rect(X + 10, Y + 4, 260, 20), "Rastgele eşya yap", 16, Altin, TextAnchor.UpperLeft, true); Yazi(new Rect(X + 10, Y + 24, 280, 16), b.Wood + " odun, " + b.Stone + " taş" + (bl.Gold > 0 ? ", " + bl.Gold + " altın" : ""), 12, r == ItemResult.NoResources ? AgYetmez : Kagit);
+            Yazi(new Rect(X + 10, Y + 40, 300, 16), sv + ". seviye tezgâh: " + (bl.Tier == Rarity.Normal ? "modsuz silah" : bl.Tier == Rarity.Magic ? "2 modlu, her tip eşya" : "3-6 modlu, her tip eşya") + (bl.UniqueChance > 0 ? ", %" + Mathf.RoundToInt(bl.UniqueChance * 100) + " unique" : ""), 12, Kagit); Sag(f, r, "Yap", ItemAction.Forge, 0); Y += 66;
             List<ItemSettings> acik = Bench.Pool(_esyaAyar, Esyam.Blueprints, false), essiz = Bench.Pool(_esyaAyar, Esyam.Blueprints, true); string ad = "";
             foreach (ItemSettings e in acik) ad += (ad.Length > 0 ? ", " : "") + e.Name; if (ad.Length > 110) ad = ad.Substring(0, 110) + "…";
             Yazi(new Rect(X, Y, en, 18), "Açık blueprint: " + acik.Count + " silah, " + essiz.Count + " unique", 13, Altin); Y += 18;

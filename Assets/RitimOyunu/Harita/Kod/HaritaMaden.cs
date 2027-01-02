@@ -25,7 +25,7 @@ namespace RitimOyunu.Harita
 
         private void MadenAdim()
         {
-            if (!Misafir) _madenler.Tick(Gucum == null ? 1 : Gucum.Scale(Game.Skill.Sim.SkillStat.CraftSpeed));
+            if (!Misafir) _madenler.Tick(Gucum == null ? 1 : Gucum.Scale(Game.Skill.Sim.SkillStat.CraftSpeed) * Guc(Ben).CraftRate);
             foreach (Mine m in _madenler.All) { Kaynak k = _v.Kaynaklar[m.Node]; k.mik = k.Yatak.Pieces(k.max); }
         }
 
@@ -38,8 +38,8 @@ namespace RitimOyunu.Harita
 
         private void MadenAl(Mine m)
         {
-            int yer = _baseAyar.GoldLimit - _canta[_altinNo]; _toplaAn = _t;
-            if (yer <= 0) { Mesaj("En çok " + _baseAyar.GoldLimit + " altın taşıyabilirsin, base’ine bırak", 2.5f); return; }
+            int yer = AltinSiniri - _canta[_altinNo]; _toplaAn = _t;
+            if (yer <= 0) { Mesaj("En çok " + AltinSiniri + " altın taşıyabilirsin, base’ine bırak", 2.5f); return; }
             OdaKomut(RoomAction.TakeMine, m.Node, yer);
         }
 

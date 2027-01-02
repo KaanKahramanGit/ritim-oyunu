@@ -71,9 +71,9 @@ namespace RitimOyunu.Harita
 
         // ------------------------------------------------------------------ silahın numarası: ağdan tek sayı gider, 0 boş
         private static Rarity Kademe(LootGrade g) => g.IsUnique ? Rarity.Unique : g.Mods == 0 ? Rarity.Normal : g.Mods <= 2 ? Rarity.Magic : Rarity.Rare;
-        private int SilahCek(int zorluk)
+        private int SilahCek(int zorluk, double sans = 1)
         {
-            return _esyaAyar.Encode(Bench.Pick(_esyaAyar, Kademe(Loot.Grade(Ganimet, zorluk, GanimetZari)), GanimetZari));
+            return _esyaAyar.Encode(Bench.Pick(_esyaAyar, Kademe(Loot.Grade(Ganimet, zorluk, GanimetZari, sans)), GanimetZari));
         }
 
         private ItemSettings NumaradanSilah(int no) => _esyaAyar.Decode(no);

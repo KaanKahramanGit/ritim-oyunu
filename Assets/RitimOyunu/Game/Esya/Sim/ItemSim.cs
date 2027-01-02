@@ -13,7 +13,7 @@ namespace RitimOyunu.Game.Esya.Sim
         Craft,
         /// <summary>Index: yere bırakılacak göz.</summary>
         Drop,
-        /// <summary>Tezgâhta rastgele bir silah yapar.</summary>
+        /// <summary>Tezgâhta rastgele bir eşya yapar.</summary>
         Forge,
         /// <summary>Index: çantadan depoya konacak göz.</summary>
         Store,
@@ -188,7 +188,7 @@ namespace RitimOyunu.Game.Esya.Sim
         {
             if (!item.CanRoll || item.IsUnique || item.Template != item) return Resolve(item);
             var rarity = tier ?? _settings.Modifiers.Choose(ref _random);
-            return _settings.Modifiers.Create(item, rarity, (ushort)_random.Next(65536));
+            return _settings.Modifiers.Create(item, rarity, _random.Next(ModifierSettings.FoundBit));
         }
 
         public bool GiveLoot(int player, ItemSettings item, Rarity? tier = null)
@@ -268,7 +268,7 @@ namespace RitimOyunu.Game.Esya.Sim
             if (!p.AtBase) return ItemResult.NotAtBase;
             if (p.IsBesieged) return ItemResult.Besieged;
             if (p.Materials.Wood < _settings.Bench.Wood || p.Materials.Stone < _settings.Bench.Stone || p.Materials.Gold < Bench.At(_settings, p.BenchLevel).Gold) return ItemResult.NoResources;
-            return ItemResult.Done; // çıkan silahın boyu belli değil; sığmazsa Step geri çevirir
+            return ItemResult.Done; // çıkan eşyanın boyu belli değil; sığmazsa Step geri çevirir
         }
 
         /// <returns>Hepsi sığdıysa true.</returns>

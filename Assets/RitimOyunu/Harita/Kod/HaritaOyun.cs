@@ -197,7 +197,7 @@ namespace RitimOyunu.Harita
             if (saatAksin && !Misafir) { saat += _dt / 12; if (saat >= 24) { saat -= 24; _gunNo++; } }
             _h += (_v.Yukseklik(_x, _y) - _h) * Mathf.Min(1, _dt * 14);
             Isik();
-            float hg = _sisYok ? 5000 : 26 - (11 - (FenerYanik ? _esyaAyar.LanternSight : 0)) * Yum((_gece - .4f) / .6f) + Mathf.Min(9, Mathf.Max(0, _h - 2) * 1.3f);
+            float hg = _sisYok ? 5000 : (26 - (11 - (FenerYanik ? _esyaAyar.LanternSight : 0)) * Yum((_gece - .4f) / .6f) + Mathf.Min(9, Mathf.Max(0, _h - 2) * 1.3f)) * (float)Guc(Ben).Sight;
             _gorus += (hg - _gorus) * (_sisYok ? 1 : Mathf.Min(1, _dt * 3));
             if (!Online) DunyaAksin(); else if (!Misafir) OdaKaynak();
             if (_t - _sonAn > .13f) { _sonAn = _t; if (!_sisYok) GorGuncelle(); }
@@ -344,7 +344,7 @@ namespace RitimOyunu.Harita
             if (k == null && sn == 0) { Tree a = YakinAgacim(); if (a != null) KesBasla(a, !tus); else OltaBasla(!tus); return; }
             if (k != null)
             {
-                if (_t - _toplaAn < .35f / (float)Gucum.Scale(SkillStat.GatherSpeed)) return;
+                if (_t - _toplaAn < .35f / (float)(Gucum.Scale(SkillStat.GatherSpeed) * Guc(Ben).GatherRate)) return;
                 _toplaAn = _t; if (Misafir) { OdaKomut(RoomAction.Gather, KaynakNo(k)); return; } k.mik--; int ver = Mathf.Max(1, k.ver); _canta[k.tur] += ver;
                 Mesaj("+" + ver + " " + _v.Turler[k.tur].ad + (k.mik > 0 ? "" : k.t == "altin" ? ". Bu nokta bitti" : ". Bu nokta bitti, zamanla yenilenir"), 2.5f);
             }
@@ -356,7 +356,7 @@ namespace RitimOyunu.Harita
             if (!_sayacVar) return;
             if (_mac && Olu) { _sayacVar = false; return; }
             if (Uz(_x - _sayacYer.x, _y - _sayacYer.y) > _sayacYer.z) { _sayacVar = false; Mesaj("Alandan ayrıldın, çıkış iptal"); return; }
-            _sayac -= _dt * (float)Gucum.Scale(SkillStat.ExtractionSpeed); Mesaj("Çıkışa " + Mathf.CeilToInt(_sayac), 1);
+            _sayac -= _dt * (float)(Gucum.Scale(SkillStat.ExtractionSpeed) * Guc(Ben).ExtractionRate); Mesaj("Çıkışa " + Mathf.CeilToInt(_sayac), 1);
             if (_sayac > 0) return;
             if (_mac) { MacBit(true); return; }
             _sayacVar = false; int n = 0;

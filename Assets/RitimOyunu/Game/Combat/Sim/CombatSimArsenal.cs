@@ -39,7 +39,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 fighter.WantsLunge = waiting && fighter.Pressed == CombatAction.Dodge;
                 if (fighter.Phase != FighterPhase.Dodge || Tick - fighter.PhaseStart > window) return false;
                 // Dash yeni başladı: geri alınır, bedeli de iade edilir
-                fighter.Stamina = Math.Min(MaxStamina(fighter.Id), fighter.Stamina + _settings.DodgeCost);
+                fighter.Stamina = Math.Min(MaxStamina(fighter.Id), fighter.Stamina + _settings.DodgeCost * fighter.Stats.DodgeCost);
                 Enter(fighter, FighterPhase.Free, 0);
                 fighter.WantsLunge = true;
                 return false;
@@ -316,7 +316,7 @@ namespace RitimOyunu.Game.Combat.Sim
             double damage = fighter.HasRetrieved && weapon.RetrievedDamage > 0 ? weapon.RetrievedDamage : weapon.ShotDamage;
             fighter.HasRetrieved = false;
             return damage * (1 + (weapon.TensionDamage - 1) * fighter.ShotTension) *
-                (weapon.Elements == ElementSource.Pages ? fighter.Stats.SpellDamage : fighter.Stats.ProjectileDamage);
+                (weapon.Elements == ElementSource.Pages ? fighter.Stats.SpellDamage : fighter.Stats.ProjectileDamage) * (fighter.IsHeavy ? fighter.Stats.HeavyDamage : 1);
         }
 
         // ---- isabet
@@ -788,6 +788,7 @@ namespace RitimOyunu.Game.Combat.Sim
         public void Killed(int id, double score, bool creature = true)
         {
             Fighter fighter = _fighters[id];
+            if (fighter.IsAlive && fighter.Stats.KillHeal > 0) HealBy(fighter, fighter.Stats.KillHeal);
             WeaponSettings weapon = InHand(fighter);
             if (weapon == null) return;
             if (weapon.HeadShare > 0) fighter.Heads += score;

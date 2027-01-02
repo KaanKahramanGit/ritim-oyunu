@@ -353,7 +353,7 @@ namespace RitimOyunu.Harita
                 case RoomAction.ShowFamily when deger >= 0 && deger < 3: KampAile(deger); break;
                 case RoomAction.SetTrialFight when _yar.TrialsFight != (deger != 0): _yar.SetTrialsFight(deger != 0); Not(RoomNote.TrialFightChanged, deger); break;
                 case RoomAction.OpenGate: _savaslar.OpenGate(kim, _yarHedef); break; // olanı CampSim bildirir
-                case RoomAction.OpenChest: _savaslar.OpenChest(kim, _yarHedef, k => SilahCek(k.Tier)); break;
+                case RoomAction.OpenChest: _savaslar.OpenChest(kim, _yarHedef, k => SilahCek(k.Tier, Guc(kim).Luck)); break;
                 case RoomAction.ResetCamp: { Vector2 o = Yeri(kim); _savaslar.Nearest(o.x, o.y).Reset(kim); } break;
                 case RoomAction.GiveStolen when Online && HirsizlikUygun(kim, deger): Not(RoomNote.ItemStolen, deger); break;
                 case RoomAction.TakeDrop: { Vector2 o = Yeri(kim); if (_sim.Fighters[kim].IsAlive) _ortak.Want(kim, deger, o.x, o.y); } break; // kimin aldığı OrtakAdim'da

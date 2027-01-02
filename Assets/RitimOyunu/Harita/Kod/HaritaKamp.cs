@@ -103,6 +103,7 @@ namespace RitimOyunu.Harita
             if (Misafir) return; // sonucu oda sahibi bildirir
             Vector2 atan = Yeri(sahip); if (_savaslar != null && !_savaslar.CanHurt(m.C, atan.x, atan.y) || m.C.IsGuard && !BaseDusmani(sahip)) return; // çitin dışından avlanılmaz
             if (beceri != null) hasar += _sim.BreakSeal(sahip, ~m.C.Id, beceri, guc);
+            hasar *= Guc(sahip).CreatureDamage;
             if (beceri != null && beceri.Push < 0) // çeken yetenek: atanın yanına kadar gelir
             {
                 sure = Mathf.Clamp(Uz(a, b) - ((float)dovusAyari.Combat.PullGap * Olcek + m.Govde), 0, (float)-beceri.Push * Olcek) / yaratikAyari.Creatures.PushSpeed; a = -a; b = -b;

@@ -140,7 +140,7 @@ namespace RitimOyunu.Harita
 
         private void Kaz(Kaynak k)
         {
-            if (_t - _toplaAn < _altinAyar.HandSeconds / (float)Gucum.Scale(SkillStat.GatherSpeed)) return;
+            if (_t - _toplaAn < _altinAyar.HandSeconds / (float)(Gucum.Scale(SkillStat.GatherSpeed) * Guc(Ben).GatherRate)) return;
             _toplaAn = _t; int n = k.Maden.Ore.Take(_altinAyar.HandAmount); _canta[k.tur] += n; YonVer(Derece(k.x - _x, k.y - _y));
             _toz.Add(new Vector3(k.x + Random.value * 2 - 1, k.y + 1.2f, 0)); Cal(_sesTik, .6f);
             Mesaj("+" + n + " " + _v.Turler[k.tur].ad + (k.Maden.Ore.Left > 0 ? ", yatakta " + k.Maden.Ore.Left + " kaldı" : ". Yatak tükendi"), 2);

@@ -106,10 +106,10 @@ Dal `e5-yaratik-ganimet`, kodu yazıldı, denenmesi bekleniyor. Nasıl çalışt
 Dal `e6-kamplar`. Kodu 2 Ocak 2027'de yazıldı, oynanıp denenmesi bekleniyor. Nasıl çalıştığı `Harita.md`, "Kamp".
 
 - **YENİ:** dalgalı kamp haritada çok sayıda olur, zorluğu kamptan kampa değişir, ailesi bölgesine göredir.
-- **YENİ:** sandık, silah havuzundan rastgele bir silah verir. Kamp zorlaştıkça nadir gelme şansı artar.
+- **YENİ:** sandık rastgele bir eşya verir (önceden yalnız silahtı). Kamp zorlaştıkça nadir gelme şansı artar.
 - Zorluk H8'deki bölge tablosundan okunur; verideki eski zorluk kullanılmıyor.
 
-**Sandığın nadirlik şansı (ÖNERİ, başlangıç değerleri).** Nadirlik mod sayısıdır; modların etkisi henüz yok.
+**Sandığın nadirlik şansı (ÖNERİ, başlangıç değerleri).** Nadirlik mod sayısıdır, havuzlar `Esya.md` içinde. Sandık, boss ve yaratık artık her tipten eşya verir (2 Ocak 2027); beyaz kademede yalnız silah çıkar.
 
 | Kamp zorluğu | Beyaz (modsuz) | Mavi (2 mod) | 3 mod | Unique |
 | --- | --- | --- | --- | --- |

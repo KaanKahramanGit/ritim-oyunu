@@ -143,7 +143,7 @@ namespace RitimOyunu.Game.Combat.Sim
             Fighter fighter = _fighters[id];
             switch (fighter.Phase)
             {
-                case FighterPhase.Free: return (fighter.IsBlocking ? _settings.BlockMoveScale : 1) * fighter.Stats.MoveSpeed;
+                case FighterPhase.Free: return (fighter.IsBlocking ? _settings.BlockMoveScale : 1) * fighter.Stats.MoveSpeed * (fighter.InFight ? 1 : fighter.Stats.TravelSpeed);
                 case FighterPhase.Open:
                 case FighterPhase.Exhausted: return _settings.SlowMoveScale * fighter.Stats.MoveSpeed;
                 case FighterPhase.Strike when fighter.Casting != null: return fighter.Casting.MoveScale * fighter.Stats.MoveSpeed;
@@ -190,7 +190,7 @@ namespace RitimOyunu.Game.Combat.Sim
         {
             AbilitySettings ability = fighter.Casting;
             double recovery = ability != null ? ability.Recovery : RecoveryTime(fighter);
-            double rate = fighter.Stats.AttackRate;
+            double rate = fighter.Stats.AttackRate * (ability != null ? fighter.Stats.CastRate : 1);
             if (rate == 1 || rate <= 0) return ToTicks(recovery);
             double whole = recovery + (ability != null ? ability.Windup + ability.Strike
                 : WindupTime(fighter) + (fighter.IsHeavy ? _settings.HeavyCharge : 0) + (fighter.IsDashing ? _settings.DashStrike : StrikeTime(fighter)));
@@ -402,7 +402,7 @@ namespace RitimOyunu.Game.Combat.Sim
             if (fighter.Pressed == CombatAction.Dodge)
             {
                 if (Tick < fighter.DashLockEnd) return;
-                Spend(fighter, _settings.DodgeCost * (BreakTether(fighter) ? 2 : 1));
+                Spend(fighter, _settings.DodgeCost * fighter.Stats.DodgeCost * (BreakTether(fighter) ? 2 : 1));
                 fighter.ActionDirection = fighter.PressAim;
                 Enter(fighter, FighterPhase.Dodge, ToTicks(_settings.DodgeTime));
                 Emit(CombatEventKind.DodgeStarted, fighter);
@@ -674,7 +674,7 @@ namespace RitimOyunu.Game.Combat.Sim
             switch (kind)
             {
                 case RangedKind.Arrow:
-                case RangedKind.HeavyArrow: return attacker.Stats.ProjectileDamage;
+                case RangedKind.HeavyArrow: return attacker.Stats.ProjectileDamage * (kind == RangedKind.HeavyArrow ? attacker.Stats.HeavyDamage : 1);
                 case RangedKind.Poison:
                 case RangedKind.HeavyPoison: return attacker.Stats.PoisonDamage;
                 case RangedKind.Turret: // hasarı kurulurken belli olur
@@ -683,7 +683,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 case RangedKind.CreatureSkill: return 1;
                 case RangedKind.Magnet:
                 case RangedKind.Ember:
-                case RangedKind.ThrownWeapon: return attacker.Stats.MeleeDamage;
+                case RangedKind.ThrownWeapon: return attacker.Stats.MeleeDamage * (kind == RangedKind.ThrownWeapon ? attacker.Stats.HeavyDamage : 1);
                 default: return attacker.Stats.SpellDamage;
             }
         }
@@ -752,7 +752,7 @@ namespace RitimOyunu.Game.Combat.Sim
                     return; // Çıkmış darbe kesilmez; sendeleyen, açık kalan ve kırılanın süresi uzamaz
             }
             target.PressTick = Fighter.Never;
-            Enter(target, FighterPhase.Staggered, ToTicks(seconds));
+            Enter(target, FighterPhase.Staggered, ToTicks(seconds * target.Stats.StaggerTaken));
             target.PushDistance = 0;
         }
 

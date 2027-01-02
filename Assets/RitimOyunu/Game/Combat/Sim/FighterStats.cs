@@ -45,6 +45,44 @@ namespace RitimOyunu.Game.Combat.Sim
         public double HealPower = 1;
         /// <summary>Yeteneklerin verdiği güçlendirmenin etkisi: +%20 veren, 1,5 ile +%30 verir.</summary>
         public double BuffPower = 1;
+        /// <summary>Yeteneklerin kendine ve dostlara verdiği etkinin süresi.</summary>
+        public double BuffTime = 1;
+        /// <summary>Yeteneklerin verdiği kalkan.</summary>
+        public double ShieldPower = 1;
+        /// <summary>Yetenekte AttackRate ile çarpılır. O da yalnız toparlanmayı kısaltır: rakibin tepki payı kısalmaz.</summary>
+        public double CastRate = 1;
+        /// <summary>Yeteneklerin bekleme süresi.</summary>
+        public double Cooldown = 1;
+        public double ManaCost = 1;
+        /// <summary>Savaş dışında kendiliğinden dolan can ve mana.</summary>
+        public double HealthRegen = 1;
+        public double ManaRegen = 1;
+        /// <summary>Dash'in stamina bedeli.</summary>
+        public double DodgeCost = 1;
+        /// <summary>Savaş dışındaki yürüyüş; MoveSpeed ile çarpılır.</summary>
+        public double TravelSpeed = 1;
+        /// <summary>Darbe yiyince sendeleme süresi.</summary>
+        public double StaggerTaken = 1;
+        public double FlaskPower = 1;
+        /// <summary>Öldürünce iksirlere dolan yüzde.</summary>
+        public double FlaskCharge = 1;
+        /// <summary>Yaratık ya da oyuncu öldürünce gelen can, puan.</summary>
+        public double KillHeal;
+
+        /// <summary>Ağır saldırı, ağır atış ve fırlatılan silah; kendi hasar türüyle çarpılır.</summary>
+        public double HeavyDamage = 1;
+
+        // Dövüş kuralları kullanmaz, harita okur
+        public double CreatureDamage = 1;
+        /// <summary>Düşen eşyanın nadir ya da unique olma ağırlığı.</summary>
+        public double Luck = 1;
+        public double GatherRate = 1;
+        public double CraftRate = 1;
+        public double ExtractionRate = 1;
+        /// <summary>Üstünde taşınabilen altının sınırına eklenir.</summary>
+        public double ExtraGold;
+        /// <summary>Sisin içinde görüş uzaklığı.</summary>
+        public double Sight = 1;
 
         public FighterStats Clone() => (FighterStats)MemberwiseClone();
     }

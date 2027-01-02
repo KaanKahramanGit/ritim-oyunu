@@ -75,7 +75,10 @@ namespace RitimOyunu.Game.Esya.Tests
                 {
                     var rare = rolls.Create(item, Rarity.Rare, seed);
                     sizes.Add(rare.Mods.Count);
-                    Assert.AreEqual(rare.Mods.Count, rare.Mods.Select(m => m.Stat).Distinct().Count());
+                    Assert.IsTrue(rare.ModTotals.All(t => t.Count <= rolls.MaxStack));
+                    Assert.AreEqual(rare.Mods.Count, rare.ModTotals.Sum(t => t.Count));
+                    Assert.AreEqual(rare.Mods.Sum(m => m.Value), rare.ModTotals.Sum(t => t.Sum.Value));
+                    Assert.IsTrue(rare.Mods.All(m => !m.IsPerfect));
                     Assert.IsTrue(rare.Mods.All(m => m.Value > 0));
                     Assert.IsTrue(rare.Mods.SequenceEqual(settings.Decode(settings.Encode(rare)).Mods));
                 }
@@ -341,6 +344,75 @@ namespace RitimOyunu.Game.Esya.Tests
             rod.Stop(0);
             for (int i = 0; i < 89; i++) Assert.IsFalse(rod.Work(0, true));
             Assert.IsTrue(rod.Work(0, true));
+        }
+
+        private static readonly WeaponClass[] WeaponClasses = { WeaponClass.Melee, WeaponClass.Ranged, WeaponClass.Magic, WeaponClass.Shield };
+
+        [Test]
+        public void EveryPoolFillsAnItemAndNoReductionReachesZero()
+        {
+            var rolls = new ModifierSettings();
+            var reductions = new[] { ModStat.Guard, ModStat.Block, ModStat.VenomWard, ModStat.Fire, ModStat.Cold, ModStat.Lightning, ModStat.Cooldown, ModStat.ManaCost, ModStat.DodgeCost, ModStat.Steady };
+            foreach (ModPool pool in rolls.Pools)
+            {
+                Assert.AreEqual(pool.Mods.Length, pool.Mods.Select(m => m.Stat).Distinct().Count());
+                Assert.GreaterOrEqual(pool.Mods.Length, 4); // unique'in modları tekrar etmez
+                foreach (ModRange m in pool.Mods)
+                {
+                    Assert.IsTrue(m.Weight > 0 && m.Min > 0 && m.Max >= m.Min, pool.Kind + " " + m.Stat);
+                    if (reductions.Contains(m.Stat)) Assert.Less(m.Max * rolls.PerfectPower / 100 * rolls.MaxStack, 100, pool.Kind + " " + m.Stat);
+                }
+            }
+            var settings = new ItemsSettings();
+            foreach (ItemSettings item in settings.Items.Where(i => i.CanRoll)) Assert.AreEqual(item.Kind, rolls.PoolFor(item).Kind);
+            CollectionAssert.AreEquivalent(WeaponClasses, settings.Items.Where(i => i.IsWeapon).Select(ModifierSettings.ClassOf).Distinct());
+        }
+
+        /// <summary>En iyi eşya çok nadirdir ama vardır: iki mod üçer kez.</summary>
+        [Test]
+        public void TwoFullStacksAreRareButExist()
+        {
+            var settings = new ItemsSettings();
+            foreach (ItemSettings item in settings.Items.Where(i => i.CanRoll && !i.IsUnique && !i.IsWeapon || i.Id == "kinli-kilic"))
+            {
+                int full = 0;
+                for (int seed = 0; seed < ModifierSettings.SeedLimit; seed++)
+                    if (settings.Modifiers.Create(item, Rarity.Rare, seed).ModTotals.Count(t => t.Count == 3) == 2) full++;
+                TestContext.WriteLine(item.Id + " " + full);
+                Assert.IsTrue(full > 20 && full < ModifierSettings.SeedLimit / 100, item.Id + " " + full);
+            }
+        }
+
+        [Test]
+        public void OnlyFoundItemsCanHavePerfectModsAndTheySurviveTheTrip()
+        {
+            var settings = new ItemsSettings();
+            ItemSettings boots = settings.Find("kaya-cizme");
+            int perfect = 0, all = 0;
+            for (int seed = 0; seed < 4000; seed++)
+            {
+                Assert.IsTrue(settings.Modifiers.Create(boots, Rarity.Rare, seed).Mods.All(m => !m.IsPerfect));
+                ItemSettings found = settings.Modifiers.Create(boots, Rarity.Rare, seed | ModifierSettings.FoundBit);
+                all += found.Mods.Count;
+                perfect += found.Mods.Count(m => m.IsPerfect);
+                int code = settings.Encode(found);
+                Assert.IsTrue(code * 16 + 15 > 0); // aşırma bildirimi bu sayıyla gider
+                Assert.IsTrue(found.Mods.SequenceEqual(settings.Decode((code * 16 + 15) / 16).Mods));
+            }
+            Assert.AreEqual(0.03, perfect / (double)all, 0.006);
+        }
+
+        [Test]
+        public void EveryModChangesTheFighter()
+        {
+            var fields = typeof(FighterStats).GetFields();
+            foreach (ModStat stat in System.Enum.GetValues(typeof(ModStat)))
+            {
+                var stats = new FighterStats();
+                var plain = new FighterStats();
+                new ItemMod(stat, 10).Apply(stats);
+                Assert.IsTrue(fields.Any(f => !f.GetValue(stats).Equals(f.GetValue(plain))), stat.ToString());
+            }
         }
     }
 }

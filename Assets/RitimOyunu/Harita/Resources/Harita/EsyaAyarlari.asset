@@ -19,46 +19,6 @@ MonoBehaviour:
       MagicChance: 35
       RareChance: 18
       UniqueChance: 2
-      Ranges:
-      - Stat: 0
-        Min: 6
-        Max: 14
-      - Stat: 1
-        Min: 5
-        Max: 12
-      - Stat: 2
-        Min: 4
-        Max: 9
-      - Stat: 3
-        Min: 4
-        Max: 9
-      - Stat: 4
-        Min: 2
-        Max: 5
-      - Stat: 5
-        Min: 3
-        Max: 6
-      - Stat: 6
-        Min: 3
-        Max: 7
-      - Stat: 7
-        Min: 3
-        Max: 7
-      - Stat: 8
-        Min: 4
-        Max: 9
-      - Stat: 9
-        Min: 3
-        Max: 7
-      - Stat: 10
-        Min: 5
-        Max: 12
-      - Stat: 11
-        Min: 4
-        Max: 10
-      - Stat: 12
-        Min: 6
-        Max: 12
     Items:
     - Id: kinli-kilic
       Name: "K\u0131nl\u0131 K\u0131l\u0131\xE7"

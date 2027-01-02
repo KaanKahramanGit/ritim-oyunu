@@ -184,5 +184,57 @@ namespace RitimOyunu.Game.Combat.Tests
             sim.Step();
             Assert.AreEqual(sim.ForcedSpeed(1) * 1.5, sim.ForcedSpeed(0), 1e-9);
         }
+
+        [Test]
+        public void GearStatsReachTheRules()
+        {
+            CombatSim Alone(FighterStats s)
+            {
+                var sim = new CombatSim(new CombatSettings());
+                sim.Add(0, 0, 0);
+                sim.SetStats(0, s);
+                return sim;
+            }
+            Assert.AreEqual(1.1, Alone(new FighterStats { TravelSpeed = 1.1 }).MoveScale(0), 1e-9);
+            CombatSim fight = Alone(new FighterStats { TravelSpeed = 1.1 });
+            fight.EnterFight(0);
+            fight.Step();
+            Assert.AreEqual(1, fight.MoveScale(0), 1e-9);
+            Assert.AreEqual(new CombatSettings().FlaskBase * 1.5, Alone(new FighterStats { FlaskPower = 1.5 }).FlaskAmount(0), 1e-9);
+
+            CombatSim dash = Alone(new FighterStats { DodgeCost = 0.5 });
+            Do(dash, 0, CombatAction.Dodge, 0);
+            Steps(dash, 10);
+            CombatSim plain = Alone(new FighterStats());
+            Do(plain, 0, CombatAction.Dodge, 0);
+            Steps(plain, 10);
+            Assert.AreEqual((100 - plain.Fighters[0].Stamina) / 2, 100 - dash.Fighters[0].Stamina, 1e-6);
+
+            CombatSim kill = Duel(new FighterStats { KillHeal = 5, MeleeDamage = 50 }, new FighterStats { MeleeDamage = 1 });
+            Do(kill, 1, CombatAction.Attack, 180);
+            Steps(kill, 70);
+            double hurt = kill.Fighters[0].Health;
+            Assert.Less(hurt, 95);
+            Do(kill, 0, CombatAction.Attack, 0);
+            Steps(kill, 40);
+            Assert.IsFalse(kill.Fighters[1].IsAlive);
+            Assert.AreEqual(hurt + 5, kill.Fighters[0].Health, 1e-6);
+        }
+
+        [Test]
+        public void HeavyDamageRaisesOnlyHeavyAttacks()
+        {
+            double Hit(CombatAction action, double heavy)
+            {
+                CombatSim sim = Duel(new FighterStats { HeavyDamage = heavy });
+                Do(sim, 0, action, 0);
+                Steps(sim, 90);
+                return 100 - sim.Fighters[1].Health;
+            }
+            Assert.AreEqual(Hit(CombatAction.Attack, 1), Hit(CombatAction.Attack, 1.5), 1e-9);
+            double plain = Hit(CombatAction.AttackHold, 1);
+            Assert.Greater(plain, Hit(CombatAction.Attack, 1));
+            Assert.AreEqual(plain * 1.5, Hit(CombatAction.AttackHold, 1.5), 1e-9);
+        }
     }
 }

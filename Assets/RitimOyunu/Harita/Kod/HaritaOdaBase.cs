@@ -311,14 +311,14 @@ namespace RitimOyunu.Harita
             {
                 if (_bekleyen.Count == 0 && Esyam.HasRoomFor(g.Item)) OdaKomut(RoomAction.TakeItem, depo, _esyaAyar.Encode(g.Item)); else if (anlat) Mesaj("Çantada uygun boşluk yok", 3); return;
             }
-            int n = Mathf.Min(g.Count, g.Kind == _altinNo ? _baseAyar.GoldLimit - _canta[_altinNo] : int.MaxValue);
-            if (n > 0) OdaKomut(RoomAction.TakeMaterial, depo, KaynakKod(g.Kind, n)); else if (anlat) Mesaj("En çok " + _baseAyar.GoldLimit + " altın taşıyabilirsin", 3);
+            int n = Mathf.Min(g.Count, g.Kind == _altinNo ? AltinSiniri - _canta[_altinNo] : int.MaxValue);
+            if (n > 0) OdaKomut(RoomAction.TakeMaterial, depo, KaynakKod(g.Kind, n)); else if (anlat) Mesaj("En çok " + AltinSiniri + " altın taşıyabilirsin", 3);
         }
 
         /// <summary>Oda sahibi yerdeki altını kime vereceğini bundan bilir.</summary>
         private void AltinBildir()
         {
-            int yer = Mathf.Max(0, _baseAyar.GoldLimit - _canta[_altinNo]); if (!Misafir || yer == _bildirilenYer) return;
+            int yer = Mathf.Max(0, AltinSiniri - _canta[_altinNo]); if (!Misafir || yer == _bildirilenYer) return;
             _bildirilenYer = yer; OdaKomut(RoomAction.GoldRoom, yer);
         }
 
@@ -357,7 +357,7 @@ namespace RitimOyunu.Harita
         private void KaynakGeldi(int kod)
         {
             int tur = kod / KaynakPay, n = kod % KaynakPay; if (tur < 0 || tur >= _canta.Length || n <= 0) return;
-            _canta[tur] += n; Mesaj("+" + n + " " + _v.Turler[tur].ad + (tur == _altinNo ? " (" + _canta[tur] + "/" + _baseAyar.GoldLimit + ")" : ""), 2.5f);
+            _canta[tur] += n; Mesaj("+" + n + " " + _v.Turler[tur].ad + (tur == _altinNo ? " (" + _canta[tur] + "/" + AltinSiniri + ")" : ""), 2.5f);
         }
 
         private void EsyaGeldi(int kod)

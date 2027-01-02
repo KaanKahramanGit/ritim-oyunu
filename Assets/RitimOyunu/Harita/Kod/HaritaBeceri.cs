@@ -505,7 +505,7 @@ namespace RitimOyunu.Harita
             var s = new List<(string, int, Color)> { (a.Name, 18, AgAltin), (a.Description, 14, Kagit) }; var mavi = new Color(.62f, .78f, 1); var soluk = new Color(.72f, .68f, .6f);
             AbilitySlot k = _sim.Ability(Ben, tus); FighterStats st = Benim.Stats; bool simdiki = k.Ability == a;
             double hasar = simdiki ? _sim.AbilityDamage(Ben, tus) : a.Damage * k.Power * (a.Type == DamageType.Projectile ? st.ProjectileDamage : a.Type == DamageType.Spell ? st.SpellDamage : a.Type == DamageType.Poison ? st.PoisonDamage : st.MeleeDamage);
-            string bedel = a.ManaCost > 0 ? "Mana " + Say(a.ManaCost) : ""; if (a.HealthCost > 0) bedel += "Can " + Say(a.HealthCost); if (a.HealthShare > 0) bedel += "O anki canının %" + Say(a.HealthShare * 100) + "'u";
+            string bedel = a.ManaCost > 0 ? "Mana " + Say(a.ManaCost * Guc(Ben).ManaCost) : ""; if (a.HealthCost > 0) bedel += "Can " + Say(a.HealthCost); if (a.HealthShare > 0) bedel += "O anki canının %" + Say(a.HealthShare * 100) + "'u";
             if (a.Pulse) bedel += " (her vuruşta)";
             s.Add((bedel + "     Bekleme " + Say(a.Cooldown / k.Recharge) + " sn" + (a.Channel ? " (bitince başlar)" : ""), 13, mavi));
             if (a.Pulse) s.Add(("Saniyede bir vurur. Aynı tuş durdurur; başka yetenek ya da dash de keser", 13, AgYetmez));

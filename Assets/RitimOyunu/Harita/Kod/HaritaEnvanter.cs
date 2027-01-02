@@ -439,6 +439,10 @@ namespace RitimOyunu.Harita
             _ => Color.white
         };
 
+        /// <summary>Aynı modlar tek satırda toplanır: "×2" kaç kez geldiği, "★" içinde kusursuz mod olduğudur.</summary>
+        private static string ModText(ModTotal total) =>
+            ModText(total.Sum) + (total.Count > 1 ? "  ×" + total.Count : "") + (total.Sum.IsPerfect ? "  ★" : "");
+
         private static string ModText(ItemMod mod) => mod.Stat switch
         {
             ModStat.Health => $"+{mod.Value} azami can",
@@ -448,12 +452,42 @@ namespace RitimOyunu.Harita
             ModStat.Guard => $"−%{mod.Value} alınan zehir dışı hasar",
             ModStat.Speed => $"+%{mod.Value} hareket hızı",
             ModStat.Haste => $"+%{mod.Value} saldırı hızı",
-            ModStat.Damage => $"+%{mod.Value} hasar",
             ModStat.Block => $"−%{mod.Value} blok stamina bedeli",
             ModStat.Dodge => $"+%{mod.Value} atılma mesafesi",
             ModStat.VenomWard => $"−%{mod.Value} alınan zehir hasarı",
             ModStat.Pressure => $"+%{mod.Value} stamina hasarı",
             ModStat.Finisher => $"+%{mod.Value} tükenmiş hedeflere hasar",
+            ModStat.Melee => $"+%{mod.Value} yakın dövüş hasarı",
+            ModStat.Projectile => $"+%{mod.Value} ok ve mermi hasarı",
+            ModStat.Spell => $"+%{mod.Value} büyü hasarı",
+            ModStat.Poison => $"+%{mod.Value} zehir hasarı",
+            ModStat.Fire => $"−%{mod.Value} alınan ateş hasarı",
+            ModStat.Cold => $"−%{mod.Value} alınan soğuk hasarı",
+            ModStat.Lightning => $"−%{mod.Value} alınan yıldırım hasarı",
+            ModStat.ManaRegen => $"+%{mod.Value} mana yenilenmesi",
+            ModStat.HealthRegen => $"+%{mod.Value} can yenilenmesi",
+            ModStat.CastSpeed => $"+%{mod.Value} büyü hızı",
+            ModStat.Cooldown => $"−%{mod.Value} bekleme süresi",
+            ModStat.ManaCost => $"−%{mod.Value} mana bedeli",
+            ModStat.Area => $"+%{mod.Value} alan genişliği",
+            ModStat.Duration => $"+%{mod.Value} güçlendirme süresi",
+            ModStat.Heal => $"+%{mod.Value} verilen iyileştirme",
+            ModStat.Buff => $"+%{mod.Value} güçlendirme etkisi",
+            ModStat.Shield => $"+%{mod.Value} kalkan gücü",
+            ModStat.DodgeCost => $"−%{mod.Value} atılma bedeli",
+            ModStat.Travel => $"+%{mod.Value} savaş dışı hız",
+            ModStat.Steady => $"−%{mod.Value} sendeleme süresi",
+            ModStat.FlaskPower => $"+%{mod.Value} iksir gücü",
+            ModStat.FlaskCharge => $"+%{mod.Value} iksir dolumu",
+            ModStat.CreatureDamage => $"+%{mod.Value} yaratıklara hasar",
+            ModStat.KillHeal => $"Öldürünce +{mod.Value} can",
+            ModStat.Luck => $"+%{mod.Value} nadir eşya şansı",
+            ModStat.Gather => $"+%{mod.Value} toplama hızı",
+            ModStat.Craft => $"+%{mod.Value} yapım hızı",
+            ModStat.Extraction => $"+%{mod.Value} çıkış hızı",
+            ModStat.Heavy => $"+%{mod.Value} ağır saldırı hasarı",
+            ModStat.Gold => $"+{mod.Value} taşınan altın sınırı",
+            ModStat.Sight => $"+%{mod.Value} sis görüşü",
             _ => ""
         };
 
@@ -477,7 +511,7 @@ namespace RitimOyunu.Harita
             }
             _st.wordWrap = true; _st.fontSize = 14; _st.fontStyle = FontStyle.Normal;
             float descHeight = string.IsNullOrEmpty(desc) ? 0 : _st.CalcHeight(new GUIContent(desc), 278) + 7;
-            float height = 90 + descHeight + item.Mods.Count * 21;
+            float height = 90 + descHeight + item.ModTotals.Count * 21;
             _st.wordWrap = false;
             var box = new Rect(Mathf.Max(0, edge - 324), Mathf.Clamp(y - height / 2, 6, 794 - height), 312, height);
             Rim(box, color, true);
@@ -486,8 +520,8 @@ namespace RitimOyunu.Harita
             Yazi(new Rect(box.x + 78, box.y + 41, 222, 19), kind + "    ·    " + item.Size.W + " × " + item.Size.H, 13, Kagit);
             Kutu(new Rect(box.x + 17, box.y + 68, 278, 1), Bronze);
             if (descHeight > 0) Paragraf(box.x + 17, box.y + 77, 278, desc, 14, Kagit);
-            for (int i = 0; i < item.Mods.Count; i++)
-                Yazi(new Rect(box.x + 17, box.y + 76 + descHeight + i * 21, 278, 21), ModText(item.Mods[i]), 14, color, TextAnchor.MiddleLeft);
+            for (int i = 0; i < item.ModTotals.Count; i++)
+                Yazi(new Rect(box.x + 17, box.y + 76 + descHeight + i * 21, 278, 21), ModText(item.ModTotals[i]), 14, color, TextAnchor.MiddleLeft);
         }
 
         private void DrawFitting()

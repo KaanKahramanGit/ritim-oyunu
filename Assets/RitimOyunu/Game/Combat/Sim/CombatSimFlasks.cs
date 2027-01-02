@@ -26,7 +26,7 @@ namespace RitimOyunu.Game.Combat.Sim
         public const int HealthBottle = 1, ManaBottle = 2;
         public void SetEquipment(int id, int mask) => _fighters[id].Equipment = mask;
         public void SetHeroLevel(int id, int level) => _fighters[id].HeroLevel = Math.Max(1, level);
-        public double FlaskAmount(int id) => _settings.FlaskBase + (_fighters[id].HeroLevel - 1) * _settings.FlaskPerLevel;
+        public double FlaskAmount(int id) => (_settings.FlaskBase + (_fighters[id].HeroLevel - 1) * _settings.FlaskPerLevel) * _fighters[id].Stats.FlaskPower;
 
         public void ResetFlasks(int id)
         {
@@ -38,6 +38,7 @@ namespace RitimOyunu.Game.Combat.Sim
             if (id < 0 || id >= _fighters.Count || percent <= 0) return;
             Fighter f = _fighters[id];
             if (!f.IsPresent) return;
+            percent = (int)Math.Round(percent * f.Stats.FlaskCharge, MidpointRounding.AwayFromZero);
             f.HealthFlask = f.HealthFlask.Refill(percent);
             f.ManaFlask = f.ManaFlask.Refill(percent);
         }

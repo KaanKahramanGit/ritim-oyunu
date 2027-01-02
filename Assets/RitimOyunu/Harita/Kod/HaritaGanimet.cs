@@ -38,10 +38,10 @@ namespace RitimOyunu.Harita
             return _ganimetZar / 4294967296.0;
         }
 
-        private void GanimetDusur(Creature c)
+        private void GanimetDusur(Creature c, int olduren)
         {
             if (Misafir) return;
-            Drop d = Loot.Roll(Ganimet, (LootRole)((int)c.Species % 4), c.Clan.Tier, GanimetZari);
+            Drop d = Loot.Roll(Ganimet, (LootRole)((int)c.Species % 4), c.Clan.Tier, GanimetZari, olduren >= 0 ? Guc(olduren).Luck : 1);
             ItemSettings silah = d.Weapon is LootGrade g ? Bench.Pick(_esyaAyar, Kademe(g), GanimetZari) : null;
             if (silah == null && !d.Material) return;
             if (Online) // odada yere düşen ortaktır: herkes görür, ilk alan alır
@@ -55,7 +55,7 @@ namespace RitimOyunu.Harita
             _yigin.Add(new Yigin { No = ++_yiginNo, X = c.X, Y = c.Y, Icerik = s, Ad = string.Join(" ve ", ad), Cizim = silah != null ? "sandik" : m.Cizim, Boy = silah != null ? 2 : 1.4f });
             if (silah == null || !Gorur(c.X, c.Y)) return;
             for (int i = 0; i < 3; i++) HalkaEkle(c.X, c.Y, .4f, 2.5f + i, .5f, .6f, NadirRenk(silah), i * .12f);
-            Mesaj("Silah düştü: " + silah.Name + " (" + NadirYazi(silah) + ")", 5);
+            Mesaj("Eşya düştü: " + silah.Name + " (" + NadirYazi(silah) + ")", 5);
         }
     }
 }

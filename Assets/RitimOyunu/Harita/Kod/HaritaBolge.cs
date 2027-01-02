@@ -214,7 +214,7 @@ namespace RitimOyunu.Harita
                 {   // karanlıkta gündüz de fenerler yanar, görüş daralır
                     for (int j = 0; j < 8; j++) _lamba[j].w = Mathf.Max(_lamba[j].w, _pay.w * (j == 0 ? .55f : _lamba[j].z > 1 ? .85f : 0));
                     Shader.SetGlobalVectorArray("_HLamba", _lamba);
-                    if (!_sisYok) _gorus = Mathf.Min(_gorus, Mathf.Lerp(30, 18.5f, _pay.w));
+                    if (!_sisYok) _gorus = Mathf.Min(_gorus, Mathf.Lerp(30, 18.5f, _pay.w) * (float)Guc(Ben).Sight);
                 }
                 SimsekAksin();
             }

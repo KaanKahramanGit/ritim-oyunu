@@ -209,7 +209,7 @@ base ve depo sıfırlanır, yataklar dolar.
 saldırır, kapı kapanır, sur ve ana bina vurulabilir. **Deneme: baskın çağır** en yakın Boynuzlu kampını beklemeden getirir (`yaratik baskin`). Envanterin tezgâh sayfasındaki **Kaynak ver** odun, taş ve altın verir.
 
 **Maden binası** (2 Ocak 2027, `Game/Koy/Sim/Mine.cs`, `HaritaMaden.cs`): bant yoktur. Bitmiş base'i olan, altın yatağının yanındaki düğmeyle yatağın üstüne
-maden kurar; maden çıkardığını **kendi içinde** biriktirir, dolunca durur, oyuncu gidip F ile alır (yine en çok 50 taşınır). Yatak elle de kazılabilir.
+maden kurar; maden çıkardığını **kendi içinde** biriktirir, dolunca durur, oyuncu gidip F ile alır (yine en çok 50, kemer moduyla biraz fazlası, taşınır). Yatak elle de kazılabilir.
 **ÖNERİ** sayılar (`BaseAyarlari.asset`): 20 odun ve 10 taş, 10 saniyede kurulur, 2 saniyede 1 altın, içine 50 sığar. Base düşerse maden işlemeyi sürdürür ve
 herkes alabilir (**ÖNERİ**). **AÇIK:** düşman ayaktaki base'in madeninden çalabilir ya da onu yıkabilir mi, bir base kaç maden kurabilir? Bugün çalamaz, yıkamaz, sınır yok.
 Görseli geçicidir: haritanın kulübesi.

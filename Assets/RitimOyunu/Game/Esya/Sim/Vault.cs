@@ -129,7 +129,7 @@ namespace RitimOyunu.Game.Esya.Sim
                 if (p.Length != 4 || p[0] != "e" && p[0] != "a" && p[0] != "y") continue;
                 ItemSettings item = settings.Find(p[1]);
                 if (item == null || item.IsFlask || !int.TryParse(p[2], NumberStyles.None, CultureInfo.InvariantCulture, out int tier) || tier > (int)Rarity.Unique
-                    || !ushort.TryParse(p[3], NumberStyles.None, CultureInfo.InvariantCulture, out ushort seed)) continue;
+                    || !int.TryParse(p[3], NumberStyles.None, CultureInfo.InvariantCulture, out int seed) || seed >= ModifierSettings.SeedLimit) continue;
                 item = settings.Modifiers.Create(item, (Rarity)tier, seed);
                 vault._items.Add(item);
                 if (p[0] == "a") vault.Pack(vault._items.Count - 1);

@@ -61,7 +61,7 @@ namespace RitimOyunu.Game.Combat.Sim
         private void CastTrait(Fighter fighter)
         {
             AbilitySettings ability = fighter.Casting;
-            if (ability.Shield > 0) AddShield(fighter, ability.Shield * fighter.CastingPower * Fervour(fighter), double.MaxValue, ability.ShieldTime);
+            if (ability.Shield > 0) AddShield(fighter, ability.Shield * fighter.Stats.ShieldPower * fighter.CastingPower * Fervour(fighter), double.MaxValue, ability.ShieldTime);
             if (fighter.Form == BodyForm.Angel) fighter.HasBurst = true;
             if (fighter.Trait.Kind != TraitKind.Scales || fighter.IsBroken || fighter.Form != BodyForm.Human) return;
             ShiftBalance(fighter, ability.Balance + ability.BalanceOnward * Math.Sign(fighter.Balance));
@@ -137,7 +137,7 @@ namespace RitimOyunu.Game.Combat.Sim
         private bool CanPay(Fighter fighter, AbilitySettings ability)
         {
             double health = HealthCostOf(fighter, ability);
-            return (_settings.FreeMana || fighter.Mana >= ability.ManaCost) && (health <= 0 || fighter.Health > health);
+            return (_settings.FreeMana || fighter.Mana >= ability.ManaCost * fighter.Stats.ManaCost) && (health <= 0 || fighter.Health > health);
         }
 
         // ---- kalkan

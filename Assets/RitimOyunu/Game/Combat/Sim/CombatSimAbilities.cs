@@ -89,7 +89,7 @@ namespace RitimOyunu.Game.Combat.Sim
         private void Cast(Fighter fighter)
         {
             AbilitySettings ability = fighter.Casting;
-            if (!_settings.FreeMana) fighter.Mana = Math.Max(0, fighter.Mana - ability.ManaCost);
+            if (!_settings.FreeMana) fighter.Mana = Math.Max(0, fighter.Mana - ability.ManaCost * fighter.Stats.ManaCost);
             fighter.Health = Math.Max(1, fighter.Health - HealthCostOf(fighter, ability));
             if (!ability.Channel) StartCooldown(fighter);
             fighter.Struck.Clear();
@@ -128,7 +128,7 @@ namespace RitimOyunu.Game.Combat.Sim
                     CastTrait(fighter);
                     if (TryTransform(fighter)) continue; // dönüşüm kendi etkisinin yerine geçer
                 }
-                AddEffect(ally, ability.SelfEffect, ability.Name, fighter.Id, buff, power);
+                AddEffect(ally, ability.SelfEffect, ability.Name, fighter.Id, buff, power, fighter.Stats.BuffTime);
             }
         }
 
@@ -141,7 +141,7 @@ namespace RitimOyunu.Game.Combat.Sim
         }
 
         private void StartCooldown(Fighter fighter) =>
-            fighter.Cooldowns[fighter.CastingKey] = (Tick, Tick + ToTicks(fighter.Casting.Cooldown / fighter.CastingRecharge));
+            fighter.Cooldowns[fighter.CastingKey] = (Tick, Tick + ToTicks(fighter.Casting.Cooldown * fighter.Stats.Cooldown / fighter.CastingRecharge));
 
         /// <summary>Açık yeteneğin bedelini alır ve turunu yeniler. Durdurulunca ya da bedel bitince toparlanmaya geçilir.</summary>
         private void AdvanceChannel(Fighter fighter)
@@ -151,6 +151,7 @@ namespace RitimOyunu.Game.Combat.Sim
             double mana = _settings.FreeMana ? 0 : ability.ManaPerSecond / TicksPerSecond, health = ability.HealthPerSecond / TicksPerSecond;
             bool turn = Tick >= fighter.PhaseEnd;
             if (turn && ability.Pulse && !_settings.FreeMana) mana += ability.ManaCost;
+            mana *= fighter.Stats.ManaCost;
             if (fighter.Mana < mana || health > 0 && fighter.Health - health < 1) fighter.IsChannelling = false;
             if (!fighter.IsChannelling)
             {
@@ -172,8 +173,8 @@ namespace RitimOyunu.Game.Combat.Sim
         {
             fighter.IsResting = !fighter.InFight && Tick - fighter.LastHarmTick >= ToTicks(_settings.FightTime);
             if (!fighter.IsResting) return;
-            HealBy(fighter, _settings.HealthRegenPerSecond / TicksPerSecond);
-            fighter.Mana = Math.Min(MaxMana(fighter.Id), fighter.Mana + _settings.ManaRegenPerSecond / TicksPerSecond);
+            HealBy(fighter, _settings.HealthRegenPerSecond * fighter.Stats.HealthRegen / TicksPerSecond);
+            fighter.Mana = Math.Min(MaxMana(fighter.Id), fighter.Mana + _settings.ManaRegenPerSecond * fighter.Stats.ManaRegen / TicksPerSecond);
         }
 
         private void HealBy(Fighter fighter, double amount) =>
@@ -304,7 +305,7 @@ namespace RitimOyunu.Game.Combat.Sim
         }
 
         /// <summary>Aynı etki üst üste binmez, süresi yenilenir.</summary>
-        private void AddEffect(Fighter fighter, AbilityEffect effect, string name, int source, double scale, double power)
+        private void AddEffect(Fighter fighter, AbilityEffect effect, string name, int source, double scale, double power, double time = 1)
         {
             if (effect == null || effect.Duration <= 0 || !fighter.IsAlive) return;
             ActiveEffect active = fighter.EffectList.Find(e => e.Effect == effect && e.Source == source);
@@ -312,7 +313,7 @@ namespace RitimOyunu.Game.Combat.Sim
             active.Scale = scale;
             active.Power = power;
             active.StartTick = Tick;
-            active.EndTick = Tick + ToTicks(effect.Duration);
+            active.EndTick = Tick + ToTicks(effect.Duration * time);
             Combine(fighter);
         }
 

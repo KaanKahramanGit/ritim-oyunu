@@ -24,7 +24,7 @@ namespace RitimOyunu.Game.Ganimet.Sim
     {
         /// <summary>Ailesinin malzemesi düştü mü?</summary>
         public bool Material { get; }
-        /// <summary>Düşen silahın nadirliği; silah düşmediyse null.</summary>
+        /// <summary>Düşen eşyanın nadirliği; eşya düşmediyse null.</summary>
         public LootGrade? Weapon { get; }
 
         public Drop(bool material, LootGrade? weapon) { Material = material; Weapon = weapon; }
@@ -45,22 +45,23 @@ namespace RitimOyunu.Game.Ganimet.Sim
 
         /// <summary>Kamp sandığındaki ya da yaratıktan düşen silahın nadirliği.</summary>
         /// <param name="random">0-1 arası sıradaki rastgele sayı.</param>
-        public static LootGrade Grade(LootSettings settings, int tier, Func<double> random)
+        /// <param name="luck">Nadir ve unique ağırlığının çarpanı: öldürenin ya da sandığı açanın şansı.</param>
+        public static LootGrade Grade(LootSettings settings, int tier, Func<double> random, double luck = 1)
         {
             RarityRow row = settings.Rarity[Clamp(tier) - 1];
-            double at = random() * ((double)row.White + row.Blue + row.Rare + row.Unique);
+            double at = random() * ((double)row.White + row.Blue + (row.Rare + row.Unique) * luck);
             if (at < row.White) return new LootGrade(0, false);
             if (at < (double)row.White + row.Blue) return new LootGrade(settings.BlueMods, false);
-            return new LootGrade(settings.RareMods, at >= (double)row.White + row.Blue + row.Rare && row.Unique > 0);
+            return new LootGrade(settings.RareMods, at >= (double)row.White + row.Blue + row.Rare * luck && row.Unique > 0);
         }
 
         /// <summary>Ölen yaratığın bıraktığı.</summary>
         /// <param name="tier">Yaratığın kampının zorluğu: silah düşme ihtimalini değil nadirliğini değiştirir.</param>
-        public static Drop Roll(LootSettings settings, LootRole role, int tier, Func<double> random)
+        public static Drop Roll(LootSettings settings, LootRole role, int tier, Func<double> random, double luck = 1)
         {
             DropRow row = settings.Drops[(int)role];
             bool material = random() < row.Material;
-            return new Drop(material, random() < row.Weapon ? Grade(settings, tier, random) : (LootGrade?)null);
+            return new Drop(material, random() < row.Weapon ? Grade(settings, tier, random, luck) : (LootGrade?)null);
         }
 
         private static int Clamp(int tier) => Math.Max(1, Math.Min(LootSettings.MaxTier, tier));

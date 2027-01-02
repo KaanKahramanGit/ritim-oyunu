@@ -164,7 +164,30 @@ vururken hız 0,7 katı; kaldırılan ölü 6 vurur; asa yerde 12 sn kalır; yer
 Silah, miğfer, gövdelik, çizme, eldiven, kemer, yüzük ve kolye bu kuralları kullanır. İksirler, olta ve fener mod almaz. Silahın temel saldırısı ve kendi özel davranışı ek mod sayılmaz.
 
 - Yapım ve deneme eşyaları için ilk dağılım %45 Normal, %35 Magic, %18 Rare, %2 Unique. Katalogdaki özel silahlar hep Unique kalır. G paneli silahın temel sürümünü verir.
-- Aynı eşya üzerinde bir mod tekrar etmez. Silahlarda hasar ve saldırı hızı, zırhta can ve savunma, çizmelerde hareket, eldivenlerde saldırı ve takılarda mana ile hasar gibi seçenekler bulunur. Mod değerleri ve dağılım `EsyaAyarlari.asset` içindeki `Modifiers` alanındadır.
+
+#### Mod havuzları (KARAR, 2 Ocak 2027, Rol 1; kodda, oynanıp onaylanmadı)
+
+Her eşya tipinin kendi havuzu vardır; takımın tamamı karakterin açıklarını kapatır. Modlar yalnız sayı artırır, kural değiştirmez. Parantezdeki modlar yarım ağırlıkla gelen, çoğu zaman istenmeyenlerdir.
+
+| Parça | Havuz |
+| --- | --- |
+| Başlık | mana, mana yenilenmesi, büyü hızı, bekleme süresi, ateş/soğuk/yıldırım direnci, (çıkış hızı, sis görüşü) |
+| Gövdelik | can, hasar azaltma, blok bedeli, stamina, can yenilenmesi, kalkan gücü, (zehir direnci) |
+| Eldiven | saldırı hızı, büyü hızı, yakın dövüş, ok, stamina hasarı, tükenmişe hasar, ağır saldırı (orta ağırlık), (toplama hızı) |
+| Çizme | hareket hızı, atılma mesafesi, atılma bedeli, savaş dışı hız, stamina yenilenmesi, (zehir direnci) |
+| Kemer | stamina, can, iksir gücü, iksir dolumu, sendeleme süresi, (yapım hızı, taşınan altın sınırı) |
+| Kolye | büyü hasarı, alan, güçlendirme süresi, mana bedeli, iyileştirme, güçlendirme, (mana) |
+| Yüzük | yakın/ok/büyü/zehir hasarı, yaratıklara hasar, nadir eşya şansı, öldürünce can, (çıkış hızı) |
+| Yakın dövüş silahı | yakın dövüş, saldırı hızı, stamina hasarı, tükenmişe hasar, atılma mesafesi, (blok bedeli, ok) |
+| Menzilli silah | ok, saldırı hızı, tükenmişe hasar, zehir, atılma mesafesi, (blok bedeli, yakın dövüş) |
+| Büyü silahı | büyü hasarı, alan, büyü hızı, mana bedeli, saldırı hızı, (yakın dövüş, blok bedeli) |
+| Kalkan | blok bedeli, yakın dövüş, stamina hasarı, hasar azaltma, can, (ok) |
+
+- **Üst üste binme:** aynı mod bir eşyada en çok 3 kez gelir, değerleri toplanır. Unique'in 4 modu tekrar etmez. Takımın toplamına sınır **yoktur**: böyle eşyaya ulaşmak zaten çok zordur.
+- **Kusursuz mod:** yalnız haritada bulunan eşyada, her mod için %3 ihtimalle 1,5 kat güçlü gelir ve ★ ile görünür. Tezgâhtan çıkmaz: en iyi eşya dışarıdadır.
+- **Büyü hızı** yalnız toparlanmayı kısaltır, hazırlığı değil; rakibin tepki payı korunur.
+- **Nadir eşya şansı** yaratığı öldürenin ve kamp sandığını açanındır; Rare ve Unique ağırlığını çarpar. Boss ganimetine işlemez.
+- Sayılar, ağırlıklar ve sınırlar `EsyaAyarlari.asset` > `Modifiers` alanındadır. Havuz değişince eldeki eşyaların modları da değişir, çünkü eşya modlarını değil çekiliş tohumunu taşır.
 - Üretilen kopyanın nadirliği ve çekiliş tohumu korunur. Çantada taşıma, takıp çıkarma, el değiştirme ve aşırma modları yenilemez. Silahın yalnız etkin eldeki modları uygulanır. Diğer yuvalarda takılı parçalar birlikte işler.
 - Önceki Common, Uncommon ve Artifact taslakları aktif nadirlik sisteminin dışındadır. Kelle Kılıcı'nın maç içinde büyümesi kendi silah kuralıdır.
 
@@ -173,8 +196,8 @@ Silah, miğfer, gövdelik, çizme, eldiven, kemer, yüzük ve kolye bu kurallar�
 - I ile açılan 12 × 5 hücrelik çanta ve iki silah eli. Kaynaklar göz tutmaz. Olta ve fener çantadayken de iş görür.
 - X öteki ele geçer: 0,5 sn, savaşta da olur; bu sırada saldırı bekler, blok, dash ve yürüyüş serbesttir. Çantadan ele alma
   yalnız savaş dışında. (Önceki karar "silah değiştirme yalnız savaştan önce"ydi.)
-- **Tezgâh** (I, sonra "Tezgâh, depo"), bitmiş base'in yanında: 15 odun ve 20 taşa (3. seviyede 10 altın da) rastgele bir silah yapar, anında biter. Silah seçilmez, blueprint'i
-  açık olanlardan gelir. Nadirliğini base'in seviyesi belirler: Normal, Magic, Rare, Rare; 3. seviyede %5 unique. Rare 3-6 modludur (eski karar 3'tü, ekibin mod sistemi geçerli). Olta ve fener seçilerek yapılır.
+- **Tezgâh** (I, sonra "Tezgâh, depo"), bitmiş base'in yanında: 15 odun ve 20 taşa (3. seviyede 10 altın da) rastgele bir eşya yapar, anında biter. Önce tip eşit şansla seçilir (silah, miğfer, gövdelik, çizme, eldiven, yüzük, kolye, kemer), sonra o tipten bir eşya. Seçilemez; silah blueprint'i
+  açık olanlardan gelir. 0. seviyede yalnız silah çıkar, çünkü modsuz zırh ve takı bir şey vermez. Nadirliğini base'in seviyesi belirler: Normal, Magic, Rare, Rare; 3. seviyede %5 unique. Rare 3-6 modludur (eski karar 3'tü, ekibin mod sistemi geçerli). Olta ve fener seçilerek yapılır.
 - **Blueprint:** elindeki ve çantandaki silahlarla haritadan çıkınca açılır, bilgisayarında saklanır.
 - **Depo** (aynı yerde ikinci sayfa): 10, 20, 30, 40 göz. Bir göz bir eşya ya da 50 kaynak alır. Göze tıklayınca çantaya geçer; çantadaki eşyada "Depoya koy" çıkar. Kaynaklar topluca ya da tür tür bırakılır.
 - Bedeller önce base'in deposundan, yetmezse çantadan ödenir.
@@ -483,7 +506,6 @@ Kodlaması en zor olan Emanet Asa'dır, çünkü yeteneklerin çıkış yeri de�
 - **Zırhçı ve silahçı:** ileri seviyede altın verip rastgele unique almak. Unique sayıyı değil kuralı değiştirsin (ÖNERİ).
 - **Tüccar:** haritada, malı değişen bir satıcı.
 - Ölünce yalnız taşınan altın düşer, çantanın kalanı şimdilik düşmez.
-- Yankesici'nin odada aşırdığı silahın mod sayısı paketle gitmez: hırsıza modsuz gelir. Modlar etki kazanınca paket büyümeli.
 - Kından karşılık neredeyse kesin vuruştur, çünkü savuşturulan saldıran toparlanmadadır. İlke "savuşturma saldıranı açık bırakmaz"
   idi; burada bilerek istisna.
 - Elde silah çizimi yok: karakter kendi saldırı kareleriyle sallıyor, iz silahın gerçek menzilini gösteriyor.

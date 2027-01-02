@@ -36,6 +36,8 @@ namespace RitimOyunu.Harita
 
         /// <summary>Yetenek ağacının ve süren etkilerin çarpanları; yaratıklara vururken de geçerlidir.</summary>
         private FighterStats Guc(int kim) => _sim.Fighters[kim].Stats;
+        private double OkGucu(int kim, bool agir) => Guc(kim).ProjectileDamage * (agir ? Guc(kim).HeavyDamage : 1);
+        private int AltinSiniri => _baseAyar.GoldLimit + (int)Guc(Ben).ExtraGold;
         private double ElHasari(int kim) => _sim.StrikeDamage(kim);
 
         private void Patlat(float x, float y, float r, float sure, double hasar, int sahip = Ben, DamageType tur = DamageType.Melee, AbilitySettings beceri = null, double guc = 1)
@@ -111,12 +113,12 @@ namespace RitimOyunu.Harita
                         if (y.Var && Uz(m.X - y.x, m.Y - y.y) < y.Govde * 1.2f + pay)
                         {
                             if (m.Beceri != null) { if (m.Vurulan.Contains(~y.C.Id)) continue; bitti = BeceriYaratigaDegdi(m, y); break; }
-                            if (m.Tur == MermiTur.Ok) Vur(y, m.Dx, m.Dy, .2f, (m.Agir ? dovusAyari.Combat.HeavyArrow : dovusAyari.Combat.Arrow).Damage * Guc(m.Sahip).ProjectileDamage, m.Sahip, DamageType.Projectile);
+                            if (m.Tur == MermiTur.Ok) Vur(y, m.Dx, m.Dy, .2f, (m.Agir ? dovusAyari.Combat.HeavyArrow : dovusAyari.Combat.Arrow).Damage * OkGucu(m.Sahip, m.Agir), m.Sahip, DamageType.Projectile);
                             bitti = true; break;
                         }
                     if (!bitti && TaretDegdi(m, pay) is Turret t)
                     {
-                        if (m.Beceri == null) { if (m.Tur == MermiTur.Ok && !Misafir) _taret.Hurt(t, (m.Agir ? dovusAyari.Combat.HeavyArrow : dovusAyari.Combat.Arrow).Damage * Guc(m.Sahip).ProjectileDamage); bitti = true; }
+                        if (m.Beceri == null) { if (m.Tur == MermiTur.Ok && !Misafir) _taret.Hurt(t, (m.Agir ? dovusAyari.Combat.HeavyArrow : dovusAyari.Combat.Arrow).Damage * OkGucu(m.Sahip, m.Agir)); bitti = true; }
                         else { m.Vurulan.Add(t.TargetId); bitti = m.Beceri.Radius > 0 || !m.Beceri.Pierce; if (m.Beceri.Radius <= 0 && !Misafir) _taret.Hurt(t, _sim.AbilityDamage(m.Sahip, m.Beceri, m.Guc)); }
                     }
                 }

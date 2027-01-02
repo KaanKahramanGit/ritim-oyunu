@@ -63,7 +63,7 @@ namespace RitimOyunu.Harita
         // ------------------------------------------------------------------ tik
         private void YaratikAdim()
         {
-            _yarHedef[0] = new CreatureTarget { X = _x, Y = _y, LookX = _dx, LookY = _dy, IsHidden = _gizli, IsCrouching = _ad == "egilme", IsIgnored = Olu, IsLit = FenerYanik, GoldRoom = Mathf.Max(0, _baseAyar.GoldLimit - _canta[_altinNo]) };
+            _yarHedef[0] = new CreatureTarget { X = _x, Y = _y, LookX = _dx, LookY = _dy, IsHidden = _gizli, IsCrouching = _ad == "egilme", IsIgnored = Olu, IsLit = FenerYanik, GoldRoom = Mathf.Max(0, AltinSiniri - _canta[_altinNo]) };
             foreach (Rakip r in _otekiler) // deneme rakibi yaratıkları ilgilendirmez
             {
                 Fighter f = _sim.Fighters[r.Id];
@@ -136,7 +136,7 @@ namespace RitimOyunu.Harita
                 case CreatureEventKind.ScoutLost: Mesaj("Dikenli izini kaybetti"); break;
                 case CreatureEventKind.VillageFound: Mesaj("Dikenli köyünü buldu! Kampına varmadan yakala", 7); break;
                 case CreatureEventKind.Died:
-                    GanimetDusur(c);
+                    GanimetDusur(c, o.Killer);
                     if (gorunur) FilmOynat(Film.Duman, o.X, o.Y, 2.6f, .6f, Ak); Cal(_sesKirik, ses * .7f);
                     if (c.Species == Species.Scout) Mesaj("Dikenli öldü, kampı yarın yenisini yollar", 5); break;
                 case CreatureEventKind.RaidGathering: Cal(_sesKukre, Mathf.Max(.55f, uzak)); Mesaj("Boynuzlular kükredi: sürü 30 saniye sonra köyüne yürüyecek", 8); break;

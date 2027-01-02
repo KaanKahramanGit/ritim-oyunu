@@ -97,7 +97,7 @@ namespace RitimOyunu.Game.Combat.Sim
             if (weapon != null && fighter.IsBlasting) damage = weapon.BlastDamage;
             if (weapon != null && fighter.IsLeaping) damage = weapon.LeapDamage;
             if (fighter.IsQuick && (weapon == null || !weapon.FullDashStrike)) damage *= _settings.DashStrikeScale;
-            return damage * fighter.Stats.MeleeDamage;
+            return damage * fighter.Stats.MeleeDamage * (fighter.IsHeavy ? fighter.Stats.HeavyDamage : 1);
         }
 
         /// <summary>Süren ya da şimdi çıkacak darbenin menzili, metre.</summary>

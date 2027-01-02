@@ -276,17 +276,35 @@ namespace RitimOyunu.Game.Esya.Tests
             Assert.AreEqual(string.Join(" ", expected.OrderBy(i => i, System.StringComparer.Ordinal)), string.Join(" ", actual.OrderBy(i => i, System.StringComparer.Ordinal)));
 
         [Test]
-        public void FoundWeaponsNeedNoBlueprint()
+        public void FoundItemsNeedNoBlueprintAndComeInEveryKind()
         {
-            var set = new ItemsSettings(); var open = new System.Collections.Generic.HashSet<string>(set.Bench.OpenFromStart); bool locked = false;
-            for (int i = 0; i < 100; i++)
+            var set = new ItemsSettings(); var open = new System.Collections.Generic.HashSet<string>(set.Bench.OpenFromStart); bool locked = false; var kinds = new System.Collections.Generic.HashSet<GearKind>(); var random = new System.Random(5);
+            for (int i = 0; i < 400; i++)
             {
-                double at = i / 100.0;
-                ItemSettings plain = Bench.Pick(set, Rarity.Magic, () => at), unique = Bench.Pick(set, Rarity.Unique, () => at);
-                Assert.IsTrue(plain.IsWeapon); Assert.AreEqual(2, plain.Mods.Count); Assert.IsTrue(plain.Tier == Rarity.Magic); Assert.IsTrue(unique.Tier == Rarity.Unique);
-                locked |= !open.Contains(plain.Id);
+                System.Func<double> at = random.NextDouble;
+                ItemSettings plain = Bench.Pick(set, Rarity.Magic, at), unique = Bench.Pick(set, Rarity.Unique, at);
+                kinds.Add(plain.Kind); Assert.IsTrue(Bench.Pick(set, Rarity.Normal, at).IsWeapon); Assert.AreEqual(2, plain.Mods.Count); Assert.IsTrue(plain.Tier == Rarity.Magic); Assert.IsTrue(unique.Tier == Rarity.Unique);
+                locked |= plain.IsWeapon && !open.Contains(plain.Id);
             }
             Assert.IsTrue(locked);
+            Assert.AreEqual(8, kinds.Count);
+        }
+
+        /// <summary>Silahın yanında zırh ve takı da çıkar; tipler eşit şanslıdır. Modsuz kademede yalnız silah vardır.</summary>
+        [Test]
+        public void TheBenchMakesEveryKindEqually()
+        {
+            var rig = new Rig(1);
+            var count = new Dictionary<GearKind, int>();
+            for (int i = 0; i < 4000; i++)
+            {
+                ItemSettings item = rig.Forge();
+                count[item.Kind] = count.TryGetValue(item.Kind, out int n) ? n + 1 : 1;
+                if (item.IsWeapon) Assert.IsTrue(rig.Player.Blueprints.Contains(item.Id));
+                Assert.IsTrue(item.Mods.All(m => !m.IsPerfect));
+            }
+            Assert.AreEqual(8, count.Count);
+            Assert.IsTrue(count.Values.All(n => n > 380 && n < 620), string.Join(" ", count));
         }
     }
 }

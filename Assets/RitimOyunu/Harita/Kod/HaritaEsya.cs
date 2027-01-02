@@ -30,7 +30,7 @@ namespace RitimOyunu.Harita
             public void Spend(int wood, int stone, int gold) { _o.Harca(_odun, wood); _o.Harca(_tas, stone); _o.Harca(_altin, gold); }
             public int Kinds => _o._v.Turler.Length;
             public int Carried(int kind) => _o._canta[kind];
-            public int Room(int kind) => kind == _altin ? Math.Max(0, _o._baseAyar.GoldLimit - _o._canta[kind]) : int.MaxValue;
+            public int Room(int kind) => kind == _altin ? Math.Max(0, _o.AltinSiniri - _o._canta[kind]) : int.MaxValue;
             public void Carry(int kind, int change) => _o._canta[kind] += change;
         }
 
@@ -130,7 +130,7 @@ namespace RitimOyunu.Harita
             string neden = o.Result == ItemResult.InFight ? "Şu an ekipman değişmez" : o.Result == ItemResult.BagFull ? "Çantada uygun boşluk yok"
                 : o.Result == ItemResult.NotAtBase ? "Bunun için bitmiş base’inin yanında ol" : o.Result == ItemResult.NoResources ? "Kaynak yetmiyor"
                 : o.Result == ItemResult.StashFull ? "Depo dolu: base’ini yükselt ya da yer aç" : o.Result == ItemResult.Besieged ? "Kuşatma altında tezgâh çalışmaz" : "";
-            if (o.Result == ItemResult.BagFull && (o.Action == ItemAction.Fetch || o.Action == ItemAction.Loot) && o.Item == null) neden = "En çok " + _baseAyar.GoldLimit + " altın taşıyabilirsin";
+            if (o.Result == ItemResult.BagFull && (o.Action == ItemAction.Fetch || o.Action == ItemAction.Loot) && o.Item == null) neden = "En çok " + AltinSiniri + " altın taşıyabilirsin";
             if (o.IsPaid && o.Result != ItemResult.Done) // bedeli ödenmişti, sığmadı: kaynak geri
             {
                 if (o.Action == ItemAction.Forge) { _canta[TurNo("odun")] += _esyaAyar.Bench.Wood; _canta[TurNo("tas")] += _esyaAyar.Bench.Stone; _canta[_altinNo] += Bench.At(_esyaAyar, Koyum == null ? 0 : Koyum.Main.Level).Gold; }
@@ -165,11 +165,11 @@ namespace RitimOyunu.Harita
             foreach (ThrownWeapon t in _ucan.Flying)
             {
                 float x = (float)t.X * Olcek, y = -(float)t.Z * Olcek, r = (float)t.Weapon.ThrowRadius * Olcek;
-                if (t.Strikes) TaretVur(t.Owner, t.Weapon.ThrowDamage * Guc(t.Owner).MeleeDamage, (X, Y, R) => Uz(X - x, Y - y) < R + r, t.Touch);
+                if (t.Strikes) TaretVur(t.Owner, t.Weapon.ThrowDamage * Guc(t.Owner).MeleeDamage * Guc(t.Owner).HeavyDamage, (X, Y, R) => Uz(X - x, Y - y) < R + r, t.Touch);
                 foreach (Yaratik m in _v.Yaratiklar)
                     if (t.Strikes && m.Var && Uz(m.x - x, m.y - y) < m.Govde + r && t.Touch(~m.C.Id)) // ~Id dövüşçü numaralarıyla karışmaz
                     {
-                        Vector2 s = Yeri(t.Owner); double hasar = t.Weapon.ThrowDamage * Guc(t.Owner).MeleeDamage; float cek = Mathf.Min((float)t.TakePull(), Uz(s.x - m.x, s.y - m.y) / Olcek - (float)ThrownWeapons.PullGap);
+                        Vector2 s = Yeri(t.Owner); double hasar = t.Weapon.ThrowDamage * Guc(t.Owner).MeleeDamage * Guc(t.Owner).HeavyDamage; float cek = Mathf.Min((float)t.TakePull(), Uz(s.x - m.x, s.y - m.y) / Olcek - (float)ThrownWeapons.PullGap);
                         if (cek > 0) Vur(m, s.x - m.x, s.y - m.y, ItSure(cek), hasar, t.Owner);
                         else Vur(m, x - (float)t.PreviousX * Olcek, y + (float)t.PreviousZ * Olcek, .25f, hasar, t.Owner);
                     }
@@ -417,7 +417,7 @@ namespace RitimOyunu.Harita
                 + (w.Leaps ? ". Atılma " + Say(w.LeapDamage) + " hasar, " + Say(w.LeapDistance) + " m" : "") + (w.Marks ? ". Çarpışma " + Say(w.PulseDamage) + " hasar, işaret " + Say(w.MarkTime) + " sn" : "") + ".\n";
         }
 
-        private void DenemeKaynak() { _canta[TurNo("odun")] += 100; _canta[TurNo("tas")] += 100; _canta[_altinNo] = _baseAyar.GoldLimit; }
+        private void DenemeKaynak() { _canta[TurNo("odun")] += 100; _canta[TurNo("tas")] += 100; _canta[_altinNo] = AltinSiniri; }
 
         private void HepsiniVer()
         {
@@ -450,7 +450,7 @@ namespace RitimOyunu.Harita
 
                 case "canta": CantaAcKapa(); break;
                 case "kaynak": _canta[TurNo("odun")] += S(2); _canta[TurNo("tas")] += S(2); break;
-                case "altin": _canta[TurNo("altin")] = Mathf.Min(_baseAyar.GoldLimit, _canta[TurNo("altin")] + S(2)); break;
+                case "altin": _canta[TurNo("altin")] = Mathf.Min(AltinSiniri, _canta[TurNo("altin")] + S(2)); break;
                 case "silah": EsyaKomut(ItemAction.Forge); break;
                 case "bosalt": EsyaKomut(ItemAction.StoreMaterials); break;
                 case "depola": EsyaKomut(ItemAction.Store, S(2)); break;

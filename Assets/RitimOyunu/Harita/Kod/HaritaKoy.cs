@@ -143,7 +143,7 @@ namespace RitimOyunu.Harita
             if (!Misafir) YiginAdim(); MadenAdim(); AltinBildir(); if (Koyum == null) return;
             int kisi = 1; if (Online) foreach (Rakip r in _otekiler) if (_sim.Fighters[r.Id].IsPresent) kisi++; Koyum.Players = kisi;
             if (Misafir) { BaseAdim(); return; } // köyü oda sahibi işletir
-            Koyum.BuildSpeed = Gucum == null ? 1 : Gucum.Scale(SkillStat.CraftSpeed); // ağaçtaki craft ve inşa hızı
+            Koyum.BuildSpeed = Gucum == null ? 1 : Gucum.Scale(SkillStat.CraftSpeed) * Guc(Ben).CraftRate; // ağaçtaki craft ve inşa hızı
             Koyum.SetVisitor(_x, _y, Govde); _koyler.Tick(); BaseAdim();
         }
 

@@ -195,7 +195,7 @@ namespace RitimOyunu.Harita
 
         // ------------------------------------------------------------------ ekran
         private AbilitySettings Tusta(int i) => _sim.Ability(Ben, i).Ability;
-        private string BedelYazi(int i) { double c = _sim.HealthCost(Ben, i); return c > 0 ? Say(System.Math.Ceiling(c)) : Say(Tusta(i).ManaCost); }
+        private string BedelYazi(int i) { double c = _sim.HealthCost(Ben, i); return c > 0 ? Say(System.Math.Ceiling(c)) : Say(System.Math.Ceiling(Tusta(i).ManaCost * Guc(Ben).ManaCost)); }
 
         /// <summary>Simge: ilk sekiz karakter ortak resimde, yeniler ve dönüşmüş bedenler ek resimde.</summary>
         private bool EkSimge(Rect k, int no, int usta)
