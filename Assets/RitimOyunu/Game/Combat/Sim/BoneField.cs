@@ -224,27 +224,27 @@ namespace RitimOyunu.Game.Combat.Sim
             if (gone % EmboldenEvery == 0 && !closes && Distance(f.X, f.Z, f.CageX, f.CageZ) <= f.CageRadius) _sim.Embolden(f.Id);
             foreach (Fighter foe in _sim.Fighters)
             {
-                if (foe.IsAlive && foe.IsPresent && _sim.CanHarm(f.Id, foe.Id)) Hold(foe.Id, foe.X, foe.Z, 0, true);
+                if (foe.IsAlive && foe.IsPresent && _sim.CanHarm(f.Id, foe.Id)) Hold(foe.Id, foe.X, foe.Z, 0);
                 else crossing.Seen.Remove(foe.Id); // ölüp başka yerde kalkan kenarı geçmiş sayılmaz
             }
-            foreach (FieldCreature c in _world.Creatures) if (IsFoe(f.Id, c)) Hold(c.Id, c.X, c.Z, c.Kind == FieldKind.Structure ? c.Radius : 0, c.Kind != FieldKind.Structure); // binanın kenarı girince yeter
+            foreach (FieldCreature c in _world.Creatures) if (IsFoe(f.Id, c)) Hold(c.Id, c.X, c.Z, c.Kind == FieldKind.Structure ? c.Radius : 0); // binanın kenarı girince yeter
 
-            void Hold(int id, double x, double z, double radius, bool sticks)
+            void Hold(int id, double x, double z, double radius)
             {
                 bool inside = Distance(x, z, f.CageX, f.CageZ) - radius <= f.CageRadius, known = crossing.Seen.TryGetValue(id, out (bool Inside, int Ready) was);
                 int ready = known ? was.Ready : 0;
                 if (known && was.Inside != inside && _sim.Tick >= ready)
                 {
                     ready = _sim.Tick + CombatSim.ToTicks(set.EdgeWait);
-                    Strike(id, set.EdgeDamage, sticks ? set.EdgeSplinters : 0, 1);
+                    Strike(id, set.EdgeDamage, set.EdgeSplinters, 1);
                 }
                 crossing.Seen[id] = (inside, ready);
                 if (!inside) return;
                 int splinters = _sim.Splinters(f.Id, id);
                 if (beats)
                 {
-                    Strike(id, set.Damage, sticks ? set.Splinters : 0, 0);
-                    if (sticks) splinters = Math.Min(f.Trait.SplinterMax, splinters + set.Splinters); // son saplanan da kapanışta sayılır
+                    Strike(id, set.Damage, set.Splinters, 0);
+                    splinters = Math.Min(f.Trait.SplinterMax, splinters + set.Splinters); // son saplanan da kapanışta sayılır
                 }
                 if (closes && splinters > 0) Strike(id, set.CloseDamage * splinters, 0, 0);
             }

@@ -14,7 +14,7 @@ namespace RitimOyunu.Game.Combat.Sim
         public FieldCreature(int id, double x, double z, double radius, int owner = -1, FieldKind kind = FieldKind.Creature) { Id = id; X = x; Z = z; Radius = radius; Owner = owner; Kind = kind; }
     }
 
-    /// <summary>Structure: sur ya da bina. Kemikler yapıya saplanmaz, tarete saplanır; ikisinden de can gelmez.</summary>
+    /// <summary>Structure: sur ya da bina. Kemikler tarete ve yapıya da saplanır; ikisinden de can gelmez, yıkılınca kıymık sıçramaz.</summary>
     public enum FieldKind { Creature, Turret, Structure }
 
     /// <summary>Silah alanının haritadan öğrendikleri. Uzunluklar metre.</summary>

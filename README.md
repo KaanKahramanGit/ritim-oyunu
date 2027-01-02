@@ -37,7 +37,7 @@ Herkesin işi bu dalda birleşti; `s1-skill-tree`, `s2-agac-kamp-menu`, `s3-onli
 En yenisi üstte. Tek tek commit'ler [iş günlüğünde](../../blob/is-gunlugu/GUNLUK.md).
 
 - **Yeni karakter, Ölüm Şövalyesi (F11):** kemik kıymıkları saplar, kıymıklı hedeften can çeker, kemikleri ayrılıp süzülür, kafes kurar.
-  Görünüşü temsili. Oda sürümü **13** oldu, eski sürümle aynı odaya girilmez. Ayrıntı `Docs/Beceri.md`.
+  Görünüşü temsili. Oda sürümü **14** oldu, eski sürümle aynı odaya girilmez. Ayrıntı `Docs/Beceri.md`.
 - **Yeni birleşik sürüm (`b3-birlesik`):** maç döngüsü, yeni base, 23 kamp, boss'lar, bölge zorluğu ve ganimet tek sürümde. Oda sürümü **11** oldu, eski sürümle aynı odaya girilmez.
 - **Base odada çalışıyor:** base, depo, tezgâh, sur, kaynaklar, ağaçlar ve yerdeki eşyalar ortaktır. PvP açılınca base yalnız kuranındır. Ayrıntı `Docs/Online.md`.
 - **Maden binası:** altın yatağının yanında 20 odun ve 10 taşla kurulur, çıkan altın içinde birikir, F ile alınır. Conveyor kalktı.

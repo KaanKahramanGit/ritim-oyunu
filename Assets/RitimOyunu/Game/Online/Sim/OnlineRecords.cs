@@ -8,7 +8,7 @@ namespace RitimOyunu.Game.Online.Sim
     public static class OnlineRules
     {
         /// <summary>Paketlerin biçimi değişince artar; farklı sürümler birbirine bağlanmaz.</summary>
-        public const int Version = 13;
+        public const int Version = 14;
         /// <summary>Odayı kuran dahil.</summary>
         public const int MaxPlayers = 4;
         /// <summary>Oda sahibi kaç tikte bir durum yollar: saniyede 30.</summary>
@@ -179,6 +179,8 @@ namespace RitimOyunu.Game.Online.Sim
         /// <summary>Yaratıkların yerde uyarısı görünen saldırıları.</summary>
         public readonly List<DangerState> Dangers = new List<DangerState>();
         public readonly List<TurretState> Turrets = new List<TurretState>();
+        /// <summary>Durumu alan oyuncunun surlara ve binalara saplı kıymıkları: hedefin numarası ve sayısı.</summary>
+        public readonly List<(int Target, int Count)> Stuck = new List<(int, int)>();
         public readonly List<Note> Notes = new List<Note>();
 
         /// <summary>

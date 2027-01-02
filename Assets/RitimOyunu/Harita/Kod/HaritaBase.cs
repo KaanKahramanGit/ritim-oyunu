@@ -190,22 +190,31 @@ namespace RitimOyunu.Harita
             Vector2 p = w == null ? AnaYeri : HucreYeri(w.Cell); return (p.x / Olcek, -p.y / Olcek);
         }
 
-        private void YapiHasar(int sahip, int hedef, double hasar)
+        /// <summary>Surun parçaları, sonra ana bina.</summary>
+        private IEnumerable<(int No, Vector2 Yer, float Yari)> Yapilar()
         {
-            if (Koyum == null || Misafir || !BaseDusmani(sahip)) return;
+            if (Koyum == null) yield break;
+            foreach (WallPiece w in Koyum.Walls.Pieces) yield return (SurNo(w), HucreYeri(w.Cell), SurYari);
+            yield return (YapiIlk, AnaYeri, AnaYari);
+        }
+
+        /// <param name="duz">Yetenek değil, düz vuruş: Araf'ın terazisine yazılır.</param>
+        private void YapiHasar(int sahip, int hedef, double hasar, bool duz = false)
+        {
+            if (Koyum == null || Misafir || !BaseDusmani(sahip)) return; if (duz) _sim.Dealt(sahip, hedef, hasar, null);
             if (hedef == YapiIlk) AnaHasar(hasar); else if (SurBul(hedef) is WallPiece w) SurHasar(w, hasar);
         }
 
         /// <summary>Alan ve savurma saldırılarının değdiği yapılar. TaretVur çağırır.</summary>
-        private void YapiVur(int sahip, double hasar, Func<float, float, float, bool> degdi, Func<int, bool> ilk)
+        private void YapiVur(int sahip, double hasar, Func<float, float, float, bool> degdi, Func<int, bool> ilk, bool duz)
         {
             if (Koyum == null || Misafir || !BaseDusmani(sahip)) return;
             for (int i = Koyum.Walls.Pieces.Count - 1; i >= 0; i--)
             {
                 WallPiece w = Koyum.Walls.Pieces[i]; Vector2 p = HucreYeri(w.Cell);
-                if (degdi(p.x, p.y, SurYari) && (ilk == null || ilk(SurNo(w)))) SurHasar(w, hasar);
+                if (degdi(p.x, p.y, SurYari) && (ilk == null || ilk(SurNo(w)))) { if (duz) _sim.Dealt(sahip, SurNo(w), hasar, null); SurHasar(w, hasar); }
             }
-            if (degdi(AnaYeri.x, AnaYeri.y, AnaYari) && (ilk == null || ilk(YapiIlk))) AnaHasar(hasar);
+            if (degdi(AnaYeri.x, AnaYeri.y, AnaYari) && (ilk == null || ilk(YapiIlk))) { if (duz) _sim.Dealt(sahip, YapiIlk, hasar, null); AnaHasar(hasar); }
         }
 
         /// <summary>Düşmanın oku ya da büyüsü sura ve binaya çarpınca vurur ve durur; sahibininki içinden geçer.</summary>
@@ -217,7 +226,8 @@ namespace RitimOyunu.Harita
             int hedef = YapiIlk; float en = float.MaxValue;
             if (Uz(AnaYeri.x - m.X, AnaYeri.y - m.Y) > AnaYari * 1.5f)
                 foreach (WallPiece w in Koyum.Walls.Pieces) { Vector2 p = HucreYeri(w.Cell); float d = Uz(p.x - m.X, p.y - m.Y); if (d < en) { en = d; hedef = SurNo(w); } }
-            YapiHasar(m.Sahip, hedef, hasar); return true;
+            if (m.Beceri != null && m.Beceri.Splinters > 0) _sim.Dealt(m.Sahip, hedef, 0, m.Beceri); // kıymık saplanır
+            YapiHasar(m.Sahip, hedef, hasar, m.Beceri == null); return true;
         }
 
         /// <summary>Kuşatan yaratıkların gördüğü yapılar. Numara 0 ana bina, ötekiler sur parçasının kimliği + 1.</summary>

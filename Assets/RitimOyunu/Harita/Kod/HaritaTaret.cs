@@ -45,13 +45,14 @@ namespace RitimOyunu.Harita
 
         /// <summary>Oyuncunun saldırısı değdiği rakip taretlere işler. Dostunki ve kendininki zarar görmez.</summary>
         /// <param name="ilk">Birden çok tik süren vuruşta: bu taret bu vuruşta ilk kez mi değdi?</param>
-        private void TaretVur(int sahip, double hasar, Func<float, float, float, bool> degdi, Func<int, bool> ilk = null)
+        /// <param name="duz">Yetenek değil, düz vuruş: Araf'ın terazisine yazılır.</param>
+        private void TaretVur(int sahip, double hasar, Func<float, float, float, bool> degdi, Func<int, bool> ilk = null, bool duz = false)
         {
-            if (Misafir || hasar <= 0) return; YapiVur(sahip, hasar, degdi, ilk);
+            if (Misafir || hasar <= 0) return; YapiVur(sahip, hasar, degdi, ilk, duz);
             for (int i = _taret.Turrets.Count - 1; i >= 0; i--)
             {
                 Turret t = _taret.Turrets[i]; if (!_sim.CanHarm(sahip, t.Owner)) continue;
-                Vector2 p = Haritada(t.X, t.Z); if (degdi(p.x, p.y, TaretGovde) && (ilk == null || ilk(t.TargetId))) _taret.Hurt(t, hasar);
+                Vector2 p = Haritada(t.X, t.Z); if (degdi(p.x, p.y, TaretGovde) && (ilk == null || ilk(t.TargetId))) { if (duz) _sim.Dealt(sahip, t.TargetId, hasar, null); _taret.Hurt(t, hasar); }
             }
         }
 

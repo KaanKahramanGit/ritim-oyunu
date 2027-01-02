@@ -80,6 +80,7 @@ yalnız paket taşıyan bir hat yetti.
 - **Sürüm 11** (2 Ocak 2027): base, depo, kaynaklar, maden ve ağaçlar paylaşılır. Eski sürümlerle aynı odaya girilemez.
 - **Sürüm 12** (2 Ocak 2027, Ölüm Şövalyesi): dövüşçünün durumuna bağlı olduğu hedefler ve ayaktaki kafesi, yaratığın durumuna onu alan oyuncunun kıymık sayısı eklendi; oyuncudaki
   kıymık süren bir etki olarak gider. Bağı ve kafesi yalnız oda sahibi yürütür (`BoneField`). Eski sürümlerle aynı odaya girilemez. İki bilgisayarla denenmedi.
+- **Sürüm 14** (2 Ocak 2027): duruma, onu alan oyuncunun surlara ve binalara saplı kıymıkları eklendi (hedef numarası ve sayısı). Eski sürümlerle aynı odaya girilemez. İki bilgisayarla denenmedi.
 - **Sürüm 13** (2 Ocak 2027): taretin durumuna, onu alan oyuncunun saplı kıymıkları eklendi. Surun hedef numarası artık hücresinden gelir, iki bilgisayarda aynıdır. Eski sürümlerle aynı odaya girilemez. İki bilgisayarla denenmedi.
 - Çantadaki kaynağı ve eşyayı oda sahibi bilmez: misafirin "elimde var" dediğine güvenir.
 - **Gecikme telafisi yok.** Darbe, oda sahibinin o andaki dünyasına göre ölçülür; misafir hareketli hedefi biraz ilerisinden vurur.

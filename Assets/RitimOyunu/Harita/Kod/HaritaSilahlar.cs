@@ -72,8 +72,8 @@ namespace RitimOyunu.Harita
 
         private void AlanVurdu(in FieldHit h)
         {
-            if (YapiMi(h.Target)) { if (!h.IsSoak) YapiHasar(h.Owner, h.Target, h.Damage); return; }
-            if (_taret.Find(h.Target) is Turret t) { if (!Misafir && !h.IsSoak) _taret.Hurt(t, h.Damage); return; }
+            if (YapiMi(h.Target)) { if (!h.IsSoak) YapiHasar(h.Owner, h.Target, h.Damage, true); return; }
+            if (_taret.Find(h.Target) is Turret t) { if (!Misafir && !h.IsSoak) { _sim.Dealt(h.Owner, h.Target, h.Damage, null); _taret.Hurt(t, h.Damage); } return; }
             Yaratik m = YaratikBul(h.Target); if (Misafir || m == null) return;
             if (h.IsSoak) { _yar.Afflict(m.C, "Yağ", 0, (float)h.Weapon.FoeEffect.MoveSpeed, (float)h.Weapon.FoeEffect.Duration); return; }
             float a = (float)h.DirectionX, b = -(float)h.DirectionZ;

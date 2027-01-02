@@ -165,7 +165,7 @@ namespace RitimOyunu.Harita
             foreach (ThrownWeapon t in _ucan.Flying)
             {
                 float x = (float)t.X * Olcek, y = -(float)t.Z * Olcek, r = (float)t.Weapon.ThrowRadius * Olcek;
-                if (t.Strikes) TaretVur(t.Owner, t.Weapon.ThrowDamage * Guc(t.Owner).MeleeDamage, (X, Y, R) => Uz(X - x, Y - y) < R + r, t.Touch);
+                if (t.Strikes) TaretVur(t.Owner, t.Weapon.ThrowDamage * Guc(t.Owner).MeleeDamage, (X, Y, R) => Uz(X - x, Y - y) < R + r, t.Touch, true);
                 foreach (Yaratik m in _v.Yaratiklar)
                     if (t.Strikes && m.Var && Uz(m.x - x, m.y - y) < m.Govde + r && t.Touch(~m.C.Id)) // ~Id dövüşçü numaralarıyla karışmaz
                     {
@@ -209,7 +209,7 @@ namespace RitimOyunu.Harita
                 HashSet<int> degen = _atilmaDegen[f.Id]; if (!f.IsLeaping || f.Weapon == null || f.IsJumping) { degen.Clear(); continue; }
                 Vector2 y = Yeri(f.Id), on = Yonu(f.ActionDirection); float r = (float)f.Weapon.LeapRange * Olcek;
                 KutuKir(f.Id, (X, Y, R) => Uz(X - y.x, Y - y.y) < r + R && (X - y.x) * on.x + (Y - y.y) * on.y > 0);
-                TaretVur(f.Id, _sim.StrikeDamage(f.Id), (X, Y, R) => Uz(X - y.x, Y - y.y) < r + R && (X - y.x) * on.x + (Y - y.y) * on.y > 0, degen.Add);
+                TaretVur(f.Id, _sim.StrikeDamage(f.Id), (X, Y, R) => Uz(X - y.x, Y - y.y) < r + R && (X - y.x) * on.x + (Y - y.y) * on.y > 0, degen.Add, true);
                 foreach (Yaratik m in _v.Yaratiklar)
                 {
                     float a = m.x - y.x, b = m.y - y.y; if (!m.Var || Uz(a, b) > r + m.Govde || a * on.x + b * on.y < 0 || !degen.Add(m.C.Id)) continue;

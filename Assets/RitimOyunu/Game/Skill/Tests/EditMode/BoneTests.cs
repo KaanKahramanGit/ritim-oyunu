@@ -242,9 +242,9 @@ namespace RitimOyunu.Game.Skill.Tests
             Assert.Greater(s.Sim.Splinters(0, ~4), 0);
         }
 
-        /// <summary>Sur ve bina: bağ ve kafes hasar verir, kıymık saplanmaz, can gelmez.</summary>
+        /// <summary>Sur ve bina: bağ ve kafes hasar verir, kıymık saplanır, can gelmez.</summary>
         [Test]
-        public void StructuresTakeDamageOnly()
+        public void StructuresTakeSplintersButGiveNoHealth()
         {
             var s = new Scene(Drain, (20, 20));
             s.World.All.Add(new FieldCreature(-50, 0, 7.5, 2, 1, FieldKind.Structure)); // yalnız kenarı menzilde ve kafeste
@@ -257,9 +257,13 @@ namespace RitimOyunu.Game.Skill.Tests
             s.Hits.Clear();
             s.Press(3);
             s.Run(8);
-            Assert.AreEqual(24, s.Hits.Sum(h => h.Damage), 1e-6); // kapanışın kıymık hasarı yok
-            Assert.IsTrue(s.Hits.All(h => h.Target == -50 && h.Splinters == 0));
-            Assert.AreEqual(0, s.Sim.Splinters(0, -50));
+            Assert.AreEqual(24 + 3 * 6, s.Hits.Sum(h => h.Damage), 1e-6); // altı vuruş, kapanışta altı kıymık
+            Assert.IsTrue(s.Hits.All(h => h.Target == -50));
+            Assert.AreEqual(6, s.Sim.Splinters(0, -50));
+            s.World.All.Add(new FieldCreature(~7, 0, 9, 0.5));
+            s.World.All.RemoveAt(0); // yıkıldı
+            s.Run(0.1);
+            Assert.IsTrue(s.Sim.Splinters(0, -50) == 0 && s.Sim.Splinters(0, ~7) == 0); // kimseye sıçramadı
         }
 
         /// <summary>Tarete kıymık saplanır ve hasarı büyütür; can yine gelmez.</summary>

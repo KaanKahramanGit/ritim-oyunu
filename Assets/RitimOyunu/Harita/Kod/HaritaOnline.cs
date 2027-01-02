@@ -193,6 +193,7 @@ namespace RitimOyunu.Harita
                 if (r.Hat == null) continue;
                 _durum.You = r.Id; _savaslar.Capture(_durum.Camp, r.X, r.Y); _durum.Ack = r.Hat.Sira.Ack; _notlar.CopyAfter(r.Hat.SonNot, _durum.Notes, 60); _durum.Creatures.Clear();
                 for (int i = 0; i < _durum.Turrets.Count; i++) { TurretState t = _durum.Turrets[i]; t.Splinters = _sim.Splinters(r.Id, TurretField.TargetOf(t.Slot)); _durum.Turrets[i] = t; }
+                _durum.Stuck.Clear(); if (_sim.Fighters[r.Id].Trait.Kind == TraitKind.Bones) foreach (var b in Yapilar()) { int n = _sim.Splinters(r.Id, b.No); if (n > 0) _durum.Stuck.Add((b.No, n)); }
                 foreach (CreatureState c in _yarDurum) if (!_yar.Creatures[c.Id].IsShow && !_yar.Creatures[c.Id].IsGuard && Uz(c.X - r.X, c.Y - r.Y) < YaratikUzak) { CreatureState d = c; d.Splinters = _sim.Splinters(r.Id, ~c.Id); _durum.Creatures.Add(d); }
                 foreach (Creature c in Koruyucular()) if (Uz(c.X - r.X, c.Y - r.Y) < YaratikUzak) { CreatureState s = CreatureSim.Capture(c); s.Id = YarNo(c); s.Splinters = _sim.Splinters(r.Id, ~c.Id); _durum.Creatures.Add(s); } // numaraları en büyük, sonda durur
                 _codec.WriteSnapshot(_paket, _durum); Yolla(r.Hat.Es);
@@ -286,6 +287,7 @@ namespace RitimOyunu.Harita
                 if (yeni) { r.X = r.OncX = r.GX = p.X; r.Y = r.OncY = r.GY = p.Y; }
             }
             _taret.Mirror(s.Turrets, kay); foreach (TurretState t in s.Turrets) _sim.MirrorSplinters(Ben, TurretField.TargetOf(t.Slot), t.Splinters);
+            if (Benim.Trait.Kind == TraitKind.Bones) foreach (var b in Yapilar()) { int n = 0; foreach ((int hedef, int sayi) in s.Stuck) if (hedef == b.No) n = sayi; _sim.MirrorSplinters(Ben, b.No, n); }
             foreach (CreatureState c in s.Creatures)
             {
                 if (!_yarNo.TryGetValue(c.Id, out Yaratik m)) continue;

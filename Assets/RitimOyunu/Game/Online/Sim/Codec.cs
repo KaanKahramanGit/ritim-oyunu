@@ -17,7 +17,7 @@ namespace RitimOyunu.Game.Online.Sim
     /// </summary>
     public sealed partial class Codec
     {
-        private const int MaxCreatures = 400, MaxNotes = 64, MaxCommands = 64, MaxFrames = 64, MaxEffects = 64, MaxOrbs = 100, MaxDangers = 100, MaxBonds = 8, MaxPoisons = 255;
+        private const int MaxCreatures = 400, MaxNotes = 64, MaxCommands = 64, MaxFrames = 64, MaxEffects = 64, MaxOrbs = 100, MaxDangers = 100, MaxBonds = 8, MaxPoisons = 255, MaxStuck = 255;
         /// <summary>Bundan eski tikler "hiç olmadı" diye gider; hiçbir kural bu kadar geriye bakmaz.</summary>
         private const int OldestTick = 60 * 60 * 5;
         private const int Never = int.MinValue / 2;
@@ -222,6 +222,9 @@ namespace RitimOyunu.Game.Online.Sim
             int turrets = Math.Min(s.Turrets.Count, TurretField.MaxCount);
             w.Byte(turrets);
             for (int i = 0; i < turrets; i++) WriteTurret(w, s.Turrets[i], s.Tick);
+            int stuck = Math.Min(s.Stuck.Count, MaxStuck);
+            w.Byte(stuck);
+            for (int i = 0; i < stuck; i++) { w.Int(s.Stuck[i].Target); w.Byte(s.Stuck[i].Count); }
             w.Int(notes);
             for (int i = 0; i < notes; i++)
             {
@@ -254,6 +257,7 @@ namespace RitimOyunu.Game.Online.Sim
             if (drops > SharedDrops.Most) throw new PacketException("Bozuk ganimet.");
             for (; drops > 0; drops--) s.Drops.Add(new SharedDrop { Id = r.Int(), What = r.Int(), X = r.Float(), Y = r.Float() });
             for (int i = r.Byte(); i > 0; i--) s.Turrets.Add(ReadTurret(r, s.Tick));
+            for (int i = r.Byte(); i > 0; i--) s.Stuck.Add((r.Int(), r.Byte()));
             for (int i = r.Count(MaxNotes); i > 0; i--)
             {
                 var n = new Note { Number = r.Int(), Tick = s.Tick - r.Int(), Kind = (NoteKind)r.Byte(), What = r.Byte(), A = r.Int(), B = r.Int() };

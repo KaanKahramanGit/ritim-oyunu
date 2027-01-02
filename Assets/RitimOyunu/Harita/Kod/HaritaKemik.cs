@@ -22,7 +22,7 @@ namespace RitimOyunu.Harita
             _kemik.Step();
             foreach (BoneHit h in _kemik.Hits)
             {
-                if (YapiMi(h.Target)) { if (h.Damage > 0) YapiHasar(h.Owner, h.Target, h.Damage); continue; } // can gelmez, kıymık saplanmaz
+                if (YapiMi(h.Target)) { _sim.Sapped(h); if (h.Damage > 0) YapiHasar(h.Owner, h.Target, h.Damage); continue; } // can gelmez; yıkılandan kıymık sıçramaz
                 if (_taret.Find(h.Target) is Turret t) { _sim.Sapped(h); _taret.Hurt(t, h.Damage); continue; } // can gelmez; yıkılan taretten kıymık sıçramaz
                 if (!(YaratikBul(h.Target) is Yaratik m)) continue;
                 if (h.Damage > 0)
@@ -63,15 +63,16 @@ namespace RitimOyunu.Harita
                 foreach (int hedef in f.Bonds) if (HedefYeri(hedef, out Vector2 o)) BagDiz(E, o, ben, sag, ust);
             }
             if (Benim.Trait.Kind != TraitKind.Bones) return;
+            foreach (var b in Yapilar()) if (Gorur(b.Yer.x, b.Yer.y)) KiymikDiz(E, b.Yer, .4f, _sim.Splinters(Ben, b.No), sag, ust, 1.2f + b.Yari * 2); // gövdenin önünde, can çubuğunun altında
             foreach (Turret t in _taret.Turrets) { Vector2 p = Haritada(t.X, t.Z); if (Gorur(p.x, p.y)) KiymikDiz(E, p, TaretBoy * .6f, _sim.Splinters(Ben, t.TargetId), sag, ust); }
             foreach (Yaratik m in _v.Yaratiklar) // yaratıkta yalnız kendi kıymıkların
                 if (m.Var && m.C.MaxHealth > 0 && Gorur(m.gx, m.gy)) KiymikDiz(E, new Vector2(m.gx, m.gy), 1.6f + m.Govde, _sim.Splinters(Ben, ~m.C.Id), sag, ust);
         }
 
         /// <summary>Saplı her kıymık gövdenin çevresinde bir kemik ucu: kaç tane olduğu sayılır.</summary>
-        private void KiymikDiz(IzAgi E, Vector2 p, float boy, int sayi, Vector3 sag, Vector3 ust)
+        private void KiymikDiz(IzAgi E, Vector2 p, float boy, int sayi, Vector3 sag, Vector3 ust, float one = 1.2f)
         {
-            if (sayi <= 0) return; Vector3 o = Dunya(p.x, p.y, _v.Yukseklik(p.x, p.y)) + ust * boy - kamera.transform.forward * 1.2f;
+            if (sayi <= 0) return; Vector3 o = Dunya(p.x, p.y, _v.Yukseklik(p.x, p.y)) + ust * boy - kamera.transform.forward * one;
             for (int i = 0; i < sayi; i++)
             {
                 float q = (i - (sayi - 1) * .5f) * .36f; Vector3 d = sag * Mathf.Sin(q) + ust * Mathf.Cos(q), n = sag * Mathf.Cos(q) - ust * Mathf.Sin(q);
