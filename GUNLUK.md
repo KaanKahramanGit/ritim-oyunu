@@ -2,6 +2,14 @@
 
 En yeni kayıt en üsttedir. Bu dosyayı her push'tan sonra GitHub yazar; elle düzenlemeyin.
 
+## 02.01.2027 05:05 · Enfantsss · oneri-olum-sovalyesi
+
+**Değişen yerler:** Oyun kodu (6 dosya değişti); Harita ve karakterler (9 dosya değişti); Diğer dosyalar (3 dosya değişti); README (1 dosya değişti)
+
+**1 commit** (yeniden eskiye):
+
+- [b03a5df](https://github.com/KaanKahramanGit/ritim-oyunu/commit/b03a5df9cdc757ee4255e433d18509d4f4756884) Kıymıklar sura ve binaya da saplanır; Araf'ın yapıya inen düz vuruşu teraziyi oynatır · Enfantsss
+
 ## 02.01.2027 04:25 · Enfantsss · oneri-olum-sovalyesi
 
 **Değişen yerler:** Oyun kodu (9 dosya değişti); Harita ve karakterler (7 dosya değişti); Diğer dosyalar (5 dosya değişti); README (1 dosya değişti)
