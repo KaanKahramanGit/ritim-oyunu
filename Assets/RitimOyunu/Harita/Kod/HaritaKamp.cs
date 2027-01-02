@@ -163,9 +163,11 @@ namespace RitimOyunu.Harita
         {
             foreach (Yaratik m in _v.Yaratiklar)
             {
-                Creature c = m.C; if (c.MaxHealth <= 0 || !c.IsSolid || !c.IsTrial && !c.IsCamp && !(c.IsGuard && (int)c.Species % 4 == 3) && c.Health >= c.MaxHealth || c.IsCamp && c.Mood == Mood.Sleep || Mathf.Abs(m.gx - _x) > 60 || Mathf.Abs(m.gy - _y) > 60 || !Gorur(m.gx, m.gy)) continue;
+                Creature c = m.C; if (c.MaxHealth <= 0 || !c.IsSolid || !c.IsTrial && !c.IsCamp && !(c.IsGuard && (int)c.Species % 4 == 3) && c.Health >= c.MaxHealth && !SeckinGorunur(c) || c.IsCamp && c.Mood == Mood.Sleep || Mathf.Abs(m.gx - _x) > 60 || Mathf.Abs(m.gy - _y) > 60 || !Gorur(m.gx, m.gy)) continue;
                 bool boss = (int)c.Species % 4 == 3; Vector2 p = Ekran(m.gx, m.gy, _v.Yukseklik(m.gx, m.gy) + m.Tepe + .5f); float en = boss ? 150 : 70;
                 Cubuk(new Rect(p.x - en / 2, p.y - 10, en, boss ? 13 : 8), c.Health / c.MaxHealth, c.Afflictions.Count > 0 ? new Color(.52f, .66f, .16f) : Koruyucum(c) ? Yesil : Kan);
+                if (c.Shield > 0) Cubuk(new Rect(p.x - en / 2, p.y - 15, en, 5), c.Shield / (c.MaxHealth * yaratikAyari.Creatures.Elite.ShieldShare), new Color(.52f, .56f, 1));
+                if (SeckinGorunur(c)) Yazi(new Rect(p.x - 130, p.y - (c.IsTrial ? 43 : 30), 260, 18), SeckinYazi(c.Mods) + (c.Souls > 0 ? "  ×" + c.Souls : ""), 12, SeckinRenk(c.Mods), TextAnchor.UpperCenter, true);
                 int zehir = CreatureSim.PoisonStacks(c); if (zehir > 0) Yazi(new Rect(p.x + en / 2 + 4, p.y - (boss ? 13 : 15), 90, 18), ZehirYazisi(zehir), 12, ZehirYazi, TextAnchor.UpperLeft, true);
                 if (!c.IsTrial && !((c.IsCamp || c.IsGuard) && boss)) continue;
                 Yazi(new Rect(p.x - 110, p.y - (boss ? 48 : 27), 220, 18), m.Ad ?? m.Tur.ad, boss ? 17 : 12, boss ? Altin : Kagit, TextAnchor.UpperCenter, boss);
@@ -183,19 +185,20 @@ namespace RitimOyunu.Harita
             if (SavasVar) { if (Dugme(new Rect(x, y, 172, 34), "Kampa git (N)")) KampGit(); y += 40; }
             if (!KampVar) return;
             if (!Kampta) { if (Dugme(new Rect(x, y, 172, 34), "Deneme alanı")) AlanGit(); return; }
-            var r = new Rect(x, y, 172, 246); _alan.Add(r); Kutu(r, new Color(.08f, .067f, .055f, .86f)); Cerceve(r, Kagit);
+            var r = new Rect(x, y, 172, 286); _alan.Add(r); Kutu(r, new Color(.08f, .067f, .055f, .86f)); Cerceve(r, Kagit);
             Yazi(new Rect(x, y + 6, 172, 20), "Deneme alanı", 16, Altin, TextAnchor.UpperCenter, true);
             for (int i = 0; i < 3; i++) if (Dugme(new Rect(x + 10, y + 32 + i * 30, 152, 26), AileAd[i], _kampAile == i, 13)) OdaKomut(RoomAction.ShowFamily, i);
             float sure = _olcBas < 0 ? 0 : Mathf.Max(1, _olcSon - _olcBas);
             Yazi(new Rect(x + 12, y + 124, 150, 18), "Toplam hasar  " + System.Math.Round(_olcHasar), 13, Kagit); Yazi(new Rect(x + 12, y + 142, 150, 18), "Saniyede  " + (sure > 0 ? System.Math.Round(_olcHasar / sure, 1) : 0), 13, Kagit);
             if (Dugme(new Rect(x + 10, y + 166, 152, 32), "Yenile (R)", false, 14)) OdaKomut(RoomAction.RenewCamp);
             if (Dugme(new Rect(x + 10, y + 204, 152, 34), _yar.TrialsFight ? "Saldırıyorlar: açık" : "Saldırıyorlar: kapalı", _yar.TrialsFight, 13)) OdaKomut(RoomAction.SetTrialFight, _yar.TrialsFight ? 0 : 1);
+            if (!Misafir) SeckinDugme(new Rect(x + 10, y + 244, 152, 34));
         }
 
-        // ------------------------------------------------------------------ editör denemesi: "kamp git|alan|yenile|aile <n>|saldir <0-1>|savas ..."
+        // ------------------------------------------------------------------ editör denemesi: "kamp git|alan|yenile|aile <n>|saldir <0-1>|seckin <0-9>|savas ..."
         private string KampDene(string[] p)
         {
-            switch (p.Length > 1 ? p[1] : "") { case "git": _kampaGeldi = _t; KampGit(); break; case "alan": AlanGit(); break; case "saldir": OdaKomut(RoomAction.SetTrialFight, int.Parse(p[2])); break; case "savas": return SavasDene(p); case "yenile": KampYenile(); break; case "aile": OdaKomut(RoomAction.ShowFamily, int.Parse(p[2])); break; }
+            switch (p.Length > 1 ? p[1] : "") { case "git": _kampaGeldi = _t; KampGit(); break; case "alan": AlanGit(); break; case "seckin": SeckinSec(int.Parse(p[2])); break; case "saldir": OdaKomut(RoomAction.SetTrialFight, int.Parse(p[2])); break; case "savas": return SavasDene(p); case "yenile": KampYenile(); break; case "aile": OdaKomut(RoomAction.ShowFamily, int.Parse(p[2])); break; }
             var s = new List<string>(); foreach (Yaratik m in _kamp) if (m.C.IsAlive) s.Add($"{m.Tur.ad} {m.C.Health:0.0}/{m.C.MaxHealth:0} {m.C.Mood} etki {m.C.Afflictions.Count} uzak {Uz(m.x - _x, m.y - _y):0.0}");
             return $"kamp {_kampYeri} ben {_x:0} {_y:0} hasar {_olcHasar:0.0}: {string.Join("; ", s)}";
         }

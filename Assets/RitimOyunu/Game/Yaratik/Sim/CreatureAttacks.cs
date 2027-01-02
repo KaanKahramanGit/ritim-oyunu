@@ -38,6 +38,11 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <summary>Kaç daire düşer, ne kadar dağılır, aralarında kaç saniye vardır.</summary>
         public int Count = 1;
         public float Spread, Gap;
+        public AttackElement Element;
+        /// <summary>0 değilse yerde bu kadar saniye kalır ve içindekine Beat saniyede bir değer.</summary>
+        public float Lasts, Beat;
+        /// <summary>Değdiğini bu kadar saniye üşütüp yavaşlatır.</summary>
+        public float Chill;
     }
 
     /// <summary>Bir türün dövüşü: hızı ve saldırıları. Hızı 0 olan yerinden ayrılmaz.</summary>

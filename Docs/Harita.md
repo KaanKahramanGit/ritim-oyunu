@@ -377,6 +377,26 @@ Boynuzlular, batı Kayıplar, doğu ve güney Taş ailesi. Yürüyemeyen boss'la
 Kurallar `Game/Yaratik/Sim/CampWorld.cs` (hepsi), `CampSim.cs` (biri), `XpOrbs.cs` ve `CreatureSim.Fight.cs`; dalgalar, saldırılar ve tecrübe `Ayarlar/YaratikAyarlari.asset` içinde Camp ve Arms.
 `harita-dene`: `kamp savas git <sıra 0-22>|kapi|sandik|sifirla|kes|boss <hasar>|yer <doğu> <kuzey>`.
 
+### Seçkin yaratıklar
+
+2 Ocak 2027'de eklendi, **oynanıp onaylanmadı**; sayılar ÖNERİ. Element bölgelerinde gezen yaratıkların bir kısmı seçkin doğar: zorluk 3'te %5'i 1 mod, 4'te %8'i 2, 5'te %12'si 3 mod taşır. Karışık olmayan bölgede havuz iki modluktur. Liderler, kamplar, boss yerleri ve base koruyucuları sıradan kalır. Ölen ertesi sabah yeniden çekilir.
+
+| Bölge | Mod | Etki |
+| --- | --- | --- |
+| Buz | Buz İzi | Dövüşürken geçtiği yerde 5 sn kalır: yavaşlatır (%60 hız), az soğuk hasarı |
+| Buz | Kırılgan | Öldükten 1,5 sn sonra buz patlar: 12 hasar, 2 sn üşüme |
+| Yıldırım | Fırtına Çağıran | 5 sn'de bir, 1,2 sn önce işaretlenen yere yıldırım: 12 hasar |
+| Yıldırım | Kalkanlı | Canının yarısı kadar kalkan; 4 sn vurulmazsa dolar |
+| Ateş | Alev İzi | Dövüşürken geçtiği yerde 5 sn kalır: yarım saniyede 3 ateş hasarı |
+| Ateş | Erimiş | Öldükten 3 sn sonra patlar: 20 hasar |
+| Karanlık | Ruh Yiyen | 14 birim içinde ölen her yaratıkla %10 sert vurur, %10 iyileşir, en çok 5 |
+| Karanlık | Kan Emen | Verdiği hasarın 3 katı iyileşir; bloklanan vuruş beslemez |
+
+- Her mod canı %35 artırır. Adı ve ayağının altındaki halka modunu gösterir; pusudaki seçkin ele verilmez. Hasarlar bölge zorluğuyla çarpılır, elementi olan saldırıya o direnç işler, soğuk direnci üşümeyi de kısaltır.
+- Seçkin 3 kat sık eşya düşürür, her mod nadir eşya şansına %30 ekler.
+- **Deneme:** deneme alanında "Seçkin" düğmesi modları sırayla verir (sonuncusu hepsi); "Saldırıyorlar" da açık olmalı. Odada düğme yalnız kuranda vardır.
+- Kural `Game/Yaratik/Sim/CreatureSim.Elite.cs`, sayılar yaratık ayarındaki `Elite` alanı, görüntü `Kod/HaritaSeckin.cs`.
+
 ## Boss yerleri
 
 2 Ocak 2027'de eklendi, **oynanıp onaylanmadı**. Sekiz taş halkanın her birinde bir boss uyur. Canı ve hasarı bölgesinin zorluğundan gelir:

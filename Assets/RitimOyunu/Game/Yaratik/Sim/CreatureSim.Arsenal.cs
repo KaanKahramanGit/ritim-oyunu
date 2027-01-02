@@ -16,7 +16,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         {
             float might = 1;
             foreach (Affliction a in c.AfflictionList) might = Math.Min(might, a.Might);
-            return might * c.Power;
+            return might * c.Power * (1 + c.Souls * c.SoulMight);
         }
 
         /// <param name="lightly">Hasar uyandırır.</param>

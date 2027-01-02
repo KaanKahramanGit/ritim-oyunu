@@ -653,7 +653,7 @@ namespace RitimOyunu.Game.Combat.Sim
                     }
                     if (!ember) AddVenom(attacker, target, damage);
                 }
-                damage = Harm(target, damage * target.Stats.DamageTaken * Taken(settings.Element, target));
+                damage = Harm(target, damage * target.Stats.DamageTaken * Taken(hit.Element != DamageElement.None ? hit.Element : settings.Element, target));
                 CountHarm(IsNature(hit.Kind) ? null : attacker, target);
                 if (!IsNature(hit.Kind)) Dealt(attacker.Id, target.Id, damage, null);
                 if (settings.StaminaDamage > 0) Spend(target, settings.StaminaDamage * attacker.Stats.StaminaDamage);
@@ -667,7 +667,7 @@ namespace RitimOyunu.Game.Combat.Sim
         }
 
         /// <summary>Vuran bir oyuncu değildir: takım, oyuncunun gücü ve zehri karışmaz. Vuran yerine hedefin kendisi yazılabilir.</summary>
-        private static bool IsNature(RangedKind kind) => kind == RangedKind.FallingTree || kind == RangedKind.Creature || kind == RangedKind.CreatureSkill;
+        private static bool IsNature(RangedKind kind) => kind == RangedKind.FallingTree || kind == RangedKind.Creature || kind == RangedKind.CreatureSkill || kind == RangedKind.Ground;
 
         private static double DamageScale(RangedKind kind, Fighter attacker)
         {
@@ -680,6 +680,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 case RangedKind.Turret: // hasarı kurulurken belli olur
                 case RangedKind.FallingTree: // ağaç, kesenin gücüyle vurmaz
                 case RangedKind.Creature:
+                case RangedKind.Ground:
                 case RangedKind.CreatureSkill: return 1;
                 case RangedKind.Magnet:
                 case RangedKind.Ember:
@@ -708,6 +709,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 case RangedKind.Turret: return _settings.Turret;
                 case RangedKind.Creature: return _settings.Creature;
                 case RangedKind.CreatureSkill: return _settings.CreatureSkill;
+                case RangedKind.Ground: return _settings.Ground;
                 default: return _settings.Poison;
             }
         }

@@ -79,7 +79,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         private void Settle(Creature c, float health)
         {
             c.X = c.PrevX = c.SpotX; c.Y = c.PrevY = c.SpotY;
-            c.MaxHealth = c.Health = health;
+            c.MaxHealth = c.Health = health; c.Mods = CreatureMods.None; c.Shield = 0; c.Souls = 0;
             c.Sink = 0; c.PushEnd = 0; c.IsMoving = false;
             c.AfflictionList.Clear();
             Calm(c);
@@ -259,11 +259,24 @@ namespace RitimOyunu.Game.Yaratik.Sim
             _blows.Clear();
             foreach (DangerZone z in _zones)
             {
-                if (z.HitTick != Tick || z.Shape == AttackShape.Charge) continue; // Şeritte koşan yaratığın kendisi vurur
+                if (!HitsNow(z) || z.Shape == AttackShape.Charge) continue; // Şeritte koşan yaratığın kendisi vurur
                 for (int i = 0; i < _targets.Count; i++)
-                    if (Preys(z.Creature, i) && IsInside(z, _targets[i].X, _targets[i].Y)) _blows.Add(new CreatureBlow(z.Creature, z.Attack, i, z.X, z.Y));
+                    if (Preys(z.Creature, i) && IsInside(z, _targets[i].X, _targets[i].Y) && PatchBites(z, i)) _blows.Add(new CreatureBlow(z.Creature, z.Attack, i, z.X, z.Y));
             }
-            _zones.RemoveAll(z => Tick >= z.HitTick + ZoneTrace);
+            _zones.RemoveAll(z => Tick >= z.HitTick + Math.Max(ZoneTrace, Ticks(z.Attack.Lasts)));
+        }
+
+        private bool HitsNow(DangerZone z) => z.HitTick == Tick || Tick > z.HitTick && Tick < z.HitTick + Ticks(z.Attack.Lasts);
+
+        private readonly Dictionary<int, long> _patchNext = new Dictionary<int, long>();
+        /// <summary>Yerde kalan izler içindekine aralıklarla değer; üst üste binen aynı elementten izler tek sayılır.</summary>
+        private bool PatchBites(DangerZone z, int target)
+        {
+            if (z.Attack.Lasts <= 0) return true;
+            int key = target * 4 + (int)z.Attack.Element;
+            if (_patchNext.TryGetValue(key, out long next) && Tick < next) return false;
+            _patchNext[key] = Tick + Ticks(z.Attack.Beat);
+            return true;
         }
 
         private static bool IsInside(DangerZone z, float x, float y)

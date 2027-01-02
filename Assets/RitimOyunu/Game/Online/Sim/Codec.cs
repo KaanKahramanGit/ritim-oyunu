@@ -52,6 +52,7 @@ namespace RitimOyunu.Game.Online.Sim
                 AddEffect(kit.Trait.Angel, "Melek");
                 AddFields(kit.Trait, ref key);
             }
+            AddEffect(CombatSim.Chill, CombatSim.ChillName);
             if (weapons != null) foreach (WeaponSettings w in weapons) Add(w, ref key);
             unchecked { SettingsKey = key * 31 + (int)Math.Round(heroes.HealthPerLevel * 1000) + heroes.MaxLevel * 7 + heroes.XpPerLevel * 101 + heroes.XpGrowth * 1009; }
         }
@@ -437,8 +438,9 @@ namespace RitimOyunu.Game.Online.Sim
         {
             bool life = c.MaxHealth > 0, alive = c.Mood != Mood.Dead;
             w.Int(c.Id); w.Byte((int)c.Mood);
-            w.Flags(c.IsMoving, c.IsStirring, c.IsAfflicted, life, c.Watching >= 0, c.Poisons > 0);
+            w.Flags(c.IsMoving, c.IsStirring, c.IsAfflicted, life, c.Watching >= 0, c.Poisons > 0, c.Mods != CreatureMods.None);
             if (c.Poisons > 0) w.Byte(Math.Min(c.Poisons, MaxPoisons));
+            if (c.Mods != CreatureMods.None) { w.Byte((int)c.Mods); w.Byte(c.Souls); w.Float(c.Shield); }
             if (life) { w.Float(c.Health); w.Float(c.MaxHealth); w.Float(c.Taken); }
             if (!alive) return; // ölünün yeri görünmez
             w.Float(c.X); w.Float(c.Y); w.Angle(Math.Atan2(c.FaceX, c.FaceY) * 180 / Math.PI); w.Byte((int)Math.Round(Math.Min(1, Math.Max(0, c.Sink)) * 255));
@@ -452,6 +454,7 @@ namespace RitimOyunu.Game.Online.Sim
             int flags = r.Byte();
             c.IsMoving = (flags & 1) != 0; c.IsStirring = (flags & 2) != 0; c.IsAfflicted = (flags & 4) != 0;
             if ((flags & 32) != 0) c.Poisons = r.Byte();
+            if ((flags & 64) != 0) { c.Mods = (CreatureMods)r.Byte(); c.Souls = r.Byte(); c.Shield = r.Float(); }
             if ((flags & 8) != 0) { c.Health = r.Float(); c.MaxHealth = r.Float(); c.Taken = r.Float(); }
             if (c.Mood == Mood.Dead) return c;
             c.X = r.Float(); c.Y = r.Float();

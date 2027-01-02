@@ -46,9 +46,9 @@ namespace RitimOyunu.Game.Yaratik.Sim
         // ---- Kurulum ----
 
         /// <param name="tier">Bölgenin zorluğu, 1-5: canı ve hasarı değiştirir. 3, sayıların yazıldığı hâlidir.</param>
-        public Clan AddClan(Family family, float x, float y, bool isBoss, int tier = 3)
+        public Clan AddClan(Family family, float x, float y, bool isBoss, int tier = 3, CreatureMods mods = CreatureMods.None)
         {
-            var clan = new Clan { Id = _clans.Count, Family = family, X = x, Y = y, IsBoss = isBoss, Tier = tier };
+            var clan = new Clan { Id = _clans.Count, Family = family, X = x, Y = y, IsBoss = isBoss, Tier = tier, ModPool = mods };
             _clans.Add(clan);
             return clan;
         }
@@ -108,6 +108,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
                 case Species.Carved: Set(c, Mood.Guard); break;
             }
             c.PrevX = c.X; c.PrevY = c.Y;
+            SetMods(c, RollMods(c));
         }
 
         /// <summary>Kampından yürüyerek gidilebilen, istenen uzaklıkta bir yere koyar.</summary>
@@ -143,6 +144,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
                 if (c.IsShow) { StepShow(c); continue; }
                 StepAfflictions(c);
                 if (StepHeld(c)) continue;
+                if (c.Mods != CreatureMods.None && c.IsAlive) StepElite(c);
                 if (c.IsCamp || c.IsGuard || c.IsTrial && TrialsFight) { StepFoe(c); continue; }
                 if (c.IsTrial) { StepTrial(c); continue; }
                 if (!c.IsAlive) { if (day > c.DeadDay && morning) Revive(c); continue; }

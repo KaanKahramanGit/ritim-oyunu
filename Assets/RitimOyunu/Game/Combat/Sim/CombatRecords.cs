@@ -42,7 +42,7 @@ namespace RitimOyunu.Game.Combat.Sim
         }
     }
 
-    public enum RangedKind { Arrow, Magic, Drum, Poison, HeavyArrow, HeavyMagic, HeavyDrum, HeavyPoison, FallingTree, Creature, CreatureSkill, ThrownWeapon, Magnet, Ember, Weapon, Minion, Turret }
+    public enum RangedKind { Arrow, Magic, Drum, Poison, HeavyArrow, HeavyMagic, HeavyDrum, HeavyPoison, FallingTree, Creature, CreatureSkill, ThrownWeapon, Magnet, Ember, Weapon, Minion, Turret, Ground }
 
     /// <summary>Haritadaki bir merminin ya da alanın bir dövüşçüye değdiği. Sonucuna CombatSim karar verir.</summary>
     public readonly struct RangedHit
@@ -69,7 +69,7 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Yakından vuran yaratık (~Id): yansıtılan hasar ona döner. Yoksa CombatSim.NoTarget.</summary>
         public readonly int Source;
 
-        public RangedHit(RangedKind kind, int attacker, int target, double fromX, double fromZ, double damage = 0, double pull = 0, double pullDirection = 0, int source = CombatSim.NoTarget)
+        public RangedHit(RangedKind kind, int attacker, int target, double fromX, double fromZ, double damage = 0, double pull = 0, double pullDirection = 0, int source = CombatSim.NoTarget, DamageElement element = DamageElement.None)
         {
             Source = source;
             Pull = pull;
@@ -83,7 +83,7 @@ namespace RitimOyunu.Game.Combat.Sim
             Ability = null;
             Power = 1;
             Weapon = null;
-            Element = DamageElement.None;
+            Element = element;
             IsPinned = false;
         }
 

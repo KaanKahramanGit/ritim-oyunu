@@ -180,6 +180,8 @@ namespace RitimOyunu.Game.Combat.Sim
         public RangedSettings Creature = new RangedSettings { Damage = 5, Stagger = 0.15, CanBeBlocked = true, BlockedCost = 12, StartsFight = true };
         /// <summary>Yaratığın yerde uyarısı görünen yeteneği: bloklanmaz, alandan çıkarak ya da dash ile kaçılır.</summary>
         public RangedSettings CreatureSkill = new RangedSettings { Damage = 15, Stagger = 0.4, StartsFight = true, Push = 1 };
+        /// <summary>Seçkin yaratığın yerde bıraktığı iz: sendeletmez, bloklanmaz. Hasarı ve elementi yaratık ayarlarından gelir.</summary>
+        public RangedSettings Ground = new RangedSettings { Damage = 1, StartsFight = true };
         public double HeavyPoisonTime = 2;
         /// <summary>Gazın merkezinin atana uzaklığı.</summary>
         public double HeavyPoisonDistance = 1.5;
@@ -269,6 +271,7 @@ namespace RitimOyunu.Game.Combat.Sim
             copy.Fists = Fists.Clone();
             copy.Creature = Creature.Clone();
             copy.CreatureSkill = CreatureSkill.Clone();
+            copy.Ground = Ground.Clone();
             return copy;
         }
     }

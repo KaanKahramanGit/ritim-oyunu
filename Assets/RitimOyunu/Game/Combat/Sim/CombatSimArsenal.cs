@@ -761,6 +761,15 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Yerdeki bir alanın içinde durana etkisi; her tikte yenilenir.</summary>
         internal void Soak(int id, int source, AbilityEffect effect) => AddEffect(_fighters[id], effect, "Silah", source, 1, 1);
 
+        /// <summary>Üşütür: yürüyüşü yavaşlar. Soğuk direnci süreyi kısaltır, kısa olan uzunu kesmez.</summary>
+        public void ChillFor(int id, double seconds)
+        {
+            Fighter fighter = _fighters[id];
+            double time = seconds * fighter.Stats.ColdTaken;
+            ActiveEffect old = fighter.EffectList.Find(e => e.Effect == Chill && e.Source == id);
+            if (time > 0 && (old == null || old.EndTick < Tick + ToTicks(time))) AddEffect(fighter, Chill, ChillName, id, 1, 1, time);
+        }
+
         /// <summary>Bir isabet sayılı güçlendirmeyi, bir darbe yemek sayılı korumayı tüketir.</summary>
         private void CountHarm(Fighter attacker, Fighter target)
         {

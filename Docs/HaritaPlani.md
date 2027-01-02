@@ -214,10 +214,50 @@ Tablonun haritadaki karşılığı, zorluk 1'den 5'e:
 **YENİ:** her başlangıç kampına yaklaşık 80 birim uzağa bir küçük yatak eklendi; ilk base için zor bölgeye gitmek gerekmez.
 
 - H1, H2 ve H3 bu tabloyu kullanır. Bu yüzden tablo ve veriye işlenmesi H2 ile birlikte yapılır, aşağıdaki etkiler sonraya kalır.
-- Buz, yıldırım, ateş ve karanlık bugün yalnız görüntüdür. Planlanan: hasar, direnç ve yavaşlatma.
+- Buz, yıldırım, ateş ve karanlığın zemini bugün yalnız görüntüdür, seçkin yaratıkları elementini taşır. Planlanan: hasar, direnç ve yavaşlatma.
 - KARAR: haritada kaya, asit, uçurum gibi tehlikeler olur.
 - **AÇIK:** hangi bölge ne yapsın? Etki sürekli mi, yalnız belirli yerlerde mi? Direnç nereden gelsin?
   ÖNERİ: bölge durduğun için can götürmesin; tehlike yerde görünen yerlerden gelsin ("her riskin okunabilir olması" ilkesi).
+
+**Bölge tehlikeleri (ÖNERİ, 2 Ocak 2027, Rol 1 ile konuşuldu; kodda yok).** Bölge, durduğun için can götürmez; tehlike yerde görülür. Her bölgede dört tehlike vardır:
+
+| Bölge | 1. Sık gelen | 2. Yerde duran | 3. Zorlayan | 4. Büyük olay |
+| --- | --- | --- | --- | --- |
+| Buz | Sarkıt düşmesi: gölgesi büyür, düşer | Çatlayan buz: 1,5 sn durursan kırılır, donarsın | Kaygan zemin: durunca kayarsın | Tipi (20 sn): görüş daralır, üşüme birikir; ateş başı ve yapı arkası korur |
+| Yıldırım | Yıldırım: işaretten 1,2 sn sonra düşer, stamina da götürür | Yüklü taş: yakınında dövüşülünce dolar, boşalır | Top yıldırım: yavaşça sana süzülür, yaklaşınca patlar; rakibin üstüne çekilebilir | Fırtına (15 sn): yıldırımlar yürüyen bir hat hâlinde gelir |
+| Ateş | Alev fışkırması: çatlak parlar, patlar | Kor zemin: üstünde kaldıkça yakar | Gaz cebi: ateş, büyü ya da alev değince patlar | Kül yağmuru (20 sn): açıkta iksir yarı etkili, yeni korlar çıkar |
+| Karanlık | Gölge eli: yerden uzanır, 1 sn tutar; dash kurtarır | Lanetli çember: can yenilenmez, verdiğin hasar %20 artar | Fısıltı: ışıksız 10 sn kalınca gölgeler sana yönelir, yaratıklar uzaktan fark eder | Karartı (15 sn): ışıklar söner, gölgeler avlanır; fener korur |
+
+- Zorluk 3'te ilk ikisi, 4'te üçüncüsü, 5'te dördüncüsü de çıkar. Yeşil bölge güvenlidir, base'in içinde tehlike çıkmaz.
+- Karışık bölge iki elementin tehlikelerini daha seyrek taşır ve birleştirir: yıldırım buzda yayılır, gaz cebini patlatır; kor zemin karanlıkta ışık verir; karanlıkta çatlayan buz yalnız ışıkta görünür.
+- Her tehlike en az 1 sn, büyük olay 10 sn önce haber verir. Aynı anda tek büyük olay olur, arası en az 3 dakikadır. Bir tehlike canın en çok %30'unu alır, aynısı 2 sn içinde iki kez vurmaz.
+- Direnç hasarı ve süreyi azaltır, en çok %75. Yaratıklar da etkilenir; son vuran oyuncu yoksa eşya düşmez. **İkisi de onay bekliyor.**
+- Yapım sırası: altyapı, yıldırım, alev fışkırması; sonra yerde duranlar ve gaz cebi; sonra top yıldırım, sarkıt, fısıltı; sonra büyük olaylar; en son birleşimler, gölge eli, kaygan zemin.
+
+**Bölge laneti ve yaratık modları (ÖNERİ, 2 Ocak 2027).** PoE haritaları ve benzer oyunlar örnek alındı.
+
+*Bölge laneti:* maç başında her bölge, elementinin üç lanetinden birini çeker (zorluk 5: iki). Bölgeye girince ve büyük haritada yazar. Can götürmez, alışkanlık bozar.
+
+| Bölge | Lanetler |
+| --- | --- |
+| Buz | stamina %25 yavaş dolar / dash %25 pahalı / yavaşlatmalar iki kat uzun |
+| Yıldırım | yetenek beklemesi %20 uzun / yaratıklar %20 hızlı saldırır / yaratık mermileri ikiye bölünür |
+| Ateş | iksir %40 az dolar / ölen yaratık yerde kor bırakır / alınan ateş hasarı %25 fazla |
+| Karanlık | alınan iyileşme %40 az / yaratıklar ışıksız oyuncuya %20 sert vurur / canın yarısının üstü kendiliğinden dolmaz |
+
+**Seçkinlerin ilk sekiz modu kodda (2 Ocak 2027, oynanıp onaylanmadı):** Buz İzi, Kırılgan, Fırtına Çağıran, Kalkanlı, Alev İzi, Erimiş, Ruh Yiyen, Kan Emen ([Harita.md](Harita.md), "Seçkin yaratıklar"). Öteki sekiz mod, lanetler ve bölge tehlikeleri kodda yok.
+
+*Yaratık modları:* seçkin yaratık, bölgesinden 1 (zorluk 3), 2 (4) ya da 3 (5) mod taşır; adı ve rengi modunu söyler. Oran: zorluk 3'te %5, 4'te %8, 5'te %12.
+
+| Bölge | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- |
+| Buz | Buz İzi: geçtiği yer yavaşlatır | Buz Hapsi: çevrene buz duvarı örer, bir yanı açık | Kırılgan: ölünce 1,5 sn sonra buz patlar | Don Zırhı: ilk 3 darbeyi yarıya indirir |
+| Yıldırım | Fırtına Çağıran: sana işaretli yıldırım indirir | Yüklü: vurdukça kıvılcım saçar | Işınlanan: arkana geçer, yeri önce parlar | Kalkanlı: canının yarısı kalkandır, vurulmazsa dolar |
+| Ateş | Alev İzi: geçtiği yer yanar | Magma Zırhı: zırhı kırılınca patlar | Erimiş: öldükten 3 sn sonra patlar | Kül Nefesi: yakınında iksir içilmez |
+| Karanlık | Ruh Yiyen: yakınında ölen her yaratıkla güçlenir | Ruh Bağı: ölünce yakınındaki iki ölüyü kaldırır | Örten: çevresindekileri gizler | Kan Emen: verdiği hasarla iyileşir |
+
+- Ödül tehlikeyle artar: bölgedeki her lanet +%15, yaratığın her modu +%30 nadir eşya şansı; seçkin yaratığın düşürme ihtimali üç kat.
+- Yasak birleşimler: Işınlanan + Buz Hapsi, Kalkanlı + Don Zırhı, Erimiş + Kırılgan. Hasarı geri yansıtan mod yoktur.
 
 *Bitti: oyuncu daha zor bölgeye, daha değerli kaynak için bilerek gidiyor.*
 

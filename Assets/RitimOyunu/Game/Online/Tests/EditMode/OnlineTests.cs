@@ -97,7 +97,7 @@ namespace RitimOyunu.Game.Online.Tests
                 f.Form = BodyForm.Angel; f.FormEnd = 5400; f.Balance = -40; f.Shield = 12.5; f.ShieldEnd = 5100;
                 f.Cooldowns.Add(new FighterState.Cooldown { Key = heroes.Kits[i].Abilities[1], StartTick = 4800, EndTick = 5300 });
             }
-            s.Creatures.Add(new CreatureState { Id = 12, X = 5, Y = 6, FaceX = 0.6f, FaceY = 0.8f, Mood = Mood.Charge, Health = 40, MaxHealth = 60, Taken = 20, IsMoving = true, Watching = 1, IsAfflicted = true, Poisons = 3 });
+            s.Creatures.Add(new CreatureState { Id = 12, X = 5, Y = 6, FaceX = 0.6f, FaceY = 0.8f, Mood = Mood.Charge, Health = 40, MaxHealth = 60, Taken = 20, IsMoving = true, Watching = 1, IsAfflicted = true, Poisons = 3, Mods = (CreatureMods)136, Souls = 4, Shield = 12.5f });
             s.Creatures.Add(new CreatureState { Id = 13, Mood = Mood.Dead, MaxHealth = 60, Taken = 60, Watching = -1 });
             s.Creatures.Add(new CreatureState { Id = 14, X = 1, Y = 2, Mood = Mood.Calm, Health = 60, MaxHealth = 60, Watching = OnlineRules.MaxPlayers + 2 }); // tarete bakıyor
             s.Turrets.Add(new TurretState { Slot = 2, Number = 40, Owner = 1, X = 3.5, Z = -4.5, Facing = 90, Health = 31.5, AngerEnd = 5100, ShotTick = 4990, ShotX = 7, ShotZ = -4 });
@@ -157,6 +157,7 @@ namespace RitimOyunu.Game.Online.Tests
             Assert.IsTrue(s.Camp.Orbs.Count == 1 && s.Camp.Orbs[0].Id == 7 && s.Camp.Orbs[0].Amount == 20 && s.Camp.Orbs[0].IsGold && s.Camp.Orbs[0].Y == 4);
             Assert.IsTrue(s.Dangers.Count == 1 && s.Dangers[0].Creature == 12 && s.Dangers[0].Attack == 1 && s.Dangers[0].Start == -10 && s.Dangers[0].Hit == 25 && s.Dangers[0].Radius == 4.5f);
             Assert.AreEqual(0.8, s.Dangers[0].DirY, 0.001);
+            Assert.IsTrue(s.Creatures[0].Mods == (CreatureMods)136 && s.Creatures[0].Souls == 4 && s.Creatures[0].Shield == 12.5f && s.Creatures[2].Mods == CreatureMods.None);
             Assert.IsTrue(s.Creatures[0].Poisons == 3 && s.Creatures[0].IsAfflicted && s.Creatures[0].Health == 40 && s.Creatures[2].Poisons == 0 && s.Creatures[2].Watching == OnlineRules.MaxPlayers + 2);
             TurretState t = s.Turrets.Single();
             Assert.IsTrue(t.Slot == 2 && t.Number == 40 && t.Owner == 1 && t.X == 3.5 && t.Z == -4.5 && t.Health == 31.5 && t.AngerEnd == 5100 && t.ShotTick == 4990 && t.ShotX == 7 && t.ShotZ == -4);

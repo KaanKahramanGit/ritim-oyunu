@@ -57,11 +57,11 @@ namespace RitimOyunu.Game.Ganimet.Sim
 
         /// <summary>Ölen yaratığın bıraktığı.</summary>
         /// <param name="tier">Yaratığın kampının zorluğu: silah düşme ihtimalini değil nadirliğini değiştirir.</param>
-        public static Drop Roll(LootSettings settings, LootRole role, int tier, Func<double> random, double luck = 1)
+        public static Drop Roll(LootSettings settings, LootRole role, int tier, Func<double> random, double luck = 1, double chance = 1)
         {
             DropRow row = settings.Drops[(int)role];
             bool material = random() < row.Material;
-            return new Drop(material, random() < row.Weapon ? Grade(settings, tier, random, luck) : (LootGrade?)null);
+            return new Drop(material, random() < row.Weapon * chance ? Grade(settings, tier, random, luck) : (LootGrade?)null);
         }
 
         private static int Clamp(int tier) => Math.Max(1, Math.Min(LootSettings.MaxTier, tier));

@@ -111,6 +111,12 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public bool IsMoving { get; internal set; }
         /// <summary>Sergideki örnek: hareketlerini sırayla gösterir, oyuna karışmaz.</summary>
         public bool IsShow { get; internal set; }
+        /// <summary>Seçkinse modları; sıradan yaratıkta None.</summary>
+        public CreatureMods Mods { get; internal set; }
+        /// <summary>Canından önce giden kalkan.</summary>
+        public float Shield { get; internal set; }
+        /// <summary>Ruh Yiyen'in topladıkları.</summary>
+        public int Souls { get; internal set; }
         public bool IsAlive => Mood != Mood.Dead;
         /// <summary>Vurulabilir ve yolu kapatır.</summary>
         public bool IsSolid => IsAlive && Sink < 0.8f;
@@ -127,6 +133,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         internal bool ClearHome;
         internal bool IsProvoked; internal long FightUntil, NextFight, HurtAt; // Gezenlerin dövüşü
         internal float Power = 1;               // Bölge zorluğunun hasar çarpanı
+        internal float TrailX, TrailY, SoulMight; internal bool TrailFlip; internal long NextBolt; // Seçkinlerin izi, ruhları ve yıldırımı
         internal long HeldEnd, CharmEnd, CharmStrike; internal bool HeldLightly; // uyutan ve büyüleyen silahlar
         internal readonly long[] Ready = new long[8]; // Saldırılarının yeniden hazır olduğu tikler
         internal int Struck;                    // Süren hücumun vurduğu oyuncular, bit bit
@@ -168,6 +175,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public bool IsBoss { get; internal set; }
         /// <summary>Bulunduğu bölgenin zorluğu, 1-5.</summary>
         public int Tier { get; internal set; } = 3;
+        /// <summary>Üyelerinin seçkin doğunca taşıyabileceği modlar; bölgenin elementinden gelir.</summary>
+        public CreatureMods ModPool { get; internal set; }
         public RaidState Raid { get; internal set; }
         /// <summary>Baskının hedefi, yoksa -1.</summary>
         public int RaidVillage { get; internal set; } = -1;

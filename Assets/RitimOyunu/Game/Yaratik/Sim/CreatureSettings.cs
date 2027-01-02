@@ -164,6 +164,9 @@ namespace RitimOyunu.Game.Yaratik.Sim
         // Base'in koruyucu boss'u
         public GuardSettings Guard = new GuardSettings();
 
+        // Bölgelerin seçkin yaratıkları
+        public EliteSettings Elite = new EliteSettings();
+
         public bool IsNight(float hour) => hour >= NightStart || hour < NightEnd;
     }
 }

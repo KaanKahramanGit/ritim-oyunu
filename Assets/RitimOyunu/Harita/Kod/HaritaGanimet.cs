@@ -41,7 +41,8 @@ namespace RitimOyunu.Harita
         private void GanimetDusur(Creature c, int olduren)
         {
             if (Misafir) return;
-            Drop d = Loot.Roll(Ganimet, (LootRole)((int)c.Species % 4), c.Clan.Tier, GanimetZari, olduren >= 0 ? Guc(olduren).Luck : 1);
+            int mod = CreatureSim.ModCount(c.Mods); // seçkin daha çok ve daha iyi düşürür
+            Drop d = Loot.Roll(Ganimet, (LootRole)((int)c.Species % 4), c.Clan.Tier, GanimetZari, (olduren >= 0 ? Guc(olduren).Luck : 1) * (1 + mod * yaratikAyari.Creatures.Elite.LuckPerMod), mod > 0 ? yaratikAyari.Creatures.Elite.DropScale : 1);
             ItemSettings silah = d.Weapon is LootGrade g ? Bench.Pick(_esyaAyar, Kademe(g), GanimetZari) : null;
             if (silah == null && !d.Material) return;
             if (Online) // odada yere düşen ortaktır: herkes görür, ilk alan alır

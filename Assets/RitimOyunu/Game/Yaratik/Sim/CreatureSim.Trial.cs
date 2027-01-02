@@ -33,7 +33,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
                 if (c.Family == family) ResetTrial(c); else Hide(c);
         }
 
-        private void ResetTrial(Creature c) => Settle(c, _set.TrialHealth[(int)c.Species]);
+        private void ResetTrial(Creature c) { Settle(c, _set.TrialHealth[(int)c.Species]); SetMods(c, TrialMods); }
 
         private const float TrialRoam = 9;
         /// <summary>Kampın yeri öteki yaratıklara kapalıdır; kamptakiler de yerlerinden çok uzağa itilmez. Saldıran daha geniş dolaşır.</summary>
@@ -98,14 +98,17 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <summary>Canını düşürür; bitince öldürür.</summary>
         private void Hurt(Creature c, float damage, int source = -1)
         {
-            c.Taken += Math.Min(damage, c.Health); c.HurtAt = Tick;
+            float held = Math.Min(c.Shield, damage);
+            c.Taken += held + Math.Min(damage - held, c.Health); c.HurtAt = Tick;
             if (c.HeldLightly && damage > 0) c.HeldEnd = 0;
+            c.Shield -= held; damage -= held;
             c.Health -= damage;
             if (c.Health > 0) return;
             c.Health = 0;
             Set(c, Mood.Dead); c.Attack = null; c.IsFighting = c.IsProvoked = false; DropZones(c);
             c.DeadDay = c.IsTrial || c.IsCamp || c.IsGuard ? int.MaxValue : Day;
             _events.Add(new CreatureEvent(CreatureEventKind.Died, c, c.X, c.Y, source));
+            EliteDeath(c);
         }
     }
 }

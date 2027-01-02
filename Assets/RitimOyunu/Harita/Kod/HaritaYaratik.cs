@@ -55,7 +55,7 @@ namespace RitimOyunu.Harita
             foreach (Yaratik m in _v.Yaratiklar)
             {
                 var ev = new Vector2(m.hx, m.hy);
-                if (!kamp.TryGetValue(ev, out Clan k)) kamp[ev] = k = _yar.AddClan((Family)(m.tur / 4), m.hx, m.hy, false, Loot.Tier(Ganimet, _v.Bolge(m.hx, m.hy)));
+                if (!kamp.TryGetValue(ev, out Clan k)) kamp[ev] = k = _yar.AddClan((Family)(m.tur / 4), m.hx, m.hy, false, Loot.Tier(Ganimet, _v.Bolge(m.hx, m.hy)), BolgeModlari(m.hx, m.hy));
                 m.C = _yar.Add(k, (Species)m.tur, m.x, m.y, m.Govde); m.Yerles();
             }
         }
@@ -222,6 +222,7 @@ namespace RitimOyunu.Harita
                     E.Daire(o, sag, ust, 2.6f * t, new Color(1, .55f, .2f, .10f)); E.Daire(o, sag, ust, 1.4f * t, new Color(1, .62f, .25f, .18f)); E.Daire(o, sag, ust, .45f * t, new Color(1, .82f, .45f, .55f));
                 }
                 if (!Gorur(m.gx, m.gy)) continue;
+                if (SeckinGorunur(c)) SeckinHalka(E, m);
                 if (c.IsStirring && c.Sink > .5f)
                 {
                     float guc = c.Mood == Mood.Rumble ? 1.5f : 1;
@@ -285,10 +286,15 @@ namespace RitimOyunu.Harita
             }
         }
 
-        // ------------------------------------------------------------------ editör denemesi: "yaratik sergi | durum | git <tür> [zorluk] | vur <hasar> [tür]"; son ikisi gezenler içindir
+        // ------------------------------------------------------------------ editör denemesi: "yaratik sergi | durum | seckin | git <tür> [zorluk] | vur <hasar> [tür]"; son ikisi gezenler içindir
         private string YaratikDene(string[] p)
         {
             if (p.Length > 1 && p[1] == "sergi") YaratikSergiGit();
+            if (p.Length > 1 && p[1] == "seckin") // en yakın seçkinin yanına gider, hepsini sayar
+            {
+                Yaratik s = null; int n = 0, hepsi = 0; foreach (Yaratik m in _v.Yaratiklar) { if (m.C.IsAlive && !m.C.IsTrial && !m.C.IsShow && !m.C.IsCamp) hepsi++; if (!SeckinGorunur(m.C) || m.C.IsTrial) continue; n++; if (s == null || Uz(m.C.X - _x, m.C.Y - _y) < Uz(s.C.X - _x, s.C.Y - _y)) s = m; }
+                if (s == null) return "seçkin yok"; Git(s.C.X + 5, s.C.Y + 2); GorGuncelle(); return $"{n} seçkin / {hepsi}, en yakını {s.Tur.ad} zorluk {s.C.Clan.Tier} [{SeckinYazi(s.C.Mods)}] can {s.C.Health:0}/{s.C.MaxHealth:0} kalkan {s.C.Shield:0}";
+            }
             if (p.Length > 2)
             {
                 int sayi = int.Parse(p[2]), zor = p.Length > 3 ? int.Parse(p[3]) : 0; Yaratik en = null; float u = float.MaxValue; bool git = p[1] == "git";

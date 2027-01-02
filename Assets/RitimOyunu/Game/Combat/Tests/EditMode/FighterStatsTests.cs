@@ -236,5 +236,35 @@ namespace RitimOyunu.Game.Combat.Tests
             Assert.Greater(plain, Hit(CombatAction.Attack, 1));
             Assert.AreEqual(plain * 1.5, Hit(CombatAction.AttackHold, 1.5), 1e-9);
         }
+
+        [Test]
+        public void ChillSlowsAndColdResistanceShortensIt()
+        {
+            var sim = new CombatSim(new CombatSettings());
+            sim.Add(0, 0, 0);
+            sim.Add(0, 50, 0);
+            sim.SetStats(1, new FighterStats { ColdTaken = 0.5 });
+            sim.ChillFor(0, 2);
+            sim.ChillFor(0, 0.5); // kısa olan uzunu kesmez
+            sim.ChillFor(1, 2);
+            Assert.AreEqual(0.6, sim.MoveScale(0), 1e-9);
+            Steps(sim, 90);
+            Assert.AreEqual(0.6, sim.MoveScale(0), 1e-9);
+            Assert.AreEqual(1, sim.MoveScale(1), 1e-9);
+            Steps(sim, 40);
+            Assert.AreEqual(1, sim.MoveScale(0), 1e-9);
+        }
+
+        [Test]
+        public void GroundHitsUseTheirElementAndDoNotStagger()
+        {
+            var sim = new CombatSim(new CombatSettings());
+            sim.Add(0, 0, 0);
+            sim.SetStats(0, new FighterStats { FireTaken = 0.5 });
+            sim.Report(new RangedHit(RangedKind.Ground, 0, 0, 0, 0, 10, element: DamageElement.Fire));
+            sim.Step();
+            Assert.AreEqual(95, sim.Fighters[0].Health, 1e-6);
+            Assert.AreEqual(FighterPhase.Free, sim.Fighters[0].Phase);
+        }
     }
 }

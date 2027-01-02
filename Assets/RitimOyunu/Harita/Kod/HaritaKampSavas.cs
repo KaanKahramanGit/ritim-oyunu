@@ -206,7 +206,13 @@ namespace RitimOyunu.Harita
         {
             foreach (CreatureBlow b in _yar.Blows)
                 if (b.Target >= _yarHedef.Length) { if (_taret.At(b.Target - _yarHedef.Length) is Turret t) _taret.Hurt(t, b.Attack.Damage * CreatureSim.Might(b.Creature)); }
-                else if (b.Target < _sim.Fighters.Count && _sim.CanBeHit(b.Target)) _sim.Report(new RangedHit(b.Attack.IsSkill ? RangedKind.CreatureSkill : RangedKind.Creature, b.Target, b.Target, b.X / Olcek, -b.Y / Olcek, b.Attack.Damage * CreatureSim.Might(b.Creature), source: b.Attack.Shape == AttackShape.Rain ? CombatSim.NoTarget : ~b.Creature.Id)); // uzaktan atılan dikenli kalkandan dönmez
+                else if (b.Target < _sim.Fighters.Count && _sim.CanBeHit(b.Target))
+                {
+                    double hasar = b.Attack.Damage * CreatureSim.Might(b.Creature); bool mod = b.Attack.Element != AttackElement.None;
+                    _sim.Report(new RangedHit(b.Attack.Lasts > 0 ? RangedKind.Ground : b.Attack.IsSkill ? RangedKind.CreatureSkill : RangedKind.Creature, b.Target, b.Target, b.X / Olcek, -b.Y / Olcek, hasar, source: mod || b.Attack.Shape == AttackShape.Rain ? CombatSim.NoTarget : ~b.Creature.Id, element: (DamageElement)(int)b.Attack.Element)); // uzaktan atılan dikenli kalkandan dönmez
+                    if (b.Attack.Chill > 0) _sim.ChillFor(b.Target, b.Attack.Chill);
+                    if (b.Attack.IsSkill || !_sim.Fighters[b.Target].IsBlocking) _yar.Feed(b.Creature, (float)hasar);
+                }
         }
 
         /// <summary>Vuruşun değdiği kutular kırılır.</summary>
@@ -268,6 +274,7 @@ namespace RitimOyunu.Harita
             {
                 if (z.HitTick != _yar.Tick || !Gorur(z.X, z.Y, 10)) continue;
                 float ses = Mathf.Clamp01(1.05f - Uz(z.X - _x, z.Y - _y) / 40), don = Mathf.Atan2(z.DirX, -z.DirY); bool boss = (int)z.Creature.Species % 4 == 3;
+                if (z.Attack.Element != AttackElement.None) { SeckinIndi(z, ses); continue; }
                 switch (z.Shape)
                 {
                     case AttackShape.Swing: IzOynat(Iz.Yay, z.X + z.DirX * z.Radius * .35f, z.Y + z.DirY * z.Radius * .35f, z.Radius * .7f, z.Radius * .9f, .3f, KizilAk, don); Cal(_sesAgir, ses * .4f); break;
@@ -290,8 +297,9 @@ namespace RitimOyunu.Harita
             float simdi = _yar.Tick + (float)_dunyaSaati.Blend;
             foreach (DangerZone z in _yar.Zones)
             {
-                if (simdi < z.StartTick || simdi >= z.HitTick || Uz(z.X - _x, z.Y - _y) > 75) continue;
-                float p = Mathf.Clamp01((simdi - z.StartTick) / Mathf.Max(1, z.HitTick - z.StartTick)), yon = Mathf.Atan2(z.DirX, -z.DirY); Color c = z.Attack.IsSkill ? Isaret : Duzu;
+                if (simdi < z.StartTick || Uz(z.X - _x, z.Y - _y) > 75) continue;
+                if (simdi >= z.HitTick) { if (z.Attack.Lasts > 0) IzLekesi(E, z, simdi); continue; }
+                float p = Mathf.Clamp01((simdi - z.StartTick) / Mathf.Max(1, z.HitTick - z.StartTick)), yon = Mathf.Atan2(z.DirX, -z.DirY); Color c = z.Attack.Element != AttackElement.None ? ElementRenk(z.Attack.Element) : z.Attack.IsSkill ? Isaret : Duzu;
                 switch (z.Shape)
                 {
                     case AttackShape.Swing: float yari = z.Attack.Arc * .5f * Mathf.Deg2Rad; YerSerit(E, z.X, z.Y, 0, z.Radius * p, yon - yari, yon + yari, Alfa(c, .22f), 16); YerSerit(E, z.X, z.Y, z.Radius - .16f, z.Radius, yon - yari, yon + yari, Alfa(c, .75f), 16); break;

@@ -19,6 +19,9 @@ namespace RitimOyunu.Game.Combat.Sim
         public AbilityEffect Venom => _venom;
         /// <summary>Simyacının düz vuruşunun bıraktığı zehir.</summary>
         public AbilityEffect Brew => _brew;
+        /// <summary>Üşüme: yaratıkların buzlu saldırıları bırakır. Süresi saldırıdan gelir, buradaki bir saniyedir.</summary>
+        public static readonly AbilityEffect Chill = new AbilityEffect { Duration = 1, MoveSpeed = 0.6 };
+        public const string ChillName = "Üşüme";
         public const string BrewName = "Zehirli Şişe";
 
         /// <summary>Odaya giren, boş yeri doldurur: canı dolu başlar, beklemesi yoktur.</summary>
