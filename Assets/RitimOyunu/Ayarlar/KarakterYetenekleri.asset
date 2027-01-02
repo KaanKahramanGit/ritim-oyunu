@@ -55,6 +55,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -65,6 +66,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -113,6 +115,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 5
         Delay: 0
         Channel: 0
@@ -123,6 +126,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -171,6 +175,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -181,6 +186,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -229,6 +235,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 5
         Delay: 0
         Channel: 0
@@ -239,6 +246,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 8
           MoveSpeed: 1
@@ -289,6 +297,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 1
@@ -299,6 +308,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -347,6 +357,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 1
@@ -357,6 +368,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -411,6 +423,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -421,6 +434,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -469,6 +483,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -479,6 +494,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 5
           MoveSpeed: 0.85
@@ -527,6 +543,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -537,6 +554,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -585,6 +603,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -595,6 +614,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 1
+        Frees: 0
         SelfEffect:
           Duration: 6
           MoveSpeed: 1
@@ -645,6 +665,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -655,6 +676,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 7
           MoveSpeed: 0.6
@@ -703,6 +725,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -713,6 +736,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 5
           MoveSpeed: 1.15
@@ -769,6 +793,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 5
         Delay: 0
         Channel: 0
@@ -779,6 +804,7 @@ MonoBehaviour:
         Safe: 1
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -827,6 +853,7 @@ MonoBehaviour:
         Count: 1
         Speed: 20
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -837,6 +864,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -885,6 +913,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -895,6 +924,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 4
           MoveSpeed: 1.3
@@ -943,6 +973,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -953,6 +984,7 @@ MonoBehaviour:
         Safe: 1
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1003,6 +1035,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 5
         Delay: 0
         Channel: 0
@@ -1013,6 +1046,7 @@ MonoBehaviour:
         Safe: 1
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1061,6 +1095,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 5
         Delay: 0
         Channel: 0
@@ -1071,6 +1106,7 @@ MonoBehaviour:
         Safe: 1
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1125,6 +1161,7 @@ MonoBehaviour:
         Count: 3
         Speed: 20
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -1135,6 +1172,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1183,6 +1221,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: -5
         Delay: 0
         Channel: 0
@@ -1193,6 +1232,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 3
           MoveSpeed: 1.2
@@ -1241,6 +1281,7 @@ MonoBehaviour:
         Count: 1
         Speed: 26
         Pierce: 1
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -1251,6 +1292,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1299,6 +1341,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0.7
         Channel: 0
@@ -1309,6 +1352,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1359,6 +1403,7 @@ MonoBehaviour:
         Count: 5
         Speed: 20
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -1369,6 +1414,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1417,6 +1463,7 @@ MonoBehaviour:
         Count: 3
         Speed: 24
         Pierce: 1
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -1427,6 +1474,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1483,6 +1531,7 @@ MonoBehaviour:
         Count: 1
         Speed: 13
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -1493,6 +1542,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1541,6 +1591,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -1551,6 +1602,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1599,6 +1651,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 6
         Delay: 0
         Channel: 0
@@ -1609,6 +1662,7 @@ MonoBehaviour:
         Safe: 1
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1657,6 +1711,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 1.2
         Channel: 0
@@ -1667,6 +1722,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1717,6 +1773,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 1
@@ -1727,6 +1784,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1775,6 +1833,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -1785,6 +1844,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1841,6 +1901,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -1851,6 +1912,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -1899,6 +1961,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -1909,6 +1972,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 6
           MoveSpeed: 1
@@ -1957,6 +2021,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -1967,6 +2032,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 8
           MoveSpeed: 1.15
@@ -2015,6 +2081,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -2025,6 +2092,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 10
           MoveSpeed: 1
@@ -2075,6 +2143,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 1
@@ -2085,6 +2154,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 1.2
           MoveSpeed: 1
@@ -2133,6 +2203,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -2143,6 +2214,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 32
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2197,6 +2269,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0.6
         Channel: 0
@@ -2207,6 +2280,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2255,6 +2329,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -2265,6 +2340,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2313,6 +2389,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0.6
         Channel: 0
@@ -2323,6 +2400,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2371,6 +2449,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0.6
         Channel: 0
@@ -2381,6 +2460,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2431,6 +2511,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0.6
         Channel: 0
@@ -2441,6 +2522,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2489,6 +2571,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0.7
         Channel: 0
@@ -2499,6 +2582,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2555,6 +2639,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -2565,6 +2650,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2613,6 +2699,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0.6
         Channel: 0
@@ -2623,6 +2710,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2671,6 +2759,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0.8
         Channel: 0
@@ -2681,6 +2770,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2729,6 +2819,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -2739,6 +2830,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2789,6 +2881,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0.8
         Channel: 0
@@ -2799,6 +2892,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2847,6 +2941,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 1.2
         Channel: 0
@@ -2857,6 +2952,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -2947,6 +3043,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -2957,6 +3054,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -3044,6 +3142,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0.6
         Channel: 0
@@ -3054,6 +3153,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -3141,6 +3241,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -3151,6 +3252,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -3238,6 +3340,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0.6
         Channel: 0
@@ -3248,6 +3351,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -3337,6 +3441,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0.6
         Channel: 0
@@ -3347,6 +3452,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -3434,6 +3540,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0.6
         Channel: 0
@@ -3444,6 +3551,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -3574,6 +3682,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -3584,6 +3693,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -3671,6 +3781,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -3681,6 +3792,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -3768,6 +3880,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 4
         Delay: 0
         Channel: 0
@@ -3778,6 +3891,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -3840,7 +3954,7 @@ MonoBehaviour:
           Count: 0
           Health: 0
       - Name: "H\xFCk\xFCm"
-        Description: "Terazi bir u\xE7taysa 12 saniye o uca d\xF6n\xFC\u015F\xFCrs\xFCn: \u015Feytan ya da melek. De\u011Filse 6 saniye sald\u0131r\u0131 h\u0131z\u0131n ve g\xFCc\xFCn artar."
+        Description: "Terazi bir u\xE7taysa 12 saniye o uca d\xF6n\xFC\u015F\xFCrs\xFCn: \u015Feytan ya da melek. De\u011Filse 6 saniye sald\u0131r\u0131 h\u0131z\u0131n ve g\xFCc\xFCn artar. \xDCst\xFCndeki k\xF6t\xFC etkilerden kurtulursun; i\xE7inde durdu\u011Fun alan\u0131nki geri gelir."
         Shape: 0
         Type: 0
         Element: 0
@@ -3865,6 +3979,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -3875,6 +3990,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 1
         SelfEffect:
           Duration: 6
           MoveSpeed: 1
@@ -3939,7 +4055,7 @@ MonoBehaviour:
       MasterySlot: 3
       Masteries:
       - Name: "D\xFC\u015Fm\xFC\u015F"
-        Description: "Terazi iki kat h\u0131zl\u0131 dolar; daha s\u0131k d\xF6n\xFC\u015F\xFCrs\xFCn."
+        Description: "Terazi iki kat h\u0131zl\u0131 dolar; daha s\u0131k d\xF6n\xFC\u015F\xFCrs\xFCn. \xDCst\xFCndeki k\xF6t\xFC etkilerden kurtulursun; i\xE7inde durdu\u011Fun alan\u0131nki geri gelir."
         Shape: 0
         Type: 0
         Element: 0
@@ -3964,6 +4080,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -3974,6 +4091,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 1
         SelfEffect:
           Duration: 6
           MoveSpeed: 1
@@ -4036,7 +4154,7 @@ MonoBehaviour:
           Count: 0
           Health: 0
       - Name: "Ba\u015Fkald\u0131r\u0131"
-        Description: "\u0130ki yan\u0131 da reddeder: terazi k\u0131r\u0131l\u0131r, hep insan kal\u0131rs\u0131n ve s\xFCrekli g\xFC\xE7l\xFCs\xFCn. Bas\u0131nca 10 saniye daha da g\xFC\xE7lenir, zehirden ve yava\u015Flatmadan kurtulursun."
+        Description: "\u0130ki yan\u0131 da reddeder: terazi k\u0131r\u0131l\u0131r, hep insan kal\u0131rs\u0131n ve s\xFCrekli g\xFC\xE7l\xFCs\xFCn. Bas\u0131nca 10 saniye daha da g\xFC\xE7lenirsin. \xDCst\xFCndeki k\xF6t\xFC etkilerden kurtulursun; i\xE7inde durdu\u011Fun alan\u0131nki geri gelir."
         Shape: 0
         Type: 0
         Element: 0
@@ -4061,6 +4179,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -4070,7 +4189,8 @@ MonoBehaviour:
         Unstoppable: 0
         Safe: 0
         Heal: 0
-        Cleanses: 1
+        Cleanses: 0
+        Frees: 1
         SelfEffect:
           Duration: 10
           MoveSpeed: 1.1
@@ -4161,6 +4281,7 @@ MonoBehaviour:
           Count: 1
           Speed: 18
           Pierce: 0
+          BlastsAtEnd: 0
           Dash: 0
           Delay: 0
           Channel: 0
@@ -4171,6 +4292,7 @@ MonoBehaviour:
           Safe: 0
           Heal: 0
           Cleanses: 0
+          Frees: 0
           SelfEffect:
             Duration: 0
             MoveSpeed: 1
@@ -4258,6 +4380,7 @@ MonoBehaviour:
           Count: 1
           Speed: 22
           Pierce: 0
+          BlastsAtEnd: 0
           Dash: 0
           Delay: 0
           Channel: 0
@@ -4268,6 +4391,7 @@ MonoBehaviour:
           Safe: 0
           Heal: 0
           Cleanses: 0
+          Frees: 0
           SelfEffect:
             Duration: 0
             MoveSpeed: 1
@@ -4355,6 +4479,7 @@ MonoBehaviour:
           Count: 1
           Speed: 18
           Pierce: 0
+          BlastsAtEnd: 0
           Dash: 5
           Delay: 0
           Channel: 0
@@ -4365,6 +4490,7 @@ MonoBehaviour:
           Safe: 0
           Heal: 0
           Cleanses: 0
+          Frees: 0
           SelfEffect:
             Duration: 0
             MoveSpeed: 1
@@ -4429,7 +4555,7 @@ MonoBehaviour:
       - Name: "Melek"
         Abilities:
         - Name: "I\u015F\u0131k M\u0131zra\u011F\u0131"
-          Description: "Delip ge\xE7en m\u0131zrak; de\u011Fdi\u011Fine m\xFCh\xFCr b\u0131rak\u0131r."
+          Description: "Delip ge\xE7en m\u0131zrak; de\u011Fdi\u011Fine m\xFCh\xFCr b\u0131rak\u0131r, menzilinin sonunda patlar."
           Shape: 4
           Type: 2
           Element: 0
@@ -4454,6 +4580,7 @@ MonoBehaviour:
           Count: 1
           Speed: 24
           Pierce: 1
+          BlastsAtEnd: 1
           Dash: 0
           Delay: 0
           Channel: 0
@@ -4464,6 +4591,7 @@ MonoBehaviour:
           Safe: 0
           Heal: 0
           Cleanses: 0
+          Frees: 0
           SelfEffect:
             Duration: 0
             MoveSpeed: 1
@@ -4551,6 +4679,7 @@ MonoBehaviour:
           Count: 1
           Speed: 18
           Pierce: 0
+          BlastsAtEnd: 0
           Dash: 0
           Delay: 0
           Channel: 0
@@ -4561,6 +4690,7 @@ MonoBehaviour:
           Safe: 0
           Heal: 0
           Cleanses: 0
+          Frees: 0
           SelfEffect:
             Duration: 0
             MoveSpeed: 1
@@ -4648,6 +4778,7 @@ MonoBehaviour:
           Count: 1
           Speed: 18
           Pierce: 0
+          BlastsAtEnd: 0
           Dash: 5
           Delay: 0
           Channel: 0
@@ -4658,6 +4789,7 @@ MonoBehaviour:
           Safe: 0
           Heal: 0
           Cleanses: 0
+          Frees: 0
           SelfEffect:
             Duration: 0
             MoveSpeed: 1
@@ -4804,6 +4936,7 @@ MonoBehaviour:
         Count: 5
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -4814,6 +4947,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -4922,6 +5056,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -4932,6 +5067,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -5040,6 +5176,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 4.5
         Delay: 0
         Channel: 0
@@ -5050,6 +5187,7 @@ MonoBehaviour:
         Safe: 1
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -5158,6 +5296,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -5168,6 +5307,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0.5
           MoveSpeed: 1.1
@@ -5278,6 +5418,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 1
@@ -5288,6 +5429,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1
@@ -5396,6 +5538,7 @@ MonoBehaviour:
         Count: 1
         Speed: 18
         Pierce: 0
+        BlastsAtEnd: 0
         Dash: 0
         Delay: 0
         Channel: 0
@@ -5406,6 +5549,7 @@ MonoBehaviour:
         Safe: 0
         Heal: 0
         Cleanses: 0
+        Frees: 0
         SelfEffect:
           Duration: 0
           MoveSpeed: 1

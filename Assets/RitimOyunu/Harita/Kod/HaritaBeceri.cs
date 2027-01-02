@@ -493,7 +493,8 @@ namespace RitimOyunu.Harita
             if (a.Element != DamageElement.None) s.Add(("Element: " + (a.Element == DamageElement.Fire ? "ateş" : a.Element == DamageElement.Cold ? "buz" : "yıldırım"), 13, a.Element == DamageElement.Fire ? Ates : a.Element == DamageElement.Cold ? Buz : Altin));
             if (a.SelfEffect.Hidden) s.Add((Say(a.SelfEffect.Duration) + " sn görünmezsin; vurunca ya da yetenek kullanınca biter", 13, Mor));
             if (a.Safe) s.Add(("Sürerken sana vurulamaz", 13, Altin));
-            if (a.Cleanses) s.Add(("Üstündeki zehri ve yavaşlatmayı siler", 13, Yesil));
+            if (a.Frees) s.Add(("Kıymık, yavaşlatma, korku, sendeleme, zehir ve hasar kaybını siler; sendelerken de basılır", 13, Yesil));
+            else if (a.Cleanses) s.Add(("Üstündeki zehri ve yavaşlatmayı siler", 13, Yesil));
             string b = Etki(a.SelfEffect, st.BuffPower), h = Etki(a.TargetEffect, 1);
             if (a.SelfEffect.Duration > 0 && b.Length > 0) s.Add(("Sana, " + Say(a.SelfEffect.Duration) + " sn: " + b, 13, Yesil));
             if (a.TargetEffect.Duration > 0 && h.Length > 0) s.Add(("Değdiğine, " + Say(a.TargetEffect.Duration) + " sn: " + h, 13, Kagit));

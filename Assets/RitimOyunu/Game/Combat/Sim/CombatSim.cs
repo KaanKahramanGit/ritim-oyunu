@@ -346,6 +346,7 @@ namespace RitimOyunu.Game.Combat.Sim
             AdvanceSwap(fighter);
             CoolDown(fighter);
             AdvanceArsenal(fighter);
+            TryBreakFree(fighter);
             if (fighter.Phase != FighterPhase.Free && Tick >= fighter.PhaseEnd)
             {
                 switch (fighter.Phase)

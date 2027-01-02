@@ -85,6 +85,20 @@ namespace RitimOyunu.Game.Combat.Sim
             Emit(CombatEventKind.AbilityStarted, fighter);
         }
 
+        /// <summary>
+        /// Sendelerken basılan kurtuluş yeteneği hemen çıkar: hazırlığı olsaydı iptal edilip bedelsiz kurtulunurdu. Bedel ve bekleme işler.
+        /// </summary>
+        private void TryBreakFree(Fighter fighter)
+        {
+            if (fighter.Phase != FighterPhase.Staggered || fighter.IsAsleep || fighter.Stamina <= 0) return;
+            if (fighter.Pressed != CombatAction.Ability || Tick - fighter.PressTick > ToTicks(_settings.InputMemory)) return;
+            if (!IsReady(fighter.Id, fighter.PressSlot) || !Ability(fighter.Id, fighter.PressSlot).Ability.Frees) return;
+            fighter.PressTick = Fighter.Never;
+            fighter.PushDistance = 0;
+            StartAbility(fighter);
+            Cast(fighter);
+        }
+
         /// <summary>Hazırlık bitti: mana ve bekleme ancak şimdi başlar, iptal edilen yetenek beklemeye girmez.</summary>
         private void Cast(Fighter fighter)
         {
@@ -97,10 +111,10 @@ namespace RitimOyunu.Game.Combat.Sim
             CarryRune(fighter, ability.Element);
             Enter(fighter, FighterPhase.Strike, ToTicks(ability.Strike));
             fighter.IsChannelling = ability.Channel;
-            if (ability.Cleanses)
+            if (ability.Cleanses || ability.Frees) // içinde durulan alan etkisini kendi vuruşunda yeniden bırakır
             {
                 fighter.Gas.Clear();
-                if (fighter.EffectList.RemoveAll(e => e.Source != fighter.Id) > 0) Combine(fighter);
+                if (fighter.EffectList.RemoveAll(e => e.Source != fighter.Id && (ability.Frees || e.Name != SplinterName)) > 0) Combine(fighter);
             }
             if (ability.Heal > 0) HealBy(fighter, ability.Heal * fighter.CastingPower * fighter.Stats.HealPower);
             CastTrait(fighter);

@@ -94,11 +94,15 @@ Kâhin'in sersemletmesinden ya da korkusundan kurtulan 4 sn ikisine de dayanır.
 
 | Tuş | İnsan | Şeytan (12 sn, +%25 saldırı hızı ve gücü, her 3. silah vuruşu +%50) | Melek (12 sn, +%30 yetenek gücü, +%10 zırh) |
 | --- | --- | --- | --- |
-| 1 | Kızıl Pençe: 16 hasar, 20 şeytana | Parçala: 3 x 7, 4 sn kan izi: o hedefe verilen hasarın %20'si can | Işık Mızrağı: delip geçer, 20 hasar, 4 sn mühür |
+| 1 | Kızıl Pençe: 16 hasar, 20 şeytana | Parçala: 3 x 7, 4 sn kan izi: o hedefe verilen hasarın %20'si can | Işık Mızrağı: delip geçer, 20 hasar, 4 sn mühür; menzil sonunda patlar (1,2 m, 10 hasar) |
 | 2 | Işık Halkası: 8 hasar, 20 kalkan, iter, 20 meleğe | Zincir: 10 hasar, çeker | Yargı Halkası: 18 hasar, mühürlüye +10 |
 | 3 | Kanat Hamlesi: 4 m, içinden geçtiğine 10 hasar, 10 ağır basan yana | Çakılma: 16 hasar, yavaşlatır | Göğün İnişi: 14 hasar, mühürlüde mızrak hemen hazır |
 | 4 | Hüküm: uçtaysa dönüştürür, değilse 6 sn +%10 güç | | |
 | Ustalık (4) | Düşmüş: terazi iki kat hızlı / Başkaldırı: hiç dönüşmez, sürekli güçlü, basınca 10 sn daha güçlü | | |
+
+**Ultinin kurtarması (2 Ocak 2027, istek üzerine):** Hüküm, Düşmüş ve Başkaldırı üstündeki kıymık, yavaşlatma, korku, sendeleme, zehir ve hasar azalmasını siler.
+Araf bir alanın içindeyse (Kemik Kafes, Çark Tuzağı, Kar Fırtınası, zehir bulutu, girdap) etki silinir ama alan sıradaki vuruşunda yeniden bırakır; alandan çıkmadan kurtulunmaz.
+Sendelerken ya da korkmuşken de basılır ve o zaman hazırlıksız çıkar, mana ve bekleme işler (ÖNERİ). Uyku ve tükenme listede olmadığı için onlardan kurtarmaz.
 
 Meleğin yetenek hasarının %30'u kalkan olur (en çok 25, 4 sn); her yetenekten sonraki ilk silah vuruşu 8 fazla vurur.
 
@@ -115,7 +119,7 @@ en çok 4 kıymık 5 m içindeki en yakın düşmana sıçrar. Kıymık hedefte 
 
 Konuşulmadan seçilenler (hepsi ÖNERİ):
 - Ulaşabileceği kimse yokken Ruh Çekimi tuşu çıkmaz, bedel alınmaz.
-- Zehri ve yavaşlatmayı silen yetenek (Meydan Okuma, Başkaldırı) kıymıkları da siler.
+- Zehri ve yavaşlatmayı silen Meydan Okuma kıymıkları silmez; Araf'ın ultisi siler (2 Ocak 2027, istek üzerine).
 - Dört yeteneği de uzaktan işleyenler gibi kimseyi savaşa zorlamaz.
 - Kafesin kenarında titreyene 0,5 sn'de en çok bir kez işler. Kafes, sahibi ölünce kalkar. Bağ duvarın arkasına da uzanır.
 - Kıymıkların her birini bloklamak 6 stamina, Ruh Çekimi'ni bloklamak 25 stamina götürür.

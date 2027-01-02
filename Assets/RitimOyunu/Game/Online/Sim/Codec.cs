@@ -101,7 +101,7 @@ namespace RitimOyunu.Game.Online.Sim
             AddFields(a.Cage, ref key);
             foreach (double v in new[] { (double)a.Shape, (double)a.Type, a.Windup, a.Strike, a.Recovery, a.Damage, a.Hits, a.Range, a.Radius, a.Cooldown, a.Dash, a.Speed, a.Push, a.MoveScale, a.SelfEffect.Duration, a.TargetEffect.Duration,
                 a.HealthCost, a.HealthShare, a.HealPerTarget, a.CalmTime, a.CharmTime, a.Shield, a.ShieldTime, a.Balance, a.BalanceOnward, a.BalanceRate, a.FormTime, (double)a.Mark, a.SealBonus,
-                a.Spreads ? 1 : 0, a.BreaksBalance ? 1 : 0, a.SealRefreshes ? 1 : 0, a.Splinters, a.Interval, a.ManaPerSecond, a.TargetEffect.MoveSpeed })
+                a.Spreads ? 1 : 0, a.BreaksBalance ? 1 : 0, a.SealRefreshes ? 1 : 0, a.BlastsAtEnd ? 1 : 0, a.Frees ? 1 : 0, a.Splinters, a.Interval, a.ManaPerSecond, a.TargetEffect.MoveSpeed })
                 unchecked { key = key * 31 + (int)Math.Round(v * 1000); }
         }
 

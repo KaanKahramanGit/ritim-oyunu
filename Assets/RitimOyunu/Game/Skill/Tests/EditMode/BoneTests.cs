@@ -79,6 +79,21 @@ namespace RitimOyunu.Game.Skill.Tests
         }
 
         [Test]
+        public void CleansingKeepsTheSplinters()
+        {
+            var s = new Scene(Drain, (0, 3));
+            s.Sim.SetAbilities(1, new[] { new AbilitySlot(new AbilitySettings { Name = "Arınma", Windup = 0.1, Cooldown = 1, Cleanses = true }) }, new TraitSettings());
+            s.Stick(1, 5);
+            s.Sim.Report(new RangedHit(new AbilitySettings { Name = "Yavaşlatma", Damage = 1, CanBeBlocked = false, TargetEffect = new AbilityEffect { Duration = 5, MoveSpeed = 0.5 } }, 1, 0, 1, 0, 0));
+            s.Run(0.1);
+            Assert.AreEqual(2, s.Sim.Fighters[1].Effects.Count);
+            s.Press(0, by: 1, aim: 180);
+            s.Run(0.5);
+            Assert.AreEqual(1, s.Sim.Fighters[1].Effects.Count); // yavaşlatma silindi
+            Assert.AreEqual(5, s.Sim.Splinters(0, 1));
+        }
+
+        [Test]
         public void BlockedShardDoesNotStick()
         {
             var s = new Scene(Drain, (0, 3));

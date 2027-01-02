@@ -91,6 +91,8 @@ namespace RitimOyunu.Game.Combat.Sim
         public double Speed = 18;
         /// <summary>Mermi değdiğinin içinden geçip gider.</summary>
         public bool Pierce;
+        /// <summary>Kimsede bitmese de durduğu yerde büyücünün temel saldırısı gibi patlar (CombatSettings.Magic).</summary>
+        public bool BlastsAtEnd;
         /// <summary>Darbe sürerken alınan yol. Eksiyse geri.</summary>
         public double Dash;
         /// <summary>Yerdeki alanın ilk vuruşuna kadar geçen süre; kaçmak için görülür.</summary>
@@ -114,6 +116,8 @@ namespace RitimOyunu.Game.Combat.Sim
         public double Heal;
         /// <summary>Çıktığı anda başkasının verdiği zehir ve yavaşlatmaları siler.</summary>
         public bool Cleanses;
+        /// <summary>Cleanses'ın tamı: saplı kıymıkları da siler; sendelerken ya da korkmuşken basılabilir, o zaman hazırlıksız çıkar. Uykudan kurtarmaz.</summary>
+        public bool Frees;
         public AbilityEffect SelfEffect = new AbilityEffect();
         public AbilityEffect TargetEffect = new AbilityEffect();
 
