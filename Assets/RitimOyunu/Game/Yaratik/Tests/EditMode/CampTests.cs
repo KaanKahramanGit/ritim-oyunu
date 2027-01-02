@@ -15,8 +15,9 @@ namespace RitimOyunu.Game.Yaratik.Tests
             public readonly Plain Land = new Plain();
             public readonly CreatureSettings Set = new CreatureSettings();
             public readonly CreatureSim Sim;
+            public readonly CampWorld World;
             public readonly CampSim Camp;
-            public readonly CampPlan Plan = new CampPlan(400, 500);
+            public readonly CampPlan Plan;
             public readonly CreatureTarget[] Players = { new CreatureTarget { LookY = 1 }, new CreatureTarget { LookY = 1, IsIgnored = true } };
             public readonly List<CampEvent> Seen = new List<CampEvent>();
             public readonly List<CreatureBlow> Blows = new List<CreatureBlow>();
@@ -25,7 +26,8 @@ namespace RitimOyunu.Game.Yaratik.Tests
             public Rig(uint seed = 5, float size = 1)
             {
                 Sim = new CreatureSim(Land, Set, seed);
-                Camp = new CampSim(Sim, Set, Land, Plan, s => size, seed);
+                World = new CampWorld(Sim, Set, Land, new[] { new CampSite(400, 500, Family.Horned, 3) }, s => size, seed);
+                Camp = World.Camps[0]; Plan = Camp.Plan;
                 Put(0, 0, -6);
             }
 
@@ -39,9 +41,9 @@ namespace RitimOyunu.Game.Yaratik.Tests
                 {
                     each?.Invoke();
                     Sim.Step(Players, None, 12, 1);
-                    Camp.Step(Players);
-                    Blows.AddRange(Sim.Blows); Seen.AddRange(Camp.Events);
-                    Camp.ClearEvents(); Sim.ClearEvents();
+                    World.Step(Players);
+                    Blows.AddRange(Sim.Blows); Seen.AddRange(World.Events);
+                    World.ClearEvents(); Sim.ClearEvents();
                 }
             }
 
@@ -117,6 +119,23 @@ namespace RitimOyunu.Game.Yaratik.Tests
             CreatureAttack[] attacks = new CreatureSettings().Arms[(int)Species.GreatHorn].Attacks;
             foreach (CreatureAttack a in attacks.Where(a => a.IsSkill))
                 Assert.LessOrEqual((a.Shape == AttackShape.Slam ? a.Radius * 0.5f : a.Radius) + 0.6f, (a.Windup - 0.3f) * 14.3f); // 0,3 sn tepki
+        }
+
+        /// <summary>Saldıran yaratık oyuncu uzaktayken yakındaki tarete vurur; saldırmayan onu hiç görmez.</summary>
+        [Test]
+        public void OnlyFightingCreaturesSeeTurrets()
+        {
+            foreach (bool fight in new[] { true, false })
+            {
+                var sim = new CreatureSim(new Plain(), new CreatureSettings(), 7);
+                sim.AddTrial(Species.Carved, 400, 400, 1);
+                sim.SetTrialsFight(fight);
+                var targets = new[] { new CreatureTarget { X = 440, Y = 400, LookY = 1, IsIgnored = true }, new CreatureTarget { X = 402, Y = 400, LookY = 1, IsIgnored = true, IsTurret = true }, new CreatureTarget { X = 401, Y = 400, IsIgnored = true } };
+                var blows = new List<CreatureBlow>();
+                for (int i = 0; i < 360; i++) { sim.Step(targets, new List<VillageSpot>(), 12, 1); blows.AddRange(sim.Blows); sim.ClearEvents(); }
+                Assert.AreEqual(fight, blows.Count > 0);
+                Assert.IsTrue(blows.TrueForAll(b => b.Target == 1)); // boş yuva hedef olmaz
+            }
         }
 
         [Test]
@@ -235,9 +254,9 @@ namespace RitimOyunu.Game.Yaratik.Tests
             Assert.AreEqual(0, rig.Camp.KeyHolder);
             Assert.IsFalse(rig.Camp.OpenChest(0, rig.Players)); // uzaktan da
             rig.Players[0].X = rig.Plan.ChestX; rig.Players[0].Y = rig.Plan.ChestY + 3;
-            int before = rig.Camp.Orbs.Sum(o => o.Amount);
+            int xp = Lying(rig, false), gold = Lying(rig, true);
             Assert.IsTrue(rig.Camp.OpenChest(0, rig.Players));
-            Assert.AreEqual(before + 100, rig.Camp.Orbs.Sum(o => o.Amount));
+            Assert.AreEqual(xp + 100, Lying(rig, false)); Assert.AreEqual(gold + rig.Set.Camp.ChestGold, Lying(rig, true));
             Assert.AreEqual(CampStage.Open, rig.Camp.Stage);
         }
 
@@ -299,8 +318,8 @@ namespace RitimOyunu.Game.Yaratik.Tests
             rig.Run(10, () => { foreach (Creature c in rig.Camp.Pack) if (c.IsAlive) Assert.IsTrue(rig.Plan.Yard.Contains(c.X, c.Y)); });
             Assert.AreEqual(0, rig.Blows.Count);
             Creature cub = rig.Camp.Pack.First(c => c.IsAlive);
-            Assert.IsFalse(rig.Camp.CanHurt(cub, 400, 510));
-            Assert.IsTrue(rig.Camp.CanHurt(cub, 400, 480));
+            Assert.IsFalse(rig.World.CanHurt(cub, 400, 510));
+            Assert.IsTrue(rig.World.CanHurt(cub, 400, 480));
         }
 
         /// <summary>Uzun bir savaşta kimse çitin, kutunun ya da çadırın içine girmez; boss kendi alanından çıkmaz ama avludakini de vurur.</summary>
@@ -349,12 +368,12 @@ namespace RitimOyunu.Game.Yaratik.Tests
             foreach (int side in new[] { -1, 1 })
             {
                 float x = 390, y = 500 + side * 0.3f;
-                Assert.IsTrue(rig.Camp.Push(ref x, ref y, 0.6f) > 0);
+                Assert.IsTrue(rig.World.Push(ref x, ref y, 0.6f) > 0);
                 Assert.AreEqual(500 + side * 1.3f, y, 0.01);
                 Assert.IsFalse(rig.Camp.IsBlocked(x, y, 0.59f));
             }
             float a = 300, b = 300;
-            Assert.AreEqual(0, rig.Camp.Push(ref a, ref b, 0.6f), 0);
+            Assert.AreEqual(0, rig.World.Push(ref a, ref b, 0.6f), 0);
             foreach (var s in CampPlan.SpawnSpots.Select(rig.Plan.At)) Assert.IsFalse(rig.Camp.IsBlocked(s.X, s.Y, 1)); // kimse eşyanın içine doğmaz
             Assert.IsFalse(rig.Camp.IsBlocked(rig.Plan.BossX, rig.Plan.BossY, 2.5f));
         }
@@ -368,11 +387,11 @@ namespace RitimOyunu.Game.Yaratik.Tests
             rig.Put(0, 0, -30);
             Assert.IsTrue(rig.Camp.Break(0, 0));
             Assert.IsFalse(rig.Camp.Break(0, 0));
-            Assert.AreEqual(5, rig.Camp.Orbs.Sum(o => o.Amount));
+            Assert.AreEqual(5, rig.World.Orbs.All.Sum(o => o.Amount));
             Assert.IsFalse(rig.Camp.IsBlocked(rig.Camp.Crates[0].X, rig.Camp.Crates[0].Y, 0.1f));
             rig.Camp.Reset();
             Assert.IsFalse(rig.Camp.Crates[0].IsBroken);
-            Assert.AreEqual(5, rig.Camp.Orbs.Sum(o => o.Amount)); // yerdeki tecrübe silinmez
+            Assert.AreEqual(5, rig.World.Orbs.All.Sum(o => o.Amount)); // yerdeki tecrübe silinmez
         }
 
         [Test]
@@ -382,29 +401,73 @@ namespace RitimOyunu.Game.Yaratik.Tests
             rig.Put(0, 100, -100);
             Creature boss = rig.Sim.AddTrial(Species.GreatHorn, 700, 700, 1);
             rig.Kill(boss); rig.Run(0.1f);
-            Assert.AreEqual(120, rig.Camp.Orbs.Sum(o => o.Amount));
-            Assert.AreEqual(6, rig.Camp.Orbs.Count);
-            rig.Players[1].IsIgnored = false; rig.Players[1].X = rig.Camp.Orbs[0].X; rig.Players[1].Y = rig.Camp.Orbs[0].Y;
+            Assert.AreEqual(120, Lying(rig, false));
+            Assert.AreEqual(6, rig.World.Orbs.All.Count(o => !o.IsGold));
+            rig.Players[1].IsIgnored = false; XpOrb first = rig.World.Orbs.All.First(o => !o.IsGold); rig.Players[1].X = first.X; rig.Players[1].Y = first.Y;
             rig.Run(0.2f);
             Assert.IsFalse(rig.Saw(CampEventKind.OrbTaken)); // önce düştüğü görülür
             rig.Run(1);
             CampEvent taken = rig.Seen.First(e => e.Kind == CampEventKind.OrbTaken);
             Assert.IsTrue(taken.Player == 1 && taken.Value == 20);
-            for (int i = 0; i < 40 && rig.Camp.Orbs.Count > 0; i++) { rig.Players[1].X = rig.Camp.Orbs[0].X; rig.Players[1].Y = rig.Camp.Orbs[0].Y; rig.Run(0.1f); }
+            for (int i = 0; i < 40 && rig.World.Orbs.All.Count > 0; i++) { rig.Players[1].X = rig.World.Orbs.All[0].X; rig.Players[1].Y = rig.World.Orbs.All[0].Y; rig.Run(0.1f); }
             Assert.AreEqual(120, rig.Seen.Where(e => e.Kind == CampEventKind.OrbTaken).Sum(e => e.Value)); // ne eksik ne fazla
         }
+
+        private static int Lying(Rig rig, bool gold) => rig.World.Orbs.All.Where(o => o.IsGold == gold).Sum(o => o.Amount);
 
         [Test]
         public void OrbsWorkWithoutACamp()
         {
             var land = new Plain(); var set = new CreatureSettings();
             var sim = new CreatureSim(land, set, 1);
-            var camp = new CampSim(sim, set, land, null, null, 1);
+            var camp = new CampWorld(sim, set, land, new CampSite[0], null, 1);
             var players = new[] { new CreatureTarget { X = 100, Y = 100 } };
-            for (int i = 0; i < 200; i++) { Creature c = sim.AddTrial(Species.Cub, 300 + i, 300, 1); sim.Hit(c, 1000, 1, 0, 0); }
+            for (int i = 0; i < 500; i++) { Creature c = sim.AddTrial(Species.Cub, 300 + i, 300, 1); sim.Hit(c, 1000, 1, 0, 0); }
             sim.Step(players, new List<VillageSpot>(), 12, 1); camp.Step(players);
-            Assert.IsTrue(camp.Orbs.Count <= 80 && camp.Orbs.Sum(o => o.Amount) == 200 * 8);
-            Assert.IsFalse(camp.OpenGate(0, players)); camp.Reset();
+            Assert.IsTrue(camp.Orbs.All.Count <= 400 && camp.Orbs.All.Where(o => !o.IsGold).Sum(o => o.Amount) == 500 * 8 && camp.Orbs.All.Where(o => o.IsGold).Sum(o => o.Amount) == 500 * set.Camp.Gold[(int)Species.Cub]);
+            var state = new CampState(); camp.Capture(state, 300, 300); // misafire yalnız yakınındakiler gider
+            Assert.IsTrue(state.Orbs.Count == 80 && state.Orbs.All(o => o.X < 400));
+            Assert.IsFalse(camp.OpenGate(0, players) || camp.OpenChest(0, players)); camp.Restart();
+            Assert.IsTrue(camp.Nearest(0, 0) == null);
+        }
+
+        [Test]
+        public void DeadPlayersGoldFallsWholeAndWhoeverStepsOnItTakesIt()
+        {
+            var rig = new Rig();
+            rig.Put(0, 100, -100); rig.Players[0].IsIgnored = true; // ölü
+            rig.World.Orbs.DropGold(137, 700, 700);
+            Assert.AreEqual(137, rig.World.Orbs.All.Sum(o => o.Amount));
+            Assert.IsTrue(rig.World.Orbs.All.All(o => o.IsGold) && rig.World.Orbs.All.Count <= 6);
+            rig.Camp.Reset(); rig.Run(1);
+            Assert.AreEqual(137, rig.World.Orbs.All.Sum(o => o.Amount)); // beklemekle eksilmez, artmaz
+            rig.Players[1].IsIgnored = false;
+            for (int i = 0; i < 40 && rig.World.Orbs.All.Count > 0; i++) { rig.Players[1].X = rig.World.Orbs.All[0].X; rig.Players[1].Y = rig.World.Orbs.All[0].Y; rig.Run(0.1f); }
+            Assert.AreEqual(137, rig.Seen.Where(e => e.Kind == CampEventKind.GoldTaken && e.Player == 1).Sum(e => e.Value));
+            Assert.IsFalse(rig.Saw(CampEventKind.OrbTaken));
+        }
+
+        [Test]
+        public void GoldIsTakenOnlyUpToWhatCanBeCarried()
+        {
+            var rig = new Rig(); rig.Put(0, 100, -100); rig.Players[0].IsIgnored = true;
+            rig.World.Orbs.DropGold(20, 700, 700);
+            rig.Players[1].IsIgnored = false; rig.Players[1].X = rig.World.Orbs.All[0].X; rig.Players[1].Y = rig.World.Orbs.All[0].Y; rig.Players[1].GoldRoom = 0;
+            rig.Run(1); int before = rig.World.Orbs.All.Sum(o => o.Amount); Assert.AreEqual(20, before);
+            rig.Players[1].GoldRoom = 3; rig.Run(1 / 60f);
+            int taken = rig.Seen.Where(e => e.Kind == CampEventKind.GoldTaken).Sum(e => e.Value);
+            Assert.IsTrue(taken > 0); Assert.AreEqual(20, taken + rig.World.Orbs.All.Sum(o => o.Amount)); // kalan yerde durur
+        }
+
+        [Test]
+        public void CreaturesBossAndChestDropGold()
+        {
+            var rig = new Rig();
+            rig.Put(0, 100, -100);
+            rig.Kill(rig.Sim.AddTrial(Species.Rammer, 700, 700, 1)); rig.Run(0.1f);
+            Assert.AreEqual(4, rig.World.Orbs.All.Where(o => o.IsGold).Sum(o => o.Amount));
+            rig.Kill(rig.Sim.AddTrial(Species.GreatHorn, 700, 800, 1)); rig.Run(0.1f);
+            Assert.AreEqual(64, rig.World.Orbs.All.Where(o => o.IsGold).Sum(o => o.Amount));
         }
 
         // ---- Misafirin gördüğü ----
@@ -418,14 +481,121 @@ namespace RitimOyunu.Game.Yaratik.Tests
             var zones = new List<DangerState>(); var state = new CampState();
             for (int i = 0; i < 300 && zones.Count == 0; i++) { host.Run(1 / 60f); host.Sim.CaptureZones(zones); }
             Assert.IsTrue(zones.Count > 0);
-            host.Camp.Capture(state); guest.Camp.Mirror(state); guest.Sim.MirrorZones(zones); guest.Sim.MirrorZones(zones);
+            host.World.Capture(state, host.Players[0].X, host.Players[0].Y); guest.World.Mirror(state); guest.Sim.MirrorZones(zones); guest.Sim.MirrorZones(zones);
             Assert.IsTrue(guest.Camp.Stage == CampStage.Boss && guest.Camp.IsInnerOpen && guest.Camp.Crates[3].IsBroken && !guest.Camp.Crates[0].IsBroken);
-            Assert.AreEqual(host.Camp.Orbs.Count, guest.Camp.Orbs.Count);
+            Assert.AreEqual(host.World.Orbs.All.Count, guest.World.Orbs.All.Count);
             Assert.AreEqual(host.Sim.Zones.Count, guest.Sim.Zones.Count);
             DangerZone a = host.Sim.Zones[0], b = guest.Sim.Zones[0];
             Assert.IsTrue(a.Attack.Name == b.Attack.Name && a.X == b.X && a.HitTick - host.Sim.Tick == b.HitTick - guest.Sim.Tick);
             guest.Sim.MirrorZones(new List<DangerState>());
             Assert.AreEqual(0, guest.Sim.Zones.Count);
+        }
+
+        // ---- Birden çok kamp ----
+
+        /// <summary>Kuzeyde kolay bir Boynuzlu, doğuda en zor iki aile.</summary>
+        private static (CampWorld, CreatureSim, CreatureTarget[]) Three()
+        {
+            var land = new Plain(); var set = new CreatureSettings(); var sim = new CreatureSim(land, set, 3);
+            var world = new CampWorld(sim, set, land, new[] { new CampSite(400, 500, Family.Horned, 1), new CampSite(700, 500, Family.Lost, 5), new CampSite(1000, 500, Family.Stone, 5) }, s => 1, 3);
+            return (world, sim, new[] { new CreatureTarget { LookY = 1 }, new CreatureTarget { LookY = 1, IsIgnored = true } });
+        }
+
+        private static List<CampEvent> Run(CampWorld world, CreatureSim sim, CreatureTarget[] players, float seconds)
+        {
+            var seen = new List<CampEvent>();
+            for (int i = 0; i < seconds * 60; i++)
+            {
+                sim.Step(players, new List<VillageSpot>(), 12, 1); world.Step(players);
+                seen.AddRange(world.Events); world.ClearEvents(); sim.ClearEvents();
+            }
+            return seen;
+        }
+
+        private static void At(CreatureTarget[] players, float x, float y) { players[0].X = x; players[0].Y = y; }
+
+        /// <summary>Kapıdan sandığa kadar bütün kampı bitirir.</summary>
+        private static List<CampEvent> Finish(CampWorld world, CreatureSim sim, CreatureTarget[] players, CampSim camp, Func<CampSim, int> reward = null)
+        {
+            At(players, camp.Plan.GateX, camp.Plan.GateY + 2);
+            Assert.IsTrue(world.OpenGate(0, players));
+            At(players, camp.Plan.GateX + 20, camp.Plan.GateY - 3);
+            for (int i = 0; i < 60 && camp.Stage == CampStage.Waves; i++) { Run(world, sim, players, 0.5f); foreach (Creature c in camp.Pack) if (c.IsAlive) sim.Hit(c, 100000, 0, 1, 0); }
+            Assert.AreEqual(CampStage.Boss, camp.Stage);
+            sim.Hit(camp.Boss, 100000, 0, 1, 0); Run(world, sim, players, 0.1f);
+            At(players, camp.KeyX, camp.KeyY); Run(world, sim, players, 0.1f);
+            At(players, camp.Plan.ChestX, camp.Plan.ChestY + 3);
+            Assert.IsTrue(world.OpenChest(0, players, reward));
+            return Run(world, sim, players, 0.1f);
+        }
+
+        [Test]
+        public void EachCampFightsItsOwnWar()
+        {
+            (CampWorld world, CreatureSim sim, CreatureTarget[] players) = Three();
+            At(players, 700, 502);
+            Assert.IsTrue(world.OpenGate(0, players) && world.Camps[1].Stage == CampStage.Waves && world.Camps[0].Stage == CampStage.Closed && world.Camps[2].Stage == CampStage.Closed);
+            Run(world, sim, players, 2);
+            Assert.IsTrue(world.Camps[1].Pack.Any(c => c.IsAlive) && world.Camps[0].Pack.Concat(world.Camps[2].Pack).All(c => !c.IsAlive));
+            Assert.IsTrue(world.IsBlocked(400, 500, 0.5f) && !world.IsBlocked(700, 500, 0.5f));
+            Assert.IsTrue(world.Camps[1] == world.Nearest(720, 560));
+            Assert.IsTrue(world.Camps[2] == world.Nearest(720, 560, c => c.Family == Family.Stone));
+            Assert.IsTrue(world.Camps[0] == world.Inside(400, 480));
+            Assert.IsTrue(world.Inside(400, 510) == null); // kapının önü kampın içi sayılmaz
+        }
+
+        [Test]
+        public void CampHasItsRegionsFamilyAndStrength()
+        {
+            (CampWorld world, CreatureSim sim, CreatureTarget[] players) = Three(); var set = new CreatureSettings();
+            foreach (CampSim c in world.Camps)
+            {
+                Assert.IsTrue(c.Pack.All(p => p.Family == c.Family) && c.Boss.Family == c.Family && (int)c.Boss.Species % 4 == 3);
+                Assert.AreEqual(world.Camps[0].Pack.Count, c.Pack.Count);
+                Assert.AreEqual(set.TrialHealth[(int)c.Boss.Species] * set.TierHealth[c.Tier - 1], c.Boss.MaxHealth, 0.01);
+                Assert.AreEqual(set.TierDamage[c.Tier - 1], CreatureSim.Might(c.Boss), 0.001);
+            }
+        }
+
+        [Test]
+        public void EveryFamilysBossHurtsThePlayer() { for (int i = 0; i < 3; i++) BossHurts(i); }
+
+        private static void BossHurts(int number)
+        {
+            (CampWorld world, CreatureSim sim, CreatureTarget[] players) = Three(); CampSim camp = world.Camps[number];
+            At(players, camp.Plan.GateX, 502); world.OpenGate(0, players); At(players, camp.Plan.GateX + 20, 497);
+            for (int i = 0; i < 60 && camp.Stage == CampStage.Waves; i++) { Run(world, sim, players, 0.5f); foreach (Creature c in camp.Pack) if (c.IsAlive) sim.Hit(c, 100000, 0, 1, 0); }
+            At(players, camp.Plan.GateX + 10, camp.Plan.InnerY - 3); bool hurt = false; // kapının hemen arkası: yürümeyen boss da gelmeli
+            for (int i = 0; i < 60 * 30 && !hurt; i++) { sim.Step(players, new List<VillageSpot>(), 12, 1); world.Step(players); hurt = sim.Blows.Any(b => b.Creature == camp.Boss); sim.ClearEvents(); world.ClearEvents(); }
+            Assert.IsTrue(hurt, camp.Family + " boss'u vuramadı");
+        }
+
+        [Test]
+        public void FinishedCampStaysFinishedUntilTheMatchEnds()
+        {
+            (CampWorld world, CreatureSim sim, CreatureTarget[] players) = Three(); CampSim camp = world.Camps[2]; int asked = 0;
+            List<CampEvent> seen = Finish(world, sim, players, camp, c => { asked = c.Tier; return 42; });
+            Assert.AreEqual(5, asked); // ödül kampın zorluğuna göre sorulur
+            Assert.AreEqual(42, seen.Single(e => e.Kind == CampEventKind.ChestOpened).Value);
+            At(players, 100, 100); Run(world, sim, players, 60);
+            Assert.AreEqual(CampStage.Open, camp.Stage); // boş kalınca kapanmaz
+            camp.Reset(); Assert.AreEqual(CampStage.Open, camp.Stage);
+            At(players, 1000, 502); Assert.IsFalse(world.OpenGate(0, players));
+            At(players, 400, 502); Assert.IsTrue(world.OpenGate(0, players)); // ötekiler açılır
+            world.Restart();
+            Assert.IsTrue(world.Camps.All(c => c.Stage == CampStage.Closed) && world.Orbs.All.Count == 0);
+        }
+
+        [Test]
+        public void GuestLearnsWhichCampsAreFinished()
+        {
+            (CampWorld host, CreatureSim sim, CreatureTarget[] players) = Three(); (CampWorld guest, _, _) = Three();
+            Finish(host, sim, players, host.Camps[2]);
+            At(players, 700, 502); host.OpenGate(0, players); Run(host, sim, players, 2);
+            var state = new CampState(); host.Capture(state, 700, 502); guest.Mirror(state);
+            Assert.IsTrue(state.Number == 1 && guest.Camps[2].Stage == CampStage.Open && guest.Camps[1].Stage == CampStage.Waves && guest.Camps[1].Wave == 1 && guest.Camps[0].Stage == CampStage.Closed);
+            host.Restart(); host.Capture(state, 1000, 502); guest.Mirror(state);
+            Assert.AreEqual(CampStage.Closed, guest.Camps[2].Stage);
         }
     }
 }

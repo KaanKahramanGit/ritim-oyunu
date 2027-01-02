@@ -176,6 +176,7 @@ namespace RitimOyunu.Game.Combat.Sim
             }
             foreach (FieldCreature foe in _world.Creatures)
             {
+                if (!IsFoe(s, foe)) continue;
                 double d = Math.Max(0, Gap(s, foe.X, foe.Z) - foe.Radius);
                 if (d <= gap) { gap = d; target = foe.Id; x = foe.X; z = foe.Z; }
             }
@@ -234,7 +235,7 @@ namespace RitimOyunu.Game.Combat.Sim
             foreach (Fighter foe in _sim.Fighters)
                 if (_sim.CanHarm(s.Owner, foe.Id) && foe.IsPresent && _sim.CanBeHit(foe.Id) && Gap(s, foe.X, foe.Z) <= reach) Hit(s, foe.Id, foe.X, foe.Z);
             foreach (FieldCreature foe in _world.Creatures)
-                if (Gap(s, foe.X, foe.Z) - foe.Radius <= reach) Hit(s, foe.Id, foe.X, foe.Z);
+                if (IsFoe(s, foe) && Gap(s, foe.X, foe.Z) - foe.Radius <= reach) Hit(s, foe.Id, foe.X, foe.Z);
         }
 
         private void Churn(Summon s)
@@ -243,6 +244,9 @@ namespace RitimOyunu.Game.Combat.Sim
             foreach (Fighter foe in _sim.Fighters)
                 if (_sim.CanHarm(s.Owner, foe.Id) && foe.IsPresent && _sim.CanBeHit(foe.Id) && Gap(s, foe.X, foe.Z) <= s.Ability.Summon.Sight) _sim.Soak(foe.Id, s.Owner, s.Ability);
         }
+
+        /// <summary>Kendinin ve dostunun tareti hedef değildir.</summary>
+        private bool IsFoe(Summon s, in FieldCreature target) => target.Owner < 0 || _sim.CanHarm(s.Owner, target.Owner);
 
         private static double Gap(Summon s, double x, double z) => Math.Sqrt((s.X - x) * (s.X - x) + (s.Z - z) * (s.Z - z));
     }

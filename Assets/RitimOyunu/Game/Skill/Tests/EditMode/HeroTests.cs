@@ -58,7 +58,7 @@ namespace RitimOyunu.Game.Skill.Tests
                     if (light) Assert.LessOrEqual(a.Damage, 10, a.Name);
                     else if (harms) Assert.GreaterOrEqual(a.Windup, 0.5, a.Name);
                     if (harms && a.Shape == AbilityShape.Ground) Assert.GreaterOrEqual(a.Delay, 0.5, a.Name);
-                    Assert.IsTrue(harms || a.Heals || a.Dash != 0 || a.SelfEffect.Duration > 0 || a.Shield > 0 || a.Summon.Kind != SummonKind.None);
+                    Assert.IsTrue(harms || a.Heals || a.Dash != 0 || a.SelfEffect.Duration > 0 || a.Turret == TurretUse.Place || a.Shield > 0 || a.Summon.Kind != SummonKind.None);
                     if (a != ultimate) Assert.IsTrue(ultimate.Cooldown > a.Cooldown && (ultimate.ManaCost > a.ManaCost || ultimate.HealthShare > 0));
                 }
             }
@@ -155,7 +155,7 @@ namespace RitimOyunu.Game.Skill.Tests
                 {
                     Assert.IsTrue(a.Name.Length > 0 && a.Description.Length > 0 && a.Cooldown > 0);
                     if (a.Damage > 0) Assert.GreaterOrEqual(a.Windup, 0.5, a.Name);
-                    if (a.Channel) Assert.IsTrue(a.ManaPerSecond + a.HealthPerSecond > 0); // sınırsız ama bedelsiz değil
+                    if (a.Channel) Assert.IsTrue(a.ManaPerSecond + a.HealthPerSecond > 0 || a.Pulse && a.ManaCost > 0); // sınırsız ama bedelsiz değil
                 }
             }
         }
@@ -273,15 +273,15 @@ namespace RitimOyunu.Game.Skill.Tests
         {
             foreach (HeroKit kit in Settings.Kits)
             {
-                Assert.AreEqual(0, Hero(kit.Class, 1).LevelHealth(0), 0);
-                Assert.AreEqual(10, Hero(kit.Class, 2).LevelHealth(0), 1e-9);
-                Assert.AreEqual(140, Hero(kit.Class, 15).LevelHealth(0), 1e-9);
+                Assert.AreEqual(0, Hero(kit.Class, 1).LevelHealth(0), 0); Assert.AreEqual(0, Hero(kit.Class, 1).LevelMana(0), 0);
+                Assert.AreEqual(10, Hero(kit.Class, 2).LevelHealth(0), 1e-9); Assert.AreEqual(5, Hero(kit.Class, 2).LevelMana(0), 1e-9);
+                Assert.AreEqual(140, Hero(kit.Class, 15).LevelHealth(0), 1e-9); Assert.AreEqual(70, Hero(kit.Class, 15).LevelMana(0), 1e-9);
             }
             HeroSim sim = Hero(Warrior, 6);
             Do(sim, HeroAction.SelectClass, Mage); // seviye oyuncunundur
-            Assert.AreEqual(50, sim.LevelHealth(0), 1e-9);
+            Assert.AreEqual(50, sim.LevelHealth(0), 1e-9); Assert.AreEqual(25, sim.LevelMana(0), 1e-9);
             Do(sim, HeroAction.NewRun);
-            Assert.AreEqual(0, sim.LevelHealth(0), 0);
+            Assert.AreEqual(0, sim.LevelHealth(0), 0); Assert.AreEqual(0, sim.LevelMana(0), 0);
         }
 
         [Test]

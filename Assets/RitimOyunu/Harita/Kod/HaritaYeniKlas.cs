@@ -7,8 +7,9 @@ using UnityEngine;
 namespace RitimOyunu.Harita
 {
     /// <summary>
-    /// Derin Kâhin, Araf ve Ölüm Şövalyesi'nin haritadaki yanı: çağrılan yaratıklar, girdabın çekişi, terazi (kemikler HaritaKemik.cs'de) ve TEMSİLİ görünüş. Kendi çizimleri
-    /// gelene kadar eldeki karakterlerin boyanmış halini kullanırlar. Kurallar CombatSim ile SummonField'dadır.
+    /// Derin Kâhin, Araf ve Ölüm Şövalyesi'nin haritadaki yanı: çağrılan yaratıklar, girdabın çekişi, terazi ve ek efekt
+    /// dokuları (AtlasEfektEk, AtlasKol); kemikler HaritaKemik.cs'de. Ölüm Şövalyesi'nin görünüşü TEMSİLİDİR: Koruyucu'nun boyanmış
+    /// hali. Kurallar CombatSim ile SummonField'dadır.
     /// </summary>
     public sealed partial class HaritaOyun
     {
@@ -18,10 +19,10 @@ namespace RitimOyunu.Harita
         private SummonField _cagri;
 
         // ------------------------------------------------------------------ kim neye benziyor
-        /// <summary>Kendi çizimi olmayanın ödünç aldığı karakter.</summary>
+        /// <summary>Saldırısı ve sesi hangi karakterinki gibi işler: Kâhin büyücü, Ölüm Şövalyesi koruyucu, Araf suikastçı gibi.</summary>
         private static int Benzer(int klas) => klas == KlasKahin ? 4 : klas == KlasOlum ? 1 : klas >= KlasAraf ? 2 : klas;
         private static bool UzakciMi(int klas) { int k = Benzer(klas); return k >= 3 && k <= 6; }
-        /// <summary>Görünüş sırası: dönüşen Araf başka boyanır.</summary>
+        /// <summary>Görünüş sırası: dönüşen Araf'ın kendi bedeni vardır.</summary>
         private int GorunusKlas(int kim)
         {
             int k = KlasOf(kim); if (k != KlasAraf) return k;
@@ -47,18 +48,20 @@ namespace RitimOyunu.Harita
             if (a.Beceri.Summon.Kind == SummonKind.None) return;
             bool tuttu = false; foreach (Yaratik m in _v.Yaratiklar) tuttu |= m.Var && m.C.MaxHealth > 0 && !CreatureSim.IsBoss(m.C) && Uz(m.x - a.X, m.y - a.Y) < a.R + m.Govde;
             _cagri.Call(a.Sahip, a.Beceri, a.Guc, a.X / Olcek, -a.Y / Olcek, tuttu && a.Beceri.Stagger > 0);
-            FilmOynat(Film.Tas, a.X, a.Y, a.R * .6f, .7f, MorAk); IzOynat(Iz.Catlak, a.X, a.Y, a.R * .5f, a.R, 1.6f, MorAk, a.X); Cal(_sesKirik, .8f);
+            FilmOynat(Film.Ucurum, a.X, a.Y, Mathf.Min(4.5f, a.R * .8f), .7f, Ak); IzOynat(Iz.Yarik, a.X, a.Y, a.R, a.R, 2.4f, Ak, a.X); Cal(_sesKirik, .8f);
         }
 
         private void CagriAdim()
         {
             _cagri.Step();
-            foreach (SummonHit h in _cagri.Hits) if (YaratikBul(h.Target) is Yaratik m) Vur(m, (float)h.DirectionX, -(float)h.DirectionZ, .04f, h.Damage, h.Summon.Owner, DamageType.Spell);
+            foreach (SummonHit h in _cagri.Hits)
+                if (_taret.Find(h.Target) is Turret t) { if (!Misafir) _taret.Hurt(t, h.Damage); }
+                else if (YaratikBul(h.Target) is Yaratik m) Vur(m, (float)h.DirectionX, -(float)h.DirectionZ, .04f, h.Damage, h.Summon.Owner, DamageType.Spell);
             foreach (Summon s in _cagri.Struck)
             {
                 Vector2 p = Haritada(s.X, s.Z); if (!Gorur(p.x, p.y)) continue; float r = (float)s.Ability.Summon.Reach * Olcek;
-                if (s.Kind == SummonKind.Sleeper) { HalkaEkle(p.x, p.y, .4f, r * 1.1f, .4f, .9f, Hastalik); FilmOynat(Film.Tas, p.x, p.y, r * .8f, .7f, MorAk); Cal(_sesKukre, .4f); }
-                else if (s.Kind != SummonKind.Swarm) { Vector2 d = Yonu(s.Facing); HalkaEkle(p.x + d.x * r * .7f, p.y + d.y * r * .7f, .3f, 1.9f, .28f, .6f, KoyuMor); Cal(_sesAgir, .6f); }
+                if (s.Kind == SummonKind.Sleeper) { HalkaEkle(p.x, p.y, .4f, r * 1.1f, .4f, .9f, Hastalik); FilmOynat(Film.Ucurum, p.x, p.y, r * .9f, .6f, Ak); Cal(_sesKukre, .4f); }
+                else if (s.Kind != SummonKind.Swarm) { Vector2 d = Yonu(s.Facing); HalkaEkle(p.x + d.x * r * .7f, p.y + d.y * r * .7f, .3f, 1.9f, .28f, .6f, KoyuMor); FilmOynat(Film.Tas, p.x + d.x * r * .7f, p.y + d.y * r * .7f, 1.5f, .45f, MorAk); Cal(_sesAgir, .6f); }
                 else Cal(_sesTik, .3f);
             }
             if (Misafir) return;
@@ -87,75 +90,110 @@ namespace RitimOyunu.Harita
             int n = InfazNo(f, _sim.Tick, out _); if (_sim.Tick <= f.PhaseStart || InfazNo(f, _sim.Tick - 1, out _) == n) return;
             CikisYeri(f.Id, out Vector2 y, out Vector2 on, out double yon, out _); float boy = (float)a.Range * Olcek * Alan(f.Id);
             Savur(f.Id, boy, Mathf.Cos((float)a.Arc * .5f * Mathf.Deg2Rad), .1f, _sim.AbilityDamage(f.Id, a, f.CastingPower), a.Type, a, f.CastingPower);
-            IzOynat(Iz.Yay, y.x + on.x * boy * .3f, y.y + on.y * boy * .3f, boy * .7f, boy * .9f, .3f, KlasIsik[GorunusKlas(f.Id)], (float)yon * Mathf.Deg2Rad + (n % 2 == 0 ? .35f : -.35f)); Cal(_sesDarbe, .4f);
+            IzOynat(Iz.Pence, y.x + on.x * boy * .3f, y.y + on.y * boy * .3f, boy * .6f, boy * .8f, .34f, Ak, (float)yon * Mathf.Deg2Rad + (n % 2 == 0 ? .35f : -.35f)); Cal(_sesDarbe, .4f);
         }
 
-        // ------------------------------------------------------------------ temsili çizim
+        // ------------------------------------------------------------------ çizim
         private static readonly Color KoyuMor = new Color(.3f, .16f, .42f), Hastalik = new Color(.55f, .8f, .34f), Kor = new Color(1, .48f, .14f), SolukAltin = new Color(1, .93f, .68f), KanGoz = new Color(.86f, .1f, .09f);
+
+        /// <summary>AtlasEfektEk'in küçük kareleri (256); ilk sekizi küçük yaratığın koşusudur.</summary>
+        private enum EkResim { Kos, Isir = 8, Cik = 10, KanOku = 12, IsikMizragi, Kanca, Halka }
+
+        private static Rect EkIzUv(Iz i) { int n = i - Iz.Girdap; return new Rect((n % 4 * 512 + 3) / 2048f, 1 - (n / 4 * 512 + 509) / 2560f, 506 / 2048f, 506 / 2560f); }
+        private static Rect EkUv(int kare, float pay = 2) => new Rect((kare % 8 * 256 + pay) / 2048f, 1 - (1024 + kare / 8 * 256 + 254) / 2560f, (256 - 2 * pay) / 2048f, 252 / 2560f);
+
+        /// <summary>Uçan resim; sağa bakan çizim uçtuğu yöne çevrilir.</summary>
+        private void EkMermi(EkResim ne, Vector3 o, Vector3 yon, float yari, float isik)
+        {
+            Transform k = kamera.transform; Vector3 d = Vector3.ProjectOnPlane(yon, k.forward); d = d.sqrMagnitude < 1e-4f ? k.right : d.normalized; Vector3 u = Vector3.Cross(k.forward, d);
+            _c.ResimliEk.Kare(o, d * yari, u * yari, EkUv((int)ne), new Color(isik, isik, isik), Vector3.Dot(u, k.up) < 0);
+        }
+
+        /// <summary>Şeytanın zinciri: atanın elinden kancaya kadar halkalar.</summary>
+        private void ZincirCiz(Mermi m, Vector3 uc, float isik)
+        {
+            Vector2 b = Cizilen(m.Sahip); Vector3 el = Dunya(b.x, b.y, _v.Yukseklik(b.x, b.y) + 2.4f), yol = uc - el; float boy = yol.magnitude; if (boy < .1f) return;
+            Vector3 d = yol / boy, u = Vector3.Cross(kamera.transform.forward, d).normalized; float g = Mathf.Lerp(isik, 1, .4f); const float parca = 2.2f; Rect uv = EkUv((int)EkResim.Halka, 0);
+            for (float s = Mathf.Max(0, boy - 1); s > 0; s -= parca) // kancadan geriye doğru dizilir
+            {
+                float q = Mathf.Min(parca, s), oran = q / parca; _c.ResimliEk.Kare(el + d * (s - q * .5f), d * (q * .5f), u * (parca * .5f), new Rect(uv.xMax - uv.width * oran, uv.y, uv.width * oran, uv.height), new Color(g, g, g));
+            }
+            EkMermi(EkResim.Kanca, uc, d, 1.7f, g);
+        }
+
+        /// <summary>Yeni karakterlerin önüne açılan dilimi: kan hilali, fısıltı ya da pençe izi.</summary>
+        private void EkDilim(int gorunus, int tus, float x, float y, float dx, float dy, float boy, float don)
+        {
+            float ox = x + dx * boy * .3f, oy = y + dy * boy * .3f;
+            if (gorunus != KlasKahin) { IzOynat(Iz.Pence, ox, oy, boy * .6f, boy * .8f, .4f, Ak, don); FilmOynat(Film.Kivilcim, x + dx * boy * .65f, y + dy * boy * .65f, 1.5f, .35f, KizilAk, 1.8f); }
+            else if (tus == 0) { IzOynat(Iz.KanHilal, ox, oy, boy * .5f, boy * .78f, .5f, Ak, don); FilmOynat(Film.KanPatla, x + dx * boy * .6f, y + dy * boy * .6f, 2.1f, .5f, Ak, 1.8f); }
+            else for (int i = 0; i < 2; i++) IzOynat(Iz.Fisilti, ox, oy, boy * .25f, boy * .8f, .8f, i == 0 ? Ak : new Color(1, 1, 1, .6f), don, i * .18f);
+        }
+
+        /// <summary>Araf atılmasını bitirdi: şeytan yeri kor gibi çatlatır, melek ışıkla iner.</summary>
+        private void EkInis(int gorunus, Vector2 y)
+        {
+            if (gorunus == KlasSeytan) { IzOynat(Iz.Kor, y.x, y.y, 2, 4.8f, 2, Ak, _t); FilmOynat(Film.Patlama, y.x, y.y, 2.8f, .5f, Ak); FilmOynat(Film.Tas, y.x, y.y, 3.2f, .7f, Ak); Cal(_sesDarbe, .9f); }
+            else if (gorunus == KlasMelek) { IzOynat(Iz.IsikHalka, y.x, y.y, 1.5f, 4.6f, .9f, Ak, _t); FilmOynat(Film.IsikSutun, y.x, y.y, 4.4f, .8f, Ak); Cal(_sesDarbe, .8f); }
+            else FilmOynat(Film.Kivilcim, y.x, y.y, 2, .4f, KlasIsik[gorunus], 1.8f);
+        }
+
+        private readonly List<(float uzak, Vector3 yer, float boy, int kare, bool sol)> _kol = new List<(float, Vector3, float, int, bool)>();
 
         private void YeniKlasDiz(IzAgi E, Vector3 sag, Vector3 ust, float isik)
         {
-            float kare = (float)_dunyaSaati.Blend; Color L(Color c, float a = 1) => new Color(c.r * isik, c.g * isik, c.b * isik, a);
+            float kare = (float)_dunyaSaati.Blend, parlak = Mathf.Lerp(isik, 1, .3f); Color L(Color c, float a = 1) => new Color(c.r * isik, c.g * isik, c.b * isik, a);
+            _kol.Clear();
             foreach (Summon s in _cagri.Summons)
             {
                 Vector2 p = Yer2(s, kare); if (!Gorur(p.x, p.y)) continue;
                 float gecen = (_sim.Tick - s.StartTick) / 60f, kalan = (s.EndTick - _sim.Tick) / 60f, g = Mathf.Clamp01(Mathf.Min(gecen * 4, kalan * 3)); SummonSettings a = s.Ability.Summon;
-                if (s.Kind == SummonKind.Swarm) { YerDaire(E, p.x, p.y, .7f, .9f, Alfa(KoyuMor, .7f * g)); continue; }
-                float vur = Mathf.Clamp01(1 - (_sim.Tick - s.StrikeTick) / 18f);
+                if (s.Kind == SummonKind.Swarm) { Kucuk(s, p, gecen, kalan); continue; }
                 if (s.Kind != SummonKind.Sleeper)
                 {
-                    float r = (float)a.Reach * Olcek, boy = (s.Kind == SummonKind.Walker ? 6.4f : 5) * g;
-                    YereSer(Iz.Catlak, p.x, p.y, 2.2f * g, p.x, Isikli(MorAk, isik, .8f * g)); YerDaire(E, p.x, p.y, r - .12f, r, Alfa(KoyuMor, .35f * g));
-                    Kol(p.x, p.y, boy, s.Kind == SummonKind.Walker ? .75f : .55f, Yonu(s.Facing), vur, s.Owner); continue;
+                    float r = (float)a.Reach * Olcek; YerDaire(E, p.x, p.y, r - .12f, r, Alfa(KoyuMor, .35f * g));
+                    Kol(s, p.x, p.y, s.Kind == SummonKind.Walker ? 8.2f : 6.6f, Yonu(s.Facing), s.StartTick, gecen, kalan); continue;
                 }
                 float R = (float)a.Sight * Olcek, o = (float)a.Reach * Olcek;
-                YerDaire(E, p.x, p.y, 0, R, Alfa(KoyuMor, .28f * g)); YerDaire(E, p.x, p.y, R - .2f, R, Alfa(Hastalik, .7f * g)); YerDaire(E, p.x, p.y, o - .15f, o, Alfa(Hastalik, .8f * g));
-                for (int i = 0; i < 10; i++) // içeri dönen kollar: çekiş yerden okunur
-                {
-                    float u = 1 - Mathf.Repeat(_t * .35f + i * .1f, 1), q = i * 2.4f + _t * 1.4f + (1 - u) * 3; YerSerit(E, p.x, p.y, R * u - .18f, R * u, q, q + .9f, Alfa(Color.Lerp(KoyuMor, Hastalik, .35f), .6f * g * u), 10);
-                }
-                for (int i = 0; i < 5; i++) { float q = i * 1.257f + _t * .25f; Kol(p.x + Mathf.Cos(q) * o * .55f, p.y + Mathf.Sin(q) * o * .55f, 7 * g * (.8f + i % 3 * .15f), .7f, new Vector2(Mathf.Cos(q), Mathf.Sin(q)), vur, s.Owner + i); }
+                YereSer(Iz.Girdap, p.x, p.y, R, _t * 1.3f, Isikli(Ak, parlak, .92f * g)); YereSer(Iz.Girdap, p.x, p.y, o * 1.1f, _t * 2.4f, Isikli(Ak, parlak, .7f * g), .45f); // içi dışından hızlı döner
+                YerDaire(E, p.x, p.y, R - .2f, R, Alfa(Hastalik, .7f * g)); YerDaire(E, p.x, p.y, o - .15f, o, Alfa(Hastalik, .8f * g));
+                for (int i = 0; i < 5; i++) { float q = i * 1.257f + .3f; Kol(s, p.x + Mathf.Cos(q) * o * .7f, p.y + Mathf.Sin(q) * o * .7f, 7.4f * (.8f + i % 3 * .15f), new Vector2(Mathf.Cos(q), Mathf.Sin(q)), i * 13, gecen - i * .07f, kalan - i * .05f); }
                 Goz(Dunya(p.x, p.y, _v.Yukseklik(p.x, p.y) + 4.2f * g), 1.5f * g, 1);
             }
-            for (int kim = 0; kim < _sim.Fighters.Count; kim++)
+            _kol.Sort((a, b) => b.uzak.CompareTo(a.uzak)); // öndeki kol arkadakini örter
+            foreach (var k in _kol)
             {
-                Fighter f = _sim.Fighters[kim]; int klas = GorunusKlas(kim); if (klas < KlasKahin || !f.IsAlive || !Gorunur(kim)) continue;
-                Vector2 p = Cizilen(kim); float yer = _v.Yukseklik(p.x, p.y), sakla = f.IsHidden ? .35f : 1; Vector3 arka = Dunya(p.x, p.y, yer) + kamera.transform.forward * .9f; float cirp = Mathf.Sin(_t * 5 + kim) * .12f;
-                if (klas == KlasKahin) // can azaldıkça açılan göz; ultide tam açık
+                var uv = new Rect((k.kare % 6 * 256 + 2) / 1536f, 1 - (k.kare / 6 * 512 + 510) / 1024f, 252 / 1536f, 508 / 1024f);
+                _c.Kollar.Kare(k.yer + ust * (k.boy * .46f) - kamera.transform.forward * .6f, sag * (k.boy * (k.sol ? -.25f : .25f)), ust * (k.boy * .5f), uv, new Color(parlak, parlak, parlak));
+            }
+            for (int kim = 0; kim < _sim.Fighters.Count; kim++) // Ölüm Şövalyesi'nin göz yarığındaki ruh ateşi; Kâhin'in canı azaldıkça açılan göz; ultide tam açık
+            {
+                Fighter f = _sim.Fighters[kim]; int klas = KlasOf(kim); if (klas != KlasKahin && klas != KlasOlum || !f.IsAlive || !Gorunur(kim)) continue;
+                Vector2 p = Cizilen(kim);
+                if (klas == KlasOlum)
                 {
-                    double oran = f.Health / _sim.MaxHealth(kim); bool ulti = f.Casting != null && f.CastingSlot == HeroSettings.Ultimate; int hal = ulti ? 3 : oran > .75 ? 0 : oran > .5 ? 1 : oran > .25 ? 2 : 3;
-                    Goz(Dunya(p.x, p.y, yer) + ust * 5.6f, .62f, hal / 3f, sakla);
+                    Vector3 goz = Dunya(p.x, p.y, _v.Yukseklik(p.x, p.y)) + ust * (4.35f + Mathf.Sin(_t * 5 + kim) * .036f) - kamera.transform.forward * .6f;
+                    foreach (int y in new[] { -1, 1 }) E.Daire(goz + sag * (y * .2f), sag, ust, .1f, Alfa(RuhIsik, f.IsHidden ? .3f : .9f), 8);
+                    continue;
                 }
-                else if (klas == KlasAraf) { E.Dortgen(arka + ust * 4.9f - sag * .55f, arka + ust * 5.05f - sag * .1f, arka + ust * 4.9f - sag * .1f, arka + ust * 4.75f - sag * .55f, L(SolukAltin, .9f * sakla)); } // kırık hale parçası
-                else if (klas == KlasOlum) { foreach (int y in new[] { -1, 1 }) E.Daire(Dunya(p.x, p.y, yer) + ust * (4.35f + cirp * .3f) + sag * (y * .2f) - kamera.transform.forward * .6f, sag, ust, .1f, Alfa(RuhIsik, .9f * sakla), 8); } // miğferin göz yarığındaki ruh ateşi
-                else
-                {
-                    bool seytan = klas == KlasSeytan; Color c = seytan ? new Color(.16f, .07f, .06f) : SolukAltin;
-                    foreach (int y in new[] { -1, 1 })
-                    {
-                        Vector3 k = arka + ust * 3 + sag * (y * .3f); float ac = 1 + cirp;
-                        if (seytan)
-                        {
-                            E.Dortgen(k, k + sag * (y * 2.9f * ac) + ust * 1.7f, k + sag * (y * 2.2f * ac) - ust * .3f, k - ust * .9f, L(c, .95f * sakla)); E.Dortgen(k, k + sag * (y * 2.9f * ac) + ust * 1.7f, k + sag * (y * 2.75f * ac) + ust * 1.5f, k - ust * .15f, Alfa(Kor, .8f * sakla));
-                            Vector3 b = Dunya(p.x, p.y, yer) + ust * 4.3f + sag * (y * .3f); E.Dortgen(b - sag * .13f, b + sag * (y * .38f) + ust * .85f, b + sag * (y * .38f) + ust * .85f, b + sag * .13f, L(c, sakla));
-                        }
-                        else for (int i = 0; i < 4; i++) { float q = .25f + i * .36f; Vector3 d = sag * (y * Mathf.Cos(q)) + ust * Mathf.Sin(q), n = Vector3.Cross(kamera.transform.forward, d).normalized; E.Dortgen(k + d * .5f, k + d * 1.5f + n * .17f, k + d * (3.1f - i * .25f) * ac, k + d * 1.5f - n * .17f, Alfa(c, (.85f - i * .1f) * sakla)); } // ışıktan ince bıçaklar
-                    }
-                    if (!seytan) for (int i = 0; i < 9; i++) { if (i % 3 == 2) continue; float q = i * .698f + _t * .4f, q2 = q + .5f; Vector3 h = arka + ust * 4.9f; Vector3 D(float w, float r) => h + sag * (Mathf.Cos(w) * r) + ust * (Mathf.Sin(w) * r * .45f); E.Dortgen(D(q, .95f), D(q2, .95f), D(q2, .75f), D(q, .75f), Alfa(c, .95f * sakla)); } // kırık parçalardan hale
-                }
+                double oran = f.Health / _sim.MaxHealth(kim); bool ulti = f.Casting != null && f.CastingSlot == HeroSettings.Ultimate; int hal = ulti ? 3 : oran > .75 ? 0 : oran > .5 ? 1 : oran > .25 ? 2 : 3;
+                Goz(Dunya(p.x, p.y, _v.Yukseklik(p.x, p.y)) + ust * 5.6f, .62f, hal / 3f, f.IsHidden ? .35f : 1);
             }
 
-            // yerden kıvrılarak çıkan kol; vururken hedefe doğru iner
-            void Kol(float x, float y, float boy, float en, Vector2 d, float vur, int tohum)
+            // yerden çıkan kol: 0-2 yükselir, 3-5 salınır, 7-9 vurur, 9-11 çekilir
+            void Kol(Summon s, float x, float y, float boy, Vector2 d, int tohum, float gecen, float kalan)
             {
-                if (boy < .2f) return; const int n = 12; Vector3 dip = Dunya(x, y, _v.Yukseklik(x, y)), ileri = new Vector3(d.x, 0, -d.y); _ha.Clear(); _hb.Clear(); var ic = new List<Vector3>(); var ic2 = new List<Vector3>();
-                for (int i = 0; i <= n; i++)
-                {
-                    float k = i / (float)n, sal = Mathf.Sin(_t * 2.6f + k * 4 + tohum) * .9f * k * (1 - vur), w = en * (1 - k * .88f); Vector3 o = dip + ust * (boy * k * (1 - vur * .55f * k)) + ileri * (boy * (.18f * k * k + vur * .75f * k * k)) + sag * sal;
-                    _ha.Add(o - sag * (w + .09f)); _hb.Add(o + sag * (w + .09f)); ic.Add(o - sag * w); ic2.Add(o + sag * w * .55f);
-                }
-                E.Serit(_ha, _hb, L(Koyu)); E.Serit(ic, ic2, L(KoyuMor));
-                for (int i = 2; i < n - 1; i += 2) E.Daire((ic[i] + ic2[i]) * .5f + sag * en * .2f, sag, ust, en * .22f * (1 - i / (float)n), L(Hastalik, .9f), 6);
+                if (gecen < 0 || kalan < 0) return; int vur = _sim.Tick - s.StrikeTick, k;
+                if (gecen < .36f) k = (int)(gecen / .12f); else if (kalan < .3f) k = 11 - (int)(kalan / .1f); else if (vur >= 0 && vur < 22) k = vur < 3 ? 7 : vur < 14 ? 8 : 9;
+                else { int q = (int)Mathf.Repeat(_t * 4.5f + tohum * .37f, 4); k = q == 3 ? 4 : 3 + q; }
+                Vector3 yer = Dunya(x, y, _v.Yukseklik(x, y)); _kol.Add((Vector3.Dot(yer, kamera.transform.forward), yer, boy, k, EkranHarita(d.x, d.y).x < 0));
+            }
+            // sürünün küçüğü: yerden çıkar, koşar, ısırır, geri batar
+            void Kucuk(Summon s, Vector2 p, float gecen, float kalan)
+            {
+                int vur = _sim.Tick - s.StrikeTick, k = gecen < .14f ? 11 : gecen < .28f || kalan < .15f ? 10 : kalan < .3f ? 11 : vur >= 0 && vur < 12 ? vur < 7 ? 9 : 8 : (int)Mathf.Repeat(_t * 13 + s.StartTick * .7f + p.x, 8);
+                Vector2 d = Yonu(s.Facing); const float yari = 1.15f; YerDaire(E, p.x, p.y, 0, .8f, new Color(0, 0, 0, .3f * Mathf.Clamp01(Mathf.Min(gecen, kalan) * 4)));
+                _c.ResimliEk.Kare(Dunya(p.x, p.y, _v.Yukseklik(p.x, p.y)) + ust * (yari * .78f) - kamera.transform.forward * .5f, sag * (EkranHarita(d.x, d.y).x < 0 ? -yari : yari), ust * yari, EkUv(k), new Color(parlak, parlak, parlak));
             }
             void Goz(Vector3 o, float r, float acik, float a = 1)
             {
@@ -164,17 +202,6 @@ namespace RitimOyunu.Harita
             }
         }
 
-        /// <summary>Sürünün küçükleri: çizimleri gelene kadar en küçük yaratığın ufak hali.</summary>
-        private void SuruDiz(DizAgi yuruyen, float kare)
-        {
-            YaratikTuru t = _v.YaratikTurleri[0];
-            foreach (Summon s in _cagri.Summons)
-            {
-                if (s.Kind != SummonKind.Swarm) continue; Vector2 p = Yer2(s, kare), yon = Yonu(s.Facing); if (!Gorur(p.x, p.y)) continue;
-                bool sol = yon.x * Mathf.Cos(_aci) + yon.y * Mathf.Sin(_aci) < 0; float e = _sim.Tick - s.StrikeTick < 10 ? (sol ? -.3f : .3f) : 0;
-                yuruyen.Ekle(p.x, p.y, _v.Yukseklik(p.x, p.y), (t.dal ? 1.7f : -1.7f) * t.yuruBoy, t.yuru + (int)(Mathf.Repeat(_t * 2.6f + s.StartTick * .1f, 1) * YuruKare) % YuruKare, 10, .096f, sol, e);
-            }
-        }
 
         // ------------------------------------------------------------------ ekran
         private AbilitySettings Tusta(int i) => _sim.Ability(Ben, i).Ability;
@@ -189,7 +216,7 @@ namespace RitimOyunu.Harita
         {
             if (_secili < KlasKahin) return false;
             int sat = usta >= 0 ? 5 + usta : no; if (_secili == KlasOlum) { KemikSimge(k, sat); return true; }
-            int sut = _secili - KlasKahin; if (_sim != null && _ekran == Ekranlar.Oyun && no >= 1 && no <= 3 && usta < 0) { int g = GorunusKlas(Ben); if (g >= KlasSeytan) sut = g - KlasKahin; }
+            int sut = _secili - KlasKahin; if (_sim != null && _ekran == Ekranlar.Oyun && no >= 1 && no <= 3 && usta < 0) { int g = GorunusKlas(Ben); if (g >= KlasSeytan) sut = g - KlasSeytan + 2; }
             GUI.DrawTextureWithTexCoords(k, _c.SimgeEk, new Rect((sut + .02f) / 4f, 1 - (sat + .98f) / 8f, .96f / 4f, .96f / 8f)); return true;
         }
 

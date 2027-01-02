@@ -8,12 +8,12 @@ namespace RitimOyunu.Harita
     [Serializable] public sealed class Yer { public string t, ad; public float x, y, r; public int no, sev, zor; [NonSerialized] public bool kesif, acildi, gAcik; [NonSerialized] public int gSev; }
     [Serializable] public sealed class KaynakParca { public float a, b, s; public bool f; }
     /// <summary>ver: bir parçanın verdiği miktar; 0 ise 1. Odun yığınlarının azı da var, bolu da (Tools/Harita/orman.py).</summary>
-    [Serializable] public sealed class Kaynak { public string t; public float x, y, r; public int mik, max, ver; public KaynakParca[] yer; [NonSerialized] public bool kesif; [NonSerialized] public int gMik = -1; [NonSerialized] public int tur; }
+    [Serializable] public sealed class Kaynak { public string t; public float x, y, r; public int mik, max, ver; public KaynakParca[] yer; [NonSerialized] public bool kesif; [NonSerialized] public int gMik = -1, Ilk; [NonSerialized] public int tur; [NonSerialized] public RitimOyunu.Game.Koy.Sim.GoldDeposit Yatak; }
     /// <summary>Yaratığın haritadaki yüzü: tur türün sırası, b çizim hücresinin eni, (gx, gy) ekranda gösterilen yer, f sola mı bakıyor. Davranışı C'dedir.</summary>
     [Serializable] public sealed class Yaratik
     {
         public float hx, hy, x, y, b, t, a; public bool f; public int tur;
-        [NonSerialized] public float gx, gy, hz, adim, Yazilan, YaziAn, SonGelen; [NonSerialized] public bool Vuruldu; [NonSerialized] public YaratikTuru Tur; [NonSerialized] public Creature C;
+        [NonSerialized] public float gx, gy, hz, adim, Yazilan, YaziAn, SonGelen; [NonSerialized] public bool Vuruldu; [NonSerialized] public YaratikTuru Tur; [NonSerialized] public Creature C; [NonSerialized] public string Ad; // yalnız boss'ların kendi adı var
         public float Govde => b * Tur.govde;
         public float Tepe => b * 1.3f * Tur.yuk;
         /// <summary>Gömülü ya da ölü değil: vurulur ve yolu kapatır.</summary>
@@ -27,7 +27,20 @@ namespace RitimOyunu.Harita
     [Serializable] public sealed class KaynakTuru { public string id, ad, renk; public int dolu, bos; public float boy; }
     [Serializable] public sealed class Adli { public string id, ad, rol; public float x, y; public int no; }
     [Serializable] public sealed class Hareket { public string ad; public int n, ms; public int[] yan, on, arka; public int[] Yon(int y) => y == 0 ? yan : y == 1 ? on : arka; }
-    [Serializable] public sealed class KlasVeri { public string id, atlas, saldiri; public Hareket[] ani; [NonSerialized] public Color Boya = Color.white; }
+    [Serializable] public sealed class KlasVeri
+    {
+        public string id, atlas, saldiri; public Hareket[] ani; [NonSerialized] public Color Boya = Color.white;
+        /// <summary>Dokudaki satır sayısı; 0: sütun kadar.</summary>
+        public int satir;
+        public ElVerisi el;
+        /// <summary>Kareleri silahsız çizildi, silah eline ayrıca takılır.</summary>
+        public bool ElVar => el != null && el.x != null && el.x.Length > 0;
+    }
+    /// <summary>Her hücre için elin yeri. x, y: elin merkezi (hücrenin pikseli, 256). aci: silahın ucu, yukarıdan saat yönüne derece.
+    /// kat: 1 silah gövdenin önünde, -1 arkasında. oran: kısalma. no, px, py: silahın önünde kalan yumruk parçası ve yeri, yoksa -1.
+    /// yama: ilk yumruk parçası. kendi: karakterin kendi silahı, aynı dokudadır.</summary>
+    [Serializable] public sealed class ElVerisi { public int yama; public KendiSilah kendi; public float[] x, y, oran; public int[] aci, kat, no, px, py; }
+    [Serializable] public sealed class KendiSilah { public int hucre; public float boy, tutx, tuty; }
 
     /// <summary>
     /// Harita verisi: Tools/Harita/uret.py üretir. Eksen (x, y) metre, y aşağı (güney) artar;
@@ -69,12 +82,12 @@ namespace RitimOyunu.Harita
             v.Yerler = d.poi; v.Kaynaklar = Array.FindAll(d.dugum, k => !Kalkan.Contains(k.t)); v.Yaratiklar = d.mob; v.Calilar = d.sakla; v.Isiklar = d.isik;
             v.YaratikTurleri = JsonUtility.FromJson<YaratikDosya>(Resources.Load<TextAsset>("Harita/YaratikVeri").text).turler;
             foreach (Yaratik m in v.Yaratiklar) m.Tur = v.YaratikTurleri[m.tur];
-            v.Turler = new List<KaynakTuru>(d.kay) { new KaynakTuru { id = "balik", ad = "Balık" } }.ToArray(); // haritada düğümü yok, oltayla gelir
+            v.Turler = new List<KaynakTuru>(d.kay) { // haritada düğümü yok: oltayla ve yaratıktan gelir (HaritaGanimet.cs)
+                new KaynakTuru { id = "balik", ad = "Balık" }, new KaynakTuru { id = "boynuz", ad = "Boynuz" }, new KaynakTuru { id = "yanki", ad = "Yankı tozu" }, new KaynakTuru { id = "kor", ad = "Kor taşı" } }.ToArray();
             v.Bolgeler = d.bolge; v.YerTurleri = d.tur; v.Klaslar = d.klas;
             v.Bazlar = Array.FindAll(d.poi, p => p.t == "baz");
             foreach (Adli s in d.sp) v.Cizim[s.ad] = s.no;
-            v.KlasAni = JsonUtility.FromJson<KlasDosya>(Resources.Load<TextAsset>("Harita/KlasVeri").text).klaslar;
-            TemsiliKlaslar(v);
+            v.KlasAni = JsonUtility.FromJson<KlasDosya>(Resources.Load<TextAsset>("Harita/KlasVeri").text).klaslar; TemsiliKlaslar(v);
             v.Ani = Array.ConvertAll(v.KlasAni, k => { var s = new Dictionary<string, Hareket>(); foreach (Hareket h in k.ani) s[h.ad] = h; return s; });
             foreach (Kaynak k in v.Kaynaklar) { k.gMik = -1; k.tur = Array.FindIndex(v.Turler, t => t.id == k.t); }
             v.Yuk = Sayi("yukseklik"); v.Nesneler = Sayi("nesneler"); v.Agaclar = Sayi("agaclar");
@@ -95,16 +108,14 @@ namespace RitimOyunu.Harita
         }
 
         /// <summary>
-        /// Kendi çizimleri hazır olmayan karakterler: eldeki bir çizimi boyayarak kullanırlar. Çizimleri gelince adları HaritaVeri'ye,
-        /// kareleri KlasVeri'ye yazılır ve buradan silinir. Sıra HaritaYeniKlas.cs'dekiyle aynıdır.
+        /// Kendi çizimi hazır olmayan karakter: Koruyucu'nun çizimini boyayarak kullanır. Çizimi gelince adı HaritaVeri'ye, kareleri
+        /// KlasVeri'ye yazılır ve buradan silinir. Sıra HaritaYeniKlas.cs'dekiyle aynıdır: seçilenlerin sonu, dönüşmüş bedenlerin önü.
         /// </summary>
         private static void TemsiliKlaslar(HaritaVeri v)
         {
-            var ad = new List<Adli>(v.Klaslar) { new Adli { id = "kahin", ad = "Derin Kâhin", rol = "Canıyla büyü yapan" }, new Adli { id = "araf", ad = "Araf", rol = "Yarı şeytan yarı melek" },
-                new Adli { id = "olum-sovalyesi", ad = "Ölüm Şövalyesi", rol = "Zırhlı iskelet" } };
-            v.Klaslar = ad.ToArray(); var ani = new List<KlasVeri>(v.KlasAni);
-            void Ekle(string id, int kaynak, Color boya) => ani.Add(new KlasVeri { id = id, atlas = v.KlasAni[kaynak].atlas, saldiri = v.KlasAni[kaynak].saldiri, ani = v.KlasAni[kaynak].ani, Boya = boya });
-            Ekle("kahin", 4, new Color(.42f, .36f, .48f)); Ekle("araf", 2, new Color(1.15f, 1.02f, .9f)); Ekle("olum-sovalyesi", 1, new Color(.72f, .92f, .98f)); Ekle("araf-seytan", 2, new Color(.95f, .42f, .3f)); Ekle("araf-melek", 2, new Color(1.5f, 1.38f, 1.05f));
+            v.Klaslar = new List<Adli>(v.Klaslar) { new Adli { id = "olum-sovalyesi", ad = "Ölüm Şövalyesi", rol = "Zırhlı iskelet" } }.ToArray();
+            var ani = new List<KlasVeri>(v.KlasAni); KlasVeri k = ani[1];
+            ani.Insert(v.Klaslar.Length - 1, new KlasVeri { id = "olum-sovalyesi", atlas = k.atlas, saldiri = k.saldiri, ani = k.ani, satir = k.satir, el = k.el, Boya = new Color(.72f, .92f, .98f) });
             v.KlasAni = ani.ToArray();
         }
 
@@ -139,6 +150,13 @@ namespace RitimOyunu.Harita
         {
             Vector4 q = _engel[i]; float a = q.z + 1.5f;
             for (float y = q.y - a - 8; y <= q.y + a + 8; y += 8) for (float x = q.x - a - 8; x <= q.x + a + 8; x += 8) Engeller(x, y).Remove(i);
+        }
+
+        /// <summary>Kesilen ağaç yerine döndü; EngelSil'in tersi.</summary>
+        public void EngelEkle(int i)
+        {
+            Vector4 q = _engel[i]; float a = q.z + 1.5f; int Hc(float d) => Mathf.Clamp(Mathf.FloorToInt(d / 8), 0, Hucre - 1);
+            for (int y = Hc(q.y - a); y <= Hc(q.y + a); y++) for (int x = Hc(q.x - a); x <= Hc(q.x + a); x++) { List<int> g = _engelHucre[y * Hucre + x]; if (!g.Contains(i)) g.Add(i); }
         }
 
         public bool Gecer(float x, float y, float pay = .5f)

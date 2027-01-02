@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using RitimOyunu.Game.Combat.Sim;
+using RitimOyunu.Game.Ganimet.Sim;
 using RitimOyunu.Game.Yaratik.Sim;
 
 namespace RitimOyunu.Game.Online.Sim
@@ -7,7 +8,7 @@ namespace RitimOyunu.Game.Online.Sim
     public static class OnlineRules
     {
         /// <summary>Paketlerin biçimi değişince artar; farklı sürümler birbirine bağlanmaz.</summary>
-        public const int Version = 8;
+        public const int Version = 12;
         /// <summary>Odayı kuran dahil.</summary>
         public const int MaxPlayers = 4;
         /// <summary>Oda sahibi kaç tikte bir durum yollar: saniyede 30.</summary>
@@ -29,8 +30,47 @@ namespace RitimOyunu.Game.Online.Sim
         OpenGate, OpenChest,
         /// <summary>Kampı baştan kurar.</summary>
         ResetCamp,
-        /// <summary>Çantamdan aşırılan. Value: eşyanın sırası x 16 + hırsızın odadaki numarası; boşsa sıra 255.</summary>
-        GiveStolen
+        /// <summary>Çantamdan aşırılan. Value: eşya kodu × 16 + hırsızın odadaki numarası. Boş eşya kodu 0.</summary>
+        GiveStolen,
+        /// <summary>Value: ölen oyuncunun üstünden yere düşen altın.</summary>
+        DropGold,
+        /// <summary>Yerdeki ortak ganimeti almak istiyorum. Value: SharedDrop.Id.</summary>
+        TakeDrop,
+
+        // ---- Ortak dünya. Kaynaklar "tür × 100000 + miktar" diye tek sayıdır.
+        /// <summary>Çantamdan bedele katkım; ardından gelen işin bedelinde kullanılır, artanı geri gelir. Value: kaynak.</summary>
+        Offer,
+        /// <summary>Value, Extra: ana binanın yeri.</summary>
+        FoundBase,
+        UpgradeBase,
+        /// <summary>Value: hücre (x + y × 256), Extra: 1 kapı.</summary>
+        BuildWall,
+        /// <summary>Value: hücre.</summary>
+        DemolishWall,
+        /// <summary>Tezgâhın bedelini öde. Value: ItemAction, Extra: tarif.</summary>
+        PayBench,
+        /// <summary>Çantamdan depoya. Value: eşyanın numarası.</summary>
+        StoreItem,
+        /// <summary>Value: kaynak.</summary>
+        StoreMaterial,
+        /// <summary>Value: 0 depo, yoksa yığının numarası; Extra: eşyanın numarası.</summary>
+        TakeItem,
+        /// <summary>Value: 0 depo, yoksa yığının numarası; Extra: kaynak.</summary>
+        TakeMaterial,
+        /// <summary>Value: kaynağın sırası, Extra: daha taşıyabileceğim miktar.</summary>
+        Gather,
+        /// <summary>Value: yatağın sırası.</summary>
+        BuildMine,
+        /// <summary>Value: yatağın sırası, Extra: daha taşıyabileceğim miktar.</summary>
+        TakeMine,
+        /// <summary>Value: kestiğim ağaç, Extra: devrildiği yön (derece).</summary>
+        FellTree,
+        /// <summary>Ağaç keserken harcanan stamina. Value: yüzde biri.</summary>
+        Work,
+        /// <summary>Çantamdan yere bıraktığım. Value: eşyanın numarası.</summary>
+        DropItem,
+        /// <summary>Value: daha ne kadar altın taşıyabilirim.</summary>
+        GoldRoom
     }
 
     public enum InputKind
@@ -47,9 +87,12 @@ namespace RitimOyunu.Game.Online.Sim
         public readonly int Action, Value;
         /// <summary>Yalnız dövüş komutlarında: yön (derece) ve nişanın uzaklığı (metre).</summary>
         public readonly double Aim, Distance;
+        /// <summary>Yalnız oda komutlarında: ikinci sayı.</summary>
+        public readonly int Extra;
 
-        public InputCommand(InputKind kind, int action, int value, double aim = 0, double distance = 0)
+        public InputCommand(InputKind kind, int action, int value, double aim = 0, double distance = 0, int extra = 0)
         {
+            Extra = extra;
             Kind = kind; Action = action; Value = value; Aim = aim; Distance = distance;
         }
     }
@@ -66,6 +109,8 @@ namespace RitimOyunu.Game.Online.Sim
         public bool IsMoving, IsRunning, IsCrouching;
         /// <summary>Feneri yanıyor.</summary>
         public bool IsLit;
+        public int Equipment;
+        public IReadOnlyList<int> Gear = System.Array.Empty<int>();
         public readonly List<InputCommand> Commands = new List<InputCommand>();
     }
 
@@ -81,21 +126,33 @@ namespace RitimOyunu.Game.Online.Sim
         public bool IsMoving, IsRunning, IsCrouching, IsLit;
     }
 
-    public enum NoteKind { Combat, Creature, Room, Camp }
+    public enum NoteKind { Combat, Creature, Room, Camp, Boss, Loot }
 
     /// <summary>Olan bir şey: darbe, ölüm, kükreme, odaya giriş. Kaybolmasın diye alındığı bildirilene kadar yinelenir.</summary>
     public struct Note
     {
         public int Number, Tick;
         public NoteKind Kind;
-        /// <summary>CombatEventKind, CreatureEventKind, RoomNote ya da CampEventKind.</summary>
+        /// <summary>CombatEventKind, CreatureEventKind, RoomNote, CampEventKind ya da BossEventKind.</summary>
         public int What;
-        /// <summary>Dövüşte vuran ve hedef, yaratıkta numarası, odada ve kampta oyuncu ve değer.</summary>
+        /// <summary>Dövüşte vuran ve hedef, yaratıkta numarası, odada, kampta ve alınan ganimette oyuncu ve değer, boss'ta sırası ve düşen.</summary>
         public int A, B;
         public float X, Y;
     }
 
-    public enum RoomNote { Joined, Left, PvpChanged, CampRenewed, TrialFightChanged, ItemStolen }
+    public enum RoomNote { Joined, Left, PvpChanged, CampRenewed, TrialFightChanged, ItemStolen,
+        /// <summary>Value: BaseNote.</summary>
+        Base,
+        /// <summary>Oyuncunun çantasına girer. Value: kaynak (tür × 100000 + miktar).</summary>
+        GotMaterial,
+        /// <summary>Value: eşyanın numarası.</summary>
+        GotItem,
+        /// <summary>Tezgâhın bedeli ödendi, eşyayı yapabilir. Value: ItemAction + tarif × 16.</summary>
+        BenchPaid
+    }
+
+    /// <summary>Base'e dair haberler ve geri çevrilen istekler.</summary>
+    public enum BaseNote { Founded, Upgrading, MineBuilt, Refused, NoResources, StashFull, Gone }
 
     /// <summary>Oda sahibinin bir tikteki dünyası, bir misafire göre.</summary>
     public sealed class Snapshot
@@ -115,8 +172,13 @@ namespace RitimOyunu.Game.Online.Sim
         public readonly FighterState[] Fighters = NewFighters();
         public readonly List<CreatureState> Creatures = new List<CreatureState>();
         public CampState Camp = new CampState();
+        /// <summary>Yenilen boss'lar, boss başına bir bit.</summary>
+        public int BossesBeaten;
+        /// <summary>Yerdeki ortak ganimet.</summary>
+        public readonly List<SharedDrop> Drops = new List<SharedDrop>();
         /// <summary>Yaratıkların yerde uyarısı görünen saldırıları.</summary>
         public readonly List<DangerState> Dangers = new List<DangerState>();
+        public readonly List<TurretState> Turrets = new List<TurretState>();
         public readonly List<Note> Notes = new List<Note>();
 
         /// <summary>
@@ -144,13 +206,19 @@ namespace RitimOyunu.Game.Online.Sim
             for (int i = 0; i < Creatures.Count; i++)
             {
                 CreatureState c = Creatures[i];
-                if (c.Watching >= 0) c.Watching = Local(c.Watching, You);
+                if (c.Watching >= 0) c.Watching = Local(c.Watching, You); // MaxPlayers ve sonrası tarettir, olduğu gibi kalır
                 Creatures[i] = c;
+            }
+            for (int i = 0; i < Turrets.Count; i++)
+            {
+                TurretState t = Turrets[i];
+                t.Owner = Local(t.Owner, You);
+                Turrets[i] = t;
             }
             for (int i = 0; i < Notes.Count; i++)
             {
                 Note n = Notes[i];
-                if (n.Kind != NoteKind.Creature) n.A = Local(n.A, You);
+                if (n.Kind != NoteKind.Creature && n.Kind != NoteKind.Boss) n.A = Local(n.A, You);
                 if (n.Kind == NoteKind.Combat && n.B >= 0) n.B = Local(n.B, You);
                 Notes[i] = n;
             }

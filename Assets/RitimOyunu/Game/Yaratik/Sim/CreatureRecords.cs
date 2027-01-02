@@ -20,13 +20,16 @@ namespace RitimOyunu.Game.Yaratik.Sim
 
     public readonly struct CreatureEvent
     {
+        public readonly int Killer;
         public readonly CreatureEventKind Kind; public readonly Creature Creature; public readonly float X, Y;
-        public CreatureEvent(CreatureEventKind kind, Creature creature, float x, float y) { Kind = kind; Creature = creature; X = x; Y = y; }
+        public CreatureEvent(CreatureEventKind kind, Creature creature, float x, float y, int killer = -1) { Killer = killer; Kind = kind; Creature = creature; X = x; Y = y; }
     }
 
     /// <summary>Yaratıkların görebildiği oyuncu. Kurallar kaç oyuncu olduğunu varsaymaz.</summary>
     public struct CreatureTarget
     {
+        /// <summary>Daha ne kadar altın taşıyabilir; null: sınırsız.</summary>
+        public int? GoldRoom;
         public float X, Y;
         /// <summary>Baktığı yön, birim vektör.</summary>
         public float LookX, LookY;
@@ -37,9 +40,19 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public bool IsLit;
         /// <summary>Ölü ya da test modunda: yaratıklar yok sayar.</summary>
         public bool IsIgnored;
+        /// <summary>Yere kurulu taret: dövüşen yaratık ona da saldırır, ötekiler için yoktur. IsIgnored da doğru olmalıdır.</summary>
+        public bool IsTurret;
+        /// <summary>Haritadaki yaratıklar yok saysa da base koruyucusu saldırır (deneme rakibi).</summary>
+        public bool IsGuardPrey;
+        internal bool IsPrey => !IsIgnored || IsTurret;
     }
 
-    public struct VillageSpot { public float X, Y; }
+    public struct VillageSpot
+    {
+        public float X, Y;
+        /// <summary>Kuşatanların vuracağı yapılar; null ise yalnız çevresini sararlar.</summary>
+        public ISiegeWorks Works;
+    }
 
     /// <summary>Yaratıkların haritadan öğrendiği her şey.</summary>
     public interface ICreatureWorld
@@ -69,8 +82,10 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public long MoodStart { get; internal set; }
         public long MoodEnd { get; internal set; }
         public float Health { get; internal set; } = 1;
-        /// <summary>0 ise canı yoktur: vurulunca yalnız tepki verir. Şimdilik gözcünün ve deneme kampındakilerin canı var.</summary>
+        /// <summary>0 ise canı yoktur: yalnız sergidekiler.</summary>
         public float MaxHealth { get; internal set; }
+        /// <summary>Gezerken dövüşe girdi.</summary>
+        public bool IsFighting { get; internal set; }
         /// <summary>Başından beri yediği hasar; sayıları ekranda göstermek için.</summary>
         public float Taken { get; internal set; }
         /// <summary>Üstünde süren zehir ve yavaşlatmalar.</summary>
@@ -79,6 +94,12 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public bool IsTrial { get; internal set; }
         /// <summary>Kampta yaşar: oyuncuya saldırır, dalgası gelene kadar ortada yoktur.</summary>
         public bool IsCamp { get; internal set; }
+        /// <summary>Bir base'i bekler: yalnız o base'in düşmanlarına saldırır.</summary>
+        public bool IsGuard { get; internal set; }
+        /// <summary>Saldırılarının kaçı açık; 0 ise hepsi.</summary>
+        internal int OpenAttacks;
+        internal bool Rages; internal long NextBurrow;
+        internal long NextSiege, Detour; // Kuşatmada sıradaki darbe ve yan yola sapmanın sonu
         /// <summary>Sürdürdüğü saldırı, yoksa null.</summary>
         public CreatureAttack Attack { get; internal set; }
         /// <summary>0: yerin üstünde, 1: bütünüyle gömülü.</summary>
@@ -94,7 +115,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <summary>Vurulabilir ve yolu kapatır.</summary>
         public bool IsSolid => IsAlive && Sink < 0.8f;
         /// <summary>Oyuncunun peşinde olduğu ekranda gösterilebilir; pusudakiler ele verilmez.</summary>
-        public bool ShowsNotice => !IsShow && !IsTrial && !IsCamp && IsSolid && Watching >= 0 && Species != Species.Sentry && Mood != Mood.Pile && Mood != Mood.Sleep;
+        public bool ShowsNotice => !IsShow && !IsTrial && !IsCamp && !IsGuard && IsSolid && Watching >= 0 && Species != Species.Sentry && Mood != Mood.Pile && Mood != Mood.Sleep;
 
         internal readonly List<Affliction> AfflictionList = new List<Affliction>();
         internal float SpotX, SpotY;            // Kamptaki kendi yeri: nöbet yeri, yuvası, yığını
@@ -104,6 +125,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
         internal long WaitUntil, Cooldown, LostSince = -1, NextLook;
         internal int Blocked, Side = 1, Target = -1, DeadDay, PathAt;
         internal bool ClearHome;
+        internal bool IsProvoked; internal long FightUntil, NextFight, HurtAt; // Gezenlerin dövüşü
+        internal float Power = 1;               // Bölge zorluğunun hasar çarpanı
         internal long HeldEnd, CharmEnd, CharmStrike; internal bool HeldLightly; // uyutan ve büyüleyen silahlar
         internal readonly long[] Ready = new long[8]; // Saldırılarının yeniden hazır olduğu tikler
         internal int Struck;                    // Süren hücumun vurduğu oyuncular, bit bit
@@ -121,6 +144,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
     /// <summary>Yaratığın üstünde süren etki.</summary>
     public sealed class Affliction
     {
+        internal int Source = -1;
         public string Name { get; internal set; }
         /// <summary>Saniyedeki hasar.</summary>
         public float PerSecond { get; internal set; }
@@ -142,10 +166,13 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public float Y { get; internal set; }
         /// <summary>Dünya bossunun yeri; baskına katılmaz.</summary>
         public bool IsBoss { get; internal set; }
+        /// <summary>Bulunduğu bölgenin zorluğu, 1-5.</summary>
+        public int Tier { get; internal set; } = 3;
         public RaidState Raid { get; internal set; }
         /// <summary>Baskının hedefi, yoksa -1.</summary>
         public int RaidVillage { get; internal set; } = -1;
-        public int RaidHits { get; internal set; }
+        /// <summary>Ayakta kalan üye.</summary>
+        public int Left { get { int n = 0; foreach (Creature c in List) if (c.IsAlive) n++; return n; } }
         public long RaidPhaseEnd { get; internal set; }
         public IReadOnlyList<Creature> Members => List;
 
@@ -153,10 +180,13 @@ namespace RitimOyunu.Game.Yaratik.Sim
         internal DistanceField HomeField;
         internal List<GridSpot> Path;   // Köyden kampa
         internal float AlarmX, AlarmY;
-        internal long AlarmUntil = -1, LureUntil = -1, NextRaidHit;
-        internal int RestDay = -1, RaidThirds;
+        internal long AlarmUntil = -1, LureUntil = -1;
+        internal int RestDay = -1;
         internal bool IsShow;
         internal Box Area, Sight; internal System.Func<float, float, float, bool> Free; // Yalnız kampta
+        internal float Ring;             // Yalnız boss yerlerinde: alan yuvarlaktır, yarıçapı
+        internal bool Sees(float x, float y, float more = 0) => Ring > 0 ? (x - X) * (x - X) + (y - Y) * (y - Y) < (Ring + more) * (Ring + more) : Sight.Contains(x, y, -more);
+        internal System.Func<int, bool> IsFoe; // Yalnız base koruyucularında
         internal readonly System.Collections.Generic.Dictionary<int, FoePath> Paths = new System.Collections.Generic.Dictionary<int, FoePath>();
     }
 }

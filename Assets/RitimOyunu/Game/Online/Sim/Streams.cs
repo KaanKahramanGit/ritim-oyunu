@@ -49,6 +49,7 @@ namespace RitimOyunu.Game.Online.Sim
         private readonly List<InputFrame> _frames = new List<InputFrame>();
 
         public IReadOnlyList<InputFrame> Pending => _frames;
+        public IReadOnlyList<int> ConfirmedGear { get; private set; }
 
         public void Add(InputFrame frame)
         {
@@ -61,6 +62,7 @@ namespace RitimOyunu.Game.Online.Sim
         {
             int done = 0;
             while (done < _frames.Count && _frames[done].Tick <= ack) done++;
+            if (done > 0) ConfirmedGear = _frames[done - 1].Gear;
             _frames.RemoveRange(0, done);
         }
     }

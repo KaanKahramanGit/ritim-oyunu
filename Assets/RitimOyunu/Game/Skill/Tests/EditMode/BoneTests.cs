@@ -228,6 +228,20 @@ namespace RitimOyunu.Game.Skill.Tests
             Assert.AreEqual(CombatSim.NoTarget, new Scene(Drain, (0, 7.5)).Field.Aimed(0, 7, 0, 5));
         }
 
+        /// <summary>Base'in koruyucusu kendi tarafına dokunmaz; kemikler de ona.</summary>
+        [Test]
+        public void FriendlyGuardsAreLeftAlone()
+        {
+            var s = new Scene(Drain, (20, 20));
+            s.World.All.Add(new FieldCreature(~3, 0, 4, 0.5, 0));
+            s.World.All.Add(new FieldCreature(~4, 0, 5, 0.5, 1));
+            Assert.AreEqual(~4, s.Field.Aimed(0, Drain.Range, 0, 4));
+            s.Press(3);
+            s.Run(3);
+            Assert.AreEqual(0, s.Sim.Splinters(0, ~3));
+            Assert.Greater(s.Sim.Splinters(0, ~4), 0);
+        }
+
         [Test]
         public void CreaturesGiveHalfTheHealth()
         {

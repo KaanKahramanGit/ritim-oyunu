@@ -39,6 +39,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <summary>Kampın yeri öteki yaratıklara kapalıdır; kamptakiler de yerlerinden çok uzağa itilmez. Saldıran daha geniş dolaşır.</summary>
         private bool Fits(Creature c, float x, float y) =>
             c.IsCamp ? c.Clan.Area.Contains(x, y, Math.Min(2, c.Radius)) && c.Clan.Free(x, y, Math.Min(Body, c.Radius))
+            : c.IsGuard ? c.Clan.Area.Contains(x, y) && _world.CanStand(x, y, Body)
             : c.IsTrial ? _world.IsGround(x, y) && Distance(x, y, c.SpotX, c.SpotY) < (TrialsFight ? _set.TrialSight + 6 : TrialRoam) : _world.CanStand(x, y, Body);
 
         private void StepTrial(Creature c)
@@ -67,13 +68,13 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <param name="perSecond">Saniyedeki hasar.</param>
         /// <param name="pace">Hareket hızının çarpanı.</param>
         /// <param name="stacks">1'den büyükse hasar, tek darbeninkinin bu katına kadar birikir.</param>
-        public void Afflict(Creature c, string name, float perSecond, float pace, float seconds, float stacks = 1, float might = 1)
+        public void Afflict(Creature c, string name, float perSecond, float pace, float seconds, float stacks = 1, float might = 1, int source = -1)
         {
             if (!c.IsSolid || c.MaxHealth <= 0 || seconds <= 0 || perSecond <= 0 && pace >= 1 && might >= 1) return;
             Affliction a = c.AfflictionList.Find(o => o.Name == name);
             if (a == null) c.AfflictionList.Add(a = new Affliction { Name = name });
             a.PerSecond = stacks > 1 ? Math.Min(a.PerSecond + perSecond, Math.Max(a.PerSecond, perSecond * stacks)) : perSecond;
-            a.Pace = pace; a.Might = might; a.EndTick = Tick + Ticks(seconds);
+            a.Source = source; a.Pace = pace; a.Might = might; a.EndTick = Tick + Ticks(seconds);
         }
 
         private void StepAfflictions(Creature c)
@@ -82,7 +83,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             {
                 Affliction a = c.AfflictionList[i];
                 if (Tick >= a.EndTick) { c.AfflictionList.RemoveAt(i); continue; }
-                if (a.PerSecond > 0) Hurt(c, a.PerSecond * _step);
+                if (a.PerSecond > 0) Hurt(c, a.PerSecond * _step, a.Source);
             }
             if (!c.IsAlive) c.AfflictionList.Clear();
         }
@@ -95,16 +96,16 @@ namespace RitimOyunu.Game.Yaratik.Sim
         }
 
         /// <summary>Canını düşürür; bitince öldürür.</summary>
-        private void Hurt(Creature c, float damage)
+        private void Hurt(Creature c, float damage, int source = -1)
         {
-            c.Taken += Math.Min(damage, c.Health);
+            c.Taken += Math.Min(damage, c.Health); c.HurtAt = Tick;
             if (c.HeldLightly && damage > 0) c.HeldEnd = 0;
             c.Health -= damage;
             if (c.Health > 0) return;
             c.Health = 0;
-            Set(c, Mood.Dead); c.Attack = null; DropZones(c);
-            c.DeadDay = c.IsTrial || c.IsCamp ? int.MaxValue : Day;
-            Say(CreatureEventKind.Died, c);
+            Set(c, Mood.Dead); c.Attack = null; c.IsFighting = c.IsProvoked = false; DropZones(c);
+            c.DeadDay = c.IsTrial || c.IsCamp || c.IsGuard ? int.MaxValue : Day;
+            _events.Add(new CreatureEvent(CreatureEventKind.Died, c, c.X, c.Y, source));
         }
     }
 }

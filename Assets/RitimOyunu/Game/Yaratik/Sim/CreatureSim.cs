@@ -6,8 +6,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
 {
     /// <summary>
     /// Yaratıkların yaşamı: üç aile, on iki tür. Boynuzlular kovalar, Kayıplar tuzak kurar, Taşkanlar yerini korur.
-    /// Dünya saatinin tikinde ilerler; rastgelelik seed'den gelir. Yalnız kamptakiler
-    /// ve düğmesi açıkken deneme alanındakiler hasar verir (CreatureSim.Fight.cs); haritada gezenler vermez.
+    /// Dünya saatinin tikinde ilerler; rastgelelik seed'den gelir. Haritada gezenler
+    /// huylarına göre dövüşe girer (CreatureSim.Wild.cs); saldırılar kamptakilerle aynıdır (CreatureSim.Fight.cs).
     /// Türlerin davranışı öteki dosyalardadır; burada ortak hareket, görüş, haber ve vurulma vardır.
     /// </summary>
     public sealed partial class CreatureSim
@@ -45,9 +45,10 @@ namespace RitimOyunu.Game.Yaratik.Sim
 
         // ---- Kurulum ----
 
-        public Clan AddClan(Family family, float x, float y, bool isBoss)
+        /// <param name="tier">Bölgenin zorluğu, 1-5: canı ve hasarı değiştirir. 3, sayıların yazıldığı hâlidir.</param>
+        public Clan AddClan(Family family, float x, float y, bool isBoss, int tier = 3)
         {
-            var clan = new Clan { Id = _clans.Count, Family = family, X = x, Y = y, IsBoss = isBoss };
+            var clan = new Clan { Id = _clans.Count, Family = family, X = x, Y = y, IsBoss = isBoss, Tier = tier };
             _clans.Add(clan);
             return clan;
         }
@@ -86,7 +87,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
         private void Settle(Creature c)
         {
             Clan clan = c.Clan;
-            c.MaxHealth = c.Species == Species.Scout ? _set.ScoutHealth : 0;
+            c.MaxHealth = clan.IsShow ? 0 : (c.Species == Species.Scout ? _set.ScoutHealth : _set.TrialHealth[(int)c.Species]) * TierOf(_set.TierHealth, clan);
+            c.Power = clan.IsShow ? 1 : TierOf(_set.TierDamage, clan);
             c.Health = Math.Max(1, c.MaxHealth); c.AfflictionList.Clear();
             c.Sink = 0;
             switch (c.Species)
@@ -132,6 +134,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             _targets = targets; _villages = villages; Day = day; IsNight = _set.IsNight(hour);
             bool morning = hour >= _set.NightEnd;
             foreach (Creature c in _creatures) { c.PrevX = c.X; c.PrevY = c.Y; c.IsMoving = false; c.IsStirring = false; }
+            _siege.Clear();
             LeaveTrails();
             StepRaids();
             StepZones();
@@ -140,12 +143,13 @@ namespace RitimOyunu.Game.Yaratik.Sim
                 if (c.IsShow) { StepShow(c); continue; }
                 StepAfflictions(c);
                 if (StepHeld(c)) continue;
-                if (c.IsCamp || c.IsTrial && TrialsFight) { StepFoe(c); continue; }
+                if (c.IsCamp || c.IsGuard || c.IsTrial && TrialsFight) { StepFoe(c); continue; }
                 if (c.IsTrial) { StepTrial(c); continue; }
                 if (!c.IsAlive) { if (day > c.DeadDay && morning) Revive(c); continue; }
-                StepPush(c);
-                if (!IsActive(c)) { c.Watching = -1; continue; }
+                if (!c.IsFighting) StepPush(c);
+                if (!IsActive(c)) { c.Watching = -1; if (c.IsFighting) StopFight(c, true); continue; }
                 Look(c);
+                if (StepWild(c)) continue;
                 if (Tick % 30 == c.Id % 30) Growl(c);
                 switch (c.Species)
                 {
@@ -177,7 +181,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             c.X = c.Clan.X; c.Y = c.Clan.Y;
             if (TryAround(c.Clan.X, c.Clan.Y, 2, 9, Body, out float x, out float y)) { c.X = x; c.Y = y; }
             c.SpotX = c.PrevX = c.X; c.SpotY = c.PrevY = c.Y;
-            c.Target = -1; c.HasGoal = false; c.PushEnd = 0;
+            c.Target = -1; c.HasGoal = false; c.PushEnd = 0; c.NextFight = 0; c.IsFighting = c.IsProvoked = false;
             Set(c, Mood.Calm);
             Settle(c);
         }
@@ -186,7 +190,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         {
             if (c.Clan.Raid != RaidState.None || c.Mood == Mood.Track || c.Mood == Mood.Found || c.Mood == Mood.Report || c.Mood == Mood.Return) return true;
             foreach (CreatureTarget t in _targets)
-                if (Math.Abs(t.X - c.X) < _set.ActiveRange && Math.Abs(t.Y - c.Y) < _set.ActiveRange) return true;
+                if (!t.IsTurret && Math.Abs(t.X - c.X) < _set.ActiveRange && Math.Abs(t.Y - c.Y) < _set.ActiveRange) return true;
             return false;
         }
 
@@ -374,8 +378,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
 
         // ---- Vurulma ----
 
-        /// <summary>Oyuncunun darbesi: iter, türüne göre tepki doğurur. Yalnız gözcünün ve deneme kampındakilerin canı vardır.</summary>
-        public void Hit(Creature c, float damage, float dirX, float dirY, float pushSeconds)
+        /// <summary>Oyuncunun darbesi: iter, canını düşürür; gezen yaratık karşılık verir ve ailesini çağırır. source: vuran dövüşçü.</summary>
+        public void Hit(Creature c, float damage, float dirX, float dirY, float pushSeconds, int source = -1)
         {
             if (!c.IsSolid) return;
             float d = MathF.Sqrt(dirX * dirX + dirY * dirY);
@@ -384,17 +388,11 @@ namespace RitimOyunu.Game.Yaratik.Sim
             if (c.IsShow || c.IsCamp && c.Mood == Mood.Sleep) return; // Boss sırası gelene kadar uyandırılamaz
             if (c.Species != Species.Caller && c.Species != Species.Hearth) // Köklüler yerinden oynamaz
             { c.PushX = dirX / d; c.PushY = dirY / d; c.PushEnd = Tick + Ticks(pushSeconds); }
-            if (c.IsTrial || c.IsCamp) { Hurt(c, damage); return; }
-            RaidHit(c, damage);
-            switch (c.Species)
-            {
-                case Species.Scout: Hurt(c, damage); break;
-                case Species.Cub: if (c.Clan.Raid == RaidState.None) Scare(c); break;
-                case Species.Rammer:
-                    if (c.Mood == Mood.Windup) { Set(c, Mood.Calm); c.Cooldown = Tick + Ticks(_set.RamCooldown / 2); }
-                    break;
-                case Species.Pebble: if (c.Mood == Mood.Pile) Spill(c); break;
-            }
+            if (c.IsTrial || c.IsCamp || c.IsGuard) { Hurt(c, damage, source); return; }
+            Hurt(c, damage, source);
+            if (!c.IsAlive) return;
+            if (c.Mood == Mood.Pile) Spill(c);
+            Provoke(c);
         }
 
         private void StepPush(Creature c)
@@ -412,7 +410,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             if (c.Mood != Mood.Calm || Tick < c.LostSince || c.Species != Species.Cub && c.Species != Species.Scout && c.Species != Species.Lantern) return;
             foreach (Creature o in _creatures)
             {
-                if (o.Family == c.Family || !o.IsSolid || o.IsShow || o.IsTrial || o.IsCamp || o.Mood == Mood.Pile || Math.Abs(o.X - c.X) > 7 || Math.Abs(o.Y - c.Y) > 7) continue;
+                if (o.Family == c.Family || !o.IsSolid || o.IsShow || o.IsTrial || o.IsCamp || o.IsGuard || o.Mood == Mood.Pile || Math.Abs(o.X - c.X) > 7 || Math.Abs(o.Y - c.Y) > 7) continue;
                 Face(c, o.X, o.Y);
                 Say(CreatureEventKind.Growled, c);
                 float a = c.X - o.X, b = c.Y - o.Y, d = Math.Max(0.1f, MathF.Sqrt(a * a + b * b));

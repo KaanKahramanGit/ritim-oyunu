@@ -20,6 +20,7 @@ MonoBehaviour:
     MasteryLevel: 15
     PowerPerRank: 12
     HealthPerLevel: 10
+    ManaPerLevel: 5
     XpPerLevel: 20
     XpGrowth: 10
     Kits:
@@ -60,11 +61,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -120,11 +124,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -180,11 +187,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0.9
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -240,11 +250,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 1
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -302,11 +315,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 1
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 4
         MoveScale: 0.9
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -362,11 +378,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 1
         ManaPerSecond: 8
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0.9
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -428,11 +447,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -488,11 +510,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -548,11 +573,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -608,11 +636,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 1
         Frees: 0
         SelfEffect:
@@ -670,11 +701,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -730,11 +764,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -798,11 +835,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 1
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -858,11 +898,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -918,11 +961,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -978,11 +1024,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 1.4
         Unstoppable: 1
         Safe: 1
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -1040,11 +1089,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 1
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -1100,11 +1152,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 1
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -1166,11 +1221,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -1226,11 +1284,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -1286,11 +1347,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -1346,11 +1410,14 @@ MonoBehaviour:
         Delay: 0.7
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -1408,11 +1475,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -1468,11 +1538,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -1536,11 +1609,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -1596,11 +1672,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -1656,11 +1735,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 1
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -1716,11 +1798,14 @@ MonoBehaviour:
         Delay: 1.2
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -1778,11 +1863,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 1
         ManaPerSecond: 9
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0.7
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -1838,11 +1926,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -1876,41 +1967,44 @@ MonoBehaviour:
         Value: 1.4
       Abilities:
       - Name: "\u015Eok Vuru\u015Fu"
-        Description: "Davulun sesi \xE7evresindekileri geri iter."
+        Description: "Sen durdurana kadar her saniye davula vurur; \u015Fok dalgas\u0131 \xE7evresindekilere hasar verir."
         Shape: 2
         Type: 2
         Element: 3
         Windup: 0.5
-        Strike: 0.1
-        Recovery: 0.4
-        ManaCost: 20
+        Strike: 1
+        Recovery: 0.15
+        ManaCost: 6
         HealthCost: 0
-        Cooldown: 8
-        Damage: 12
+        Cooldown: 3
+        Damage: 8
         Hits: 1
         Interval: 0.5
-        Stagger: 0.4
+        Stagger: 0
         StaminaDamage: 0
-        Push: 2.5
+        Push: 0
         CanBeBlocked: 1
-        BlockedCost: 25
+        BlockedCost: 8
         StartsFight: 1
         Range: 2
         Arc: 90
-        Radius: 3.2
+        Radius: 3.4
         Count: 1
         Speed: 18
         Pierce: 0
         BlastsAtEnd: 0
         Dash: 0
         Delay: 0
-        Channel: 0
+        Channel: 1
         ManaPerSecond: 0
+        Pulse: 1
         HealthPerSecond: 0
-        MoveScale: 0
+        MoveScale: 0.75
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -1936,16 +2030,16 @@ MonoBehaviour:
           Unstoppable: 0
           Hidden: 0
       - Name: "\u015Eifa Vuru\u015Fu"
-        Description: "Alt\u0131 saniye boyunca can doldurur."
+        Description: "Sen durdurana kadar her saniye davula vurur; sana ve \xE7evrendeki dostlara can verir."
         Shape: 0
         Type: 0
         Element: 0
         Windup: 0.5
-        Strike: 0.1
-        Recovery: 0.4
-        ManaCost: 30
+        Strike: 1
+        Recovery: 0.15
+        ManaCost: 7
         HealthCost: 0
-        Cooldown: 18
+        Cooldown: 4
         Damage: 0
         Hits: 1
         Interval: 0.5
@@ -1964,23 +2058,26 @@ MonoBehaviour:
         BlastsAtEnd: 0
         Dash: 0
         Delay: 0
-        Channel: 0
+        Channel: 1
         ManaPerSecond: 0
+        Pulse: 1
         HealthPerSecond: 0
-        MoveScale: 0
+        MoveScale: 0.75
         Unstoppable: 0
         Safe: 0
-        Heal: 0
+        Heal: 4
+        AllyRadius: 5
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
-          Duration: 6
+          Duration: 0
           MoveSpeed: 1
           AttackRate: 1
           Damage: 1
           DamageTaken: 1
           StaminaRegen: 1
-          HealPerSecond: 4
+          HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
           Hidden: 0
@@ -1996,7 +2093,7 @@ MonoBehaviour:
           Unstoppable: 0
           Hidden: 0
       - Name: "H\u0131zl\u0131 Tempo"
-        Description: "Bir s\xFCre daha h\u0131zl\u0131 y\xFCr\xFCr, vurur ve soluklan\u0131r."
+        Description: "Sen ve \xE7evrendeki dostlar bir s\xFCre daha h\u0131zl\u0131 y\xFCr\xFCr, vurur ve soluklan\u0131r."
         Shape: 0
         Type: 0
         Element: 0
@@ -2026,11 +2123,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 6
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -2056,7 +2156,7 @@ MonoBehaviour:
           Unstoppable: 0
           Hidden: 0
       - Name: "Sava\u015F Mar\u015F\u0131"
-        Description: "\xC7evresindekileri sarsar; bir s\xFCre g\xFC\xE7lenir, korunur ve can doldurur."
+        Description: "Kocaman bir davula vurur: rakipleri sarsar, sana ve \xE7evrendeki dostlara can verir; bir s\xFCre g\xFC\xE7lenir ve korunursunuz."
         Shape: 2
         Type: 2
         Element: 3
@@ -2086,11 +2186,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
-        Heal: 0
+        Heal: 20
+        AllyRadius: 5
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -2117,17 +2220,17 @@ MonoBehaviour:
           Hidden: 0
       MasterySlot: 1
       Masteries:
-      - Name: Sonsuz Ezgi
-        Description: "Sen durdurana kadar \xE7alar ve can doldurur. Manan\u0131 yer, a\u011F\u0131r y\xFCr\xFCrs\xFCn."
+      - Name: "Y\xFCr\xFCyen Ezgi"
+        Description: "Davulu y\xFCr\xFCrken \xE7alars\u0131n: yava\u015Flamazs\u0131n, \xE7evrendeki dostlar da h\u0131zlan\u0131r."
         Shape: 0
         Type: 0
         Element: 0
         Windup: 0.5
         Strike: 1
-        Recovery: 0.4
-        ManaCost: 15
+        Recovery: 0.15
+        ManaCost: 7
         HealthCost: 0
-        Cooldown: 15
+        Cooldown: 4
         Damage: 0
         Hits: 1
         Interval: 0.5
@@ -2147,22 +2250,25 @@ MonoBehaviour:
         Dash: 0
         Delay: 0
         Channel: 1
-        ManaPerSecond: 9
+        ManaPerSecond: 0
+        Pulse: 1
         HealthPerSecond: 0
-        MoveScale: 0.7
+        MoveScale: 1
         Unstoppable: 0
         Safe: 0
-        Heal: 0
+        Heal: 4
+        AllyRadius: 6
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
           Duration: 1.2
-          MoveSpeed: 1
+          MoveSpeed: 1.1
           AttackRate: 1
           Damage: 1
           DamageTaken: 1
           StaminaRegen: 1
-          HealPerSecond: 6
+          HealPerSecond: 0
           DamagePerSecond: 0
           Unstoppable: 0
           Hidden: 0
@@ -2178,16 +2284,16 @@ MonoBehaviour:
           Unstoppable: 0
           Hidden: 0
       - Name: "B\xFCy\xFCk \u015Eifa"
-        Description: "Can\u0131 zamana yaymadan, tek vuru\u015Fta verir."
+        Description: "Her vuru\u015F \xE7ok daha fazla can verir, ama \xE7ok mana yer ve a\u011F\u0131r y\xFCr\xFCrs\xFCn."
         Shape: 0
         Type: 0
         Element: 0
         Windup: 0.5
-        Strike: 0.1
-        Recovery: 0.4
-        ManaCost: 35
+        Strike: 1
+        Recovery: 0.15
+        ManaCost: 13
         HealthCost: 0
-        Cooldown: 18
+        Cooldown: 4
         Damage: 0
         Hits: 1
         Interval: 0.5
@@ -2206,13 +2312,16 @@ MonoBehaviour:
         BlastsAtEnd: 0
         Dash: 0
         Delay: 0
-        Channel: 0
+        Channel: 1
         ManaPerSecond: 0
+        Pulse: 1
         HealthPerSecond: 0
-        MoveScale: 0
+        MoveScale: 0.5
         Unstoppable: 0
         Safe: 0
-        Heal: 32
+        Heal: 8
+        AllyRadius: 5
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -2244,7 +2353,7 @@ MonoBehaviour:
         Value: 2
       Abilities:
       - Name: "Asit \u015Ei\u015Fesi"
-        Description: "Se\xE7ti\u011Fi yerde patlar ve de\u011Fdi\u011Fini bir s\xFCre yakar."
+        Description: "Se\xE7ti\u011Fi yerde patlar ve de\u011Fdi\u011Fini zehirler. Zehri \xF6tekilerin \xFCst\xFCne biner."
         Shape: 5
         Type: 3
         Element: 0
@@ -2274,11 +2383,14 @@ MonoBehaviour:
         Delay: 0.6
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -2293,14 +2405,14 @@ MonoBehaviour:
           Unstoppable: 0
           Hidden: 0
         TargetEffect:
-          Duration: 4
+          Duration: 6
           MoveSpeed: 1
           AttackRate: 1
           Damage: 1
           DamageTaken: 1
           StaminaRegen: 1
           HealPerSecond: 0
-          DamagePerSecond: 3
+          DamagePerSecond: 4
           Unstoppable: 0
           Hidden: 0
       - Name: "Uyku Gaz\u0131"
@@ -2334,11 +2446,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -2394,11 +2509,14 @@ MonoBehaviour:
         Delay: 0.6
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -2424,7 +2542,7 @@ MonoBehaviour:
           Unstoppable: 0
           Hidden: 0
       - Name: Veba Bulutu
-        Description: "Se\xE7ti\u011Fi yeri be\u015F saniye boyunca zehirli buluta bo\u011Far."
+        Description: "Se\xE7ti\u011Fi yeri be\u015F saniye boyunca zehirli buluta bo\u011Far; de\u011Fdi\u011Fi hastalan\u0131r ve zehri \xF6tekilerin \xFCst\xFCne biner."
         Shape: 5
         Type: 3
         Element: 0
@@ -2454,11 +2572,14 @@ MonoBehaviour:
         Delay: 0.6
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -2473,14 +2594,14 @@ MonoBehaviour:
           Unstoppable: 0
           Hidden: 0
         TargetEffect:
-          Duration: 0.8
-          MoveSpeed: 0.8
+          Duration: 6
+          MoveSpeed: 0.85
           AttackRate: 1
           Damage: 1
           DamageTaken: 1
           StaminaRegen: 1
           HealPerSecond: 0
-          DamagePerSecond: 0
+          DamagePerSecond: 4
           Unstoppable: 0
           Hidden: 0
       MasterySlot: 0
@@ -2516,11 +2637,14 @@ MonoBehaviour:
         Delay: 0.6
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -2535,14 +2659,14 @@ MonoBehaviour:
           Unstoppable: 0
           Hidden: 0
         TargetEffect:
-          Duration: 0
+          Duration: 6
           MoveSpeed: 1
           AttackRate: 1
           Damage: 1
           DamageTaken: 1
           StaminaRegen: 1
           HealPerSecond: 0
-          DamagePerSecond: 0
+          DamagePerSecond: 4
           Unstoppable: 0
           Hidden: 0
       - Name: "Patlay\u0131c\u0131 Asit"
@@ -2576,11 +2700,14 @@ MonoBehaviour:
         Delay: 0.7
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -2595,14 +2722,14 @@ MonoBehaviour:
           Unstoppable: 0
           Hidden: 0
         TargetEffect:
-          Duration: 0
+          Duration: 6
           MoveSpeed: 1
           AttackRate: 1
           Damage: 1
           DamageTaken: 1
           StaminaRegen: 1
           HealPerSecond: 0
-          DamagePerSecond: 0
+          DamagePerSecond: 4
           Unstoppable: 0
           Hidden: 0
     - Class: 7
@@ -2614,7 +2741,7 @@ MonoBehaviour:
         Value: 3.5
       Abilities:
       - Name: "\xC7eki\xE7 Savurma"
-        Description: "\xC7ekicini geni\u015F savurur, de\u011Fdi\u011Fini iter."
+        Description: "\xC7ekicini geni\u015F savurur, de\u011Fdi\u011Fini iter. Taretine de\u011Ferse taret o y\xF6ne kayar ve k\u0131zar: bir s\xFCre daha h\u0131zl\u0131 ve daha sert vurur."
         Shape: 1
         Type: 0
         Element: 0
@@ -2644,11 +2771,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 2
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -2673,8 +2803,8 @@ MonoBehaviour:
           DamagePerSecond: 0
           Unstoppable: 0
           Hidden: 0
-      - Name: "\xC7ark Tuza\u011F\u0131"
-        Description: "Diz \xE7\xF6k\xFCp yak\u0131n\u0131na di\u015Fli bir \xE7ark kurar. \xC7ark alt\u0131 saniye d\xF6ner, \xFCst\xFCndekileri keser ve yava\u015Flat\u0131r."
+      - Name: Taret
+        Description: "Yere 50 canl\u0131 bir taret kurar. Y\xFCr\xFCmez, yak\u0131n\u0131ndaki d\xFC\u015Fmana ate\u015F eder; yarat\u0131klar ve rakipler ona sald\u0131rabilir."
         Shape: 5
         Type: 0
         Element: 0
@@ -2683,10 +2813,10 @@ MonoBehaviour:
         Recovery: 0.4
         ManaCost: 25
         HealthCost: 0
-        Cooldown: 16
-        Damage: 7
-        Hits: 6
-        Interval: 1
+        Cooldown: 14
+        Damage: 0
+        Hits: 1
+        Interval: 0.5
         Stagger: 0
         StaminaDamage: 0
         Push: 0
@@ -2695,20 +2825,23 @@ MonoBehaviour:
         StartsFight: 0
         Range: 4
         Arc: 90
-        Radius: 2.2
+        Radius: 0.9
         Count: 1
         Speed: 18
         Pierce: 0
         BlastsAtEnd: 0
         Dash: 0
-        Delay: 0.6
+        Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 1
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -2723,8 +2856,8 @@ MonoBehaviour:
           Unstoppable: 0
           Hidden: 0
         TargetEffect:
-          Duration: 1.2
-          MoveSpeed: 0.55
+          Duration: 0
+          MoveSpeed: 1
           AttackRate: 1
           Damage: 1
           DamageTaken: 1
@@ -2764,11 +2897,14 @@ MonoBehaviour:
         Delay: 0.8
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -2794,7 +2930,7 @@ MonoBehaviour:
           Unstoppable: 0
           Hidden: 0
       - Name: "\xD6rs Darbesi"
-        Description: "B\xFCt\xFCn g\xFCc\xFCyle yere vurur; \xE7evresindekileri devirir ve yorar."
+        Description: "B\xFCt\xFCn g\xFCc\xFCyle yere vurur; \xE7evresindekileri devirir ve yorar. Taretine de\u011Ferse onu tamamen onar\u0131r ve yan\u0131na bir taret daha kurar."
         Shape: 2
         Type: 0
         Element: 0
@@ -2824,11 +2960,14 @@ MonoBehaviour:
         Delay: 0
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 3
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -2886,11 +3025,14 @@ MonoBehaviour:
         Delay: 0.8
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -2946,11 +3088,14 @@ MonoBehaviour:
         Delay: 1.2
         Channel: 0
         ManaPerSecond: 0
+        Pulse: 0
         HealthPerSecond: 0
         MoveScale: 0
         Unstoppable: 0
         Safe: 0
         Heal: 0
+        AllyRadius: 0
+        Turret: 0
         Cleanses: 0
         Frees: 0
         SelfEffect:
@@ -3616,7 +3761,7 @@ MonoBehaviour:
       Forms: []
     - Class: 9
       PassiveName: "\u0130ki Kan"
-      PassiveDescription: "Pen\xE7e teraziyi \u015Feytana, \u0131\u015F\u0131k mele\u011Fe kayd\u0131r\u0131r. \u015Eeytana yakla\u015Ft\u0131k\xE7a sald\u0131r\u0131n, mele\u011Fe yakla\u015Ft\u0131k\xE7a yeteneklerin g\xFC\xE7lenir, en \xE7ok +%10."
+      PassiveDescription: "Pen\xE7e teraziyi \u015Feytana, \u0131\u015F\u0131k mele\u011Fe kayd\u0131r\u0131r. D\xFCz vuru\u015Flar\u0131n a\u011F\u0131r basan yan\u0131 doldurur. \u015Eeytana yakla\u015Ft\u0131k\xE7a sald\u0131r\u0131n, mele\u011Fe yakla\u015Ft\u0131k\xE7a yeteneklerin g\xFC\xE7lenir, en \xE7ok +%10."
       PassivePerLevel: []
       Trait:
         Kind: 2
@@ -3624,8 +3769,9 @@ MonoBehaviour:
         BalancePower: 0.1
         BalanceRest: 5
         BalanceWait: 3
+        BalanceStrike: 5
         Devil:
-          Duration: 12
+          Duration: 24
           MoveSpeed: 1
           AttackRate: 1.25
           Damage: 1.25
@@ -3637,7 +3783,7 @@ MonoBehaviour:
           Hidden: 0
           SpellBonus: 0
         Angel:
-          Duration: 12
+          Duration: 24
           MoveSpeed: 1
           AttackRate: 1
           Damage: 1
@@ -3954,7 +4100,7 @@ MonoBehaviour:
           Count: 0
           Health: 0
       - Name: "H\xFCk\xFCm"
-        Description: "Terazi bir u\xE7taysa 12 saniye o uca d\xF6n\xFC\u015F\xFCrs\xFCn: \u015Feytan ya da melek. De\u011Filse 6 saniye sald\u0131r\u0131 h\u0131z\u0131n ve g\xFCc\xFCn artar. \xDCst\xFCndeki k\xF6t\xFC etkilerden kurtulursun; i\xE7inde durdu\u011Fun alan\u0131nki geri gelir."
+        Description: "Terazi bir u\xE7taysa 24 saniye o uca d\xF6n\xFC\u015F\xFCrs\xFCn: \u015Feytan ya da melek. De\u011Filse 6 saniye sald\u0131r\u0131 h\u0131z\u0131n ve g\xFCc\xFCn artar. \xDCst\xFCndeki k\xF6t\xFC etkilerden kurtulursun; i\xE7inde durdu\u011Fun alan\u0131nki geri gelir."
         Shape: 0
         Type: 0
         Element: 0
@@ -4026,7 +4172,7 @@ MonoBehaviour:
         BalanceOnward: 0
         BalanceRate: 0
         BreaksBalance: 0
-        FormTime: 12
+        FormTime: 24
         Mark: 0
         SealBonus: 0
         SealRefreshes: 0
@@ -4127,7 +4273,7 @@ MonoBehaviour:
         BalanceOnward: 0
         BalanceRate: 2
         BreaksBalance: 0
-        FormTime: 12
+        FormTime: 24
         Mark: 0
         SealBonus: 0
         SealRefreshes: 0

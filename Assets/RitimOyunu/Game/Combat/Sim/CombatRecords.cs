@@ -15,7 +15,8 @@ namespace RitimOyunu.Game.Combat.Sim
         /// <summary>Slot: yetenek tuşu, 0'dan. Distance: yere nişanın uzaklığı.</summary>
         Ability,
         /// <summary>Öteki eldeki silaha geçer.</summary>
-        SwapWeapon
+        SwapWeapon,
+        DrinkHealth, DrinkMana
     }
 
     /// <summary>Bir oyuncunun bir adımdaki girdisi. Ağdan da aynı biçimde gelecek.</summary>
@@ -41,7 +42,7 @@ namespace RitimOyunu.Game.Combat.Sim
         }
     }
 
-    public enum RangedKind { Arrow, Magic, Drum, Poison, HeavyArrow, HeavyMagic, HeavyDrum, HeavyPoison, FallingTree, Creature, CreatureSkill, ThrownWeapon, Magnet, Ember, Weapon, Minion }
+    public enum RangedKind { Arrow, Magic, Drum, Poison, HeavyArrow, HeavyMagic, HeavyDrum, HeavyPoison, FallingTree, Creature, CreatureSkill, ThrownWeapon, Magnet, Ember, Weapon, Minion, Turret }
 
     /// <summary>Haritadaki bir merminin ya da alanın bir dövüşçüye değdiği. Sonucuna CombatSim karar verir.</summary>
     public readonly struct RangedHit

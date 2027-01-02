@@ -40,7 +40,10 @@ namespace RitimOyunu.Game.Town.Sim
             }
 
             /// <summary>Yoldan önce de duran bina.</summary>
-            public Node(TownBuilding building) : this(building.Cell, building.Direction)
+            public Node(TownBuilding building) : this(building, building.Cell) { }
+
+            /// <summary>Birden çok hücreli madende yolun çıktığı hücre.</summary>
+            public Node(TownBuilding building, Cell cell) : this(cell, building.Direction)
             {
                 Building = building.Id;
                 CanTurn = building.Kind == BuildingKind.Belt;

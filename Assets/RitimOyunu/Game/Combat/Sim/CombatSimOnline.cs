@@ -17,12 +17,17 @@ namespace RitimOyunu.Game.Combat.Sim
 
         /// <summary>Darbelerin bıraktığı zehir; paketleyen onu yeteneklerin etkilerinden ayırt edebilsin diye.</summary>
         public AbilityEffect Venom => _venom;
+        /// <summary>Simyacının düz vuruşunun bıraktığı zehir.</summary>
+        public AbilityEffect Brew => _brew;
+        public const string BrewName = "Zehirli Şişe";
 
         /// <summary>Odaya giren, boş yeri doldurur: canı dolu başlar, beklemesi yoktur.</summary>
         public void Join(int id, double x, double z, double facing, bool ranged)
         {
             Fighter fighter = _fighters[id];
             fighter.IsPresent = true;
+            ResetFlasks(id);
+            fighter.Equipment = 0;
             fighter.ShootsBare = ranged;
             fighter.Weapons[0] = fighter.Weapons[1] = null;
             fighter.Hand = 0;
@@ -106,6 +111,8 @@ namespace RitimOyunu.Game.Combat.Sim
             state.Form = f.Form; state.FormEnd = f.FormEnd; state.Balance = f.Balance; state.Shield = f.Shield; state.ShieldEnd = f.ShieldEnd;
             state.Bonds.Clear(); state.Bonds.AddRange(f.BondList);
             state.Cage = f.HasCage(Tick) ? f.Cage : null; state.CageX = f.CageX; state.CageZ = f.CageZ; state.CageRadius = f.CageRadius; state.CageStart = f.CageStart; state.CageEnd = f.CageEnd;
+            state.Equipment = f.Equipment;
+            state.HealthFlask = f.HealthFlask; state.ManaFlask = f.ManaFlask;
             state.Health = f.Health; state.Stamina = f.Stamina; state.Mana = f.Mana;
             state.ExtraHealth = f.Stats.ExtraHealth; state.ExtraStamina = f.Stats.ExtraStamina; state.AreaSize = f.Stats.AreaSize;
             state.Phase = f.Phase; state.PhaseStart = f.PhaseStart; state.PhaseEnd = f.PhaseEnd;
@@ -137,6 +144,8 @@ namespace RitimOyunu.Game.Combat.Sim
             f.Form = state.Form; f.FormEnd = At(state.FormEnd); f.Balance = state.Balance; f.Shield = state.Shield; f.ShieldEnd = At(state.ShieldEnd);
             f.BondList.Clear(); f.BondList.AddRange(state.Bonds);
             f.Cage = state.Cage; f.CageX = state.CageX; f.CageZ = state.CageZ; f.CageRadius = state.CageRadius; f.CageStart = At(state.CageStart); f.CageEnd = state.Cage == null ? Fighter.Never : At(state.CageEnd);
+            f.Equipment = state.Equipment;
+            if (own) { f.HealthFlask = state.HealthFlask; f.ManaFlask = state.ManaFlask; }
             f.Health = state.Health; f.Stamina = state.Stamina; f.Mana = state.Mana;
             f.Phase = state.Phase; f.PhaseStart = At(state.PhaseStart); f.PhaseEnd = At(state.PhaseEnd);
             f.IsBlocking = state.IsBlocking; f.IsTurningBack = state.IsTurningBack; f.IsHeavy = state.IsHeavy; f.IsDashing = state.IsDashing; f.IsChannelling = state.IsChannelling;

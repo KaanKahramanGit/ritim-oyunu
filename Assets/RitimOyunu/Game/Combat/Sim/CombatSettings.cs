@@ -26,6 +26,29 @@ namespace RitimOyunu.Game.Combat.Sim
         public RangedSettings Clone() => (RangedSettings)MemberwiseClone();
     }
 
+    /// <summary>Ustanın taretleri. Atışın hasarı CombatSettings.Turret'tadır.</summary>
+    [Serializable]
+    public sealed class TurretSettings
+    {
+        public double Health = 50;
+        /// <summary>Gövdesinin yarıçapı.</summary>
+        public double Radius = 0.6;
+        public double Range = 7;
+        /// <summary>İki atış arası, saniye.</summary>
+        public double Interval = 1.25;
+        /// <summary>Bir oyuncunun en çok bu kadar tareti olur; yenisi en eskisinin yerine geçer.</summary>
+        public int Max = 3;
+        /// <summary>Çekiç değince kaydığı yol ve hızı, metre ve metre/saniye.</summary>
+        public double Slide = 4;
+        public double SlideSpeed = 11;
+        public double AngerTime = 6;
+        /// <summary>Kızgınken hasarın ve atış hızının çarpanları.</summary>
+        public double AngerDamage = 1.6;
+        public double AngerRate = 2;
+
+        public TurretSettings Clone() => (TurretSettings)MemberwiseClone();
+    }
+
     /// <summary>Dövüşün bütün sayıları. Süreler saniye, açılar derece, uzunluklar metre.</summary>
     [Serializable]
     public sealed class CombatSettings
@@ -38,6 +61,8 @@ namespace RitimOyunu.Game.Combat.Sim
         public double ManaRegenPerSecond = 1;
         /// <summary>Deneme: yetenekler mana istemez ve harcamaz. Can bedeli ve bekleme süresi değişmez. Asıl oyunda kapalı olmalı.</summary>
         public bool FreeMana;
+        public int FlaskCost = 20;
+        public double FlaskBase = 30, FlaskPerLevel = 5, FlaskSeconds = 5;
 
         // Saldırı
         public double Windup = 0.5;
@@ -148,6 +173,9 @@ namespace RitimOyunu.Game.Combat.Sim
         public RangedSettings WeaponShot = new RangedSettings { Stagger = 0.2, CanBeBlocked = true, BlockedCost = 15 };
         /// <summary>Kaldırılan ölünün vuruşu. Hasarı silahtan gelir (ActDamage).</summary>
         public RangedSettings Minion = new RangedSettings { Damage = 5, CanBeBlocked = true, BlockedCost = 8, StartsFight = true };
+        /// <summary>Ustanın taretinin atışı.</summary>
+        public RangedSettings Turret = new RangedSettings { Damage = 5, CanBeBlocked = true, BlockedCost = 8 };
+        public TurretSettings TurretRules = new TurretSettings();
         /// <summary>Yaratığın düz vuruşu. Hasarı yaratık ayarlarından gelir.</summary>
         public RangedSettings Creature = new RangedSettings { Damage = 5, Stagger = 0.15, CanBeBlocked = true, BlockedCost = 12, StartsFight = true };
         /// <summary>Yaratığın yerde uyarısı görünen yeteneği: bloklanmaz, alandan çıkarak ya da dash ile kaçılır.</summary>
@@ -167,6 +195,9 @@ namespace RitimOyunu.Game.Combat.Sim
         public double VenomTime = 4;
         /// <summary>Üst üste binen zehir, tek darbeninkinin en çok bu katı olur.</summary>
         public double VenomStacks = 5;
+        /// <summary>Simyacının düz vuruşunun bıraktığı zehir: süresi ve saniyedeki hasarı. Yeteneklerininkinin üstüne biner.</summary>
+        public double BrewTime = 6;
+        public double BrewDamage = 4;
 
         // Silah
         /// <summary>Öteki eldeki silaha geçme süresi.</summary>
@@ -233,6 +264,8 @@ namespace RitimOyunu.Game.Combat.Sim
             copy.Ember = Ember.Clone();
             copy.WeaponShot = WeaponShot.Clone();
             copy.Minion = Minion.Clone();
+            copy.Turret = Turret.Clone();
+            copy.TurretRules = TurretRules.Clone();
             copy.Fists = Fists.Clone();
             copy.Creature = Creature.Clone();
             copy.CreatureSkill = CreatureSkill.Clone();

@@ -20,7 +20,7 @@ namespace RitimOyunu.Game.Koy.Sim
         /// <summary>Ağaç, kaya ya da kaynak.</summary>
         Obstacle,
         Steep,
-        /// <summary>Çevrede cevhere ve bant yoluna yer yok.</summary>
+        /// <summary>Cevherle ana bina birbirine yer bırakmıyor.</summary>
         NoRoom,
         /// <summary>Bina konunca karakter ağaç, su ve binanın arasında kapalı kalır.</summary>
         BlocksExit
@@ -40,6 +40,15 @@ namespace RitimOyunu.Game.Koy.Sim
             if ((centre & GroundFlag.Obstacle) != 0) return SiteVerdict.Obstacle;
             if (rise > settings.MaxCentreRise) return SiteVerdict.Steep;
 
+            TownMap site = MapOf(grid, settings, ground);
+            if (!ore.TryPlace(grid, site)) return SiteVerdict.NoRoom;
+            map = site;
+            return SiteVerdict.Ok;
+        }
+
+        /// <summary>Yere bakmadan köyün haritası: inşa edilebilen hücreler açık, ötekiler kapalı.</summary>
+        internal static TownMap MapOf(VillageGrid grid, VillageSettings settings, GroundMap ground)
+        {
             var cells = new GridMap(grid.Size, grid.Size);
             Cell corner = grid.FromCentre(-(TownSettings.CentreSize / 2), -(TownSettings.CentreSize / 2));
             for (int y = 0; y < grid.Size; y++)
@@ -48,10 +57,7 @@ namespace RitimOyunu.Game.Koy.Sim
                 var cell = new Cell(x, y);
                 if (!IsCentre(cell, corner) && !IsBuildable(grid, settings, ground, cell)) cells.Block(cell);
             }
-            var site = new TownMap(cells, corner, grid.FromCentre(0, 0));
-            if (!ore.TryPlace(site)) return SiteVerdict.NoRoom;
-            map = site;
-            return SiteVerdict.Ok;
+            return new TownMap(cells, corner, grid.FromCentre(0, 0));
         }
 
         internal static bool IsCentre(Cell cell, Cell corner) =>

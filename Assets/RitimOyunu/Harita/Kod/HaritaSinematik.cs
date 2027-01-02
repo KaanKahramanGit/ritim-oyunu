@@ -14,6 +14,11 @@ namespace RitimOyunu.Harita
         private const float FilmBekle = 6, FilmTusGecikme = .4f; // saniye: video bu sürede başlamazsa menüye geçilir
         private const float MenuSesi = .9f;
         private static bool _filmOynadi; // oyundan menüye dönünce yeniden oynamasın
+
+        /// <summary>Oyuna her girişte film yeniden oynar. Editörde Play durunca statik alanlar silinmediği için elle sıfırlanır.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void FilmSifirla() => _filmOynadi = false;
+
         private VideoPlayer _film, _menuFilm; private AudioSource _filmSes, _menuSes; private RenderTexture _filmDoku, _menuDoku;
         private float _filmBas; private bool _filmAcildi, _sonKare;
 
@@ -57,6 +62,7 @@ namespace RitimOyunu.Harita
             _ekran = Ekranlar.AnaMenu; _sayfa = Sayfalar.Kok; _menuSec = 0; _menuBas = false;
             _sonKare = _film && _film.frame > 0 && _film.frame + 3 >= (long)_film.frameCount; if (_film) { _film.Stop(); if (_filmSes) _filmSes.Stop(); } // doku son kareyi tutar
             if (_menuFilm) _menuFilm.Play(); if (_menuSes && _menuSes.clip) _menuSes.Play();
+            if (_lobiAc) { _lobiAc = false; SayfaSec(Sayfalar.Lobi); }
         }
 
         private void FilmEkrani()

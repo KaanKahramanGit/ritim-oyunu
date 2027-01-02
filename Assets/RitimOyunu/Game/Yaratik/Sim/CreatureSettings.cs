@@ -27,6 +27,24 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <summary>Kampından bu kadar uzaklaşan peşini bırakır.</summary>
         public float Leash = 45;
 
+        // Gezenlerin dövüşü
+        /// <summary>Bölge zorluğu 1-5 için can ve hasar çarpanı.</summary>
+        public float[] TierHealth = { 0.6f, 0.8f, 1, 1.3f, 1.6f }, TierDamage = { 0.6f, 0.8f, 1, 1.2f, 1.4f };
+        /// <summary>Dövüşürken gördüğü uzaklık; vurulan, okçuyu da görsün diye daha uzağa bakar.</summary>
+        public float WildSight = 26, ProvokedSight = 60;
+        /// <summary>Rakibini bu kadar süre göremezse bırakır; yeniden saldırmadan önce dinlenir.</summary>
+        public float WildForget = 4, WildRest = 5;
+        /// <summary>Kendi başlattığı dövüşte ilk saldırıdan önceki bekleyiş.</summary>
+        public float WildPause = 0.4f;
+        /// <summary>Vurulana bu kadar yakın olan ailesi yardıma gelir.</summary>
+        public float HelpRange = 16;
+        /// <summary>Son darbeden bu kadar sonra saniyede canının bu payı kadar iyileşir.</summary>
+        public float RecoverDelay = 6, RecoverShare = 0.05f;
+        /// <summary>Koca Boynuz kampından en çok bu kadar uzaklaşır.</summary>
+        public float LeaderReach = 14;
+        /// <summary>Bu kadar yaklaşana saldırırlar: baskındakiler, Yontuk ve Ocakkalp.</summary>
+        public float RaidAggro = 8, CarvedAggro = 6, HearthAggro = 12;
+
         // Yavru
         public float CubRoamMin = 14, CubRoamMax = 32, CubFollow = 7, CubScare = 4.5f, CubFleeSpeed = 11;
 
@@ -48,13 +66,14 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public float RaidGather = 30;
         public float RaidSpeed = 7;
         public float RaidRing = 16;
-        /// <summary>Bu kadar vuruş yiyen sürü dağılır. Öteki yaratıkların canı gelince kalkacak.</summary>
-        public int RaidHits = 10;
-        /// <summary>Aynı savuruşun değdiği birkaç yaratık tek vuruş sayılsın.</summary>
-        public float RaidHitGap = 0.35f;
+        /// <summary>Köyün çevresinde bu kadar süre kimse kalmazsa kuşatma biter: uzakta takılan tek yaratık köyü kilitlemesin.</summary>
+        public float RaidEmpty = 30;
+        // Kuşatma: yapıya değme uzaklığı, iki darbenin arası, türlerin yapılara hasarı (Yavru, Tosvuran, Dikenli, Koca Boynuz)
+        public float SiegeReach = 1.3f, SiegeRest = 1.5f;
+        public float[] SiegeDamage = { 2, 10, 2, 14, 0, 0, 0, 0, 0, 0, 0, 0 };
 
         // Tosvuran
-        public float RamRange = 20, RamWindup = 1, RamSpeed = 24, RamDistance = 28, RamStun = 2.5f, RamCooldown = 3;
+        public float RamRange = 20, RamStun = 2.5f;
 
         // Koca Boynuz
         public float RoarTime = 1.6f, RoarCooldown = 18;
@@ -85,11 +104,12 @@ namespace RitimOyunu.Game.Yaratik.Sim
         // Oyucu
         public float DiggerSense = 28, DiggerSpeed = 7.5f, DiggerGap = 5.5f, DiggerRumble = 0.9f, DiggerUp = 3.5f, DiggerCooldown = 8;
 
-        // Deneme kampı: her türün canı, Species sırasıyla. Boss sürüsünden çok daha dayanıklıdır.
+        // Her türün canı (deneme alanı, kamp ve 3. zorluktaki gezenler; gezen Dikenli dışında), Species sırasıyla. Boss sürüsünden çok daha dayanıklıdır.
         public float[] TrialHealth = { 40, 140, 90, 900, 60, 110, 90, 800, 35, 220, 160, 1200 };
 
         /// <summary>Öldürenin Kelle Kılıcı'na yazılan puan, tür sırasıyla: küçük 1, orta 3, elit 15, boss 40.</summary>
         public int[] KillScores = { 1, 3, 3, 40, 1, 3, 3, 40, 1, 15, 3, 40 };
+        public int[] FlaskRefill = { 1, 3, 2, 5, 1, 3, 2, 5, 1, 4, 3, 5 };
 
         // Saldıran yaratıklar
         /// <summary>Deneme alanındakiler bu kadar yaklaşana saldırır.</summary>
@@ -125,20 +145,24 @@ namespace RitimOyunu.Game.Yaratik.Sim
                 Swing("Köz", 14, 4.5f, 0.8f, 2.4f, 160), Slam("Alev Halkası", 22, 10, 1.4f, 9, 9), Rain("Lav Topları", 18, 4.2f, 5, 9, 0.2f, 1.4f, 7, 45) } }
         };
 
-        private static CreatureAttack Swing(string name, float damage, float radius, float windup, float cooldown, float arc = 100) => new CreatureAttack
+        internal static CreatureAttack Swing(string name, float damage, float radius, float windup, float cooldown, float arc = 100) => new CreatureAttack
         { Name = name, Shape = AttackShape.Swing, Damage = damage, Radius = radius, MaxRange = radius * 0.8f, Windup = windup, Cooldown = cooldown, Arc = arc };
 
-        private static CreatureAttack Slam(string name, float damage, float radius, float windup, float cooldown, float range) => new CreatureAttack
+        internal static CreatureAttack Slam(string name, float damage, float radius, float windup, float cooldown, float range) => new CreatureAttack
         { Name = name, Shape = AttackShape.Slam, IsSkill = true, Damage = damage, Radius = radius, MaxRange = range, Windup = windup, Cooldown = cooldown, Rest = 0.8f };
 
-        private static CreatureAttack Charge(string name, float damage, float width, float length, float speed, float windup, float cooldown, float min, float max) => new CreatureAttack
+        internal static CreatureAttack Charge(string name, float damage, float width, float length, float speed, float windup, float cooldown, float min, float max) => new CreatureAttack
         { Name = name, Shape = AttackShape.Charge, IsSkill = true, Damage = damage, Radius = width, Length = length, Speed = speed, Windup = windup, Cooldown = cooldown, MinRange = min, MaxRange = max, Rest = 0.8f };
 
-        private static CreatureAttack Rain(string name, float damage, float radius, int count, float spread, float gap, float windup, float cooldown, float range) => new CreatureAttack
+        internal static CreatureAttack Rain(string name, float damage, float radius, int count, float spread, float gap, float windup, float cooldown, float range) => new CreatureAttack
         { Name = name, Shape = AttackShape.Rain, IsSkill = true, Damage = damage, Radius = radius, Count = count, Spread = spread, Gap = gap, Windup = windup, Cooldown = cooldown, MaxRange = range, Rest = 0.8f };
 
         // Kamp
         public CampSettings Camp = new CampSettings();
+        public BossSettings Boss = new BossSettings();
+
+        // Base'in koruyucu boss'u
+        public GuardSettings Guard = new GuardSettings();
 
         public bool IsNight(float hour) => hour >= NightStart || hour < NightEnd;
     }

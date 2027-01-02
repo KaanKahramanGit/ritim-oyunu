@@ -34,7 +34,7 @@ namespace RitimOyunu.Game.Combat.Sim
         {
             if (fighter.Form != BodyForm.Human) EndForm(fighter);
             fighter.Balance = fighter.Shield = 0;
-            fighter.ShieldEnd = fighter.CalmEnd = fighter.FormEnd = fighter.BurstKey = Fighter.Never;
+            fighter.ShieldEnd = fighter.CalmEnd = fighter.FormEnd = fighter.BurstKey = fighter.BalanceKey = Fighter.Never;
             fighter.HasBurst = fighter.IsClaw = false;
             fighter.ClawCount = 0;
         }
@@ -64,7 +64,21 @@ namespace RitimOyunu.Game.Combat.Sim
             if (ability.Shield > 0) AddShield(fighter, ability.Shield * fighter.CastingPower * Fervour(fighter), double.MaxValue, ability.ShieldTime);
             if (fighter.Form == BodyForm.Angel) fighter.HasBurst = true;
             if (fighter.Trait.Kind != TraitKind.Scales || fighter.IsBroken || fighter.Form != BodyForm.Human) return;
-            double gain = ability.Balance + ability.BalanceOnward * Math.Sign(fighter.Balance);
+            ShiftBalance(fighter, ability.Balance + ability.BalanceOnward * Math.Sign(fighter.Balance));
+        }
+
+        /// <summary>İsabet eden düz vuruş o an daha dolu olan uca yazar; ortadaki teraziyi yetenek başlatır.</summary>
+        private void StrikeBalance(Fighter fighter)
+        {
+            if (fighter.Trait.Kind != TraitKind.Scales || fighter.IsBroken || fighter.Form != BodyForm.Human) return;
+            int key = fighter.Phase == FighterPhase.Strike ? fighter.PhaseStart : Tick;
+            if (key == fighter.BalanceKey) return;
+            fighter.BalanceKey = key;
+            ShiftBalance(fighter, fighter.Trait.BalanceStrike * Math.Sign(fighter.Balance));
+        }
+
+        private void ShiftBalance(Fighter fighter, double gain)
+        {
             if (gain == 0) return;
             fighter.Balance = Clamp(fighter.Balance + gain * fighter.BalanceRate, BalanceEnd);
             fighter.BalanceTick = Tick;
@@ -91,6 +105,13 @@ namespace RitimOyunu.Game.Combat.Sim
 
         private double Fervour(Fighter fighter) => fighter.Trait.Kind == TraitKind.BloodDebt
             ? 1 + fighter.Trait.PowerPerMissing * Math.Max(0, 1 - fighter.Health / MaxHealth(fighter.Id)) : 1;
+
+        /// <summary>Deneme: teraziyi doğrudan ayarlar; kırık terazi kımıldamaz.</summary>
+        public void SetBalance(int id, double value)
+        {
+            Fighter fighter = _fighters[id]; if (fighter.Trait.Kind != TraitKind.Scales || fighter.IsBroken) return;
+            fighter.Balance = Clamp(value, BalanceEnd); fighter.BalanceTick = Tick; Combine(fighter);
+        }
 
         /// <summary>Terazinin iki kanı: uca yaklaştıkça güç. Dönüşünce bedenin kendi etkisi geçer.</summary>
         private static void AddBalance(Fighter fighter, FighterStats stats)
@@ -177,7 +198,11 @@ namespace RitimOyunu.Game.Combat.Sim
             TraitSettings trait = attacker.Trait;
             if (trait.Kind == TraitKind.None || IsMirror || !attacker.IsAlive) return;
             if (damage > 0 && trait.BloodShare > 0 && _traces.TryGetValue((id, target), out Traces marked) && Tick < marked.BloodEnd) HealBy(attacker, damage * trait.BloodShare);
-            if (ability == null) return;
+            if (ability == null)
+            {
+                if (damage > 0) StrikeBalance(attacker);
+                return;
+            }
             if (ability.HealPerTarget > 0) HealBy(attacker, ability.HealPerTarget);
             AddSplinters(id, target, ability.Splinters);
             if (damage > 0 && attacker.Form == BodyForm.Angel) AddShield(attacker, damage * trait.ShieldShare, trait.ShieldMax, trait.ShieldTime);

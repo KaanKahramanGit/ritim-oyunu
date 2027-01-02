@@ -20,6 +20,21 @@ namespace RitimOyunu.Game.Koy.Client
             return texture;
         }
 
+        /// <summary>Binanın bu karaktere özel çizimi; yoksa Savaşçı'nınki, o da yoksa yer tutucu.</summary>
+        public Texture2D GetBuilding(string file, int character)
+        {
+            foreach (int c in new[] { character, 0 })
+            {
+                string name = file + "-" + c;
+                if (_textures.TryGetValue(name, out Texture2D texture)) return texture;
+                texture = Resources.Load<Texture2D>("Koy/Cizim/" + name);
+                if (texture == null) continue;
+                _textures.Add(name, texture);
+                return texture;
+            }
+            return Get(file);
+        }
+
         /// <summary>Resmin boyu / eni.</summary>
         public float Aspect(string file)
         {

@@ -10,6 +10,8 @@ namespace RitimOyunu.Game.Yaratik.Sim
         public float X, Y, FaceX, FaceY, Sink, Health, MaxHealth, Taken;
         public Mood Mood;
         public bool IsMoving, IsStirring, IsAfflicted;
+        /// <summary>Üstünde birikmiş zehir sayısı.</summary>
+        public int Poisons;
         public int Watching;
         /// <summary>Durumu alan oyuncunun bu yaratıktaki kemik kıymıkları; dövüş kuralları doldurur.</summary>
         public int Splinters;
@@ -25,13 +27,20 @@ namespace RitimOyunu.Game.Yaratik.Sim
     /// <summary>Online, misafir tarafı: yaratıklar burada düşünmez, oda sahibinden gelen durum gösterilir.</summary>
     public sealed partial class CreatureSim
     {
-        /// <summary>Etkilerin adı ve gücü taşınmaz; can çubuğunun rengi için bir tanesi yeter.</summary>
-        private static readonly Affliction Shown = new Affliction { Name = "" };
+        /// <summary>Etkilerin adı ve gücü taşınmaz; can çubuğunun rengi ve yanındaki sayı için bu kadarı yeter.</summary>
+        private static readonly Affliction Shown = new Affliction { Name = "" }, ShownPoison = new Affliction { Name = "", PerSecond = 1 };
+
+        public static int PoisonStacks(Creature c)
+        {
+            int count = 0;
+            foreach (Affliction a in c.AfflictionList) if (a.PerSecond > 0) count++;
+            return count;
+        }
 
         public static CreatureState Capture(Creature c) => new CreatureState
         {
             Id = c.Id, X = c.X, Y = c.Y, FaceX = c.FaceX, FaceY = c.FaceY, Sink = c.Sink, Health = c.Health, MaxHealth = c.MaxHealth, Taken = c.Taken,
-            Mood = c.Mood, IsMoving = c.IsMoving, IsStirring = c.IsStirring, IsAfflicted = c.AfflictionList.Count > 0, Watching = c.Watching
+            Mood = c.Mood, IsMoving = c.IsMoving, IsStirring = c.IsStirring, IsAfflicted = c.AfflictionList.Count > 0, Poisons = PoisonStacks(c), Watching = c.Watching
         };
 
         /// <summary>Saati ilerletir; sonra gelen yerler Mirror ile konur.</summary>
@@ -47,16 +56,17 @@ namespace RitimOyunu.Game.Yaratik.Sim
             if (c.Mood != s.Mood) Set(c, s.Mood);
             c.FaceX = s.FaceX; c.FaceY = s.FaceY; c.Sink = s.Sink; c.Health = s.Health; c.MaxHealth = s.MaxHealth; c.Taken = s.Taken;
             c.IsMoving = s.IsMoving; c.IsStirring = s.IsStirring; c.Watching = s.Watching;
-            if (s.IsAfflicted == c.AfflictionList.Count > 0) return;
+            if (s.IsAfflicted == c.AfflictionList.Count > 0 && s.Poisons == PoisonStacks(c)) return;
             c.AfflictionList.Clear();
-            if (s.IsAfflicted) c.AfflictionList.Add(Shown);
+            for (int i = 0; i < s.Poisons; i++) c.AfflictionList.Add(ShownPoison);
+            if (s.IsAfflicted && s.Poisons == 0) c.AfflictionList.Add(Shown);
         }
 
         public void CaptureZones(List<DangerState> to)
         {
             to.Clear();
             foreach (DangerZone z in _zones)
-                to.Add(new DangerState { Id = z.Id, Creature = z.Creature.Id, Attack = Array.IndexOf(_set.Arms[(int)z.Creature.Species].Attacks, z.Attack), Start = (int)(z.StartTick - Tick), Hit = (int)(z.HitTick - Tick), X = z.X, Y = z.Y, DirX = z.DirX, DirY = z.DirY, Radius = z.Radius });
+                to.Add(new DangerState { Id = z.Id, Creature = z.Creature.Id, Attack = Array.IndexOf(ArmsOf(z.Creature).Attacks, z.Attack), Start = (int)(z.StartTick - Tick), Hit = (int)(z.HitTick - Tick), X = z.X, Y = z.Y, DirX = z.DirX, DirY = z.DirY, Radius = z.Radius });
         }
 
         /// <param name="late">Durum bu kadar tik geriden gelir.</param>
@@ -66,7 +76,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
             foreach (DangerState s in from)
             {
                 if (s.Creature < 0 || s.Creature >= _creatures.Count || _zones.Exists(z => z.Id == s.Id)) continue;
-                CreatureAttack[] attacks = _set.Arms[(int)_creatures[s.Creature].Species].Attacks;
+                CreatureAttack[] attacks = ArmsOf(_creatures[s.Creature]).Attacks;
                 if (s.Attack < 0 || s.Attack >= attacks.Length) continue;
                 _zones.Add(new DangerZone { Id = s.Id, Creature = _creatures[s.Creature], Attack = attacks[s.Attack], X = s.X, Y = s.Y, DirX = s.DirX, DirY = s.DirY, Radius = s.Radius, StartTick = Tick + s.Start - late, HitTick = Tick + s.Hit - late });
             }

@@ -40,8 +40,8 @@ namespace RitimOyunu.Harita
                 Keyboard k = Keyboard.current;
                 if (k != null && !SayfaAcik)
                 {
-                    if (k.bKey.wasPressedThisFrame) { if (BinaSergide) BaseGit(); else SergiGit(); }
-                    if (k.yKey.wasPressedThisFrame) { if (YaratikSergide) BaseGit(); else YaratikSergiGit(); }
+                    if (!_mac && k.bKey.wasPressedThisFrame) { if (BinaSergide) BaseGit(); else SergiGit(); }
+                    if (!_mac && k.yKey.wasPressedThisFrame) { if (YaratikSergide) BaseGit(); else YaratikSergiGit(); }
                 }
                 if (YaratikSergide) _gorus = Mathf.Max(_gorus, Mathf.Lerp(75, 60, _gece));
                 if (_bina == null || !SergiIci(_x, _y, 25)) continue;
@@ -172,25 +172,30 @@ namespace RitimOyunu.Harita
         }
 
         /// <summary>Sergi alanındaki ağaç, kaya, kaynak, kapı ve yaratıkları bu oturum için kaldırır. Harita verisi değişmez.</summary>
-        private void AlaniBosalt(Rect r, Func<Vector3, Vector3, bool> kalkar = null)
+        private void AlaniBosalt(Rect r, Func<Vector3, Vector3, bool> kalkar = null) => AlaniBosalt(new List<Rect> { r }, kalkar);
+
+        /// <summary>Çok alan için çizimlerin üstünden bir kez geçer.</summary>
+        private void AlaniBosalt(List<Rect> alan, Func<Vector3, Vector3, bool> kalkar = null)
         {
+            bool Birinde(float x, float y, float pay) { foreach (Rect a in alan) if (Icinde(a, x, y, pay)) return true; return false; }
             var p = new List<Vector3>(); var kose = new List<Vector3>();
             foreach (MeshFilter f in GetComponentsInChildren<MeshFilter>())
             {
                 if (f.name != "Nesneler" && f.name != "Agaclar") continue;
                 f.sharedMesh.GetVertices(p); f.sharedMesh.GetUVs(0, kose); bool degisti = false;
-                for (int i = 0; i < p.Count; i++) if (Icinde(r, p[i].x, -p[i].z, 3) && (kalkar == null || kalkar(p[i], kose[i]))) { kose[i] = Vector3.zero; degisti = true; }
+                for (int i = 0; i < p.Count; i++) if (Birinde(p[i].x, -p[i].z, 3) && (kalkar == null || kalkar(p[i], kose[i]))) { kose[i] = Vector3.zero; degisti = true; }
                 if (degisti) f.sharedMesh.SetUVs(0, kose);
             }
+            foreach (Rect r in alan)
             for (float y = r.yMin - 8; y < r.yMax + 16; y += 8)
                 for (float x = r.xMin - 8; x < r.xMax + 16; x += 8)
                     _v.Engeller(x, y).RemoveAll(i => { Vector4 e = _v.Engel(i); return Icinde(r, e.x, e.y, 3); });
-            _v.Kaynaklar = Array.FindAll(_v.Kaynaklar, k => !Icinde(r, k.x, k.y, 3));
-            foreach (Yaratik m in _v.Yaratiklar) if (!m.C.IsShow && Icinde(r, m.hx, m.hy, 10)) _yar.Remove(m.C);
-            _v.Yaratiklar = Array.FindAll(_v.Yaratiklar, m => m.C.IsShow || !Icinde(r, m.hx, m.hy, 10));
-            _yarDunya.Kapali.Add(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6)); // dışarıda gezen yaratık içeri girmesin
-            _v.Yerler = Array.FindAll(_v.Yerler, q => !Icinde(r, q.x, q.y, 3));
-            _v.Calilar = Array.FindAll(_v.Calilar, c => !Icinde(r, c.x, c.y, 3));
+            _v.Kaynaklar = Array.FindAll(_v.Kaynaklar, k => !Birinde(k.x, k.y, 3));
+            foreach (Yaratik m in _v.Yaratiklar) if (!m.C.IsShow && Birinde(m.hx, m.hy, 10)) _yar.Remove(m.C);
+            _v.Yaratiklar = Array.FindAll(_v.Yaratiklar, m => m.C.IsShow || !Birinde(m.hx, m.hy, 10));
+            foreach (Rect r in alan) _yarDunya.Kapali.Add(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6)); // dışarıda gezen yaratık içeri girmesin
+            _v.Yerler = Array.FindAll(_v.Yerler, q => !Birinde(q.x, q.y, 3));
+            _v.Calilar = Array.FindAll(_v.Calilar, c => !Birinde(c.x, c.y, 3));
         }
 
         private void SergiArayuz()
@@ -207,7 +212,7 @@ namespace RitimOyunu.Harita
                     Yazi(new Rect(e.x - 120, e.y + 19, 240, 18), _v.Klaslar[b.klas].ad + ", seviye " + b.seviye, 13, Kagit, TextAnchor.UpperCenter);
                 }
             if (yaratikta) YaratikSergiYazi();
-            if (_panel) return;
+            if (_panel || _mac) return;
             // üç yere ışınlanma: base, binalar, yaratıklar
             if (Dugme(new Rect(66, _yuk - 52, 72, 44), "Base", !icinde && !yaratikta)) BaseGit();
             if (Dugme(new Rect(142, _yuk - 52, 110, 44), "Binalar (B)", icinde)) SergiGit();

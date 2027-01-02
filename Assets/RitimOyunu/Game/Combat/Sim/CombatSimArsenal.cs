@@ -751,7 +751,7 @@ namespace RitimOyunu.Game.Combat.Sim
             foreach (Fighter ally in _fighters)
             {
                 double dx = ally.X - x, dz = ally.Z - z;
-                if (!ally.IsPresent || !ally.IsAlive || ally.Team != fighter.Team || dx * dx + dz * dz > range * range) continue;
+                if (!ally.IsPresent || !ally.IsAlive || !AreFriends(ally, fighter) || dx * dx + dz * dz > range * range) continue;
                 AddEffect(ally, weapon.AllyEffect, "Silah", fighter.Id, 1, 1);
                 ActiveEffect active = ally.EffectList.Find(e => e.Effect == weapon.AllyEffect && e.Source == fighter.Id);
                 active.HitsLeft = weapon.AllyHits;

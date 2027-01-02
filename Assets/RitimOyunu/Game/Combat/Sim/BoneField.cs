@@ -84,6 +84,8 @@ namespace RitimOyunu.Game.Combat.Sim
             return false;
         }
 
+        private bool IsFoe(int owner, in FieldCreature target) => target.Owner < 0 || _sim.CanHarm(owner, target.Owner);
+
         private static double Distance(double x, double z, double X, double Z) => Math.Sqrt((x - X) * (x - X) + (z - Z) * (z - Z));
 
         /// <summary>owner'ın vurabileceği herkesten, (x, z)'ye en yakın olanı. Sahibinden range'den uzaktakiler ve taken'dakiler sayılmaz.</summary>
@@ -102,7 +104,7 @@ namespace RitimOyunu.Game.Combat.Sim
             }
             foreach (Fighter f in _sim.Fighters)
                 if (_sim.CanHarm(owner, f.Id) && f.IsAlive && f.IsPresent && !f.IsHidden) Try(f.Id, f.X, f.Z, 0);
-            foreach (FieldCreature c in _world.Creatures) Try(c.Id, c.X, c.Z, c.Radius);
+            foreach (FieldCreature c in _world.Creatures) if (IsFoe(owner, c)) Try(c.Id, c.X, c.Z, c.Radius);
             return best;
         }
 
@@ -216,7 +218,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 if (foe.IsAlive && foe.IsPresent && _sim.CanHarm(f.Id, foe.Id)) Hold(foe.Id, foe.X, foe.Z);
                 else crossing.Seen.Remove(foe.Id); // ölüp başka yerde kalkan kenarı geçmiş sayılmaz
             }
-            foreach (FieldCreature c in _world.Creatures) Hold(c.Id, c.X, c.Z);
+            foreach (FieldCreature c in _world.Creatures) if (IsFoe(f.Id, c)) Hold(c.Id, c.X, c.Z);
 
             void Hold(int id, double x, double z)
             {

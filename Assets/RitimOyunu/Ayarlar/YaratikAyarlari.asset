@@ -24,6 +24,30 @@ MonoBehaviour:
     PushSpeed: 13
     AlarmTime: 12
     Leash: 45
+    TierHealth:
+    - 0.6
+    - 0.8
+    - 1
+    - 1.3
+    - 1.6
+    TierDamage:
+    - 0.6
+    - 0.8
+    - 1
+    - 1.2
+    - 1.4
+    WildSight: 26
+    ProvokedSight: 60
+    WildForget: 4
+    WildRest: 5
+    WildPause: 0.4
+    HelpRange: 16
+    RecoverDelay: 6
+    RecoverShare: 0.05
+    LeaderReach: 14
+    RaidAggro: 8
+    CarvedAggro: 6
+    HearthAggro: 12
     CubRoamMin: 14
     CubRoamMax: 32
     CubFollow: 7
@@ -46,14 +70,9 @@ MonoBehaviour:
     RaidGather: 30
     RaidSpeed: 7
     RaidRing: 16
-    RaidHits: 10
-    RaidHitGap: 0.35
+    RaidEmpty: 30
     RamRange: 20
-    RamWindup: 1
-    RamSpeed: 24
-    RamDistance: 28
     RamStun: 2.5
-    RamCooldown: 3
     RoarTime: 1.6
     RoarCooldown: 18
     CrawlerNight: 7
@@ -109,6 +128,7 @@ MonoBehaviour:
     - 160
     - 1200
     KillScores: 0100000003000000030000002800000001000000030000000300000028000000010000000f0000000300000028000000i
+    FlaskRefill: 010000000300000002000000050000000100000003000000020000000500000001000000040000000300000005000000i
     TrialSight: 20
     AngryBelow: 0.5
     AngryCooldown: 0.65
@@ -585,6 +605,12 @@ MonoBehaviour:
         Count: 5
         Spread: 9
         Gap: 0.2
+    Boss:
+      HealthScale: 2
+      HealthPerPlayer: 0.6
+      Margin: 4
+      EmptyReset: 10
+      Xp: 200
     Camp:
       Waves:
       - Creatures: 000000000000000000000000i
@@ -600,6 +626,10 @@ MonoBehaviour:
       Xp: 08000000140000000f000000780000000a0000000f0000000f0000007800000008000000190000001400000096000000i
       CrateXp: 5
       ChestXp: 100
+      Gold: 0100000004000000030000003c0000000200000003000000030000003c0000000100000005000000040000004b000000
+      ChestGold: 100
+      GoldPiles: 6
+      GoldPile: 10
       OrbSize: 20
       OrbReach: 2.6
       OrbDelay: 0.45

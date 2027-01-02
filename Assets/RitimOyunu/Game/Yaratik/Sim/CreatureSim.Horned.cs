@@ -47,44 +47,10 @@ namespace RitimOyunu.Game.Yaratik.Sim
             else Roam(c, lead.X, lead.Y, 1.5f, 5, _set.WalkSpeed * 1.15f);
         }
 
-        // ---- Tosvuran: eşinir, düz çizgide hücum eder, dönemez ----
-
-        /// <summary>Hücum sürüyorsa ya da başladıysa true.</summary>
-        private bool StepCharge(Creature c)
-        {
-            switch (c.Mood)
-            {
-                case Mood.Stunned:
-                    if (Tick >= c.MoodEnd) { Set(c, Mood.Calm); c.Cooldown = Tick + Ticks(_set.RamCooldown); }
-                    return true;
-                case Mood.Windup:
-                    if (c.Watching >= 0 && Tick < c.MoodEnd - Ticks(_set.RamWindup * 0.4f)) FaceTarget(c, c.Watching); // Sonunda yönü kilitlenir
-                    if (Tick < c.MoodEnd) return true;
-                    c.DirX = c.FaceX; c.DirY = c.FaceY; c.Travelled = 0;
-                    Set(c, Mood.Charge);
-                    Say(CreatureEventKind.Charged, c);
-                    return true;
-                case Mood.Charge:
-                    int near = Nearest(c, out float gap);
-                    float dot = near < 0 ? 0 : (_targets[near].X - c.X) * c.DirX + (_targets[near].Y - c.Y) * c.DirY;
-                    bool reached = near >= 0 && dot > 0 && gap < c.Radius + 1.5f;
-                    float x = c.X + c.DirX * _set.RamSpeed * _step, y = c.Y + c.DirY * _set.RamSpeed * _step;
-                    if (!reached && !_world.CanStand(x, y, Body)) { Set(c, Mood.Stunned, _set.RamStun); Say(CreatureEventKind.Stunned, c); return true; }
-                    if (!reached) { c.X = x; c.Y = y; c.IsMoving = true; c.Travelled += _set.RamSpeed * _step; }
-                    if (reached || c.Travelled >= _set.RamDistance) { Set(c, Mood.Calm); c.Cooldown = Tick + Ticks(_set.RamCooldown); }
-                    return true;
-            }
-            if (c.Watching < 0 || Tick < c.Cooldown || To(c, c.Watching) > _set.RamRange || To(c, c.Watching) < c.Radius + 2) return false;
-            Set(c, Mood.Windup, _set.RamWindup);
-            FaceTarget(c, c.Watching);
-            Say(CreatureEventKind.Noticed, c);
-            return true;
-        }
+        // ---- Tosvuran: gördüğüne eşinip hücum eder (CreatureSim.Wild.cs) ----
 
         private void StepRammer(Creature c)
         {
-            if (FromHome(c) < _set.Leash + 10 || c.Mood == Mood.Charge || c.Mood == Mood.Stunned || c.Clan.Raid != RaidState.None)
-                if (StepCharge(c)) return;
             if (StepRaidMember(c)) return;
             if (IsAlarmed(c) && FromHome(c) < _set.Leash) { AnswerAlarm(c, _set.RamRange * 0.6f); return; }
             if (c.Watching >= 0 && FromHome(c) < _set.Leash) { FaceTarget(c, c.Watching); return; }
@@ -265,6 +231,7 @@ namespace RitimOyunu.Game.Yaratik.Sim
         /// <summary>Köye bakarken yürüyerek en yakın Boynuzlu kampını arar. Aynı anda tek arama yapılır.</summary>
         private void Search(Creature c)
         {
+            if (c.PathAt >= _villages.Count) { if (_searcher == c) { _searcher = null; _search = null; } Set(c, Mood.Calm); return; } // Köy bu arada yıkıldı
             VillageSpot v = _villages[c.PathAt];
             Face(c, v.X, v.Y);
             if (_searcher != null && (_searcher.Mood != Mood.Found || _searcher.Clan.IsShow)) { _searcher = null; _search = null; }

@@ -65,7 +65,6 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 - **Savaş üç durumda başlar:** oyuncu saldırınca veya karşılık verince; yakın dövüşte darbe yiyince ya da bloklayınca; pusuya düşünce.
 - **Uzakçı kimseyi savaşa zorlayamaz.** Ok hasar verir ve anlık sendeletir ama savaşı başlatmaz. Atan da yayı gererken yavaşlar; ıskalarsa rakibi elinden kaçırabilir. Kaçan oyuncu oku dodge ile boşa çıkarabilir; birden fazla uzakçıya karşı da cevap budur. Uzakçının zayıflığı, ondan rahat kaçılabilmesidir.
 - **Yetenekler eşyadan gelir**, ayrı bir yetenek ağacı yoktur. (**ÖNERİ, 31 Aralık 2026:** yalnız pasif güçlendirme veren ağaç kodda denenebilir, onay bekliyor: [Docs/Yetenek.md](Docs/Yetenek.md))
-- **ÖNERİ, 31 Aralık 2026: iksirler (pot).** Can doldurma yetenekten değil, taşınan ve biten bir eşyadan gelsin. Bu yüzden Simyacının ve Ustanın can veren yetenekleri kalktı. Kaç tane taşınır, içmek ne kadar sürer, savaşta içilir mi: **AÇIK**.
 - **ÖNERİ, 2 Ocak 2027: Ölüm Şövalyesi (yeni karakter, kodda; görünüşü temsili).** Ölmüş bir şövalyenin iskeletine bir ruh girmiş ve onu zırhıyla birlikte ayağa kaldırmıştır. Zırhı paslı ve kırık, pelerini yırtıktır; göğsündeki yarıktan kaburgası ve içinde yanan soluk ruh ateşi görünür, miğferin göz yarığından da aynı ışık sızar. Ateş can çektikçe büyür, canı azaldıkça söner. Kemik kıymıkları hedefe saplanır, ruh bağı kıymık sayısına göre hasar verip can doldurur. Sayılar hesapla kuruldu, oynanmadı. Kodda konuşulmadan seçilenler: [Docs/Beceri.md](Docs/Beceri.md), "Yeni karakterler".
   - **Pasif, Sahipsiz Kemikler:** her seviye +%1 yetenek gücü. Üstünde kıymık olan düşman ölünce en çok 4 kıymık 5 m içindeki en yakın düşmana saplanır.
   - **1, Kemik Kıymıkları:** 15 mana + 6 can, 5 sn bekleme, 0,5 sn hazırlık. 15'er derece arayla 5 kıymık (60°), 9 m, kıymık başına 4 hasar. Değen 8 sn saplı kalır, yenisi süreyi tazeler, hedef başına en çok 8. Bloklanan saplanmaz. Can bedeli öldürmez.
@@ -74,7 +73,16 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
   - **4, Kemik Kafes:** 50 mana + 15 can, 60 sn bekleme, 0,8 sn hazırlık (yeri görünür). Diz çöküp yumruğunu yere vurur. Yerden çıkan dev kaburgalar 6 m yarıçaplı alanı 6 sn kapatır. İçerideki düşmana saniyede 1 kıymık ve 4 hasar; kapanırken kıymık başına 3 hasar. Kaburgaların arasından geçen düşman, yürüsün ya da dash atsın, 8 hasar ve 2 kıymık alır, 1 sn %30 yavaşlar; dash'in hasarsız anı bunu engellemez. İçinde Ruh Çekimi 3 hedefe bağlanır; asıl hedeften normal, ek hedeflerden yarım can gelir (üçünde de 8 kıymık varsa toplam 50). Ölüm Şövalyesi alanın içindeyken %10 hızlı yürür.
   - **Ustalık (2):** Doymak Bilmez: kıymıklar bitene kadar sürer, saniyede 9 mana ve 1 kıymık yer. Ruhu Sök: bağ kurmadan bütün kıymıkları söken tek darbe, 8 + kıymık başına 4 hasar, %40'ı can.
   - **Düz vuruş:** kendine özgü saldırısı yoktur, elindeki silahla vurur (`Docs/Esya.md`). Silah kıymık bırakmaz, kıymık yalnız yeteneklerden gelir. Silahı sonra konuşulacak.
-- **ÖNERİ, 31 Aralık 2026: kamp.** Kapısı açılınca dalga dalga yaratık gelen, sonunda boss'u, anahtarı ve sandığı olan kamp kodda denenebilir ([Docs/Harita.md](Docs/Harita.md), "Kamp"). Seviye, yaratıkların yere bıraktığı tecrübe toplarıyla kazanılır, en çok 15. Sandıktan ne çıkacağı: **AÇIK**.
+- **2 Ocak 2027 · Ekipman.** Normal modsuz, Magic 2, Rare 3–6, Unique sabit modlu. Zırhlar ve takılar karakterin görünüşünü değiştirmez. Savaşçı eline takılan silahı tutar, öteki karakterler sırada. [Ayrıntı](Docs/Esya.md#nadirlik).
+- **2 Ocak 2027 · İksirler.** Can ve mana iksirleri takılır, savaşta da kullanılabilir. Her yudum %20 harcar, 5 saniyeye yayılır. Aynı iksir etkinken tekrar çalışmaz. Öldürülen yaratığın türü %1–5 dolum sağlar. [Ayrıntı](Docs/Esya.md).
+- **ÖNERİ, 31 Aralık 2026: kamp.** Kapısı açılınca dalga dalga yaratık gelen, sonunda boss'u, anahtarı ve sandığı olan kamp kodda denenebilir ([Docs/Harita.md](Docs/Harita.md), "Kamp"). Seviye, yaratıkların yere bıraktığı tecrübe toplarıyla kazanılır, en çok 15. 2 Ocak 2027: haritada 23 kamp var, sandıktan havuzdan rastgele bir silah çıkar, biten kamp o maçta açılmaz, kampın içinde PvP hep açıktır ([Docs/HaritaPlani.md](Docs/HaritaPlani.md), H3).
+- **KARAR, 2 Ocak 2027 (Rol 1, Kaan'ın onayı bekliyor):** taşıma bantları kalktı. Maden binası kalır: yatağı kazar, çıkanı **kendi içinde** saklar, oyuncu gidip oradan alır. Silah ve zırh atölyeleri tek tezgâhta birleşti. Okçu kulesi ve mancınığın yerine ordu sistemi; kodda şimdilik koruyucu boss ve yardımcıları var, oyuncunun ordusu **AÇIK**.
+- **KARAR, 2 Ocak 2027 (Rol 1):** boss'tan düşen eşya ortaktır: bütün oyuncular görür, biri alınca başkası alamaz. Yenilen boss aynı maçta geri gelmez, alanında PvP hep açıktır. Her yaratığın kendi eşya havuzu olacak; eşyaların türü ve olasılığı **AÇIK** ([Docs/HaritaPlani.md](Docs/HaritaPlani.md), H4).
+- **ÖNERİ, 1 Ocak 2027: dört yeni karakter.** Hiçbiri kodda yok, seçim bekliyor. Her biri eldeki sekizin boş bıraktığı bir işi alır:
+  - **Arıcı** (sürü): pasif, arılar son vurduğuna gider. 1 Sürüyü Sal: arılar hedefi kovalar, her sokuş ayrı birikir. 2 Bal Peteği: yapışkan bal; rakibi yavaşlatır, dosta can verir. 3 Tütsü: dumanın içindekini yaratıklar hedef almaz. Ulti Kraliçe: 8 saniye alanı arı basar, ölen her yaratıktan yeni sürü çıkar.
+  - **Mezarcı** (PvE ordusu): pasif, yakında ölen her şey bir ruh bırakır. 1 Kürek: toprak savurur, kör eder (menzili kısalır). 2 Mezar Kaz: çukur açar; basan içine düşer, kendisi girerse saklanır. 3 Tabut: önüne diker, mermileri keser, kırılınca patlar. Ulti Ayaklan: biriken ruh kadar yaratık 12 saniye onun için savaşır. (Eşya tarafındaki Ölü Çağıran Asa ile çakışmamalı.)
+  - **Fenerci** (görüş ve destek): pasif, yakınındaki gizlenenler belli olur, gece güçlenir. 1 Işık Huzmesi: dar ve uzun, değdiğini açığa çıkarır ve yavaşlatır. 2 Fener Dik: ışığındaki dostlar can ve stamina toplar; kırılabilir. 3 Söndür: bütün ışıkları söndürür, dostlarıyla 3 saniye görünmez olur. Ulti Şafak: alan gün gibi aydınlanır, rakipler kör olur, dostlar etkilerden arınır.
+  - **Aynacı** (uzakçıya karşı): pasif, son an bloğu mermiyi sahibine yollar. 1 Cam Kırığı: yelpaze cam, kanama birikir. 2 Yansıma: bir kopya bırakır; yeniden basınca kopyayla yer değiştirir. 3 Ayna Perde: 3 saniye, değen mermi ve büyü geri döner. Ulti Ayna Odası: rakip dört kopya görür, yanlış kopyaya vuran hasarı kendi yer.
 - **Class sistemi olacak.** Class'lar meta gelişimle açılır; güç katmaz, çeşitlilik sunar. Her class'ın kendine özgü bir özelliği vardır.
 - **Silah yasağı yok, uzmanlık var.** Herkes her silahı kullanabilir; her class birden fazla silah türünde avantajlıdır. Uzman olmayan, silahın temel özelliklerinden kötü yararlanır ama yeteneklerini build'ine katarak o silahla da build kurabilir.
 - **Silah değiştirme:** savaşa girmeden önce yapılabilir, savaş sırasında yapılamaz.
@@ -142,9 +150,10 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 ## 5. Kaynaklar ve kasaba
 
 **KARAR (geçerli)**
-- Altın: otomasyon. Odun: kule ve duvar. Et: karakter gelişimi. Etin ana kaynağı Elitler ve zindanlar; avcı kulübesi yavaş ama güvenli miktar verir.
+- **YENİ (1 Ocak 2027):** altın beklemekle artmaz. Haritadan toplanır, sınırlı madenlerden bantla çekilir, ölenin üstünden düşer.
+- Altın: otomasyon ve bina seviyeleri. Odun: kule ve duvar. Et: karakter gelişimi. Etin ana kaynağı Elitler ve zindanlar; avcı kulübesi yavaş ama güvenli miktar verir.
 - Kasabanın yerini oyuncu seçer. Yapılar kaynak taşındıkça büyür.
-- Riskli ve değerli kaynaklar herkese benzer uzaklıkta, ortadadır.
+- Riskli ve değerli kaynaklar herkese benzer uzaklıkta, ortadadır. **YENİ (2 Ocak 2027, Rol 1, Kaan'ın onayı bekleniyor):** ortada değil, zor bölgelerde, kenarlardadır; kod böyle ([Docs/HaritaPlani.md](Docs/HaritaPlani.md)).
 - Bant iki nesne arasında kurulur, oyuncuyu taşır ama savunmasız bırakır. Üstünden atılmak taşınan malı kırar.
 - Hafif düşmanlar banttan etkilenir, ağırlar etkilenmez. Bantlar zehir gibi maddeler taşır; zehir kulede birikir veya yere yayılır. Rezonans modülü bandı silaha çevirir.
 - Merkez tamamen kapatılırsa moblar duvar kırar. Barakadan at alınır.
@@ -152,11 +161,40 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 
 **YENİ**
 - Kasaba görünmez sabit saatle çalışır. Kuleler, madenler ve bantlar bu saate bağlıdır.
+- **KARAR (2 Ocak 2027, Rol 1 ve Kaan; kodda, oynanıp onaylanmadı):** base tek bir seviyedir (0-3). Crafting bench, boss, stash ve sur onunla birlikte yükselir. Hedef: seviye 1 yaklaşık 4., seviye 2 9., seviye 3 15. dakikada. Bedel: seviye 1 odun ve altın, seviye 2 aynılarının fazlası, seviye 3 daha da fazlası ve taş. Boss parçası istenmez: yalnız base'de oynamak da bir seçenek olarak kalır. Nasıl oynandığı ve bütün sayılar: [Docs/Harita.md](Docs/Harita.md), "Base".
+  - **Altın kaynağı:** haritada hazır durur, base kurulunca yanında çıkmaz; base ona göre stratejik bir yere kurulur. **Bant kalktı, maden binası kaldı** (altını kendi içinde biriktirir). Oyuncu altını kazıp sınırlı miktarda elle taşır. Yatak tükenir ve aynı yatağı birden çok oyuncu kullanabilir. Taş altından daha yaygındır. Yukarıdaki bantlı KARAR maddeleri (oyuncu taşıma, zehir taşıma, rezonans modülü) ve Yağmacıların bant hedefi bu yüzden sahipsiz kaldı: **AÇIK**.
+  - **Crafting bench:** seviye 0 beyaz (modsuz), 1 mavi (2 rastgele mod), 2 üç rastgele mod, 3 üç rastgele mod ve %5 unique (seviye 2'den tek farkı unique şansıdır). Çıkan silah seçilmez, blueprint'i açık silahlardan rastgele gelir.
+  - **Blueprint:** bir silahla haritadan çıkış yapınca açılır. Unique için de gerekir; açık unique blueprint'i yoksa sıradan silah çıkar. Yalnız base'de oynayan yeni blueprint alamaz, bu bilerek dışarı çıkmaya teşvik eder. Baştan açık silahlar: Kınlı Kılıç, Üçleme Hançerleri, Dönen Balta, Kor Çekici. Ban sistemi şimdilik yalnız fikir: oyuncu belli sayıda silahı havuzundan çıkarır, baştan açık olanlar banlanamaz, havuzda en az 8 silah kalır.
+  - **Boss:** ateş eden kulenin yerine geçer. Her base'in kendi boss'u vardır, yalnız savunur, saldırıya gönderilemez. Hangi boss'un geleceğini base'in kurulduğu bölge belirler, hepsi aynı güçtedir. Seviye atladıkça yeni özellik açılır, 2. seviyeden sonra yardımcıları gelir. Ölünce bekleme süresinden sonra geri gelir.
+  - **Sur:** base'e girmek için yıkılır. Oyuncu parça parça çizer. Canı vardır, hasar zamanla kendiliğinden onarılır. Seviye atlayınca can dolmaz, yalnız artan miktar eklenir.
+  - **Stash:** 10 gözle başlar, her seviyede 10 artar; kaynak ve ekipman aynı gözleri paylaşır. Yalnız o maçın deposudur, çıkarılacak eşya envantere alınmalıdır. Base yıkılınca yağmalanır.
+  - **Enchantmaster (kodda yok):** lobide durur, eşyanın boş slotuna mod ekler; mod sayısı arttığı için nadirliği de yükselir. Malzeme ister, eklenen mod rastgeledir, seçim yoktur (şimdilik). Unique'lere de mod eklenebilir. Mod yalnız sayı artırır, kural değiştirmez. Mod listesi henüz yok: eşya şimdilik yalnız mod sayısını taşır, modların etkisi yoktur.
+
+**KARAR (base'in ayrıntıları, 2 Ocak 2027, Rol 1; kodda, sayılar oynanarak ayarlanacak)**
+- Taşınan altın en çok 50'dir ve ölünce olduğu yere düşer. Öteki kaynakların taşıma sınırı yok.
+- Üç altın yatağı: zengin olan zor bölgelerde, kenardadır ve daha hızlı kazılır (YENİ, onay bekliyor). Küçük yatak da seviye 3'e yeter, yalnız daha geç.
+- Ana binanın canı vardır (800, 1200, 1700, 2400). Biterse base yıkılır, yeri zindan olur, o maçta yenisi kurulamaz.
+- Yıkılan sur parçası kendiliğinden gelmez, 2 odunla yeniden çizilir. Kapıdan yalnız sahibi ve takımı geçer, canı surun yarısıdır.
+- Sur ve binalar yalnız düşmanın oklarını ve büyülerini durdurur; savunanınkiler içinden geçer.
+- Kuşatan Boynuzlular yollarını kesen sura, sonra ana binaya vurur; base'i yıkabilirler. Boss ve yardımcıları yakında rakip oyuncu yoksa onlara vurur. Kuşatma sürerken tezgâh çalışmaz.
+- Haritadan çıkınca maç biter: base ve depo sıfırlanır, yataklar dolar. Çıkarılan kaynaklar ayrı durur ve maçta harcanamaz.
+- Tezgâhın bedeli her silahta aynıdır (15 odun, 20 taş), hangisinin çıkacağı önceden belli olmadığı için. 3. seviyede 10 altın da ister.
+- Depoya kaynaklar topluca ya da tek tek bırakılır.
+
+**KARAR (grup ve zindan, 2 Ocak 2027, Rol 1; Kaan'a da sorulacak)**
+- Grup başına bir base vardır; yalnız oynayan tek kişilik gruptur. Seviye, sur, boss ve depo grubundur, tezgâhtan herkes kendi blueprint'leriyle silah yapar. (Dört base'i tek alanda birleştirme fikri bunun için bırakıldı.)
+- Yükseltmenin bedeli her ek oyuncuyla %60 artar: 4 kişi 2,8 katını öder, kişi başına %70'ini. Her ek oyuncu depoya 5 göz ekler. Silah bedeli, sur ve boss değişmez. (Kural kodda; oda desteği gelene kadar herkes tek kişi sayılır.)
+- Grup maçtan önce odada kurulur, maçta değişmez.
+- Yıkılan base'in yeri zindan olur: o base'in kendi boss'u daha güçlü hâliyle bekler. Base'i yıkılan oyuncu maçta kalır, zindana girip eşyasını geri almayı deneyebilir.
+
+**ÖNERİ (zindanın sayıları; kodda, onay bekliyor):** boss 6 saniye sonra 1,5 kat canla, bir fazla yetenekle ve 2 fazla yardımcıyla kalkar; herkese, eski sahibine de saldırır; ölünce geri gelmez. Sandığı o ölünce açılır: içinde deponun tamamı, yükseltmelere harcananın yarısı ve 30 altın vardır.
+
+**Kodda (2 Ocak 2027):** base odada ortaktır, oda başına bir tane ([Docs/Online.md](Docs/Online.md)). **SIRADA:** takımlar ve takım başına base. Modların etkisi sonraya kaldı.
 
 **ÖNERİ**
 - Binalar istenen yere ve açıya konur. Bantlar serbest çizilir, ucu makinenin giriş veya çıkış noktasına yaklaşınca oraya oturur. Kaan'ın bant kodunda akış ve üretim kuralları korunur, yerleşim ve yön kısmı yeniden yazılır.
 - İnşa artık zamanlama istemez; tıklayınca kurulur.
-- Duvarlar can yerine darbe sayısıyla dayanır. Kule geliştirmesi hızı değil hasarı veya etkiyi artırır.
+- Duvarlar can yerine darbe sayısıyla dayanır (**DEĞİŞTİ**, 1 Ocak 2027: canı var, yukarıda). Kule geliştirmesi hızı değil hasarı veya etkiyi artırır.
 - Zehir, elektrik, soğuk ve yağ bantta, kulede, zeminde ve silahta farklı davranır, birleşince tepkime verir. İlk sürümde yalnızca zehir ve elektrik.
 
 ## 6. Düşmanlar, zindanlar ve harita
@@ -189,7 +227,16 @@ Bu bir taslaktır; ritimli eski `TASARIM.md` artık geçerli değildir ve yalnı
 - Meta başarımlarla açılır; güç değil, yeni build ve açılış seçeneği verir. Meta gelişim ve gerekli bina varsa diriltme mümkündür.
 - Rahat bir ping sistemi olacak.
 
+**VAR, ilk oynanabilir sürüm (2 Ocak 2027, Rol 1 istedi; ekip onayı bekliyor, yalnız tek kişilik)**
+- Lobi → maç → sonuç ekranı → lobi. Maça iksirlerle ve lobide yanına ayırdığın eşyalarla girilir; harita kapalı başlar.
+- **Ölüm maçı bitirir:** getirdiğin ve bulduğun her şey kaybolur, lobi sandığı ve blueprint'ler kalır. Maçı bırakmak da ölmek gibidir.
+  Oyun maç ortasında kapanırsa (çökme, elektrik) yanında getirdiklerin sandığa döner, bulduklarınsa kaybolur.
+- **Çıkış geçici olarak çekirdeksiz:** açık çıkışta F. Yukarıdaki çekirdek kararı durur, bu sürümde kodda yok.
+- Ölenin eşyaları şimdilik yere düşmez, silinir; düşmesi odalı maçla birlikte gelecek.
+
 **ÖNERİ**
+- Maçın başında çıkışlar ve en yakın kamp haritada bilinir; soldaki panel yapılacakları ve en yakın kamp, altın ve çıkışı metreyle gösterir.
+- Lobi sandığı şimdilik sınırsız. Çıkarılan kaynaklar sandıkta sayılır ama henüz harcanacak yeri yok (Enchantmaster bekleniyor).
 - Maç 20-25 dakika. 12 oyuncu, 400x400 metre.
 - Çekirdek ilk 8-10 dakikada sökülemez. Mahzenin açılması gibi olaylar belirli sürelerde gerçekleşir ve tehlikeyi artırır.
 - Kaçış süresi 64 / 80 / 96 / 120 sn, çıkarılan eşya 1 / 2 / 3 / 4 + 1.

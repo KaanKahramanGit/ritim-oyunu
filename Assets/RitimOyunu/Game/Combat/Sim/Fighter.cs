@@ -30,6 +30,8 @@ namespace RitimOyunu.Game.Combat.Sim
         public bool IsPresent { get; internal set; } = true;
         /// <summary>Aynı takımdakiler birbirine zarar veremez. Baştan herkes kendi takımındadır.</summary>
         public int Team { get; internal set; }
+        /// <summary>İçinde durduğu PvP alanı, 0 hiçbiri. Aynı alandakiler takım arkadaşı da olsa birbirine zarar verir.</summary>
+        public int Arena { get; internal set; }
         /// <summary>Ayarlardan farkı: SetStats ile verilen ve süren etkiler birlikte.</summary>
         public FighterStats Stats { get; internal set; } = new FighterStats();
         /// <summary>Uzaktan saldıran: darbesi yakındakine değmez. Mermi dışarıda yürür. Eline silah alınca onunla vurur.</summary>
@@ -64,6 +66,10 @@ namespace RitimOyunu.Game.Combat.Sim
         public double Facing { get; internal set; }
         /// <summary>Hamlenin yönü: önü ya da iki çaprazı. Dodge'da kaçış yönüdür.</summary>
         public double ActionDirection { get; internal set; }
+        public int Equipment { get; internal set; }
+        internal int HeroLevel = 1;
+        public FlaskState HealthFlask { get; internal set; } = new FlaskState(100);
+        public FlaskState ManaFlask { get; internal set; } = new FlaskState(100);
         public double Health { get; internal set; }
         public double Stamina { get; internal set; }
         public FighterPhase Phase { get; internal set; }
@@ -198,6 +204,8 @@ namespace RitimOyunu.Game.Combat.Sim
         internal double BalanceRate = 1;
         /// <summary>Terazinin son kaydığı an.</summary>
         internal int BalanceTick = Never;
+        /// <summary>Teraziye son puan veren silah darbesi; birkaç hedefe değen bir darbe bir kez sayılır.</summary>
+        internal int BalanceKey = Never;
         /// <summary>Tuştayken hep işleyen etkisi olan yetenek.</summary>
         internal AbilitySettings Lasting;
         /// <summary>Dönüşmüşken silah vuruşlarının sayısı; sayılan son darbe ve onun güçlü olup olmadığı.</summary>

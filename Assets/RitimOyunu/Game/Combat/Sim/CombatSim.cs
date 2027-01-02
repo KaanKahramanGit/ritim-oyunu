@@ -39,13 +39,14 @@ namespace RitimOyunu.Game.Combat.Sim
         private readonly List<Outcome> _rangedOutcomes = new List<Outcome>();
         private readonly List<Fighter> _baited = new List<Fighter>();
         private CombatSettings _settings;
-        private AbilityEffect _venom;
+        private AbilityEffect _venom, _brew;
 
         public CombatSim(CombatSettings settings) { Apply(settings); }
 
         /// <summary>Sıradaki adımın numarası.</summary>
         public int Tick { get; private set; }
         public int WindupTicks => ToTicks(_settings.Windup);
+        internal CombatSettings Rules => _settings;
         public IReadOnlyList<Fighter> Fighters => _fighters;
         /// <summary>Son adımda olanlar.</summary>
         public IReadOnlyList<CombatEvent> Events => _events;
@@ -58,6 +59,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 throw new ArgumentException("Can ve stamina sıfırdan büyük olmalı.", nameof(settings));
             _settings = settings.Clone();
             if (_venom == null || _venom.Duration != settings.VenomTime) _venom = new AbilityEffect { Duration = settings.VenomTime, DamagePerSecond = 1 };
+            if (_brew == null || _brew.Duration != settings.BrewTime || _brew.DamagePerSecond != settings.BrewDamage) _brew = new AbilityEffect { Duration = settings.BrewTime, DamagePerSecond = settings.BrewDamage };
         }
 
         public static int ToTicks(double seconds) =>
@@ -74,9 +76,13 @@ namespace RitimOyunu.Game.Combat.Sim
         public void SetRanged(int id, bool ranged) => _fighters[id].ShootsBare = ranged;
 
         public void SetTeam(int id, int team) => _fighters[id].Team = team;
+        public void SetArena(int id, int arena) => _fighters[id].Arena = arena;
+
+        /// <summary>Dost: aynı takımda ve aynı PvP alanında değil. Kendisi her zaman dostudur.</summary>
+        private static bool AreFriends(Fighter a, Fighter b) => a == b || a.Team == b.Team && (a.Arena == 0 || a.Arena != b.Arena);
 
         /// <summary>Bu dövüşçünün darbesi ötekine işler mi? Dostun içinden geçer. Devrilen ağaç dost tanımaz.</summary>
-        public bool CanHarm(int attacker, int target) => attacker != target && _fighters[attacker].Team != _fighters[target].Team;
+        public bool CanHarm(int attacker, int target) => attacker != target && !AreFriends(_fighters[attacker], _fighters[target]);
 
         public double MaxHealth(int id) => Math.Max(1, _settings.MaxHealth + _fighters[id].Stats.ExtraHealth);
         public double MaxStamina(int id) => Math.Max(1, _settings.MaxStamina + _fighters[id].Stats.ExtraStamina);
@@ -106,6 +112,8 @@ namespace RitimOyunu.Game.Combat.Sim
             fighter.Health = MaxHealth(id);
             fighter.Stamina = MaxStamina(id);
             fighter.Mana = MaxMana(id);
+            fighter.HealthFlask = new FlaskState(fighter.HealthFlask.Charge);
+            fighter.ManaFlask = new FlaskState(fighter.ManaFlask.Charge);
             fighter.ActionDirection = fighter.Aim = fighter.Facing;
             fighter.AttackHeld = fighter.BlockHeld = fighter.FaceHeld = fighter.InFight = fighter.IsHidden = false;
             fighter.IsWeaponAway = fighter.IsSwapping = false;
@@ -259,6 +267,10 @@ namespace RitimOyunu.Game.Combat.Sim
             double aim = Normalize(command.Aim);
             switch (command.Action)
             {
+                case CombatAction.DrinkHealth:
+                case CombatAction.DrinkMana:
+                    Drink(fighter, command.Action == CombatAction.DrinkMana);
+                    break;
                 case CombatAction.Aim:
                     fighter.Aim = aim;
                     fighter.AimDistance = Math.Max(0, command.Distance);
@@ -271,11 +283,13 @@ namespace RitimOyunu.Game.Combat.Sim
                     {
                         if (fighter.IsChannelling)
                         {
-                            if (command.Slot == fighter.CastingSlot) fighter.IsChannelling = false;
-                            break;
+                            bool same = command.Slot == fighter.CastingSlot;
+                            if (same || fighter.Casting.Pulse && IsReady(fighter.Id, command.Slot)) fighter.IsChannelling = false;
+                            if (same || !fighter.Casting.Pulse) break;
                         }
                         fighter.PressSlot = command.Slot;
                     }
+                    if (command.Action == CombatAction.Dodge && fighter.IsChannelling && fighter.Casting.Pulse) fighter.IsChannelling = false;
                     if (command.Action != CombatAction.Dodge)
                     {
                         fighter.AttackHeld = command.Action == CombatAction.AttackHold;
@@ -636,6 +650,7 @@ namespace RitimOyunu.Game.Combat.Sim
                     if (hit.Kind == RangedKind.Poison || hit.Kind == RangedKind.HeavyPoison)
                     {
                         Breathe(attacker, target, null, damage, _settings.PoisonInterval);
+                        AddEffect(target, _brew, BrewName, attacker.Id, 1, attacker.Stats.PoisonDamage);
                         continue;
                     }
                     if (!ember) AddVenom(attacker, target, damage);
@@ -664,6 +679,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 case RangedKind.HeavyArrow: return attacker.Stats.ProjectileDamage;
                 case RangedKind.Poison:
                 case RangedKind.HeavyPoison: return attacker.Stats.PoisonDamage;
+                case RangedKind.Turret: // hasarı kurulurken belli olur
                 case RangedKind.FallingTree: // ağaç, kesenin gücüyle vurmaz
                 case RangedKind.Creature:
                 case RangedKind.CreatureSkill: return 1;
@@ -691,6 +707,7 @@ namespace RitimOyunu.Game.Combat.Sim
                 case RangedKind.Ember: return _settings.Ember;
                 case RangedKind.Weapon: return _settings.WeaponShot;
                 case RangedKind.Minion: return _settings.Minion;
+                case RangedKind.Turret: return _settings.Turret;
                 case RangedKind.Creature: return _settings.Creature;
                 case RangedKind.CreatureSkill: return _settings.CreatureSkill;
                 default: return _settings.Poison;
@@ -865,7 +882,7 @@ namespace RitimOyunu.Game.Combat.Sim
 
         private static double Clamp(double value, double limit) => Math.Max(-limit, Math.Min(limit, value));
 
-        private static double Normalize(double angle)
+        internal static double Normalize(double angle)
         {
             angle %= 360;
             if (angle < 0) angle += 360;

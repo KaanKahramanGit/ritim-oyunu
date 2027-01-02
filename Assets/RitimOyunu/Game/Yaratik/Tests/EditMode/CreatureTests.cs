@@ -35,6 +35,22 @@ namespace RitimOyunu.Game.Yaratik.Tests
         }
 
         [Test]
+        public void OnlyTheKillingHitOrPoisonCreditsItsOwnerOnce()
+        {
+            var rig = TrialCamp(out var small, out var boss);
+            rig.Sim.Hit(small, small.Health, 0, 0, 0, 1);
+            rig.Sim.Hit(small, 10, 0, 0, 0, 2);
+            rig.Sim.Afflict(boss, "Venom", boss.Health * 120, 1, 2, source: 3);
+            rig.Run(.5f);
+            var deaths = rig.Seen.FindAll(e => e.Kind == CreatureEventKind.Died);
+            Assert.AreEqual(2, deaths.Count);
+            Assert.AreEqual(1, deaths[0].Killer);
+            Assert.AreEqual(3, deaths[1].Killer);
+            Assert.AreEqual(1, rig.Set.FlaskRefill[(int)small.Species]);
+            Assert.AreEqual(5, rig.Set.FlaskRefill[(int)boss.Species]);
+        }
+
+        [Test]
         public void TrialCampShowsOneFamilyWithDifferentHealth()
         {
             CreatureRig rig = TrialCamp(out Creature small, out Creature boss);
@@ -90,12 +106,13 @@ namespace RitimOyunu.Game.Yaratik.Tests
         }
 
         [Test]
-        public void WildCreatureWithoutHealthIgnoresPoison()
+        public void PoisonKillsWildCreatures()
         {
             var rig = new CreatureRig();
             Creature ram = rig.Camp(Family.Horned, 400, 400, Species.Rammer).Members[0];
+            rig.Player(430, 400);
             rig.Sim.Afflict(ram, "Zehir", 100, 0.5f, 5); rig.Run(2);
-            Assert.IsTrue(ram.IsAlive); Assert.AreEqual(0, ram.Afflictions.Count);
+            Assert.IsFalse(ram.IsAlive); Assert.IsTrue(rig.Saw(CreatureEventKind.Died));
         }
 
         // ---- Gözcü ve baskın ----
@@ -141,7 +158,7 @@ namespace RitimOyunu.Game.Yaratik.Tests
         }
 
         [Test]
-        public void SurvivingScoutBringsTheWholeCampAndSiegeHoldsUntilTenHits()
+        public void SurvivingScoutBringsTheWholeCampAndSiegeHoldsUntilAllAreDead()
         {
             CreatureRig rig = MeetScout(out Clan camp, out Creature scout);
             rig.Villages.Add(new VillageSpot { X = 560, Y = 400 });
@@ -155,23 +172,27 @@ namespace RitimOyunu.Game.Yaratik.Tests
             foreach (Creature c in camp.Members)
                 Assert.GreaterOrEqual(40, MathF.Sqrt((c.X - 560) * (c.X - 560) + (c.Y - 400) * (c.Y - 400)), c.Species + " " + c.Mood); // Bütün kamp geldi
 
-            Creature near = camp.Members[0];
-            for (int i = 0; i < 9; i++) { rig.Sim.Hit(near, 12, 1, 0, 0.1f); rig.Run(0.5f); }
-            Assert.IsTrue(rig.Sim.IsBesieged(0));
-            rig.Sim.Hit(near, 12, 1, 0, 0.1f);
-            Assert.IsFalse(rig.Sim.IsBesieged(0));
-            Assert.IsTrue(rig.Until(() => CreatureRig.Home(near) < 15, 90) >= 0);
+            for (int i = 0; i < 20; i++) { rig.Sim.Hit(camp.Members[0], 1, 1, 0, 0); rig.Run(0.5f); }
+            Assert.IsTrue(rig.Sim.IsBesieged(0)); // Vuruş sayısı dağıtmaz
+            for (int i = 1; i < camp.Members.Count; i++) rig.Sim.Hit(camp.Members[i], 5000, 1, 0, 0);
+            rig.Run(1);
+            Assert.AreEqual(1, camp.Left); Assert.IsTrue(rig.Sim.IsBesieged(0));
+            rig.Sim.Hit(camp.Members[0], 5000, 1, 0, 0); rig.Run(0.1f);
+            Assert.IsFalse(rig.Sim.IsBesieged(0)); Assert.IsTrue(rig.Saw(CreatureEventKind.RaidBroken));
+            rig.Player(700, 700); rig.Day = 2; rig.Hour = 7; rig.Run(1);
+            foreach (Creature c in camp.Members) { Assert.IsTrue(c.IsAlive); Assert.GreaterOrEqual(c.Species == Species.Scout ? rig.Set.ScoutRoamMax : 20, CreatureRig.Home(c), c.Species + " " + c.Mood + " " + c.X + " " + c.Y); } // Ertesi sabah kampında
         }
 
         [Test]
-        public void OneSwingThroughTheHerdCountsOnce()
+        public void SiegeEndsWhenTheSurvivorsAreLostFarAway()
         {
             CreatureRig rig = MeetScout(out Clan camp, out _);
-            rig.Villages.Add(new VillageSpot { X = 520, Y = 400 });
+            rig.Villages.Add(new VillageSpot { X = 560, Y = 400 });
             rig.Run(3);
-            Assert.IsTrue(rig.Until(() => rig.Sim.IsBesieged(0), 200, () => { if (rig.Players[0].X < 520) rig.Players[0].X += 8f / 60; }) >= 0);
-            foreach (Creature c in camp.Members) rig.Sim.Hit(c, 12, 1, 0, 0.1f);
-            Assert.AreEqual(1, camp.RaidHits);
+            Assert.IsTrue(rig.Until(() => rig.Sim.IsBesieged(0), 200, () => { if (rig.Players[0].X < 560) rig.Players[0].X += 8f / 60; }) >= 0);
+            rig.Players[0].IsIgnored = true; rig.Villages[0] = new VillageSpot { X = 560, Y = 2000 }; // Köye ulaşamayan sürü
+            rig.Run(rig.Set.RaidEmpty - 2); Assert.IsTrue(rig.Sim.IsBesieged(0));
+            rig.Run(4); Assert.IsFalse(rig.Sim.IsBesieged(0));
         }
 
         [Test]
@@ -234,7 +255,7 @@ namespace RitimOyunu.Game.Yaratik.Tests
             float far = 0;
             rig.Run(40, () => far = Math.Max(far, CreatureRig.Home(c)));
             Assert.IsTrue(rig.Saw(CreatureEventKind.Roared));
-            Assert.LessOrEqual(far, 9);
+            Assert.LessOrEqual(far, rig.Set.LeaderReach + 1); // Dövüşürken de kampından ayrılmaz
         }
 
         // ---- Kayıplar ----
@@ -270,7 +291,7 @@ namespace RitimOyunu.Game.Yaratik.Tests
             rig.Run(2);
             Assert.GreaterOrEqual(18 - rig.Gap(c), 8);
             rig.Run(5);
-            Assert.GreaterOrEqual(rig.Gap(c), 3);
+            Assert.GreaterOrEqual(rig.Gap(c), 1.5); // Dibine gelince saldırır ama içine girmez
         }
 
         [Test]

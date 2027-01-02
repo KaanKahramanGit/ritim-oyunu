@@ -29,6 +29,8 @@ namespace RitimOyunu.Game.Combat.Sim
         public double BalanceRest;
         /// <summary>Son kaymadan sonra dönüşün beklediği süre; dolan terazi Hüküm'e basılmadan boşalmasın.</summary>
         public double BalanceWait;
+        /// <summary>İsabet eden silah darbesinin, o an ağır basan uca verdiği puan. Tam ortadayken kaydırmaz.</summary>
+        public double BalanceStrike;
         public AbilityEffect Devil = new AbilityEffect();
         public AbilityEffect Angel = new AbilityEffect();
         /// <summary>Şeytanken her kaçıncı silah vuruşu sertleşir ve ne kadar.</summary>

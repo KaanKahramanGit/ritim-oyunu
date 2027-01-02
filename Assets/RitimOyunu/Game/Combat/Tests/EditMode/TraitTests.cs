@@ -22,7 +22,7 @@ namespace RitimOyunu.Game.Combat.Tests
 
         private static TraitSettings Scales() => new TraitSettings
         {
-            Kind = TraitKind.Scales, BalancePower = 0.1, BalanceRest = 5, BalanceWait = 3, Devil = new AbilityEffect { Duration = 12, Damage = 1.25 }, Angel = new AbilityEffect { Duration = 12, SpellBonus = 0.3 },
+            Kind = TraitKind.Scales, BalancePower = 0.1, BalanceRest = 5, BalanceWait = 3, BalanceStrike = 5, Devil = new AbilityEffect { Duration = 12, Damage = 1.25 }, Angel = new AbilityEffect { Duration = 12, SpellBonus = 0.3 },
             ClawEvery = 3, ClawBonus = 0.5, BloodShare = 0.2, ShieldShare = 0.3, ShieldMax = 25, ShieldTime = 4, Burst = 8
         };
 
@@ -143,6 +143,33 @@ namespace RitimOyunu.Game.Combat.Tests
             Run(sim, 12);
             Assert.AreEqual(BodyForm.Human, sim.Fighters[0].Form);
             Assert.IsTrue(sim.Ability(0, 0).Ability == human && sim.Fighters[0].Effects.Count == 0);
+        }
+
+        [TestCase(-20, -25)]
+        [TestCase(20, 25)]
+        [TestCase(0, 0)] // ağır basan yan yok
+        [TestCase(98, 100)]
+        public void WeaponStrikeFillsTheHeavierSideOnce(double before, double after)
+        {
+            CombatSim sim = Duel(1.2, Scales(), Slot(Judge()));
+            sim.Add(1, 1.2, 180); // iki hedefe değen darbe bir kez sayılır
+            sim.SetBalance(0, before);
+            sim.Submit(new CombatCommand(sim.Tick, 0, CombatAction.Attack)); Run(sim, 1.5);
+            Assert.Less(sim.Fighters[1].Health, 100);
+            Assert.AreEqual(after, sim.Fighters[0].Balance, 1e-9);
+            sim.Dealt(0, ~5, 10, null); // yaratığa inen de sayılır
+            Assert.AreEqual(Math.Max(-100, Math.Min(100, after + 5 * Math.Sign(before))), sim.Fighters[0].Balance, 1e-9);
+        }
+
+        [Test]
+        public void TrialCanSetTheScaleUnlessItIsBroken()
+        {
+            CombatSim sim = Duel(1.2, Scales(), Slot(Judge()));
+            sim.SetBalance(0, 250); // uçta durur
+            Assert.AreEqual(100, sim.Fighters[0].Balance, 1e-9);
+            Assert.Greater(sim.Fighters[0].Stats.SpellDamage, 1.05);
+            sim.SetBalance(1, 50); // terazisi olmayana işlemez
+            Assert.AreEqual(0, sim.Fighters[1].Balance, 1e-9);
         }
 
         [Test]
@@ -279,6 +306,28 @@ namespace RitimOyunu.Game.Combat.Tests
             Assert.AreEqual(4, field.Summons.Count);
             for (int i = 0; i < 3; i++) { sim.Submit(new CombatCommand(sim.Tick, 1, CombatAction.Attack, 180)); Run(sim, field, 1); }
             Assert.Less(field.Summons.Count, 4);
+        }
+
+        [Test]
+        public void SummonsStrikeFoeTurretsButNotTheirOwn()
+        {
+            const int own = -1000000, foe = own - 1;
+            CombatSim sim = Duel(50, null);
+            var world = new Empty();
+            var field = new SummonField(sim, world);
+            world.All.Add(new FieldCreature(own, 0, 1, 0.5, 0)); // çağıranın tareti
+            foreach (SummonKind kind in new[] { SummonKind.Tentacle, SummonKind.Sleeper })
+            {
+                int hits = 0;
+                field.Call(0, Calls(kind), 1, 0, 0);
+                for (int i = 0; i < 120; i++) { sim.Step(); field.Step(); hits += field.Hits.Count; }
+                Assert.AreEqual(0, hits, kind.ToString());
+                world.All.Add(new FieldCreature(foe, 0, -1, 0.5, 1)); // rakibin
+                for (int i = 0; i < 120; i++) { sim.Step(); field.Step(); foreach (SummonHit h in field.Hits) { hits++; Assert.AreEqual(foe, h.Target); } }
+                Assert.Greater(hits, 0, kind.ToString());
+                world.All.RemoveAt(1);
+                field.Clear();
+            }
         }
 
         [Test]

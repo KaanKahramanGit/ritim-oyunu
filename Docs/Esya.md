@@ -15,13 +15,13 @@ Durum sözcükleri [Dovus.md](Dovus.md) dosyasındakilerle aynıdır.
 
 | Eşya | Dövüşte | Aletken | Bedeli |
 | --- | --- | --- | --- |
-| Kınlı Kılıç | 9 hasar, 2 m. 2 sn vurmayınca kın dolar: ilk darbe 22 hasar, 3,5 m, 60 derece | | 10 odun, 25 taş |
-| Dönen Balta | 11 hasar. Ağır saldırıda 8 m uçar (7 m/sn) ve kendi döner, her geçişte 18 | | 25 odun, 20 taş |
-| Üçleme Hançerleri | 7 hasar (ağırı 14). Aynı kişiye üst üste 3. isabet 24 hasar | | 10 odun, 15 taş |
-| Kor Çekici | 10 hasar (ağırı 20), 0,6 sn hazırlık. Blokla ısınır, 3 ısıda ağır saldırısı 1,8 m çevreye 28 hasarla patlar | | 15 odun, 30 taş |
-| Gemi Çapası | 12 hasar (ağırı 22), 2,2 m, 0,7 sn hazırlık. Ağır saldırısı sahibini 6 m ileri çeker, 8 sn'de bir | | yapılmaz, bulunur |
-| Mıknatıs Gürz | 10 hasar (ağırı 20). Vurduğunu 6 sn işaretler, ağır saldırısı işaretlileri birbirine çarptırır | | yapılmaz, bulunur |
-| Olta | yok | balık tutar, banttan cevher aşırır | 15 odun |
+| Kınlı Kılıç | 9 hasar, 2 m. 2 sn vurmayınca kın dolar: ilk darbe 22 hasar, 3,5 m, 60 derece | | tezgâhtan rastgele |
+| Dönen Balta | 11 hasar. Ağır saldırıda 8 m uçar (7 m/sn) ve kendi döner, her geçişte 18 | | tezgâhtan rastgele |
+| Üçleme Hançerleri | 7 hasar (ağırı 14). Aynı kişiye üst üste 3. isabet 24 hasar | | tezgâhtan rastgele |
+| Kor Çekici | 10 hasar (ağırı 20), 0,6 sn hazırlık. Blokla ısınır, 3 ısıda ağır saldırısı 1,8 m çevreye 28 hasarla patlar | | tezgâhtan rastgele |
+| Gemi Çapası | 12 hasar (ağırı 22), 2,2 m, 0,7 sn hazırlık. Ağır saldırısı sahibini 6 m ileri çeker, 8 sn'de bir | | blueprint'i açılınca tezgâhtan |
+| Mıknatıs Gürz | 10 hasar (ağırı 20). Vurduğunu 6 sn işaretler, ağır saldırısı işaretlileri birbirine çarptırır | | blueprint'i açılınca tezgâhtan |
+| Olta | yok | balık tutar | 15 odun |
 | Fener | yok | gece görüşünü açar | 5 odun, 10 taş |
 
 Oduncu Baltası ve Kazma **iptal** (31 Aralık 2026): kaynak toplamak ve ağaç kesmek alet istemez, F ile herkes yapar; karakter ağacı kendi
@@ -59,12 +59,11 @@ saldırısıyla keser.
 - Çalıdakini göstermez. Çalıya girince kendiliğinden söner. Yanarken yaratıklar seni gece de gündüzki uzaklıktan görür.
 
 **Olta**
-- Banttan aşırılan cevher çantaya altın olarak girer. Şimdi haritada yalnız kendi köyün olduğu için kendi bandında denenir;
-  başkasınınkinden çalma online ile anlam kazanır. Balığın kullanımı yemeklerle gelecek.
+- Bantlar kalkınca cevher aşırma da kalktı. Balığın kullanımı yemeklerle gelecek.
 
-### Unique silahlar (VAR, yalnız G panelinde)
+### Unique silahlar (VAR)
 
-Unique, bir temel silahın sayısını değil kuralını değiştirir. Haritada nereden düşeceği henüz belli değil.
+Aşağıdaki özel silahlar sabit modlarının yanında temel silahın kuralını da değiştirir. Haritada nereden düşecekleri henüz belli değil.
 
 | Unique | Temeli | Farkı |
 | --- | --- | --- |
@@ -76,7 +75,7 @@ Unique, bir temel silahın sayısını değil kuralını değiştirir. Haritada 
 
 ### 52 yeni silah (VAR, yalnız G panelinde; 1 Ocak 2027)
 
-Denemek için şartsız verilir: yapılmaz, düşmez. Beğenilmeyen birlikte oynayıp çıkarılacak. Kendi çizimleri yoktur.
+Denemek için şartsız verilir: yapılmaz, düşmez. Beğenilmeyen birlikte oynayıp çıkarılacak.
 Tür kuralları aşağıda, "Silah türleri" bölümünde; on bir eski silah da kendi türünün kuralını aldı, öbür sayıları aynı kaldı.
 
 | Silah | Tür | Kuralı |
@@ -138,27 +137,73 @@ Kodlarken seçilen sayılar (ÖNERİ, oynayınca değişir): yay 0,8 sn'de tam g
 25 stamina; aşırma 10 sn'de bir; havan 2,5 sn'de dolar; karma bıçakta 3 bıçak; yağ 6 sn durur, yanarken 0,5 sn'de bir 4 hasar; eldivenle
 vururken hız 0,7 katı; kaldırılan ölü 6 vurur; asa yerde 12 sn kalır; yerdeki cirit ve bıçak 25 sn sonra kendi döner.
 
+### Çizimler (VAR, 1 Ocak 2027, Kaan istedi)
+
+- 61 silahın, oltanın ve fenerin her birinin kendi çizimi ve çanta resmi var. Çantada, elde, yapım listesinde ve G panelinde resim görünür;
+  fırlatılan, yere düşen ve dikilen silah haritada kendi çizimiyle durur.
+- **Karakterin elinde görünür (2 Ocak 2027, şimdilik yalnız Savaşçı):** kareleri silahsız çizildi, oyun eline ne takılıysa onu çizer. Eli boşsa kendi
+  kılıcını tutar. Öteki yedi karakterin kendi silahı hâlâ karelerine çizili; onlara da eli boş kareler gerekir. Yeteneklerin kareleri Savaşçı'da da eskidir,
+  yetenek atarken eski kılıcı görünür.
+- **Tutuş (Kaan'ın kararı):** küçük silah tek elle; büyük balta, çekiç, gürz, çapa, mızrak, teber ve tırpan çift elle; Büyük Kılıç yerde sürüklenir, vururken
+  iki elle kalkar. Mızraklar %30 küçüldü. Yay, arbalet, tüfek, üfleme borusu, havan, eldiven ve ikiz silah kendi duruşunu bekliyor, şimdilik tek elde durur.
+- **Yeni silah eklemek** kod istemez: çizimi dokuya, satırı `EsyaVeri.json` dosyasına girer. `boy` karakterin boyuna oranı, `tutx`/`tuty` tutulan yer,
+  `tutus` 0 tek el, 1 çift el, 2 sürüklenir; `ek` fazladan açı; `dik` hep dik durur. Kalkan için blok duruşu ve öteki elin yeri ayrıca gerekecek.
+- Çizimler yapay zekayla (ElevenLabs) üretildi. Terbiyeci, Kırbaç, Hasat Orağı, Zincir Orak, Ağızdan Dolma, Tekrarlı Tüfek ve Felç Dikeni öteki
+  çizimlerin parçalarından ve kodla kuruldu. Dokulara `Tools/Harita/esya_paketle.py` dizer; ham çizimler depoda değildir.
+- Aşağıdaki "beğenilen silaha özel çizim yaptırılır" kararından (Rol 1) önce hepsi çizilmiş oldu; Rol 1 ile konuşulmalı.
+
 ### Nadirlik
 
-Common: Kınlı Kılıç, Üçleme Hançerleri. Uncommon: Dönen Balta, Kor Çekici. Rare: Gemi Çapası, Mıknatıs Gürz. Üstlerinde unique,
-onun da üstünde çok nadir **Artifact** (KONUŞULDU, 31 Aralık 2026): maç içinde büyüyen silahlar, ilki Kelle Kılıcı.
+| Kademe | Renk | Ek mod |
+| --- | --- | --- |
+| Normal | Beyaz | Yok |
+| Magic | Mavi | 2 |
+| Rare | Sarı | 3–6 |
+| Unique | Turuncu | Eşya kimliğine göre sabit 4 mod ve değer |
+
+Silah, miğfer, gövdelik, çizme, eldiven, kemer, yüzük ve kolye bu kuralları kullanır. İksirler, olta ve fener mod almaz. Silahın temel saldırısı ve kendi özel davranışı ek mod sayılmaz.
+
+- Yapım ve deneme eşyaları için ilk dağılım %45 Normal, %35 Magic, %18 Rare, %2 Unique. Katalogdaki özel silahlar hep Unique kalır. G paneli silahın temel sürümünü verir.
+- Aynı eşya üzerinde bir mod tekrar etmez. Silahlarda hasar ve saldırı hızı, zırhta can ve savunma, çizmelerde hareket, eldivenlerde saldırı ve takılarda mana ile hasar gibi seçenekler bulunur. Mod değerleri ve dağılım `EsyaAyarlari.asset` içindeki `Modifiers` alanındadır.
+- Üretilen kopyanın nadirliği ve çekiliş tohumu korunur. Çantada taşıma, takıp çıkarma, el değiştirme ve aşırma modları yenilemez. Silahın yalnız etkin eldeki modları uygulanır. Diğer yuvalarda takılı parçalar birlikte işler.
+- Önceki Common, Uncommon ve Artifact taslakları aktif nadirlik sisteminin dışındadır. Kelle Kılıcı'nın maç içinde büyümesi kendi silah kuralıdır.
 
 ## 3. Çanta ve yapım (VAR)
 
-- İki el ve 24 gözlük çanta. Kaynaklar göz tutmaz. Olta ve fener çantadayken de iş görür.
+- I ile açılan 12 × 5 hücrelik çanta ve iki silah eli. Kaynaklar göz tutmaz. Olta ve fener çantadayken de iş görür.
 - X öteki ele geçer: 0,5 sn, savaşta da olur; bu sırada saldırı bekler, blok, dash ve yürüyüş serbesttir. Çantadan ele alma
   yalnız savaş dışında. (Önceki karar "silah değiştirme yalnız savaştan önce"ydi.)
-- Yapım, bitmiş ana binanın yanında, Tab sayfasından; depodaki ve çantadaki odun ile taş harcanır, anında biter.
-- Çıkışta çantanın tamamı çıkar. Eşyalar oyuncuda kalır, kaynaklar depoya girer.
+- **Tezgâh** (I, sonra "Tezgâh, depo"), bitmiş base'in yanında: 15 odun ve 20 taşa (3. seviyede 10 altın da) rastgele bir silah yapar, anında biter. Silah seçilmez, blueprint'i
+  açık olanlardan gelir. Nadirliğini base'in seviyesi belirler: Normal, Magic, Rare, Rare; 3. seviyede %5 unique. Rare 3-6 modludur (eski karar 3'tü, ekibin mod sistemi geçerli). Olta ve fener seçilerek yapılır.
+- **Blueprint:** elindeki ve çantandaki silahlarla haritadan çıkınca açılır, bilgisayarında saklanır.
+- **Depo** (aynı yerde ikinci sayfa): 10, 20, 30, 40 göz. Bir göz bir eşya ya da 50 kaynak alır. Göze tıklayınca çantaya geçer; çantadaki eşyada "Depoya koy" çıkar. Kaynaklar topluca ya da tür tür bırakılır.
+- Bedeller önce base'in deposundan, yetmezse çantadan ödenir.
+- Çıkışta çantanın tamamı çıkar: eşyalar oyuncuda kalır, kaynaklar "haritadan çıkardığın" olarak ayrı birikir. Base'in deposunda kalan kaybolur.
+- **Yere bırakma ve alma (VAR, 2 Ocak 2027, Kaan istedi):** envanterde panelin dışına sürüklenen ya da seçilip **Yere bırak** denen eşya yere bırakılır, kendi çizimiyle durur, yanına gelip F ile alınır. Savaş
+  dışında ve seçili el boşsa ele, yoksa çantaya girer. Savaşta eldeki bırakılmaz. Yerdeki eşya maç boyunca kalır.
 - Lif, kil ve şifalı ot oyundan kalktı: harita dosyasında duruyorlar, yüklenirken atlanıyorlar.
+
+### Giyinme ve yerleşim
+
+- Yüzük 1 × 1, kılıç 1 × 3, gövdelik 2 × 3, büyük kılıç 2 × 4 yer kaplar. Sürüklerken yeşil uygun, kırmızı geçersiz hedefi gösterir. Sağ tık sürüklemeyi iptal eder.
+- Çift tık ilk uygun boş yuvayı seçer. İki el doluysa seçili eli, iki yüzük doluysa ilk yüzüğü değiştirir. Takılı parçaya çift tıklamak çantada yer arar. Çıkan eşya sığmazsa işlem iptal edilir.
+- Deneme için Kaya miğferi, gövdeliği, eldivenleri, çizmeleri, kemer, kolye ve iki yüzük çantada başlar. Takılan parçalar yuvalarda görünür. Zırh ve takılar karakterin çizimini değiştirmez. Savaşçı haritada eline takılan silahı tutar, öteki karakterler sırada; envanter önizlemesi silahsız durur.
+
+### Can ve mana iksirleri
+
+- İkisi de tam dolu ve takılı başlar. 5 canı, 6 manayı yeniler. Göstergeye tıklamak da aynı komutu verir. %20 harcanır. 1. seviyede 5 saniyede 30 puan, sonraki her seviyede 5 puan daha verir. Miktar içildiği andaki seviyeye göre sabittir.
+- Aynı iksir etkinken tekrar basmak süreyi uzatmaz, yük harcamaz. Can ve mana bağımsızdır. Dolu değer için içilmez. Savaşta içilebilir. Çıkarma veya tekrar takma yük kazandırmaz. Kişisel iksir atılmaz veya aşırılmaz.
+- Öldüren oyuncunun iki haznesi de yaratık türüne göre 1–5 yüzde puanı kazanır. Üst sınır %100.
+- Tüketim ve etki `DovusAyarlari` içindeki Flask alanlarından, türlerin yüzdeleri `YaratikAyarlari` içindeki Flask Refill dizisinden ayarlanır. [Görseller ve istemleri](EnvanterGorselleri.md).
 
 ### Online'da
 
 - Kın, karşılık, fırlatılan balta, el değiştirme ve fener odada da çalışır. Karara oda sahibi verir; sen kendi hamleni beklemeden görürsün.
-- Odaya elindekilerle ve çantanla girersin. Yapım, toplama ve olta odada kapalı; silah G panelinden ya da çantadaki deneme düğmesinden alınır.
+- Odaya elindekilerle ve çantanla girersin. Yapım ve toplama odada da çalışır: bedeli oda sahibi harcar, eşya kendi çantana girer. Silah ayrıca G panelinden ya da çantadaki deneme düğmesinden alınır.
 - Yankesici'nin aşırdığını kurbanın kendi bilgisayarı seçer, oda sahibi hırsıza iletir. Deneme rakibinin çantası yoktur: 3 odun çıkar.
 - Elindeki silahı kendi bilgisayarın bildirir, oda sahibi çantanı denetlemez. Eşya düşürme ve çalma gelmeden önce çanta da oda sahibine geçmeli.
-- Rakibin elindeki silah ve kınının dolduğu henüz görünmez: silah çizimi yok.
+- Savaşçı oynayan rakibin elindeki silah görünür, ötekilerinki henüz görünmez. Kınının dolduğu da görünmez.
+- Yere bırakılan eşya odada ortaktır: herkes görür, ilk alan alır.
 
 ## 4. Sırada
 
@@ -166,7 +211,7 @@ onun da üstünde çok nadir **Artifact** (KONUŞULDU, 31 Aralık 2026): maç i�
 | --- | --- |
 | Kelle Kılıcı (**Artifact**) | Maç içindeki büyümesi VAR; rekorun kazınması ve sahibine bağlanması yok. 9 hasarla başlar, bonus yüzde 4 x karekök(puan). Puan sınırsız: küçük 1, orta 3, elit 15, oyuncu 20, boss 40. Ölünce sıfırlanır, sahibine bağlıdır, her maç 0'dan başlar; rekor kılıcın üstüne kazınır. |
 | Yemek ve tarif | Her biri ayrı güçlendirme verir. |
-| İksir | Anında içilir, açık bırakmaz. ÖNERİ: 20 sn ortak bekleme. Malzemesi açık (şifalı ot kalktı): balık ve yaratık parçası önerildi. |
+| İksir | İki türü var. İleride üretim tarifi olup olmayacağı açık. |
 
 ### Başlangıç silahları (KONUŞULDU, 1 Ocak 2027; kodda yok)
 
@@ -202,6 +247,8 @@ Rol 1: karakterin şimdiki kendi saldırısı, çantada görünen gerçek başla
 - Şart yalnız **yapmak** içindir. Yerde bulduğunu ya da arkadaşının verdiğini planın olmasa da kullanırsın ("silah yasağı yok" kararı korunur).
 - Plan güç vermez, seçenek açar (taslaktaki meta kararıyla aynı).
 - Karakter kendi başlangıç türünün görevini yapılmış sayar.
+
+Aşağıdaki eski tezgâh taslağı aktif nadirlik dağılımını belirlemez.
 
 | Kademe | Açma | Erişme | Üretme |
 | --- | --- | --- | --- |
@@ -414,7 +461,7 @@ Kodlaması en zor olan Emanet Asa'dır, çünkü yeteneklerin çıkış yeri de�
 | Büyük boss'lar (8 yer) | 1 rare kesin, %25 unique, %2 Artifact |
 | Ölen oyuncu | üstündekilerin hepsi (TASARIM_TASLAK'ta karar, kodda yok; önce çanta oda sahibine geçmeli) |
 
-### Zırh setleri (ÖNERİ, 1 Ocak 2027; kodda yok)
+### Zırh seti yetenekleri (ÖNERİ, 1 Ocak 2027, kodda yok)
 
 İstek: zırhlarda bir tane savunma yeteneği olsun ya da support gem mantığıyla ilerlesin. Öneri ikisini birleştirir:
 
@@ -435,8 +482,8 @@ Kodlaması en zor olan Emanet Asa'dır, çünkü yeteneklerin çıkış yeri de�
 - **Savaşta koşu yok:** taslaktaki "savaşta koşu saniyede 10 stamina" kararının yerine geçiyor (`DovusAyarlari` > Run In Fight).
 - **Zırhçı ve silahçı:** ileri seviyede altın verip rastgele unique almak. Unique sayıyı değil kuralı değiştirsin (ÖNERİ).
 - **Tüccar:** haritada, malı değişen bir satıcı.
-- İki ayrı altın var: köyün altını ve çantadaki kaynak. Hangisi harcanacak?
-- Ölünce çanta şimdilik düşmüyor.
+- Ölünce yalnız taşınan altın düşer, çantanın kalanı şimdilik düşmez.
+- Yankesici'nin odada aşırdığı silahın mod sayısı paketle gitmez: hırsıza modsuz gelir. Modlar etki kazanınca paket büyümeli.
 - Kından karşılık neredeyse kesin vuruştur, çünkü savuşturulan saldıran toparlanmadadır. İlke "savuşturma saldıranı açık bırakmaz"
   idi; burada bilerek istisna.
 - Elde silah çizimi yok: karakter kendi saldırı kareleriyle sallıyor, iz silahın gerçek menzilini gösteriyor.
@@ -444,11 +491,13 @@ Kodlaması en zor olan Emanet Asa'dır, çünkü yeteneklerin çıkış yeri de�
 ## 6. Kod
 
 - `Game/Combat/Sim`: `WeaponSettings` (silahın sayıları), `CombatSimWeapons` (kın, karşılık, el değiştirme), `ThrownWeapons` (uçuş).
-- `Game/Esya`: envanter, yapım, olta kuralları ve testleri. Sayılar: `Harita/Resources/Harita/EsyaAyarlari.asset`.
+- `Game/Esya`: envanter, yapım, tezgâh (`Bench`), depo (`Stash`), olta kuralları ve testleri (`BenchTests`). Sayılar: `Harita/Resources/Harita/EsyaAyarlari.asset`.
+- `Vault`: maçlar arasında kalan lobi sandığı: ayır, yanında götür, çıkar, kaybet; metne yazılır. Testleri: `VaultTests`. Ekranı `Harita/Kod/HaritaMac.cs`.
 - `WeaponRules` (tür kurallarının sayıları), `CombatSimArsenal` ve `WeaponTouch` (isabetin sonucu), `WeaponField` (mermi, yağ, dikilen silah, ceset).
 - `Game/Esya/Sim/WeaponCatalog`: 52 silahın listesi. `CreatureSim.Arsenal`: yaratığa uyku, büyülenme, zincir. Testleri: `ArsenalTests`.
 - `Harita/Kod/HaritaSilahlar.cs`: bunların haritadaki yanı, çizimi ve G paneli.
 - `MagnetMarks` (işaret ve çarpıştırma) da orada. Testleri: `NewWeaponTests`.
-- `Harita/Kod/HaritaEsya.cs`: haritaya bağlandığı yer ve ekranı.
-- `harita-dene` komutları: `esya ver <kimlik>`, `esya panel`, `esya hepsi`, `esya al <göz> <el>`, `esya cikar <el>`, `esya yap <no>`, `esya degis`, `esya fener`,
+- `Harita/Kod/HaritaEsya.cs`: haritaya bağlandığı yer ve ekranı. `HaritaElde.cs`: eldeki ve yerdeki eşyanın çizimi. Her karede elin yeri `KlasVeri.json` (`el`).
+- `GroundItems`: yerdeki eşyalar. Testleri: `GroundItemTests`. Eli boş kareleri `Tools/Harita/elde_kes.py`, `elde_doku.py` ve `elde_veri.py` paketler.
+- `harita-dene` komutları: `esya ver <kimlik>`, `esya panel`, `esya hepsi`, `esya al <göz> <el>`, `esya cikar <el>`, `esya birak <el>`, `esya topla`, `esya yap <no>`, `esya silah` (tezgâh), `esya bosalt` (kaynakları depoya), `esya depola <göz>`, `esya depodan <göz>`, `esya sayfa depo|tezgah`, `esya altin <n>`, `esya degis`, `esya fener`,
   `esya kaynak <n>`, `esya olta`, `esya su`, `esya canta`, `esya bak`.

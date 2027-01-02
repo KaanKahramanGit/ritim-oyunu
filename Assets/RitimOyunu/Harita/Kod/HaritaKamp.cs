@@ -29,7 +29,7 @@ namespace RitimOyunu.Harita
         // ------------------------------------------------------------------ kurulum
         private void KampKur()
         {
-            _savas = null; DenemeAlaniKur(); SavasKampKur();
+            _savaslar = null; _savasKamp.Clear(); DenemeAlaniKur(); SavasKampKur(); BossKur();
         }
 
         private void DenemeAlaniKur()
@@ -79,10 +79,10 @@ namespace RitimOyunu.Harita
 
         private void KampAile(int aile) { _kampAile = aile; _yar.ShowTrials((Family)aile); KampOlcumSil(); foreach (Yaratik m in _kamp) m.Yerles(); }
 
-        /// <summary>R: deneme alanını yeniler, bitmiş kamptaysa kampı baştan kurar. Odada herkes yenileyebilir.</summary>
+        /// <summary>R: deneme alanını yeniler. Biten kamp o maçta yeniden açılmaz. Odada herkes yenileyebilir.</summary>
         private void KampYenile()
         {
-            if (Savasda) { if (_savas.Stage == CampStage.Open) OdaKomut(RoomAction.ResetCamp); else if (_savas.Stage != CampStage.Closed) Mesaj("Kampı yarıda baştan kurmak için sağdaki düğmeye bas", 3); }
+            if (Savasda) { if (_savas.Stage == CampStage.Open) Mesaj("Bu kamp bitti, bu maçta yeniden açılmaz", 3); else if (_savas.Stage != CampStage.Closed) Mesaj("Kampı yarıda baştan kurmak için sağdaki düğmeye bas", 3); }
             else if (KampVar) OdaKomut(RoomAction.RenewCamp);
         }
 
@@ -101,21 +101,21 @@ namespace RitimOyunu.Harita
         private void Vur(Yaratik m, float a, float b, float sure, double hasar, int sahip = Ben, DamageType tur = DamageType.Melee, AbilitySettings beceri = null, double guc = 1)
         {
             if (Misafir) return; // sonucu oda sahibi bildirir
-            Vector2 atan = Yeri(sahip); if (_savas != null && !_savas.CanHurt(m.C, atan.x, atan.y)) return; // çitin dışından avlanılmaz
+            Vector2 atan = Yeri(sahip); if (_savaslar != null && !_savaslar.CanHurt(m.C, atan.x, atan.y) || m.C.IsGuard && !BaseDusmani(sahip)) return; // çitin dışından avlanılmaz
             if (beceri != null) hasar += _sim.BreakSeal(sahip, ~m.C.Id, beceri, guc);
             if (beceri != null && beceri.Push < 0) // çeken yetenek: atanın yanına kadar gelir
             {
                 sure = Mathf.Clamp(Uz(a, b) - ((float)dovusAyari.Combat.PullGap * Olcek + m.Govde), 0, (float)-beceri.Push * Olcek) / yaratikAyari.Creatures.PushSpeed; a = -a; b = -b;
             }
-            bool sag = m.C.IsAlive && m.C.MaxHealth > 0; _yar.Hit(m.C, (float)hasar, a, b, sure); m.Vuruldu = true;
+            bool sag = m.C.IsAlive && m.C.MaxHealth > 0; _yar.Hit(m.C, (float)hasar, a, b, sure, sahip); m.Vuruldu = true;
             if (sag) _sim.Dealt(sahip, ~m.C.Id, hasar, beceri);
             if (sag && !m.C.IsAlive) _sim.Killed(sahip, yaratikAyari.Creatures.KillScores[(int)m.C.Species]);
             if (tur == DamageType.Melee) _sim.EnterFight(sahip); // ok ve büyü yaratıkta da savaş başlatmaz
             if (m.C.MaxHealth <= 0 || !m.C.IsAlive) return;
             CombatSettings ayar = dovusAyari.Combat; FighterStats s = Guc(sahip);
-            if (tur != DamageType.Poison && s.VenomShare > 0) _yar.Afflict(m.C, "Zehir", (float)(hasar * s.VenomShare / ayar.VenomTime), 1, (float)ayar.VenomTime, (float)ayar.VenomStacks);
+            if (tur != DamageType.Poison && s.VenomShare > 0) _yar.Afflict(m.C, "Zehir", (float)(hasar * s.VenomShare / ayar.VenomTime), 1, (float)ayar.VenomTime, (float)ayar.VenomStacks, source: sahip);
             if (beceri != null && beceri.TargetEffect.Duration > 0)
-                _yar.Afflict(m.C, beceri.Name, (float)(beceri.TargetEffect.DamagePerSecond * guc * s.PoisonDamage), (float)beceri.TargetEffect.MoveSpeed, (float)beceri.TargetEffect.Duration);
+                _yar.Afflict(m.C, beceri.Name, (float)(beceri.TargetEffect.DamagePerSecond * guc * s.PoisonDamage), (float)beceri.TargetEffect.MoveSpeed, (float)beceri.TargetEffect.Duration, source: sahip);
             if (beceri == null) return;
             if (beceri.CharmTime > 0) { _yar.Charm(m.C, (float)beceri.CharmTime); HalkaEkle(m.x, m.y, .4f, 2.6f, .5f, .5f, Hastalik); }
             else if (beceri.CalmTime > 0 && beceri.Stagger > 0) _yar.Hold(m.C, (float)beceri.Stagger, false);
@@ -162,12 +162,13 @@ namespace RitimOyunu.Harita
         {
             foreach (Yaratik m in _v.Yaratiklar)
             {
-                Creature c = m.C; if (c.MaxHealth <= 0 || !c.IsSolid || !c.IsTrial && !c.IsCamp && c.Health >= c.MaxHealth || c.IsCamp && c.Mood == Mood.Sleep || Mathf.Abs(m.gx - _x) > 60 || Mathf.Abs(m.gy - _y) > 60 || !Gorur(m.gx, m.gy)) continue;
+                Creature c = m.C; if (c.MaxHealth <= 0 || !c.IsSolid || !c.IsTrial && !c.IsCamp && !(c.IsGuard && (int)c.Species % 4 == 3) && c.Health >= c.MaxHealth || c.IsCamp && c.Mood == Mood.Sleep || Mathf.Abs(m.gx - _x) > 60 || Mathf.Abs(m.gy - _y) > 60 || !Gorur(m.gx, m.gy)) continue;
                 bool boss = (int)c.Species % 4 == 3; Vector2 p = Ekran(m.gx, m.gy, _v.Yukseklik(m.gx, m.gy) + m.Tepe + .5f); float en = boss ? 150 : 70;
-                Cubuk(new Rect(p.x - en / 2, p.y - 10, en, boss ? 13 : 8), c.Health / c.MaxHealth, c.Afflictions.Count > 0 ? new Color(.52f, .66f, .16f) : Kan);
-                if (!c.IsTrial && !(c.IsCamp && boss)) continue;
-                Yazi(new Rect(p.x - 110, p.y - (boss ? 48 : 27), 220, 18), m.Tur.ad, boss ? 17 : 12, boss ? Altin : Kagit, TextAnchor.UpperCenter, boss);
-                if (boss) Yazi(new Rect(p.x - 110, p.y - 28, 220, 16), Mathf.CeilToInt(c.Health) + " / " + Say(c.MaxHealth), 12, Color.white, TextAnchor.UpperCenter, true);
+                Cubuk(new Rect(p.x - en / 2, p.y - 10, en, boss ? 13 : 8), c.Health / c.MaxHealth, c.Afflictions.Count > 0 ? new Color(.52f, .66f, .16f) : Koruyucum(c) ? Yesil : Kan);
+                int zehir = CreatureSim.PoisonStacks(c); if (zehir > 0) Yazi(new Rect(p.x + en / 2 + 4, p.y - (boss ? 13 : 15), 90, 18), ZehirYazisi(zehir), 12, ZehirYazi, TextAnchor.UpperLeft, true);
+                if (!c.IsTrial && !((c.IsCamp || c.IsGuard) && boss)) continue;
+                Yazi(new Rect(p.x - 110, p.y - (boss ? 48 : 27), 220, 18), m.Ad ?? m.Tur.ad, boss ? 17 : 12, boss ? Altin : Kagit, TextAnchor.UpperCenter, boss);
+                if (boss) Yazi(new Rect(p.x - 110, p.y - 28, 220, 16), Mathf.CeilToInt(c.Health - .01f) + " / " + Say(c.MaxHealth), 12, Color.white, TextAnchor.UpperCenter, true);
             }
             foreach (Sayi s in _sayilar)
             {
@@ -177,6 +178,7 @@ namespace RitimOyunu.Harita
             if (Event.current.type == EventType.Repaint) for (int i = _sayilar.Count - 1; i >= 0; i--) if ((_sayilar[i].T += Time.unscaledDeltaTime) > .95f) _sayilar.RemoveAt(i);
             float x = _gen - 184, y = 232;
             if (Savasda) { SavasPanel(x, y); return; }
+            if (_mac) return;
             if (SavasVar) { if (Dugme(new Rect(x, y, 172, 34), "Kampa git (N)")) KampGit(); y += 40; }
             if (!KampVar) return;
             if (!Kampta) { if (Dugme(new Rect(x, y, 172, 34), "Deneme alanı")) AlanGit(); return; }

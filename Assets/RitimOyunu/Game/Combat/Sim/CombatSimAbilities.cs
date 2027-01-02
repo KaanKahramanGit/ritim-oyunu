@@ -114,18 +114,47 @@ namespace RitimOyunu.Game.Combat.Sim
             if (ability.Cleanses || ability.Frees) // içinde durulan alan etkisini kendi vuruşunda yeniden bırakır
             {
                 fighter.Gas.Clear();
-                if (fighter.EffectList.RemoveAll(e => e.Source != fighter.Id && (ability.Frees || e.Name != SplinterName)) > 0) Combine(fighter);
+                if (fighter.EffectList.RemoveAll(e => e.Source != fighter.Id && (e.Name == SplinterName ? ability.Frees : IsHarmful(e.Effect))) > 0) Combine(fighter);
             }
-            if (ability.Heal > 0) HealBy(fighter, ability.Heal * fighter.CastingPower * fighter.Stats.HealPower);
-            CastTrait(fighter);
             fighter.BondTick = ability.Bond.Kind == BondKind.None ? Fighter.Never : Tick;
             RaiseCage(fighter);
-            if (!TryTransform(fighter)) AddSelfEffect(fighter);
+            Help(fighter, true);
             Emit(CombatEventKind.AbilityCast, fighter);
         }
 
-        private void AddSelfEffect(Fighter fighter) =>
-            AddEffect(fighter, fighter.Casting.SelfEffect, fighter.Casting.Name, fighter.Id, fighter.Stats.BuffPower, fighter.CastingPower * fighter.Stats.HealPower);
+        /// <summary>Dostun verdiği güç değil, rakibin bıraktığı zehir ya da yavaşlatma.</summary>
+        public static bool IsHarmful(AbilityEffect e) => e.DamagePerSecond > 0 || e.MoveSpeed < 1 || e.AttackRate < 1 || e.Damage < 1 || e.DamageTaken > 1 || e.StaminaRegen < 1;
+
+        /// <summary>Yeteneğin canını ve gücünü verir: kendine ve AllyRadius içindeki dostlara. Misafirde dostlara işlemez, onları oda sahibi bildirir.</summary>
+        private void Help(Fighter fighter, bool isCast)
+        {
+            AbilitySettings ability = fighter.Casting;
+            double heal = ability.Heal * fighter.CastingPower * fighter.Stats.HealPower, buff = fighter.Stats.BuffPower, power = fighter.CastingPower * fighter.Stats.HealPower;
+            double reach = ability.AllyRadius * fighter.Stats.AreaSize;
+            foreach (Fighter ally in _fighters)
+            {
+                if (ally != fighter)
+                {
+                    double dx = ally.X - fighter.X, dz = ally.Z - fighter.Z;
+                    if (ability.AllyRadius <= 0 || IsMirror || !ally.IsPresent || !ally.IsAlive || !AreFriends(ally, fighter) || dx * dx + dz * dz > reach * reach) continue;
+                }
+                if (heal > 0) HealBy(ally, heal);
+                if (ally == fighter && isCast)
+                {
+                    CastTrait(fighter);
+                    if (TryTransform(fighter)) continue; // dönüşüm kendi etkisinin yerine geçer
+                }
+                AddEffect(ally, ability.SelfEffect, ability.Name, fighter.Id, buff, power);
+            }
+        }
+
+        /// <summary>Üstünde birikmiş zehir sayısı: her zehirli yetenek bir kat, hepsi birlikte işler.</summary>
+        public int PoisonStacks(int id)
+        {
+            int count = 0;
+            foreach (ActiveEffect active in _fighters[id].EffectList) if (active.Effect.DamagePerSecond > 0) count++;
+            return count;
+        }
 
         private void StartCooldown(Fighter fighter) =>
             fighter.Cooldowns[fighter.CastingKey] = (Tick, Tick + ToTicks(fighter.Casting.Cooldown / fighter.CastingRecharge));
@@ -136,6 +165,8 @@ namespace RitimOyunu.Game.Combat.Sim
             if (fighter.Phase != FighterPhase.Strike || fighter.Casting == null || !fighter.Casting.Channel) return;
             AbilitySettings ability = fighter.Casting;
             double mana = _settings.FreeMana ? 0 : ability.ManaPerSecond / TicksPerSecond, health = ability.HealthPerSecond / TicksPerSecond;
+            bool turn = Tick >= fighter.PhaseEnd;
+            if (turn && ability.Pulse && !_settings.FreeMana) mana += ability.ManaCost;
             if (fighter.Mana < mana || health > 0 && fighter.Health - health < 1) fighter.IsChannelling = false;
             if (!fighter.IsChannelling)
             {
@@ -144,12 +175,12 @@ namespace RitimOyunu.Game.Combat.Sim
             }
             fighter.Mana -= mana;
             fighter.Health -= health;
-            if (Tick < fighter.PhaseEnd) return;
+            if (!turn) return;
             fighter.PhaseStart = Tick;
             fighter.PhaseEnd = Tick + ToTicks(ability.Strike);
             fighter.Struck.Clear();
             fighter.HitIndex = 0;
-            AddSelfEffect(fighter);
+            Help(fighter, false);
         }
 
         /// <summary>Savaş dışında can ve mana yavaşça dolar. Uzaktan vurulmak ve vurmak da savaş sayılır.</summary>
@@ -168,7 +199,7 @@ namespace RitimOyunu.Game.Combat.Sim
         private void StrikeAbility(Fighter attacker)
         {
             AbilitySettings ability = attacker.Casting;
-            if (!ability.StrikesNearby) return;
+            if (!ability.StrikesNearby || ability.Pulse && Tick != attacker.PhaseStart) return;
             if (ability.Harms) attacker.RevealTick = Tick; // dönerek vuran çalıda da görünür
             int hits = Math.Max(1, ability.Hits), length = Math.Max(1, attacker.PhaseEnd - attacker.PhaseStart);
             int index = Math.Min(hits - 1, (Tick - attacker.PhaseStart) * hits / length);
@@ -321,6 +352,7 @@ namespace RitimOyunu.Game.Combat.Sim
         private void AdvanceEffects(Fighter fighter)
         {
             AdvanceTrait(fighter);
+            AdvanceFlasks(fighter);
             if (fighter.EffectList.Count == 0 && fighter.Gas.Count == 0) return;
             int beat = Math.Max(1, ToTicks(_settings.PoisonBeat)), source = -1;
             bool ended = false, bites = Tick % beat == 0 && !IsMirror && fighter.IsAlive;

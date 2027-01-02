@@ -66,6 +66,16 @@ namespace RitimOyunu.Game.Agac.Sim
             if (_buckets.TryGetValue(Key(Cell(tree.X), Cell(tree.Y)), out List<Tree> bucket)) bucket.Remove(tree);
         }
 
+        /// <summary>Kesilmiş ağaç yerine döner: yeni oda herkeste aynı ormanla başlar.</summary>
+        public void Restore(Tree tree)
+        {
+            if (tree.State == TreeState.Standing) return;
+            _falling.Remove(tree);
+            tree.State = TreeState.Standing;
+            tree.BlowsDone = 0;
+            _buckets[Key(Cell(tree.X), Cell(tree.Y))].Add(tree);
+        }
+
         /// <summary>Buradan kesilebilecek ağaç; yoksa null. Yakınlık eşitse yüzün baktığı ağaç seçilir.</summary>
         public Tree Nearest(float x, float y, float lookX, float lookY)
         {
