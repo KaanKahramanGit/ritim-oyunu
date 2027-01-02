@@ -29,7 +29,7 @@ namespace RitimOyunu.Game.Combat.Sim
         private readonly List<Bond> _bonds = new List<Bond>();
         private readonly List<BoneHit> _hits = new List<BoneHit>();
         private readonly Dictionary<int, Crossing> _cages = new Dictionary<int, Crossing>();
-        private readonly Dictionary<int, (double X, double Z)> _places = new Dictionary<int, (double, double)>();
+        private readonly Dictionary<int, (double X, double Z, FieldKind Kind)> _places = new Dictionary<int, (double, double, FieldKind)>();
         private readonly List<(int Owner, int Target)> _splintered = new List<(int, int)>();
 
         /// <param name="world">Yalnız canı olan, ayaktaki yaratıkları, taretleri ve yapıları vermeli.</param>
@@ -275,13 +275,13 @@ namespace RitimOyunu.Game.Combat.Sim
                 if (Find(s.Target, out _, out _, out _) || _isFallen != null && !_isFallen(s.Target)) continue;
                 int splinters = _sim.Splinters(s.Owner, s.Target);
                 _sim.DropSplinters(s.Owner, s.Target);
-                if (_places.TryGetValue(s.Target, out (double X, double Z) at)) Scatter(_sim.Fighters[s.Owner], s.Target, at.X, at.Z, splinters);
+                if (_places.TryGetValue(s.Target, out (double X, double Z, FieldKind Kind) at) && at.Kind == FieldKind.Creature) Scatter(_sim.Fighters[s.Owner], s.Target, at.X, at.Z, splinters);
             }
             _places.Clear();
             foreach (Fighter f in _sim.Fighters)
             {
                 if (f.Trait.Kind != TraitKind.Bones) continue;
-                foreach (FieldCreature c in _world.Creatures) _places[c.Id] = (c.X, c.Z); // ilk kıymıkla öleni de bulabilmek için
+                foreach (FieldCreature c in _world.Creatures) _places[c.Id] = (c.X, c.Z, c.Kind); // ilk kıymıkla öleni de bulabilmek için
                 break;
             }
         }

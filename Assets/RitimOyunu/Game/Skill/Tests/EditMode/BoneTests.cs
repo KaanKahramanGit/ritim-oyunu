@@ -280,6 +280,20 @@ namespace RitimOyunu.Game.Skill.Tests
             Assert.Greater(s.Sim.Splinters(0, turret), 0);
         }
 
+        [Test]
+        public void SplintersDoNotJumpFromFallenTurrets()
+        {
+            var s = new Scene(Drain, (0, 6));
+            int turret = TurretField.TargetOf(0);
+            s.World.All.Add(new FieldCreature(turret, 0, 4, 0.5, 1, FieldKind.Turret));
+            s.Stick(turret, 4);
+            s.Run(0.1);
+            s.World.All.Clear();
+            s.Run(0.1);
+            Assert.AreEqual(0, s.Sim.Splinters(0, turret));
+            Assert.AreEqual(0, s.Sim.Splinters(0, 1));
+        }
+
         /// <summary>Duvarın dibindeki rakip varken bağ sura gitmez; kıymık da sura sıçramaz.</summary>
         [Test]
         public void LivingTargetsComeBeforeStructures()

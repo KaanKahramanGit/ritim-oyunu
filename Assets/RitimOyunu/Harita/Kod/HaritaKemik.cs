@@ -23,7 +23,7 @@ namespace RitimOyunu.Harita
             foreach (BoneHit h in _kemik.Hits)
             {
                 if (YapiMi(h.Target)) { if (h.Damage > 0) YapiHasar(h.Owner, h.Target, h.Damage); continue; } // can gelmez, kıymık saplanmaz
-                if (_taret.Find(h.Target) is Turret t) { _sim.Sapped(h); _taret.Hurt(t, h.Damage); continue; } // can gelmez; kıymık önce: yıkılan taretten de sıçrar
+                if (_taret.Find(h.Target) is Turret t) { _sim.Sapped(h); _taret.Hurt(t, h.Damage); continue; } // can gelmez; yıkılan taretten kıymık sıçramaz
                 if (!(YaratikBul(h.Target) is Yaratik m)) continue;
                 if (h.Damage > 0)
                 {
